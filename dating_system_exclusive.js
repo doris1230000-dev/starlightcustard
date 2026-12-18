@@ -976,7 +976,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
       return { text: heroText(c.label), effects: fx.effects, affection: fx.affection,
         onPick: () => {
           state.dateHistory.push({ week: state.week, charId: ch, venueId: session.venueId, showedCG: session.showCG, cgPath: session.cgPath, choice: i });
-          return heroText(c.reply) + "\n\n" + heroText(session.closing);
+          return (c.reply ? heroText(c.reply) + "\n\n" : "") + heroText(session.closing);
         } };
     }),
     cg: dateCgImage(ch, session.cgPath),
@@ -1293,4 +1293,388 @@ window.canInteractWithCharacter = canInteractWithCharacter;
 window.getPendingIntroEvent = getPendingIntroEvent;
 window.completeCharacterIntro = completeCharacterIntro;
 window.CHARACTER_INTRO_EVENTS = CHARACTER_INTRO_EVENTS;
+
+// ===== 《星光卡士達》第 2 年（第 53～104 週）身世、角色線與 4×4 約會腳本 =====
+// 地點白名單：shopping_street（商店街）、park（公園）、spa（SPA 館）、cinema（電影院）
+// 規則：先完成初見才可觸發；沈曜/顧廷宇曖昧升溫；林茉莉/阿寶摯友線；UI 不顯示數值
+
+const YEAR2_STORY_AND_OTHER_EVENTS = [
+  {
+    id: "y2_origin_01_erased_credit",
+    category: "origin",
+    weekRange: [58, 66],
+    unlockClue: "clue_y2_origin_sheet",
+    title: "署名被抹去的 Demo",
+    dialogue: [
+      { speaker: "系統", text: "夏雨澄在舊檔案夾深處找到《未完成的星光》母帶盒，內頁的製作人與主唱欄曾被反覆塗改。" },
+      { speaker: "夏雨澄", text: "這行字跡……為什麼跟家裡那張舊照片上的筆畫這麼像？" }
+    ],
+    choices: [
+      {
+        label: "把母帶編號記下，先拿去請沈曜辨認",
+        internalEffects: { singing: 3, affection: { shenYao: 6 }, stress: 3 },
+        resultText: "你握緊筆記本，決定不再只當被動聽話的新人。"
+      },
+      {
+        label: "先收進保險箱，等合約與風聲穩一點再查",
+        internalEffects: { acting: 3, affection: { guTingYu: 4 }, stress: -2 },
+        resultText: "你選擇用冷靜替自己留出緩衝空間。"
+      }
+    ]
+  },
+  {
+    id: "y2_origin_02_twin_rumor",
+    category: "origin",
+    weekRange: [76, 85],
+    unlockClue: "clue_y2_contract_seal",
+    title: "雙生名單的對照",
+    dialogue: [
+      { speaker: "系統", text: "網路突然出現影射「代唱與替身」的爆料，把夏雨澄與當年的舊試鏡名單綁在一起。" },
+      { speaker: "夏雨澄", text: "流言可以吵，但我的舞台不能自己先垮。" }
+    ],
+    choices: [
+      {
+        label: "用現場清唱與作品實力正面回應",
+        internalEffects: { singing: 4, fame: 4, stress: 4 },
+        resultText: "現場掌聲壓過了雜音，爭議暫時降溫。"
+      },
+      {
+        label: "交由法務與團隊發聲明，專心備戰下一部戲",
+        internalEffects: { acting: 4, charm: 2, stress: -2 },
+        resultText: "風波被控制在最小範圍，你保住了節奏。"
+      }
+    ]
+  },
+  {
+    id: "y2_origin_03_rain_truth",
+    category: "origin",
+    weekRange: [94, 103],
+    unlockClue: "y2_origin_revealed",
+    title: "雨夜裡的真相拼圖",
+    dialogue: [
+      { speaker: "系統", text: "雨聲敲打窗戶，夏雨澄對齊舊髮夾與錄音卡帶，終於拼出當年被刻意封存的真相。" },
+      { speaker: "夏雨澄", text: "原來我不是誰的替代品……而是當年被藏在風暴之外、等著自己長大的那個人。" }
+    ],
+    choices: [
+      {
+        label: "把真相寫進下一張作品的創作理念",
+        internalEffects: { fame: 6, singing: 3, acting: 3, stress: -4 },
+        resultText: "你終於能抬頭面對過去，不再害怕被問起起點。"
+      },
+      {
+        label: "先與身邊最信任的人分享，再決定公開時機",
+        internalEffects: { affection: { shenYao: 5, guTingYu: 5, linMoLi: 5, aBao: 5 }, stress: -6 },
+        resultText: "有人願意接住你的重量，心裡的石頭輕了許多。"
+      }
+    ]
+  },
+  {
+    id: "y2_career_live_monitor_cut",
+    category: "career",
+    weekRange: [62, 72],
+    title: "直播耳機斷訊救場",
+    dialogue: [
+      { speaker: "系統", text: "現場演出進行到一半，耳機突然斷訊，全場只剩伴奏與呼吸聲。" },
+      { speaker: "夏雨澄", text: "聽不見也沒關係，拍子在我心裡。" }
+    ],
+    choices: [
+      {
+        label: "眼神帶笑走向台前，用清亮副歌穩住全場",
+        internalEffects: { singing: 5, fame: 3, stress: 2 },
+        resultText: "這段臨場救場被剪成精華，口碑大幅攀升。"
+      },
+      {
+        label: "簡短示意樂手降半階，平穩收尾",
+        internalEffects: { charm: 3, stress: -3 },
+        resultText: "雖然少了一點爆發力，但零失誤完成演出。"
+      }
+    ]
+  },
+  {
+    id: "y2_career_fitting_crisis",
+    category: "career",
+    weekRange: [86, 96],
+    title: "跨界代言定裝風波",
+    dialogue: [
+      { speaker: "系統", text: "拍攝前十分鐘，主視覺禮服拉鍊卡死，造型師急得滿頭大汗。" },
+      { speaker: "夏雨澄", text: "別慌，把備用披肩與腰封調整一下，一樣能拍出氣場。" }
+    ],
+    choices: [
+      {
+        label: "親自搭配飾品並主導鏡頭角度",
+        internalEffects: { charm: 5, acting: 2, stress: -2 },
+        resultText: "成片意外更有高級感，品牌方非常滿意。"
+      },
+      {
+        label: "先拍特寫與半身鏡頭，爭取時間修復",
+        internalEffects: { acting: 4, stress: 1 },
+        resultText: "順利交差，沒有延誤收工時間。"
+      }
+    ]
+  }
+];
+
+const YEAR2_DATE_SCRIPTS = {
+  shenYao: {
+    shopping_street: {
+      title: "夜市的護嗓與挑撥片",
+      lines: [
+        { speaker: "沈曜", text: "這條街比去年更吵了，但你沒再躲在帽子後面。" },
+        { speaker: "夏雨澄", text: "因為有沈老師在，我不用怕被人認出來就慌。" }
+      ],
+      choices: [
+        { label: "挑了一組刻有音符的撥片給他", internalEffects: { affection: { shenYao: 7 }, stress: -6 } },
+        { label: "請他吃熱湯麵暖胃", internalEffects: { affection: { shenYao: 6 }, singing: 2, stress: -7 } }
+      ]
+    },
+    park: {
+      title: "長椅上的未完副歌",
+      lines: [
+        { speaker: "沈曜", text: "以前我總怕你唱得太用力會傷到自己，現在怕的是你太逞強。" },
+        { speaker: "夏雨澄", text: "那你教我怎麼剛剛好，好不好？" }
+      ],
+      choices: [
+        { label: "輕聲哼出新寫的尾音給他聽", internalEffects: { affection: { shenYao: 8 }, singing: 3, stress: -7 } },
+        { label: "靠在椅背上安靜聽風", internalEffects: { affection: { shenYao: 6 }, stress: -8 } }
+      ]
+    },
+    spa: {
+      title: "肩頸鬆綁後的低語",
+      lines: [
+        { speaker: "沈曜", text: "你這一年背的帳比我還重，偶爾也該輪到別人替你撐著。" },
+        { speaker: "夏雨澄", text: "聽起來很像沈老師會說的台詞……但我不討厭。" }
+      ],
+      choices: [
+        { label: "叮嚀他也一起做肩頸放鬆", internalEffects: { affection: { shenYao: 7 }, stress: -11 } },
+        { label: "遞上溫毛巾笑著道謝", internalEffects: { affection: { shenYao: 6 }, stress: -9 } }
+      ]
+    },
+    cinema: {
+      title: "散場後的留白討論",
+      lines: [
+        { speaker: "沈曜", text: "結尾那段長鏡頭沒配樂，反而最揪心。你演得出來嗎？" },
+        { speaker: "夏雨澄", text: "如果是對著你演，應該會比平常更容易入戲。" }
+      ],
+      choices: [
+        { label: "跟他聊角色動機與呼吸節奏", internalEffects: { affection: { shenYao: 7 }, acting: 3, stress: -6 } },
+        { label: "分他一半爆米花並笑說別太嚴格", internalEffects: { affection: { shenYao: 6 }, stress: -7 } }
+      ]
+    }
+  },
+  guTingYu: {
+    shopping_street: {
+      title: "櫥窗前的從容選物",
+      lines: [
+        { speaker: "顧廷宇", text: "第二年的你，看東西不再只問價格，而是先問適不適合自己。" },
+        { speaker: "夏雨澄", text: "都是顧先生平常幫我把關，我才學得會。" }
+      ],
+      choices: [
+        { label: "請他挑一款典禮用袖扣／胸針眼光", internalEffects: { affection: { guTingYu: 7 }, charm: 3, stress: -5 } },
+        { label: "買兩份點心在騎樓邊歇腳", internalEffects: { affection: { guTingYu: 6 }, stress: -6 } }
+      ]
+    },
+    park: {
+      title: "湖畔的坦白與退路",
+      lines: [
+        { speaker: "顧廷宇", text: "如果有一天真相掀開，你願意讓我站在你這邊，而不是只當顧問？" },
+        { speaker: "夏雨澄", text: "只要你不是為了算計，我就敢。" }
+      ],
+      choices: [
+        { label: "直視他：我信你這一次。", internalEffects: { affection: { guTingYu: 9 }, stress: -7 } },
+        { label: "笑著反問：那算不算違規？", internalEffects: { affection: { guTingYu: 7 }, stress: -8 } }
+      ]
+    },
+    spa: {
+      title: "茶香裡的卸防",
+      lines: [
+        { speaker: "顧廷宇", text: "今天沒有會議紀錄，也沒有投資報酬率，只談夏雨澄。" },
+        { speaker: "夏雨澄", text: "這樣的顧廷宇，比西裝筆挺時更讓人心跳快一點。" }
+      ],
+      choices: [
+        { label: "陪他喝完草本茶，安靜休息", internalEffects: { affection: { guTingYu: 8 }, stress: -12 } },
+        { label: "問他最近最想放假去哪裡", internalEffects: { affection: { guTingYu: 6 }, stress: -10 } }
+      ]
+    },
+    cinema: {
+      title: "最後排的安靜陪伴",
+      lines: [
+        { speaker: "顧廷宇", text: "片子裡那句『留下的才是選擇』，我記得很清楚。" },
+        { speaker: "夏雨澄", text: "那你現在的選擇呢？" }
+      ],
+      choices: [
+        { label: "散場後與他討論劇本張力", internalEffects: { affection: { guTingYu: 7 }, acting: 3, stress: -6 } },
+        { label: "小聲說謝謝他今晚的陪伴", internalEffects: { affection: { guTingYu: 7 }, stress: -7 } }
+      ]
+    }
+  },
+  linMoLi: {
+    shopping_street: {
+      title: "閨蜜的減糖約定",
+      lines: [
+        { speaker: "林茉莉", text: "雨澄，我們今年一定要把黑眼圈一起消掉！" },
+        { speaker: "夏雨澄", text: "好，先從不熬夜滑評論開始。" }
+      ],
+      choices: [
+        { label: "挑同款髮飾當第二年紀念", internalEffects: { affection: { linMoLi: 8 }, charm: 3, stress: -6 } },
+        { label: "買兩杯特調飲料互相打氣", internalEffects: { affection: { linMoLi: 6 }, stress: -7 } }
+      ]
+    },
+    park: {
+      title: "草地上的真心話",
+      lines: [
+        { speaker: "林茉莉", text: "不管榜單怎麼變，你永遠是我最想分享好消息的人。" },
+        { speaker: "夏雨澄", text: "我也是，有你在我就不會孤單。" }
+      ],
+      choices: [
+        { label: "聽她聊對未來戲路的期待", internalEffects: { affection: { linMoLi: 7 }, stress: -8 } },
+        { label: "拍一張合照存進私密相簿", internalEffects: { affection: { linMoLi: 6 }, stress: -7 } }
+      ]
+    },
+    spa: {
+      title: "卸妝後的糖霜假期",
+      lines: [
+        { speaker: "林茉莉", text: "敷完面膜感覺整個人又活過來了！" },
+        { speaker: "夏雨澄", text: "下次收工累了就找我，別自己硬扛。" }
+      ],
+      choices: [
+        { label: "陪她做完完整保養流程", internalEffects: { affection: { linMoLi: 8 }, stress: -12 } },
+        { label: "聊以後想一起開的甜點店", internalEffects: { affection: { linMoLi: 6 }, stress: -10 } }
+      ]
+    },
+    cinema: {
+      title: "催淚片後的擊掌",
+      lines: [
+        { speaker: "林茉莉", text: "明明知道會哭還是要看，這就是友情吧？" },
+        { speaker: "夏雨澄", text: "對，哭完再一起去吃宵夜。" }
+      ],
+      choices: [
+        { label: "跟她討論女主角的成長線", internalEffects: { affection: { linMoLi: 7 }, acting: 2, stress: -6 } },
+        { label: "買冰棒替她降溫眼睛", internalEffects: { affection: { linMoLi: 6 }, stress: -7 } }
+      ]
+    }
+  },
+  aBao: {
+    shopping_street: {
+      title: "線報與滷味攤",
+      lines: [
+        { speaker: "阿寶", text: "這條街的風聲我幫你盯緊了，沒人敢亂寫你。" },
+        { speaker: "夏雨澄", text: "謝啦阿寶，今天這攤算我的。" }
+      ],
+      choices: [
+        { label: "請他吃拼盤並對照舊案線索", internalEffects: { affection: { aBao: 8 }, fame: 3, stress: -6 } },
+        { label: "提醒他別只顧著拍別人忘了吃飯", internalEffects: { affection: { aBao: 6 }, stress: -7 } }
+      ]
+    },
+    park: {
+      title: "長椅上的翻案筆記",
+      lines: [
+        { speaker: "阿寶", text: "你現在的眼神跟第一年不一樣了，有底氣多了。" },
+        { speaker: "夏雨澄", text: "因為我知道自己想保護什麼。" }
+      ],
+      choices: [
+        { label: "跟他分享下一個想挑戰的角色", internalEffects: { affection: { aBao: 7 }, acting: 2, stress: -7 } },
+        { label: "勸他偶爾也放下相機休息", internalEffects: { affection: { aBao: 6 }, stress: -8 } }
+      ]
+    },
+    spa: {
+      title: "狗仔的難得放風",
+      lines: [
+        { speaker: "阿寶", text: "這地方太安靜，我都懷疑自己是不是誤入片場休息室。" },
+        { speaker: "夏雨澄", text: "今天就當作休刊日吧。" }
+      ],
+      choices: [
+        { label: "讓他好好睡一覺再離開", internalEffects: { affection: { aBao: 7 }, stress: -11 } },
+        { label: "買運動飲料替他補水", internalEffects: { affection: { aBao: 6 }, stress: -9 } }
+      ]
+    },
+    cinema: {
+      title: "影廳外的鏡頭拆解",
+      lines: [
+        { speaker: "阿寶", text: "這部片的剪輯節奏很敢，你以後接戲可以參考。" },
+        { speaker: "夏雨澄", text: "那你幫我當免費顧問？" }
+      ],
+      choices: [
+        { label: "跟他整理運鏡與情緒轉折", internalEffects: { affection: { aBao: 8 }, acting: 3, fame: 2, stress: -6 } },
+        { label: "開玩笑約定下次首映再一起", internalEffects: { affection: { aBao: 6 }, stress: -6 } }
+      ]
+    }
+  }
+};
+
+/* =====================================================================
+ * 【整合接線】第 2 年（第 53～104 週）
+ *   - 身世線與事業事件：每週結算後最多 1 則（身世線優先），依 weekRange 觸發
+ *     身世線依序解鎖 clue_y2_origin_sheet → clue_y2_contract_seal → y2_origin_revealed；
+ *     錯過視窗時第 2 年內仍會補播，避免身世線卡住
+ *   - 觸發前檢查初見：提到未認識角色的選項不顯示；給未認識角色的好感不套用
+ *   - 第 2 年約會改用 YEAR2_DATE_SCRIPTS（四大地點白名單），CG 節流沿用原規則
+ *   - 約會只增加好感，不寫入任何戀愛／摯友鎖定旗標；UI 不顯示數值
+ * ===================================================================== */
+const YEAR2_RANGE = [53, 104];
+const inYear2 = (w) => w >= YEAR2_RANGE[0] && w <= YEAR2_RANGE[1];
+const Y2_BG = { origin: "home", career: "stage" };
+const Y2_EVENT_BG = { y2_career_fitting_crisis: "ad", y2_origin_02_twin_rumor: "office" };
+const Y2_PREREQ = { y2_origin_02_twin_rumor: "clue_y2_origin_sheet", y2_origin_03_rain_truth: "clue_y2_contract_seal" };
+const CHAR_NAME_TO_ID = { 沈曜: "shenYao", 顧廷宇: "guTingYu", 林茉莉: "linMoLi", 阿寶: "aBao" };
+const isMet = (ch) => canInteractWithCharacter(state, ch).allowed;
+
+// 身世線線索加入線索簿
+if (typeof CLUES_DATA !== "undefined") {
+  [
+    { id: "clue_y2_origin_sheet", title: "署名被抹去的母帶", hint: "第 2 年・第 58 週前後", summary: "《未完成的星光》母帶盒內頁的製作人與主唱欄被反覆塗改，字跡竟和家裡舊照片上的筆畫極為相似。" },
+    { id: "clue_y2_contract_seal", title: "雙生名單與合約印記", hint: "第 2 年・第 76 週前後", summary: "「代唱與替身」的爆料把我和當年的舊試鏡名單綁在一起，名單背後似乎藏著一枚被刻意蓋上的合約印記。" },
+    { id: "y2_origin_revealed", title: "雨夜裡的真相", hint: "第 2 年・第 94 週前後", summary: "舊髮夾與錄音卡帶拼出了被封存的真相：我不是誰的替代品，而是當年被藏在風暴之外、等著自己長大的那個人。" }
+  ].forEach((c) => { if (!CLUES_DATA.some((x) => x.id === c.id)) CLUES_DATA.push(c); });
+}
+
+// 選項是否提到未認識的角色；好感只留給已認識的角色
+function y2Choice(c) {
+  const named = Object.entries(CHAR_NAME_TO_ID).filter(([n]) => String(c.label).includes(n)).map(([, id]) => id);
+  if (named.some((id) => !isMet(id))) return null;
+  const fx = splitFx(c.internalEffects || {});
+  const aff = Object.fromEntries(Object.entries(fx.affection).filter(([id]) => isMet(id)));
+  return { text: heroText(c.label), effects: fx.effects, affection: aff, resultText: heroText(c.resultText || "") };
+}
+function pickYear2Event(week) {
+  state.seenEvents = state.seenEvents || [];
+  const ok = (ev) => {
+    if (state.seenEvents.includes(ev.id)) return false;
+    if (Y2_PREREQ[ev.id] && !state.clues.includes(Y2_PREREQ[ev.id])) return false;
+    const end = ev.category === "origin" ? YEAR2_RANGE[1] : ev.weekRange[1];   // 身世線錯過視窗仍可在第 2 年內補播
+    if (week < ev.weekRange[0] || week > end) return false;
+    const speakers = ev.dialogue.map((l) => CHAR_NAME_TO_ID[l.speaker]).filter(Boolean);
+    if (speakers.some((id) => !isMet(id))) return false;   // 觸發前檢查初見
+    return ev.choices.some((c) => y2Choice(c));
+  };
+  return YEAR2_STORY_AND_OTHER_EVENTS.filter((e) => e.category === "origin").find(ok)
+    || YEAR2_STORY_AND_OTHER_EVENTS.filter((e) => e.category !== "origin").find(ok) || null;
+}
+function playYear2Event(done) {
+  const week = state.week - 1;   // 結算完成的那一週
+  if (state.ended || !inYear2(week)) { done(); return; }
+  const ev = pickYear2Event(week);
+  if (!ev) { done(); return; }
+  const bg = Y2_EVENT_BG[ev.id] || Y2_BG[ev.category] || "home";
+  playStoryEvent({
+    id: ev.id, character: null, cg: null, bg, unlockClue: ev.unlockClue || null,
+    lines: [{ speaker: "系統", text: `【${ev.title}】` }, ...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) }))],
+    choices: ev.choices.map(y2Choice).filter(Boolean)
+  }, bg, () => { if (locState.open) locLeave(); renderPlanner(); done(); });
+}
+const _afterWeekY2 = window.afterWeekSequence;
+window.afterWeekSequence = function (cgs, encs, dates, done) {
+  return _afterWeekY2(cgs, encs, dates, () => playYear2Event(done));
+};
+
+// 第 2 年約會：同地點改用 YEAR2_DATE_SCRIPTS（CG 依原地點腳本與節流規則）
+const _buildAlignedY1 = buildAlignedDateSession;
+buildAlignedDateSession = function (s, charId, venueId) {
+  const session = _buildAlignedY1(s, charId, venueId);
+  const y2 = session && inYear2(s.week ?? 1) && YEAR2_DATE_SCRIPTS[charId] && YEAR2_DATE_SCRIPTS[charId][session.venueId];
+  if (!y2) return session;
+  return { ...session, title: y2.title, lines: y2.lines, closing: "這趟約會平安結束了。",
+    choices: y2.choices.map((c) => ({ label: c.label, internalEffects: c.internalEffects, reply: c.resultText || "" })) };
+};
+
+window.Year2Pack = { YEAR2_STORY_AND_OTHER_EVENTS, YEAR2_DATE_SCRIPTS, pickYear2Event: (w) => pickYear2Event(w ?? state.week) };
 })();
