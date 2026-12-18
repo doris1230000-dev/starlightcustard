@@ -43,7 +43,7 @@ const CHARACTER_PROFILES = {
   linMoLi: { id: "linMoLi", name: "林茉莉", routeType: "bestie", lockFlag: "linMoLi_bestie_locked", role: "偶像摯友" },
   aBao: { id: "aBao", name: "阿寶", routeType: "bestie", lockFlag: "aBao_bestie_locked", role: "線報摯友" }
 };
-const INITIAL_KNOWN_CHARACTERS = ["linMoLi"]; // 林茉莉預設已認識女主角
+const INITIAL_KNOWN_CHARACTERS = []; // 四位角色開局皆未認識，需先完成初見事件（character_intro_gate）
 
 const ALLOWED_DATE_VENUE_WHITELIST = [
   { id: "shopping_street", label: "商店街", stressDelta: -5 },
@@ -60,9 +60,11 @@ const DATE_VENUES = {
 
 const RANDOM_ENCOUNTER_CONFIG = {
   maxPerWeek: 1,               // 每週最多 1 次隨機碰面
-  minCharCooldownWeeks: 2,     // 同角冷卻下限：2 週
+  minCharCooldownWeeks: 1,     // 同角冷卻下限：1 週
   maxCharCooldownWeeks: 4,     // 同角冷卻上限：4 週
-  defaultCharCooldownWeeks: 3, // 預設同角冷卻：3 週
+  defaultCharCooldownWeeks: 2, // 預設同角冷卻：2 週
+  highAffectionThreshold: 50,  // 好感大於此值（背景判定，不顯示）
+  highAffectionCooldownWeeks: 1, // 好感高時同角冷卻：1 週
   chancePerWeek: 0.25
 };
 
@@ -545,7 +547,7 @@ function ensureMainRelationshipState(state) {
   state.metCharacters = Array.isArray(state.metCharacters) ? state.metCharacters : [];
   state.seenEncounterIds = Array.isArray(state.seenEncounterIds) ? state.seenEncounterIds : [];
 
-  // 強制確保林茉莉已認識女主角
+  // 開局預設已認識名單（目前為空：四位角色都要先完成初見）
   for (const charId of INITIAL_KNOWN_CHARACTERS) {
     if (!state.metCharacters.includes(charId)) state.metCharacters.push(charId);
   }
@@ -825,10 +827,9 @@ function canTriggerRandomCharacterAppearance(state, charId, rng = Math.random, c
   const week = state.week ?? 1;
   if (guard.lastWeek !== week) guard.weeklyCount = 0;   // 跨週重設
   if (guard.weeklyCount >= (config.maxPerWeek ?? 1)) return false;
-  const cooldown = Math.max(
-    config.minCharCooldownWeeks ?? 2,
-    Math.min(config.maxCharCooldownWeeks ?? 4, config.defaultCharCooldownWeeks ?? 3)
-  );
+  const highAff = (state.affection[charId] ?? 0) > (config.highAffectionThreshold ?? 50);
+  const base = highAff ? (config.highAffectionCooldownWeeks ?? 1) : (config.defaultCharCooldownWeeks ?? 2);
+  const cooldown = Math.max(config.minCharCooldownWeeks ?? 1, Math.min(config.maxCharCooldownWeeks ?? 4, base));
   const charLast = guard.perCharLastWeek[charId] ?? -99;
   if (week - charLast < cooldown) return false;
   return rng() < (config.chancePerWeek ?? 0.25);
@@ -1048,4 +1049,248 @@ window.allCharEvents = function () { return filterEncounterEventsForKnownCharact
 window.getStatLabelZh = getStatLabelZh;
 window.formatUiStatusText = formatUiStatusText;
 window.DatingExclusive = { DATE_CG_READY, RANDOM_ENCOUNTER_CONFIG, ALLOWED_DATE_VENUE_WHITELIST, canTriggerRandomCharacterAppearance, filterEncounterEventsForKnownCharacters, executeInviteAndDateFlow, renderDateVenueSelect, setCgThrottleConfig, resolveCgThrottleConfig, checkCgThrottle, pickExclusiveCG, canInviteCharacter, rollProactiveInvite, getConfig: () => ({ ...CG_THROTTLE_CONFIG }) };
+// ===== 《星光卡士達》四位角色「初見＋自我介紹」解鎖門檻模組 =====
+// 規則：四位角色開局皆為未認識，觸發各自初見事件並自我介紹後，才開放角色互動與約會
+// 註：好感度與內部數值皆在背景判定，UI 不顯示具體好感數字與加減幅度
+
+const CHARACTER_INTRO_EVENTS = {
+  shenYao: {
+    id: "intro_shenYao",
+    character: "shenYao",
+    title: "初見：錄音室裡的沈老師",
+    location: "training",
+    isIntro: true,
+    dialogue: [
+      { speaker: "系統", text: "推開練唱室的門，一個戴著耳機、眉頭微皺的男人正對著譜架做記號。" },
+      { speaker: "沈曜", text: "……你就是卡士達這屆的新人？我叫沈曜，負責你的音樂指導。先說好，我只看實力不講情面。" },
+      { speaker: "夏雨澄", text: "沈老師你好！我是夏雨澄，接下來請多多指教。" }
+    ],
+    choices: [
+      {
+        label: "認真點頭：我會把每個拍子都練穩的。",
+        internalEffects: { affection: { shenYao: 4 }, singing: 1 },
+        resultText: "沈曜嗯了一聲，語氣依舊冷淡，但沒有再趕你出去。"
+      },
+      {
+        label: "深吸一口氣笑著說：老師嚴格一點沒關係，我撐得住！",
+        internalEffects: { affection: { shenYao: 3 }, stress: -2 },
+        resultText: "沈曜挑了挑眉，把耳機掛回頸間。"
+      }
+    ]
+  },
+
+  guTingYu: {
+    id: "intro_guTingYu",
+    character: "guTingYu",
+    title: "初見：電梯裡的顧問先生",
+    location: "elevator",
+    isIntro: true,
+    dialogue: [
+      { speaker: "系統", text: "傍晚大樓電梯短暫停電，夏雨澄硬著頭皮講了個冷笑話緩解氣氛。" },
+      { speaker: "顧廷宇", text: "（輕笑）很有勇氣的冷笑話。我叫顧廷宇，是卡士達娛樂的投資人兼法律顧問。往後合約上的事，有問題可以來找我。" },
+      { speaker: "夏雨澄", text: "顧先生你好！我是夏雨澄，沒想到第一次見面是在停電的電梯裡……" }
+    ],
+    choices: [
+      {
+        label: "禮貌致意：謝謝顧先生，以後合約方面還請多照顧。",
+        internalEffects: { affection: { guTingYu: 4 }, charm: 1 },
+        resultText: "顧廷宇溫和點頭，電梯燈亮後禮貌讓你先走。"
+      },
+      {
+        label: "笑著自嘲：希望剛才的冷笑話沒有扣到印象分。",
+        internalEffects: { affection: { guTingYu: 3 }, stress: -2 },
+        resultText: "顧廷宇輕聲說『不會，反而很好記』。"
+      }
+    ]
+  },
+
+  linMoLi: {
+    id: "intro_linMoLi",
+    character: "linMoLi",
+    title: "初見：休息室裡的甜美前輩",
+    location: "office",
+    isIntro: true,
+    dialogue: [
+      { speaker: "系統", text: "在走廊休息區整理資料時，一個抱著兩杯飲料的女孩笑盈盈地走過來。" },
+      { speaker: "林茉莉", text: "嗨～你就是新來的雨澄對吧？我叫林茉莉，算是比你早一點進圈子的前輩。請你喝飲料，以後就是朋友囉！" },
+      { speaker: "夏雨澄", text: "茉莉前輩你好！我是夏雨澄，謝謝你的飲料，能認識你太好了！" }
+    ],
+    choices: [
+      {
+        label: "開心接過飲料，跟她聊聊最近適應公司的心得",
+        internalEffects: { affection: { linMoLi: 4 }, stress: -3 },
+        resultText: "林茉莉笑得很燦爛，立刻拉你加了聯絡方式。"
+      },
+      {
+        label: "道謝並說之後有機會一定要一起交流舞台經驗",
+        internalEffects: { affection: { linMoLi: 3 }, charm: 1 },
+        resultText: "她爽快點頭，約好有空一起去商店街放鬆。"
+      }
+    ]
+  },
+
+  aBao: {
+    id: "intro_aBao",
+    character: "aBao",
+    title: "初見：牆角冒出的相機與阿寶",
+    location: "street",
+    isIntro: true,
+    dialogue: [
+      { speaker: "系統", text: "剛走出大樓準備買點心，轉角突然晃出一台單眼相機，嚇了夏雨澄一跳。" },
+      { speaker: "阿寶", text: "別緊張別緊張，我不是壞人！我叫阿寶，跑娛樂線的記者。看你這麼拼，以後圈內有什麼風吹草動，我勉強通風報信給你吧！" },
+      { speaker: "夏雨澄", text: "你、你剛才差點嚇死我了……我是夏雨澄，只要不偷拍我吃東西就好。" }
+    ],
+    choices: [
+      {
+        label: "半開玩笑：那先說好，消息要準確喔！",
+        internalEffects: { affection: { aBao: 4 }, fame: 1 },
+        resultText: "阿寶比了個 OK 手勢，看起來相當好相處。"
+      },
+      {
+        label: "禮貌保持一點距離，但記下他的聯絡方式",
+        internalEffects: { affection: { aBao: 3 }, stress: -1 },
+        resultText: "阿寶笑說自己很懂分寸，揮揮手就先走了。"
+      }
+    ]
+  }
+};
+
+function ensureIntroGateState(state) {
+  state.metCharacters = Array.isArray(state.metCharacters) ? state.metCharacters : [];
+  state.seenIntroIds = Array.isArray(state.seenIntroIds) ? state.seenIntroIds : [];
+  state.affection = state.affection || { shenYao: 0, guTingYu: 0, linMoLi: 0, aBao: 0 };
+  return state;
+}
+
+function hasMetCharacter(state, charId) {
+  ensureIntroGateState(state);
+  return state.metCharacters.includes(charId);
+}
+
+/**
+ * 檢查是否允許一般互動（約會、邀約、送禮、隨機碰面）
+ * 未初見前一律回傳 false，並指引先觸發初見事件
+ */
+function canInteractWithCharacter(state, charId) {
+  ensureIntroGateState(state);
+  if (!CHARACTER_INTRO_EVENTS[charId]) return { allowed: false, reason: "invalid_character" };
+  if (!state.metCharacters.includes(charId)) {
+    return {
+      allowed: false,
+      reason: "not_met_yet",
+      introEventId: CHARACTER_INTRO_EVENTS[charId].id
+    };
+  }
+  return { allowed: true, reason: "ok" };
+}
+
+/**
+ * 取得該角色尚未觸發的初見事件
+ */
+function getPendingIntroEvent(state, charId) {
+  ensureIntroGateState(state);
+  const ev = CHARACTER_INTRO_EVENTS[charId];
+  if (!ev) return null;
+  if (state.metCharacters.includes(charId) || state.seenIntroIds.includes(ev.id)) return null;
+  return ev;
+}
+
+/**
+ * 完成初見與自我介紹，正式寫入 metCharacters 並解鎖後續互動
+ */
+function completeCharacterIntro(state, charId, choiceIndex = 0) {
+  ensureIntroGateState(state);
+  const ev = CHARACTER_INTRO_EVENTS[charId];
+  if (!ev) return { ok: false, reason: "invalid_character" };
+
+  if (!state.metCharacters.includes(charId)) state.metCharacters.push(charId);
+  if (!state.seenIntroIds.includes(ev.id)) state.seenIntroIds.push(ev.id);
+
+  const choice = ev.choices?.[choiceIndex];
+  if (choice?.internalEffects) {
+    state.stats = state.stats || {};
+    for (const [k, v] of Object.entries(choice.internalEffects)) {
+      if (k === "affection") continue;
+      state.stats[k] = Math.max(0, Math.min(120, (state.stats[k] || 0) + v));
+    }
+    if (choice.internalEffects.affection) {
+      for (const [id, delta] of Object.entries(choice.internalEffects.affection)) {
+        state.affection[id] = Math.max(0, Math.min(100, (state.affection[id] || 0) + delta));
+      }
+    }
+  }
+
+  return { ok: true, charId, eventId: ev.id, resultText: choice?.resultText || "" };
+}
+
+/* =====================================================================
+ * 【整合接線】四位角色初見門檻（character_intro_gate）
+ *   - 開局 metCharacters = []，四位角色都要先觸發初見自我介紹
+ *   - 碰面（行程遇角、地點探索）遇到未認識的角色 → 播放 getPendingIntroEvent 的初見事件
+ *     選擇後呼叫 completeCharacterIntro 寫入 metCharacters（數值與好感走主程式 applyEffects）
+ *   - 約會、邀約、送禮、聊天、主動邀約、戀愛門檻事件前都先檢查 canInteractWithCharacter
+ *   - UI 不顯示好感數字
+ * ===================================================================== */
+const INTRO_BG = { training: "training", elevator: "office", office: "office", street: "street" };
+const notMetLine = (ch) => ({ speaker: "系統", text: `你和 ${CHARACTERS_META[ch] ? CHARACTERS_META[ch].name : "對方"} 還沒有正式認識，先在外出時碰到對方、互相自我介紹吧。` });
+const canTalkTo = (ch) => canInteractWithCharacter(state, ch).allowed;
+
+// 播放初見事件；回傳 false 表示該角色已認識（沒有初見可播）
+function playCharacterIntro(ch, fallbackBg, done) {
+  const ev = getPendingIntroEvent(state, ch);
+  if (!ev) { if (done) done(); return false; }
+  // completeCharacterIntro 只用來寫入認識紀錄；數值改由主程式套用（含沈曜好感守衛、數值上限）
+  const mark = (i) => completeCharacterIntro({ metCharacters: state.metCharacters, seenIntroIds: state.seenIntroIds, affection: {}, stats: {} }, ch, i);
+  playStoryEvent({
+    id: ev.id, character: ch, cg: null, bg: INTRO_BG[ev.location] || fallbackBg || "office",
+    lines: ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })),
+    choices: ev.choices.map((c, i) => {
+      const fx = splitFx(c.internalEffects || {});
+      return { text: heroText(c.label), effects: fx.effects, affection: fx.affection,
+        onPick: () => { mark(i); return heroText(c.resultText); } };
+    })
+  }, fallbackBg, () => {
+    ensureIntroGateState(state);
+    if (!hasMetCharacter(state, ch)) mark(0);   // 防呆：對話被中斷也視為完成初見
+    if (done) done();
+  });
+  return true;
+}
+
+// 互動入口一律先檢查是否已認識
+function gateInteraction(name, getCh) {
+  const orig = window[name];
+  if (typeof orig !== "function") return;
+  window[name] = function () {
+    const ch = getCh.apply(this, arguments);
+    if (ch && !canTalkTo(ch)) {
+      if (typeof closeInteractModal === "function") closeInteractModal();
+      showDialogue([notMetLine(ch)], null, null, { hideFx: true });
+      return;
+    }
+    return orig.apply(this, arguments);
+  };
+}
+gateInteraction("sendGift", (ch) => ch);
+gateInteraction("startChat", (ch) => ch);
+gateInteraction("confirmDatePlan", () => state.selectedChar);
+gateInteraction("locInteract", () => locState.npc);
+
+// 主動邀約：只從已認識的角色裡挑
+const _rollProactiveInvite = rollProactiveInvite;
+rollProactiveInvite = function (s, rng) {
+  const met = Object.fromEntries(Object.entries(state.affection || {}).filter(([k]) => canTalkTo(k)));
+  s.affection = met;   // datingShim 每次都是新物件，只換掉好感清單
+  return _rollProactiveInvite(s, rng);
+};
+
+// 存檔欄位
+const _renderAllIntro = window.renderAll;
+window.renderAll = function () { ensureIntroGateState(state); return _renderAllIntro.apply(this, arguments); };
+
+window.playCharacterIntro = playCharacterIntro;
+window.canInteractWithCharacter = canInteractWithCharacter;
+window.getPendingIntroEvent = getPendingIntroEvent;
+window.completeCharacterIntro = completeCharacterIntro;
+window.CHARACTER_INTRO_EVENTS = CHARACTER_INTRO_EVENTS;
 })();

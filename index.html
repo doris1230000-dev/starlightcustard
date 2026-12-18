@@ -4128,7 +4128,8 @@
       if (money < 0 && state.money < -money) { showDialogue([{ speaker: "系統", text: "帳上的錢不夠，先去接通告吧。" }], null, null, { hideFx: true }); return; }
       markActivityUsed(); locClearNpc();
       applyEffects({ ...eff, money }); renderTopBar();
-      const available = pool.candidates.filter(c => (state.affection[c.character] || 0) >= (c.minAffection || 0));
+      // 尚未認識的角色不受好感門檻限制（第一次碰到會播放初見自我介紹）
+      const available = pool.candidates.filter(c => !isMetCharacter(c.character) || (state.affection[c.character] || 0) >= (c.minAffection || 0));
       if (!(available.length && Math.random() < pool.baseChance)) {
         showDialogue([{ speaker: "系統", text: pool.noEncounterText }], null, () => saveGame(false), { hideFx: true });
         return;
@@ -4137,6 +4138,11 @@
       for (const c of available) { roll -= c.weight; if (roll <= 0) { picked = c; break; } }
       const ch = picked.character;
       state.metCharacters = state.metCharacters || [];
+      if (window.playCharacterIntro && !isMetCharacter(ch)) {   // 初見：先自我介紹，完成後才開放互動
+        state.selectedChar = ch; startEncounter(ch, locState.key); locState.npc = ch;
+        playCharacterIntro(ch, locState.key, () => { saveGame(false); locRender(); });
+        return;
+      }
       if (!state.metCharacters.includes(ch)) state.metCharacters.push(ch);
       state.selectedChar = ch; startEncounter(ch, locState.key);
       const ev = Math.random() < 0.5 ? pickCharEvent(ch, { location: locState.key }) : null;
@@ -4194,6 +4200,14 @@
       const it = list.shift(); if (!it) { done(); return; }
       const ch = it.cand.character;
       state.metCharacters = state.metCharacters || [];
+      if (window.playCharacterIntro && !isMetCharacter(ch)) {   // 初見：先自我介紹，再進入互動場景
+        startEncounter(ch, it.bg);
+        playCharacterIntro(ch, it.bg, () => {
+          enterScene(it.bg, ch, "encounter", () => playEncounters(list, done));
+          showDialogue([{ speaker: "系統", text: `可以在下方與 ${CHARACTERS_META[ch].name} 聊天、送東西，或約個行程日期。` }], null, () => locRender(), { npc: ch, hideFx: true });
+        });
+        return;
+      }
       if (!state.metCharacters.includes(ch)) state.metCharacters.push(ch);
       startEncounter(ch, it.bg);
       const { effects, affection } = splitFx(it.cand.internalEffects || {});
@@ -4704,7 +4718,7 @@
       }
       // 2) 達告白門檻（冷卻已過）→ 男主主動排入「約行程日期」
       const pending = LEAD_CHARS.some(c => relRec(c).status === "confession_pending");
-      const cand = pending ? [] : LEAD_CHARS.filter(c => getRelationshipStage(state, c) === "confession" && relRec(c).status !== "dating")
+      const cand = pending ? [] : LEAD_CHARS.filter(c => isMetCharacter(c) && getRelationshipStage(state, c) === "confession" && relRec(c).status !== "dating")
         .sort((a, b) => (state.affection[b] || 0) - (state.affection[a] || 0));
       if (cand.length) {
         const ch = cand[0], cfg = RELATIONSHIP_CONFIG.characters[ch].confessionInvite;

@@ -569,6 +569,7 @@ function eligibleRomanceEventsNow() {
   const lock = lockedLead();
   return getEligibleRomanceEvents(state).filter((ev) => {
     if (!mainIds.has(ev.id)) return false;
+    if (window.canInteractWithCharacter && !window.canInteractWithCharacter(state, ev.character).allowed) return false;   // 未認識前不觸發
     if (ev.stage === "confession" && lock) return false;   // 已鎖定一位男主：不再出現告白事件
     return true;
   });
