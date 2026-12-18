@@ -3315,12 +3315,13 @@
       if (!p || !ap) return null;
       return {
         id: "proj:" + id, projectId: id, isProject: true, category: "proj", jobType: p.jobType,
-        name: `${p.short}（${ap.completedDays}/${p.totalDays}）`, icon: p.icon, thumb: null,
+        name: `${p.short}（${ap.completedDays}/${p.totalDays}）`, icon: p.icon, thumb: JOB_THUMBS[p.jobType] || null,
         bg: p.bg, mood: p.mood, rewardMoney: p.dayMoney, effects: p.dayEffects, affection: {},
         desc: p.desc
       };
     }
 
+    const JOB_THUMBS = { music: "assets/thumb_recording.jpg", ad: "assets/thumb_ad.jpg" };   // 跑行程小視窗：錄音、廣告通告
     function findTaskById(taskId) {
       if (typeof taskId === "string" && taskId.startsWith("proj:")) {
         const t = projectTask(taskId.slice(5));
@@ -3334,7 +3335,7 @@
       }
       for (const cat of Object.keys(SCHEDULES_DATA)) {
         const found = SCHEDULES_DATA[cat].find(t => t.id === taskId);
-        if (found) return { ...found, category: cat };
+        if (found) return { ...found, category: cat, thumb: found.thumb || JOB_THUMBS[found.jobType] || null };
       }
       return { ...SCHEDULES_DATA.rest[0], category: "rest" };
     }
