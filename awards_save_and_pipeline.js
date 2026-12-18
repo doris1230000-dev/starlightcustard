@@ -622,7 +622,8 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     const rs = m.romanceStatus, anyLocked = rs.shenYaoLocked || rs.guTingYuLocked;
     return [["shenYao", rs.shenYaoLocked], ["guTingYu", rs.guTingYuLocked]].map(([ch, locked]) => {
       const cd = rs.cooldownRemaining[ch];
-      const text = locked ? "💞 交往中・路線已鎖定" : anyLocked ? "🔒 已鎖定其他路線" : cd > 0 ? `⏳ 告白冷卻中（還要 ${cd} 週）` : "🌙 關係尚未確定";
+      const zh = window.formatUiStatusText || ((k, x) => x);
+      const text = locked ? "💞 " + zh("locked", "交往中") : anyLocked ? "🔒 " + zh("locked", "其他路線") : cd > 0 ? "⏳ " + zh("cooldown", `還要 ${cd} 週`) : "🌙 " + zh("romance", "關係尚未確定");
       return `<div class="aw-card"><div class="aw-row"><span>${esc(CHARACTERS_META[ch].name)}</span><span class="aw-tag">${text}</span></div></div>`;
     }).join("");
   }
@@ -648,7 +649,8 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     const flags = state.bestieFlags || {};
     return [["linMoLi", "linMoLi_bestie_locked"], ["aBao", "aBao_bestie_locked"]].map(([ch, f]) => {
       const deep = flags[f] || (state.affection[ch] || 0) >= 55;
-      return `<div class="aw-card"><div class="aw-row"><span>${esc(CHARACTERS_META[ch].name)}</span><span class="aw-tag">${deep ? "🤝 摯友情誼深厚" : "🌱 情誼持續累積中"}</span></div></div>`;
+      const zh = window.formatUiStatusText || ((k, x) => x);
+      return `<div class="aw-card"><div class="aw-row"><span>${esc(CHARACTERS_META[ch].name)}</span><span class="aw-tag">${deep ? "🤝 " + zh("bestie", "情誼深厚") : "🌱 " + zh("bestie", "持續累積中")}</span></div></div>`;
     }).join("");
   }
   // 第 156 週最終結算：讀 evaluateFinalRelationshipAndEnding

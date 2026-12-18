@@ -1,18 +1,56 @@
 (function () {
-// ===== 《星光卡士達》角色專屬約會、邀約與 CG 節流模組（完整更新版） =====
-// 角色：夏雨澄（主角） × 沈曜、顧廷宇、林茉莉、阿寶
-// 地點：商店街（shopping_street）、公園（park）、SPA 館（spa）、電影院（cinema）
-// CG 節流：單角冷卻 5～7 週（預設 6）、每角每年上限 3～7 張（預設 7，可調）、
-//          全體間隔 2 週防連發、優先顯示尚未解鎖的 cgPath
-// 註：好感度與內部數值皆在背景判定，UI 不顯示具體好感數字與加減幅度
+// ===== 《星光卡士達》約會、邀約、CG 節流、前端防呆與數值中文化（完整整合版） =====
+// 角色：夏雨澄（主角） × 沈曜、顧廷宇（戀愛線 + 鎖定）、林茉莉、阿寶（摯友線 + 友情鎖定）
+// 林茉莉預設已認識女主角（禁止再觸發初見／新認識事件）
+// 角色互動（隨機碰面）：每週最多 1 次、同角冷卻 2–4 週（預設 3 週）
+// CG 節流：單角冷卻 5–7 週（預設 6 週）、每年上限 3–7 張、全體間隔 2 週、優先未看過
+// 註：好感度與內部數值皆在背景判定，UI 絕對不顯示具體好感數字與加減幅度
 
-const CHARACTER_PROFILES = {
-  shenYao: { id: "shenYao", name: "沈曜", role: "毒舌音樂製作人" },
-  guTingYu: { id: "guTingYu", name: "顧廷宇", role: "沉穩投資人" },
-  linMoLi: { id: "linMoLi", name: "林茉莉", role: "甜美偶像" },
-  aBao: { id: "aBao", name: "阿寶", role: "狗仔與線報夥伴" }
+// ===== 0. 數值與欄位名稱中文化映射 =====
+const STAT_LABEL_ZH = {
+  singing: "歌唱", vocal: "歌唱", acting: "演技", charm: "魅力", fame: "知名度", popularity: "知名度",
+  stress: "壓力", fatigue: "疲勞", stamina: "體力", money: "資金", funds: "資金",
+  shenYao: "沈曜", guTingYu: "顧廷宇", linMoLi: "林茉莉", aBao: "阿寶", heroName: "夏雨澄",
+  shopping_street: "商店街", park: "公園", spa: "SPA 館", cinema: "電影院",
+  romance: "戀愛線", bestie: "摯友線", locked: "已鎖定", unlocked: "已解鎖", cooldown: "冷卻中",
+  accepted: "已答應", rejected: "已婉拒"
 };
+const STAT_KEY_ALIASES = { vocal: "singing", popularity: "fame", funds: "money" };
 
+function getStatLabelZh(key, fallback = "屬性") {
+  if (!key) return fallback;
+  const canonical = STAT_KEY_ALIASES[key] || key;
+  return STAT_LABEL_ZH[canonical] || STAT_LABEL_ZH[key] || fallback;
+}
+function normalizeStatsToZhKeys(stats = {}) {
+  const normalized = {};
+  for (const [key, val] of Object.entries(stats || {})) {
+    const canonical = STAT_KEY_ALIASES[key] || key;
+    normalized[canonical] = val;
+  }
+  return normalized;
+}
+function formatUiStatusText(tagKey, extra = "") {
+  const zh = getStatLabelZh(tagKey, "");
+  if (!zh) return extra;
+  return extra ? `${zh}・${extra}` : zh;
+}
+
+// ===== 1. 角色、地點白名單與節流設定 =====
+const CHARACTER_PROFILES = {
+  shenYao: { id: "shenYao", name: "沈曜", routeType: "romance", lockFlag: "shenYao_locked", role: "音樂製作人" },
+  guTingYu: { id: "guTingYu", name: "顧廷宇", routeType: "romance", lockFlag: "guTingYu_locked", role: "投資人" },
+  linMoLi: { id: "linMoLi", name: "林茉莉", routeType: "bestie", lockFlag: "linMoLi_bestie_locked", role: "偶像摯友" },
+  aBao: { id: "aBao", name: "阿寶", routeType: "bestie", lockFlag: "aBao_bestie_locked", role: "線報摯友" }
+};
+const INITIAL_KNOWN_CHARACTERS = ["linMoLi"]; // 林茉莉預設已認識女主角
+
+const ALLOWED_DATE_VENUE_WHITELIST = [
+  { id: "shopping_street", label: "商店街", stressDelta: -5 },
+  { id: "park", label: "公園", stressDelta: -8 },
+  { id: "spa", label: "SPA 館", stressDelta: -12 },
+  { id: "cinema", label: "電影院", stressDelta: -6 }
+];
 const DATE_VENUES = {
   shopping_street: { id: "shopping_street", name: "商店街", stressDelta: -5 },
   park: { id: "park", name: "公園", stressDelta: -8 },
@@ -20,24 +58,29 @@ const DATE_VENUES = {
   cinema: { id: "cinema", name: "電影院", stressDelta: -6 }
 };
 
-// ===== CG 節流設定 =====
-// 可調範圍（超出範圍的設定會被自動夾回範圍內）
-const CG_THROTTLE_LIMITS = {
-  cgCooldownWeeks: { min: 5, max: 7 },        // 單一角色冷卻週數
-  maxCgPerCharPerYear: { min: 3, max: 7 },    // 每角色每年上限張數
-  minCgPerCharPerYear: { min: 3, max: 7 },    // 每角色每年目標下限張數
-  globalCgCooldownWeeks: { min: 0, max: 7 }   // 全體防連發間隔（0 = 關閉）
+const RANDOM_ENCOUNTER_CONFIG = {
+  maxPerWeek: 1,               // 每週最多 1 次隨機碰面
+  minCharCooldownWeeks: 2,     // 同角冷卻下限：2 週
+  maxCharCooldownWeeks: 4,     // 同角冷卻上限：4 週
+  defaultCharCooldownWeeks: 3, // 預設同角冷卻：3 週
+  chancePerWeek: 0.25
 };
 
+// CG 節流可調範圍（超出會自動夾回）
+const CG_THROTTLE_LIMITS = {
+  cgCooldownWeeks: { min: 5, max: 7 },
+  maxCgPerCharPerYear: { min: 3, max: 7 },
+  minCgPerCharPerYear: { min: 3, max: 7 },
+  globalCgCooldownWeeks: { min: 0, max: 7 }
+};
 const CG_THROTTLE_CONFIG = {
-  cgCooldownWeeks: 6,          // 單一角色冷卻：5～7 週（預設 6）
-  globalCgCooldownWeeks: 2,    // 全體角色防連發間隔：預設 2 週（可設 0 關閉）
-  minCgPerCharPerYear: 3,      // 每角色每年目標下限：3～7 張
-  maxCgPerCharPerYear: 7,      // 每角色每年上限：3～7 張（預設 7，可調）
+  cgCooldownWeeks: 6,          // 單角冷卻：5–7 週（預設 6）
+  globalCgCooldownWeeks: 2,    // 全體防連發間隔：2 週
+  minCgPerCharPerYear: 3,      // 每角每年目標下限：3 張
+  maxCgPerCharPerYear: 7,      // 每角每年上限：7 張（3–7 可調）
   weeksPerYear: 52,
   defaultCgMinAffection: 20
 };
-
 const DATE_RULES = {
   minInviteAffection: 12,
   inviteAcceptThreshold: 16,
@@ -48,7 +91,7 @@ const DATE_RULES = {
   ...CG_THROTTLE_CONFIG
 };
 
-// ===== 四位角色專屬邀約詢問、答應／拒絕、主動約會台詞 =====
+// ===== 2. 四位角色專屬邀約詢問、答應／拒絕、主動約會台詞 =====
 const EXCLUSIVE_INVITE_SCRIPTS = {
   shenYao: {
     inviteAsk: (hero, venueName) =>
@@ -108,7 +151,7 @@ const EXCLUSIVE_INVITE_SCRIPTS = {
   }
 };
 
-// ===== 四位角色 × 四大地點專屬約會腳本 =====
+// ===== 3. 四位角色 × 四大地點專屬約會腳本 =====
 const EXCLUSIVE_DATE_SCRIPTS = {
   shenYao: {
     shopping_street: {
@@ -491,108 +534,102 @@ const EXCLUSIVE_DATE_SCRIPTS = {
   }
 };
 
-// ===== 狀態正規化與守衛 =====
-function normalizeExclusiveDatingState(state) {
-  state.affection = state.affection || {};
-  state.romanceGuards = state.romanceGuards || {};
+// ===== 4. 狀態正規化與防呆（含林茉莉預設已認識） =====
+function ensureMainRelationshipState(state) {
+  state.stats = normalizeStatsToZhKeys(state.stats || {});
+  state.affection = state.affection || { shenYao: 0, guTingYu: 0, linMoLi: 0, aBao: 0 };
+  state.romanceFlags = state.romanceFlags || {};
+  state.bestieFlags = state.bestieFlags || {};
+  state.triggeredRomanceEvents = Array.isArray(state.triggeredRomanceEvents) ? state.triggeredRomanceEvents : [];
+  state.dateHistory = Array.isArray(state.dateHistory) ? state.dateHistory : [];
+  state.metCharacters = Array.isArray(state.metCharacters) ? state.metCharacters : [];
+  state.seenEncounterIds = Array.isArray(state.seenEncounterIds) ? state.seenEncounterIds : [];
+
+  // 強制確保林茉莉已認識女主角
+  for (const charId of INITIAL_KNOWN_CHARACTERS) {
+    if (!state.metCharacters.includes(charId)) state.metCharacters.push(charId);
+  }
+
+  state.romanceGuards = state.romanceGuards || {
+    lastDateCharId: null,
+    consecutiveDates: 0,
+    rejectedWeeks: { shenYao: -99, guTingYu: -99, linMoLi: -99, aBao: -99 },
+    reconciled: { shenYao: false, guTingYu: false }
+  };
   state.romanceGuards.rejectedWeeks = state.romanceGuards.rejectedWeeks || {};
   state.dateCgHistory = state.dateCgHistory || { _globalLastWeek: -99, _seen: [] };
   if (typeof state.dateCgHistory._globalLastWeek !== "number") state.dateCgHistory._globalLastWeek = -99;
   state.dateCgHistory._seen = Array.isArray(state.dateCgHistory._seen) ? state.dateCgHistory._seen : [];
-  state.dateHistory = Array.isArray(state.dateHistory) ? state.dateHistory : [];
+  state.encounterGuard = state.encounterGuard || { lastWeek: -99, weeklyCount: 0, perCharLastWeek: {} };
+  state.encounterGuard.perCharLastWeek = state.encounterGuard.perCharLastWeek || {};
+
+  // 摯友線絕不允許殘留戀愛鎖定旗標
+  delete state.romanceFlags.linMoLi_locked;
+  delete state.romanceFlags.aBao_locked;
   return state;
 }
 
+// ===== 5. 邀約、主動約會與 CG 節流 =====
 function canInviteCharacter(state, charId) {
-  normalizeExclusiveDatingState(state);
+  ensureMainRelationshipState(state);
   const week = state.week ?? 1;
   const aff = state.affection[charId] ?? 0;
   const lastRejected = state.romanceGuards.rejectedWeeks[charId] ?? -99;
-
   if (week - lastRejected < DATE_RULES.rejectCooldownWeeks) {
-    return {
-      allowed: false,
-      reason: "cooldown",
-      remainingWeeks: DATE_RULES.rejectCooldownWeeks - (week - lastRejected),
-      message: "最近好像還沒抓到合適的時機，再過幾週再邀約吧。"
-    };
+    return { allowed: false, reason: "cooldown", message: "最近好像還沒抓到合適的時機，再過幾週再邀約吧。" };
   }
   if (aff < DATE_RULES.minInviteAffection) {
-    return {
-      allowed: false,
-      reason: "affection_too_low",
-      message: "彼此還不算太熟，先多聊聊或送份合適的禮物再邀約吧。"
-    };
+    return { allowed: false, reason: "affection_too_low", message: "彼此還不算太熟，先多聊聊或送份合適的禮物再邀約吧。" };
   }
   return { allowed: true, reason: "ok", message: "可以發出約會邀請。" };
 }
 
 function startInviteDialogue(state, charId, venueId) {
-  normalizeExclusiveDatingState(state);
+  ensureMainRelationshipState(state);
   const hero = state.heroName || "夏雨澄";
   const profile = CHARACTER_PROFILES[charId];
   const venue = DATE_VENUES[venueId] || DATE_VENUES.park;
   const scripts = EXCLUSIVE_INVITE_SCRIPTS[charId];
   const gate = canInviteCharacter(state, charId);
-
   if (!profile || !scripts) return { ok: false, reason: "invalid_character" };
   if (!gate.allowed) return { ok: false, reason: gate.reason, message: gate.message, gate };
-
-  return {
-    ok: true,
-    charId,
-    venueId: venue.id,
-    venueName: venue.name,
-    askLine: scripts.inviteAsk(hero, venue.name)
-  };
+  return { ok: true, charId, venueId: venue.id, venueName: venue.name, askLine: scripts.inviteAsk(hero, venue.name) };
 }
 
 function resolveInviteResponse(state, charId, venueId) {
-  normalizeExclusiveDatingState(state);
+  ensureMainRelationshipState(state);
   const hero = state.heroName || "夏雨澄";
   const venue = DATE_VENUES[venueId] || DATE_VENUES.park;
   const scripts = EXCLUSIVE_INVITE_SCRIPTS[charId];
   const script = EXCLUSIVE_DATE_SCRIPTS[charId]?.[venue.id];
   const aff = state.affection[charId] ?? 0;
   const bonus = script?.preferred ? DATE_RULES.preferredVenueBonus : 0;
-
   const accepted = aff + bonus >= DATE_RULES.inviteAcceptThreshold;
   if (!accepted) {
     state.romanceGuards.rejectedWeeks[charId] = state.week ?? 1;
-    return {
-      accepted: false,
-      reason: "rejected",
-      replyLine: scripts.reject(hero, venue.name)
-    };
+    return { accepted: false, reason: "rejected", replyLine: scripts.reject(hero, venue.name) };
   }
-  return {
-    accepted: true,
-    reason: "accepted",
-    replyLine: scripts.accept(hero, venue.name)
-  };
+  return { accepted: true, reason: "accepted", replyLine: scripts.accept(hero, venue.name) };
 }
 
 function rollProactiveInvite(state, rng = Math.random) {
-  normalizeExclusiveDatingState(state);
+  ensureMainRelationshipState(state);
   const week = state.week ?? 1;
   if (state.lastProactiveInviteWeek === week) return null;
-
   const candidates = Object.keys(CHARACTER_PROFILES).filter((charId) => {
     const aff = state.affection[charId] ?? 0;
     if (aff < DATE_RULES.proactiveMinAffection) return false;
     const lastRejected = state.romanceGuards.rejectedWeeks[charId] ?? -99;
     return week - lastRejected >= DATE_RULES.rejectCooldownWeeks;
   });
-
   if (!candidates.length || rng() > DATE_RULES.proactiveChancePerWeek) return null;
 
   const charId = candidates[Math.floor(rng() * candidates.length)];
-  const venueIds = Object.keys(DATE_VENUES);
+  const venueIds = ALLOWED_DATE_VENUE_WHITELIST.map((v) => v.id);
   const venueId = venueIds[Math.floor(rng() * venueIds.length)];
   const venue = DATE_VENUES[venueId];
   const hero = state.heroName || "夏雨澄";
   const scripts = EXCLUSIVE_INVITE_SCRIPTS[charId];
-
   state.lastProactiveInviteWeek = week;
   return {
     charId,
@@ -600,12 +637,13 @@ function rollProactiveInvite(state, rng = Math.random) {
     venueId,
     venueName: venue.name,
     askLine: scripts.proactiveAsk(hero, venue.name),
+    // 【修正】阿寶的回覆會用到地點名稱，這裡一併傳入
     acceptReply: scripts.proactiveAcceptReply(hero, venue.name),
     declineReply: scripts.proactiveDeclineReply(hero, venue.name)
   };
 }
 
-// ===== CG 節流 =====
+// ----- CG 節流（單角 5–7 週、每年 3–7 張、全體 2 週、優先未看過；已看過的需該角色全部解鎖後才重播） -----
 // 規則：
 //   1. 單角冷卻：同一角色兩次 CG 至少間隔 cgCooldownWeeks（5～7 週，預設 6）
 //   2. 每年上限：同一角色每年最多 maxCgPerCharPerYear 張（3～7，預設 7，可調）
@@ -649,7 +687,7 @@ function getCgYear(week, cfg) {
 
 // 節流檢查（不含好感與解鎖判定）
 function checkCgThrottle(state, charId, config = CG_THROTTLE_CONFIG) {
-  normalizeExclusiveDatingState(state);
+  ensureMainRelationshipState(state);
   const cfg = resolveCgThrottleConfig(config);
   const week = state.week ?? 1;
 
@@ -688,7 +726,7 @@ function getEligibleCgPaths(state, charId) {
 
 // 為這次約會挑選 CG：回傳 cgPath 或 null（優先未解鎖）
 function pickExclusiveCG(state, charId, venueScript, config = CG_THROTTLE_CONFIG) {
-  normalizeExclusiveDatingState(state);
+  ensureMainRelationshipState(state);
   if (!venueScript?.cg) return null;
 
   const cfg = resolveCgThrottleConfig(config);
@@ -713,7 +751,7 @@ function shouldShowExclusiveCG(state, charId, venueScript, config = CG_THROTTLE_
 
 // 記錄 CG 已顯示：cgPath 必須傳入 session.cgPath
 function markExclusiveCGShown(state, charId, cgPath, config = CG_THROTTLE_CONFIG) {
-  normalizeExclusiveDatingState(state);
+  ensureMainRelationshipState(state);
   if (!cgPath) {
     console.warn("markExclusiveCGShown：缺少 cgPath，請傳入 session.cgPath。");
     return false;
@@ -738,71 +776,106 @@ function markExclusiveCGShown(state, charId, cgPath, config = CG_THROTTLE_CONFIG
   return true;
 }
 
-function buildExclusiveDateSession(state, charId, venueId) {
-  normalizeExclusiveDatingState(state);
-  const venue = DATE_VENUES[venueId] || DATE_VENUES.park;
-  const script = EXCLUSIVE_DATE_SCRIPTS[charId]?.[venue.id];
-  if (!script) return null;
+function buildAlignedDateSession(state, charId, venueId) {
+  ensureMainRelationshipState(state);
+  const profile = CHARACTER_PROFILES[charId];
+  if (!profile) return null;
 
-  const cgPath = pickExclusiveCG(state, charId, script);
+  const venueKey = DATE_VENUES[venueId] ? venueId : "park";
+  const venue = DATE_VENUES[venueKey];
+  const script = EXCLUSIVE_DATE_SCRIPTS[charId]?.[venueKey];
+  const cgPath = script ? pickExclusiveCG(state, charId, script) : null;   // 優先未看過
   const session = {
     charId,
-    characterName: CHARACTER_PROFILES[charId].name,
-    venueId: venue.id,
+    characterName: profile.name,
+    routeType: profile.routeType,
+    venueId: venueKey,
     venueName: venue.name,
     stressDelta: venue.stressDelta,
     showCG: Boolean(cgPath),
     cgPath,
     cgIsNew: Boolean(cgPath) && !state.dateCgHistory._seen.includes(cgPath),
-    lines: script.lines,
-    choices: script.choices,
-    closing: script.closing
+    lines: script?.lines || [
+      { speaker: profile.name, text: `難得一起來${venue.name}，今天先不想工作了吧。` },
+      { speaker: state.heroName || "夏雨澄", text: "嗯，能跟你一起透透氣真的很開心。" }
+    ],
+    choices: script?.choices || [],
+    closing: script?.closing || "這趟約會平安結束了。"
   };
-
-  if (session.showCG) {
-    markExclusiveCGShown(state, charId, session.cgPath);
-  }
+  if (session.showCG) markExclusiveCGShown(state, charId, session.cgPath);   // 傳入 session.cgPath
   return session;
 }
 
-function applyExclusiveDateChoice(state, session, choiceIndex) {
-  normalizeExclusiveDatingState(state);
-  const choice = session?.choices?.[choiceIndex];
-  if (!choice) return { ok: false };
+// ===== 6. 前端防呆補丁（選單淨化、刪相遇按鈕、隨機碰面節流、已認識守衛） =====
+function renderDateVenueSelect(selectEl) {
+  if (!selectEl) return;
+  selectEl.innerHTML = ALLOWED_DATE_VENUE_WHITELIST.map((v) => `<option value="${v.id}">${v.label}</option>`).join("");
+}
 
-  state.stats = state.stats || {};
-  const fx = choice.internalEffects || {};
-  for (const [k, v] of Object.entries(fx)) {
-    if (k === "affection") continue;
-    state.stats[k] = Math.max(0, Math.min(120, (state.stats[k] || 0) + v));
-  }
-
-  if (session.stressDelta) {
-    state.stats.stress = Math.max(0, Math.min(100, (state.stats.stress || 0) + session.stressDelta));
-  }
-
-  if (fx.affection) {
-    for (const [charId, delta] of Object.entries(fx.affection)) {
-      const next = (state.affection[charId] || 0) + delta;
-      state.affection[charId] = Math.max(0, Math.min(100, next));
-    }
-  }
-
-  state.dateHistory.push({
-    week: state.week ?? 1,
-    charId: session.charId,
-    venueId: session.venueId,
-    showedCG: session.showCG,
-    cgPath: session.cgPath
+function removeEncounterButtons(root = document) {
+  root.querySelectorAll("button, [role='button'], a").forEach((el) => {
+    const text = (el.textContent || "").trim();
+    const action = el.dataset?.action || "";
+    if (action === "encounter" || text.includes("相遇角色")) el.remove();
   });
+}
 
-  return { ok: true, reply: choice.reply, closing: session.closing };
+function canTriggerRandomCharacterAppearance(state, charId, rng = Math.random, config = RANDOM_ENCOUNTER_CONFIG) {
+  const guard = ensureMainRelationshipState(state).encounterGuard;
+  const week = state.week ?? 1;
+  if (guard.lastWeek !== week) guard.weeklyCount = 0;   // 跨週重設
+  if (guard.weeklyCount >= (config.maxPerWeek ?? 1)) return false;
+  const cooldown = Math.max(
+    config.minCharCooldownWeeks ?? 2,
+    Math.min(config.maxCharCooldownWeeks ?? 4, config.defaultCharCooldownWeeks ?? 3)
+  );
+  const charLast = guard.perCharLastWeek[charId] ?? -99;
+  if (week - charLast < cooldown) return false;
+  return rng() < (config.chancePerWeek ?? 0.25);
+}
+
+function markRandomCharacterAppearance(state, charId) {
+  const guard = ensureMainRelationshipState(state).encounterGuard;
+  const week = state.week ?? 1;
+  if (guard.lastWeek !== week) guard.weeklyCount = 0;
+  guard.lastWeek = week;
+  guard.weeklyCount += 1;
+  guard.perCharLastWeek[charId] = week;
+}
+
+function filterEncounterEventsForKnownCharacters(state, events = []) {
+  ensureMainRelationshipState(state);
+  const met = new Set(state.metCharacters);
+  const seen = new Set(state.seenEncounterIds);
+  return events.filter((ev) => {
+    if (!ev || seen.has(ev.id)) return false;
+    const isIntro = Boolean(ev.isIntro) || /初見|新認識|第一次見面/.test(ev.title || "");
+    if (isIntro && met.has(ev.character)) return false;
+    return true;
+  });
+}
+
+async function executeInviteAndDateFlow(state, charId, venueId, uiHandlers) {
+  const safeVenueId = DATE_VENUES[venueId] ? venueId : "park";
+  const ask = startInviteDialogue(state, charId, safeVenueId);
+  if (!ask.ok) {
+    uiHandlers?.showMessage?.(ask.message || "目前無法發出邀約。");
+    return { ok: false, reason: ask.reason };
+  }
+  const confirmed = await uiHandlers?.confirmInvite?.(ask.askLine);
+  if (!confirmed) return { ok: false, reason: "cancelled" };
+  const response = resolveInviteResponse(state, charId, safeVenueId);
+  uiHandlers?.showMessage?.(response.replyLine);
+  if (!response.accepted) return { ok: false, reason: "rejected" };
+  const session = buildAlignedDateSession(state, charId, safeVenueId);
+  uiHandlers?.openDateModal?.(session);
+  return { ok: true, session };
 }
 
 /* =====================================================================
  * 【整合接線】把專屬約會模組接進《星光卡士達》主程式
  *   - 模組包在 IIFE 內，避免與主程式的 DATE_VENUES 等名稱衝突
- *   - 約會地點新增：商店街／公園／SPA 館／電影院（原本遊樂園、KTV 保留）
+ *   - 約會地點只留白名單四地點：商店街／公園／SPA 館／電影院
  *   - 約定專屬地點時走邀約對話（答應／拒絕，拒絕後冷卻）
  *   - 赴約時播放角色專屬腳本；CG 依節流規則顯示（缺圖時以角色立繪代替）
  *   - 每週結算後可能收到角色主動邀約
@@ -823,6 +896,7 @@ function datingShim() {
     romanceGuards: { rejectedWeeks: state.dateInviteRejects },
     dateCgHistory: state.dateCgHistory,
     dateHistory: state.dateHistory,
+    metCharacters: [], encounterGuard: { lastWeek: -99, weeklyCount: 0, perCharLastWeek: {} },
     get lastProactiveInviteWeek() { return state.lastProactiveInviteWeek; },
     set lastProactiveInviteWeek(v) { state.lastProactiveInviteWeek = v; }
   };
@@ -840,14 +914,10 @@ function dateCgImage(ch, cgPath) {
 }
 const hasExclusive = (ch, vid) => Boolean(EXCLUSIVE_DATE_SCRIPTS[ch] && EXCLUSIVE_DATE_SCRIPTS[ch][vid]);
 
-// 1) 約會地點選單：專屬地點排在前面
-const _dateVenuesFor = window.dateVenuesFor;
+// 1) 約會地點選單：只留白名單四地點（ALLOWED_DATE_VENUE_WHITELIST）
 window.dateVenuesFor = function (ch) {
-  const base = _dateVenuesFor(ch);
-  if (!EXCLUSIVE_DATE_SCRIPTS[ch]) return base;
-  const extra = Object.keys(EXCLUSIVE_VENUE_BG).filter((v) => hasExclusive(ch, v))
-    .map((v) => ({ id: v, label: EXCLUSIVE_VENUE_LABEL[v], bg: EXCLUSIVE_VENUE_BG[v], exclusive: true }));
-  return [...extra, ...base];
+  return ALLOWED_DATE_VENUE_WHITELIST.filter((v) => hasExclusive(ch, v.id) || !EXCLUSIVE_DATE_SCRIPTS[ch])
+    .map((v) => ({ id: v.id, label: v.label, bg: EXCLUSIVE_VENUE_BG[v.id], exclusive: true }));
 };
 
 // 2) 約定專屬地點 → 邀約對話（答應才排入行程）
@@ -891,8 +961,8 @@ const _pickCharEvent = window.pickCharEvent;
 window.pickCharEvent = function (ch, ctx = {}) {
   if (!ctx.venue || !hasExclusive(ch, ctx.venue)) return _pickCharEvent(ch, ctx);
   const s = datingShim();
-  // 優先走主線狀態機的 buildAlignedDateSession（內部呼叫 buildExclusiveDateSession，並以 session.cgPath 記錄 CG）
-  const session = typeof window.buildAlignedDateSession === "function" ? window.buildAlignedDateSession(state, ch, ctx.venue) : buildExclusiveDateSession(s, ch, ctx.venue);
+  // 約會走 buildAlignedDateSession（CG 節流＋以 session.cgPath 記錄）
+  const session = buildAlignedDateSession(state, ch, ctx.venue);
   if (!session) return _pickCharEvent(ch, ctx);
   const venue = DATE_VENUES[session.venueId];
   return {
@@ -937,7 +1007,45 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
   return _afterWeekSequence(cgs, encs, dates, () => playProactiveInvite(done));
 };
 
-window.buildExclusiveDateSession = buildExclusiveDateSession;
 window.dateCgImage = dateCgImage;
-window.DatingExclusive = { DATE_CG_READY, setCgThrottleConfig, resolveCgThrottleConfig, checkCgThrottle, pickExclusiveCG, canInviteCharacter, rollProactiveInvite, getConfig: () => ({ ...CG_THROTTLE_CONFIG }) };
+// 5) 林茉莉預設已認識、移除「相遇角色」按鈕
+const _renderAll = window.renderAll;
+window.renderAll = function () {
+  ensureMainRelationshipState(state);
+  const r = _renderAll.apply(this, arguments);
+  removeEncounterButtons();
+  return r;
+};
+
+// 6) 角色隨機碰面節流：每週最多 1 次、同角冷卻 3 週（2–4 可調），跨週重設
+//    主程式原有的出現機率照舊，這裡只負責節流（因此判定時不再額外擲骰）
+const noRoll = () => 0;
+const _playEncounters = window.playEncounters;
+window.playEncounters = function (list, done) {
+  const kept = [];
+  for (const it of list || []) {
+    const ch = it && it.cand && it.cand.character;
+    if (ch && canTriggerRandomCharacterAppearance(state, ch, noRoll)) { markRandomCharacterAppearance(state, ch); kept.push(it); }
+  }
+  return _playEncounters(kept, done);
+};
+let inLocActivity = false;
+Object.values(ENCOUNTER_CONFIG.pools || {}).forEach((pool) => {
+  const all = pool.candidates;
+  Object.defineProperty(pool, "candidates", { configurable: true,
+    get() { return inLocActivity ? all.filter((c) => canTriggerRandomCharacterAppearance(state, c.character, noRoll)) : all; } });
+});
+const _locActivity = window.locActivity;
+window.locActivity = function () { inLocActivity = true; try { return _locActivity.apply(this, arguments); } finally { inLocActivity = false; } };
+const _startEncounter = window.startEncounter;
+window.startEncounter = function (ch) { if (inLocActivity) markRandomCharacterAppearance(state, ch); return _startEncounter.apply(this, arguments); };
+
+// 7) 已認識角色不再觸發初見／新認識事件
+const _allCharEvents = window.allCharEvents;
+window.allCharEvents = function () { return filterEncounterEventsForKnownCharacters(state, _allCharEvents.apply(this, arguments)); };
+
+// 8) 數值與狀態中文化：提供給主程式與其他模組使用
+window.getStatLabelZh = getStatLabelZh;
+window.formatUiStatusText = formatUiStatusText;
+window.DatingExclusive = { DATE_CG_READY, RANDOM_ENCOUNTER_CONFIG, ALLOWED_DATE_VENUE_WHITELIST, canTriggerRandomCharacterAppearance, filterEncounterEventsForKnownCharacters, executeInviteAndDateFlow, renderDateVenueSelect, setCgThrottleConfig, resolveCgThrottleConfig, checkCgThrottle, pickExclusiveCG, canInviteCharacter, rollProactiveInvite, getConfig: () => ({ ...CG_THROTTLE_CONFIG }) };
 })();
