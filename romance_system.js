@@ -544,7 +544,7 @@ function enrichFinalEndingSummary(endingResult, state = {}) {
  * ===================================================================== */
 const ROMANCE_EVENT_BG = {
   sy_tension_studio: "ktv", sy_confession_ferris: "amusement_park",
-  gt_tension_office: "office", gt_confession_park: "park",
+  gt_tension_office: "cinema", gt_confession_park: "park",
   lml_tension_dressing: "stage", ab_tension_photo: "street"
 };
 const LEADS = ["shenYao", "guTingYu"];
@@ -556,6 +556,11 @@ const heroText2 = (t) => String(t || "").replace(/夏雨澄/g, "{heroName}").rep
     ab.dialogue[1].text = "我拍過很多人最狼狽的樣子，只有你，讓我每次按下快門前都先想想：這張會不會讓你受傷。";
     ab.choices[0].resultText = "阿寶咧嘴一笑，把底片塞進她手心：『只給你看，算是搭檔福利。』";
   }
+})();
+// 顧廷宇心動事件改在電影院：開場敘述配合場景
+(function () {
+  const gt = ROMANCE_THRESHOLD_EVENTS.find((e) => e.id === "gt_tension_office");
+  if (gt) gt.dialogue[0].text = "散場後的影廳只剩片尾字幕還在跑，顧廷宇從外套內袋拿出一份修改過的保密條款，輕輕放到夏雨澄手邊。";
 })();
 const lockedLead = () => LEADS.find((c) => state.romanceFlags && state.romanceFlags[c + "_locked"]) || null;
 
@@ -606,12 +611,12 @@ function playRomanceThresholdEvent(ev, done) {
 const ROMANCE_INVITE_LINES = {
   sy_tension_studio: ["……這週有空嗎？KTV 包廂我訂好了。", "就當作是練歌。別想太多。"],
   sy_confession_ferris: ["這週空一天給我。……遊樂園的票，我已經買好了。", "別問為什麼。來就是了。"],
-  gt_tension_office: ["這週找個晚上留下來吧。", "有份企劃，我想先跟你一個人聊。"],
+  gt_tension_office: ["這週找個晚上，陪我看場電影吧。", "片子你挑。散場後，有件事想跟你聊。"],
   gt_confession_park: ["這週找一天，陪我去公園走走吧。", "有些話，我想在不是工作的地方，好好跟你說。"],
   lml_tension_dressing: ["這週來後台找我！", "我有東西要給你看，不准說不喔。"],
   ab_tension_photo: ["這週陪我去街上拍一輪？", "搭檔專屬外拍，不收錢。"]
 };
-const ROMANCE_VENUE_LABEL = { ktv: "KTV 包廂", amusement_park: "有摩天輪的遊樂園", park: "公園", office: "公司辦公室", stage: "後台化妝間", street: "街角" };
+const ROMANCE_VENUE_LABEL = { ktv: "KTV 包廂", amusement_park: "有摩天輪的遊樂園", park: "公園", cinema: "電影院", office: "公司辦公室", stage: "後台化妝間", street: "街角" };
 const pendingConfessionPlan = (id) => (state.scheduledDates || []).find((p) => !p.completed && p.romanceEventId === id);
 const hasRomancePlan = (ch) => (state.scheduledDates || []).some((p) => !p.completed && p.romanceEventId && p.characterId === ch);
 window.hasRomanceInvitePending = hasRomancePlan;
