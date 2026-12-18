@@ -915,10 +915,19 @@ function dateCgImage(ch, cgPath) {
 }
 const hasExclusive = (ch, vid) => Boolean(EXCLUSIVE_DATE_SCRIPTS[ch] && EXCLUSIVE_DATE_SCRIPTS[ch][vid]);
 
-// 1) 約會地點選單：只留白名單四地點（ALLOWED_DATE_VENUE_WHITELIST）
+// 1) 約會地點選單：白名單四地點 + KTV、遊樂園（角色事件可在約會中播放）
+const EXTRA_DATE_VENUES = [
+  { id: "ktv", label: "KTV 包廂", bg: "ktv" },
+  { id: "amusement_park", label: "有摩天輪的遊樂園", bg: "amusement_park" }
+];
+const EXTRA_VENUE_FALLBACK = {
+  ktv: (n) => [`{heroName} 和 ${n} 在包廂裡輪流點歌，從抒情唱到快歌，笑到嗓子都有點啞。`, `離開時，${n} 說下次要挑一首兩個人都會唱的。`],
+  amusement_park: (n) => [`{heroName} 和 ${n} 從旋轉木馬玩到雲霄飛車，最後在摩天輪下買了兩支冰淇淋。`, `夕陽落下時，${n} 說今天過得比想像中還要快。`]
+};
 window.dateVenuesFor = function (ch) {
   return ALLOWED_DATE_VENUE_WHITELIST.filter((v) => hasExclusive(ch, v.id) || !EXCLUSIVE_DATE_SCRIPTS[ch])
-    .map((v) => ({ id: v.id, label: v.label, bg: EXCLUSIVE_VENUE_BG[v.id], exclusive: true }));
+    .map((v) => ({ id: v.id, label: v.label, bg: EXCLUSIVE_VENUE_BG[v.id], exclusive: true }))
+    .concat(EXTRA_DATE_VENUES.map((v) => ({ id: v.id, label: v.label, bg: v.bg })));
 };
 
 // 2) 約定專屬地點 → 邀約對話（答應才排入行程）
@@ -960,6 +969,13 @@ window.confirmDatePlan = function () {
 // 3) 赴約：專屬地點改播角色專屬腳本（含 CG 節流）
 const _pickCharEvent = window.pickCharEvent;
 window.pickCharEvent = function (ch, ctx = {}) {
+  if (ctx.venue && EXTRA_VENUE_FALLBACK[ctx.venue]) {
+    const ev = _pickCharEvent(ch, ctx);
+    if (ev || !ctx.dateFallback) return ev;
+    const n = (CHARACTERS_META[ch] || {}).name || "";
+    return normEvent({ id: `date_${ctx.venue}_${ch}_${state.week}`, character: ch, bg: ctx.venue, mood: "happy",
+      lines: EXTRA_VENUE_FALLBACK[ctx.venue](n).map((t) => ({ speaker: "系統", text: t })), internalEffects: { stress: -8, affection: { [ch]: 3 } } });
+  }
   if (!ctx.venue || !hasExclusive(ch, ctx.venue)) return _pickCharEvent(ch, ctx);
   const s = datingShim();
   // 約會走 buildAlignedDateSession（CG 節流＋以 session.cgPath 記錄）

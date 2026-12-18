@@ -4769,7 +4769,7 @@
             const ce = rc.find(e => e.venue === plan.venueId && !state.seenEvents.includes(e.id));
             if (ce) ev = normEvent({ ...ce, character: ch, bg: plan.venueBg });
           }
-          ev = ev || pickCharEvent(ch, { venue: plan.venueId });
+          ev = ev || pickCharEvent(ch, { venue: plan.venueId, dateFallback: true });
           if (!ev) {
             const legacy = DATES_DATA.find(d => d.id === plan.venueId);
             ev = legacy ? { ...normEvent({ ...legacy, id: legacy.id + "_" + plan.id, character: ch, bg: legacy.location }) }
