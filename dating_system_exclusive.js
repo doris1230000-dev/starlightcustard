@@ -1336,6 +1336,43 @@ window.checkAndTriggerEvent = function () {
   return true;
 };
 
+// 購物中心 KTV／遊樂園：角色事件隨機觸發（8 段，每段一次）
+//   - 只會遇到已認識的角色；與其他隨機碰面共用「每週 1 次、同角冷卻」節流
+//   - 觸發後角色留在現場，可接著聊天、送禮或約時間
+const VENUE_EVENT_CHANCE = 0.4;
+const VENUE_EVENT_IDS = ["sy_ev_ktv_duet", "sy_ev_ferris_wheel", "lm_ev_amusement_cotton_candy", "lm_ev_ktv_encore", "gt_ev_ferris_view", "gt_ev_ktv_surprise", "ab_ev_amusement_scoop", "ab_ev_ktv_hype"];
+(function () {   // 沈曜摩天輪原台詞像是事先約好，改成巧遇的語氣
+  const ev = CHARACTER_AND_HERO_EVENTS.find((e) => e.id === "sy_ev_ferris_wheel");
+  if (ev && ev.lines[1]) ev.lines[1].text = "……排隊的人太多，只好跟你擠同一個座艙。別往下看，會暈。既然碰上了，我就陪你坐完這一圈。";
+})();
+function pickVenueEvent(venue, rng = Math.random) {
+  state.seenEvents = state.seenEvents || [];
+  const list = CHARACTER_AND_HERO_EVENTS.filter((e) => VENUE_EVENT_IDS.includes(e.id) && e.venue === venue && !state.seenEvents.includes(e.id)
+    && canInteractWithCharacter(state, e.target).allowed && canTriggerRandomCharacterAppearance(state, e.target, () => 0));
+  if (!list.length || rng() >= VENUE_EVENT_CHANCE) return null;
+  return list[Math.floor(rng() * list.length)];
+}
+function playVenueEvent(ev) {
+  const ch = ev.target, venue = ev.venue;
+  markRandomCharacterAppearance(state, ch);
+  playStoryEvent({ id: ev.id, character: ch, cg: null, bg: venue, mood: ev.mood, endFx: ev.internalEffects || null,
+    lines: [{ speaker: "系統", text: `【${ev.title}】` }, ...ev.lines], choices: [] }, venue, () => {
+    state.selectedChar = ch; startEncounter(ch, venue); locState.npc = ch;
+    renderTopBar(); saveGame(false); locRender();
+  });
+}
+const _locSubAction = window.locSubAction;
+window.locSubAction = function () {
+  const venue = locState.sub, money0 = state.money;
+  const r = _locSubAction.apply(this, arguments);
+  if (state.money < money0 && (venue === "ktv" || venue === "amusement_park") && activeDialogueQueue) {
+    const ev = pickVenueEvent(venue);
+    if (ev) activeDialogueQueue.onClose = () => playVenueEvent(ev);
+  }
+  return r;
+};
+window.VenueEvents = { VENUE_EVENT_IDS, pickVenueEvent: (v, rng) => pickVenueEvent(v, rng) };
+
 // ===== 《星光卡士達》第 2 年（第 53～104 週）身世、角色線與 4×4 約會腳本 =====
 // 地點白名單：shopping_street（商店街）、park（公園）、spa（SPA 館）、cinema（電影院）
 // 規則：先完成初見才可觸發；沈曜/顧廷宇曖昧升溫；林茉莉/阿寶摯友線；UI 不顯示數值
