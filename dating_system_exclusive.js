@@ -1601,6 +1601,354 @@ const YEAR2_DATE_SCRIPTS = {
   }
 };
 
+// ===== 《星光卡士達》第 2 年（第 53～104 週）4×4 約會腳本（含選項 resultText 與 closing） =====
+// 規則：每個 choice 都附帶 resultText；UI 仍不顯示好感數字與加減幅度
+
+const YEAR2_DATE_SCRIPTS_COMPLETE = {
+  shenYao: {
+    shopping_street: {
+      title: "夜市的護嗓與挑撥片",
+      lines: [
+        { speaker: "沈曜", text: "這條街比去年更吵了，但你沒再躲在帽子後面。" },
+        { speaker: "夏雨澄", text: "因為有沈老師在，我不用怕被人認出來就慌。" }
+      ],
+      choices: [
+        {
+          label: "挑了一組刻有音符的撥片給他",
+          internalEffects: { affection: { shenYao: 7 }, stress: -6 },
+          resultText: "沈曜把撥片捏在指尖轉了兩圈，低聲說：『算你有眼光，下次錄音順便用。』"
+        },
+        {
+          label: "請他吃熱湯麵暖胃",
+          internalEffects: { affection: { shenYao: 6 }, singing: 2, stress: -7 },
+          resultText: "沈曜吹了吹湯匙才喝，眉頭鬆開些許：『總算沒白走這一趟，喉嚨確實舒服多了。』"
+        }
+      ],
+      closing: "夜市燈火映在沈曜側臉上，他嘴上嫌吵，卻一路走在靠馬路的那一側。"
+    },
+    park: {
+      title: "長椅上的未完副歌",
+      lines: [
+        { speaker: "沈曜", text: "以前我總怕你唱得太用力會傷到自己，現在怕的是你太逞強。" },
+        { speaker: "夏雨澄", text: "那你教我怎麼剛剛好，好不好？" }
+      ],
+      choices: [
+        {
+          label: "輕聲哼出新寫的尾音給他聽",
+          internalEffects: { affection: { shenYao: 8 }, singing: 3, stress: -7 },
+          resultText: "沈曜側頭聽完，眼神難得柔和：『尾音收得不錯，看來你真的聽進去了。』"
+        },
+        {
+          label: "靠在椅背上安靜聽風",
+          internalEffects: { affection: { shenYao: 6 }, stress: -8 },
+          resultText: "沈曜沒有催促你開口，只是把外套往你這邊拉了拉：『累了就靠著，別硬撐。』"
+        }
+      ],
+      closing: "晚風吹過草坪，兩人並肩坐到路燈亮起，沒有多餘的催促。"
+    },
+    spa: {
+      title: "肩頸鬆綁後的低語",
+      lines: [
+        { speaker: "沈曜", text: "你這一年背的帳比我還重，偶爾也該輪到別人替你撐著。" },
+        { speaker: "夏雨澄", text: "聽起來很像沈老師會說的台詞……但我不討厭。" }
+      ],
+      choices: [
+        {
+          label: "叮嚀他也一起做肩頸放鬆",
+          internalEffects: { affection: { shenYao: 7 }, stress: -11 },
+          resultText: "沈曜活動了一下肩膀，哼道：『行，下次換你盯我準時收工。』"
+        },
+        {
+          label: "遞上溫毛巾笑著道謝",
+          internalEffects: { affection: { shenYao: 6 }, stress: -9 },
+          resultText: "沈曜接過毛巾擦了擦手，語氣放得很輕：『謝了，回去早點睡。』"
+        }
+      ],
+      closing: "走出 SPA 館時，沈曜的步伐比進門時輕快了許多。"
+    },
+    cinema: {
+      title: "散場後的留白討論",
+      lines: [
+        { speaker: "沈曜", text: "結尾那段長鏡頭沒配樂，反而最揪心。你演得出來嗎？" },
+        { speaker: "夏雨澄", text: "如果是對著你演，應該會比平常更容易入戲。" }
+      ],
+      choices: [
+        {
+          label: "跟他聊角色動機與呼吸節奏",
+          internalEffects: { affection: { shenYao: 7 }, acting: 3, stress: -6 },
+          resultText: "沈曜難得講了一長串分析，連走去搭車都沒停下：『算你還有點悟性。』"
+        },
+        {
+          label: "分他一半爆米花並笑說別太嚴格",
+          internalEffects: { affection: { shenYao: 6 }, stress: -7 },
+          resultText: "沈曜拿了幾顆焦糖口味，嘴角微勾：『看在今天氣氛不錯，先放過你。』"
+        }
+      ],
+      closing: "影廳外的走廊安靜下來，沈曜確認你搭上車後才轉身離開。"
+    }
+  },
+  guTingYu: {
+    shopping_street: {
+      title: "櫥窗前的從容選物",
+      lines: [
+        { speaker: "顧廷宇", text: "第二年的你，看東西不再只問價格，而是先問適不適合自己。" },
+        { speaker: "夏雨澄", text: "都是顧先生平常幫我把關，我才學得會。" }
+      ],
+      choices: [
+        {
+          label: "請他挑一款典禮用袖扣／胸針眼光",
+          internalEffects: { affection: { guTingYu: 7 }, charm: 3, stress: -5 },
+          resultText: "顧廷宇指了指簡約款式：『低調卻有分量，就像你現在的舞台。』"
+        },
+        {
+          label: "買兩份點心在騎樓邊歇腳",
+          internalEffects: { affection: { guTingYu: 6 }, stress: -6 },
+          resultText: "顧廷宇微笑接過紙袋：『比董事會的下午茶有溫度得多。』"
+        }
+      ],
+      closing: "離開商店街時，顧廷宇替你擋住擦身而過的人潮，節奏始終從容。"
+    },
+    park: {
+      title: "湖畔的坦白與退路",
+      lines: [
+        { speaker: "顧廷宇", text: "如果有一天真相掀開，你願意讓我站在你這邊，而不是只當顧問？" },
+        { speaker: "夏雨澄", text: "只要你不是為了算計，我就敢。" }
+      ],
+      choices: [
+        {
+          label: "直視他：我信你這一次。",
+          internalEffects: { affection: { guTingYu: 9 }, stress: -7 },
+          resultText: "顧廷宇眼底的克制微微鬆開：『那我會守住這份信任，不會讓你失望。』"
+        },
+        {
+          label: "笑著反問：那算不算違規？",
+          internalEffects: { affection: { guTingYu: 7 }, stress: -8 },
+          resultText: "顧廷宇輕笑：『對你，我一向願意承擔違規的代價。』"
+        }
+      ],
+      closing: "暮色漸濃，湖面波光粼粼，兩人的距離比平常少了幾分客套。"
+    },
+    spa: {
+      title: "茶香裡的卸防",
+      lines: [
+        { speaker: "顧廷宇", text: "今天沒有會議紀錄，也沒有投資報酬率，只談夏雨澄。" },
+        { speaker: "夏雨澄", text: "這樣的顧廷宇，比西裝筆挺時更讓人心跳快一點。" }
+      ],
+      choices: [
+        {
+          label: "陪他喝完草本茶，安靜休息",
+          internalEffects: { affection: { guTingYu: 8 }, stress: -12 },
+          resultText: "顧廷宇把茶杯推近你：『今天不用扮演任何人，好好喘口氣。』"
+        },
+        {
+          label: "問他最近最想放假去哪裡",
+          internalEffects: { affection: { guTingYu: 6 }, stress: -10 },
+          resultText: "顧廷宇沉吟片刻：『只要有空陪你，哪裡都算假期。』"
+        }
+      ],
+      closing: "走出 SPA 館時，你感覺連呼吸都變得柔軟。"
+    },
+    cinema: {
+      title: "最後排的安靜陪伴",
+      lines: [
+        { speaker: "顧廷宇", text: "片子裡那句『留下的才是選擇』，我記得很清楚。" },
+        { speaker: "夏雨澄", text: "那你現在的選擇呢？" }
+      ],
+      choices: [
+        {
+          label: "散場後與他討論劇本張力",
+          internalEffects: { affection: { guTingYu: 7 }, acting: 3, stress: -6 },
+          resultText: "顧廷宇點出幾個細節：『你對角色的敏銳度，比我想像中更深。』"
+        },
+        {
+          label: "小聲說謝謝他今晚的陪伴",
+          internalEffects: { affection: { guTingYu: 7 }, stress: -7 },
+          resultText: "顧廷宇溫和地說：『能陪你看完這場戲，是我的榮幸。』"
+        }
+      ],
+      closing: "電影散場後，你們在街角多聊了幾句才各自返家。"
+    }
+  },
+  linMoLi: {
+    shopping_street: {
+      title: "閨蜜的減糖約定",
+      lines: [
+        { speaker: "林茉莉", text: "雨澄，我們今年一定要把黑眼圈一起消掉！" },
+        { speaker: "夏雨澄", text: "好，先從不熬夜滑評論開始。" }
+      ],
+      choices: [
+        {
+          label: "挑同款髮飾當第二年紀念",
+          internalEffects: { affection: { linMoLi: 8 }, charm: 3, stress: -6 },
+          resultText: "林茉莉開心到差點跳起來：『太犯規了，下次活動我要偷偷戴！』"
+        },
+        {
+          label: "買兩杯特調飲料互相打氣",
+          internalEffects: { affection: { linMoLi: 6 }, stress: -7 },
+          resultText: "林茉莉吸了一口飲料：『有你陪我，連減糖都變甜了。』"
+        }
+      ],
+      closing: "商店街的燈火亮著，兩人的笑聲一路延續到公車站。"
+    },
+    park: {
+      title: "草地上的真心話",
+      lines: [
+        { speaker: "林茉莉", text: "不管榜單怎麼變，你永遠是我最想分享好消息的人。" },
+        { speaker: "夏雨澄", text: "我也是，有你在我就不會孤單。" }
+      ],
+      choices: [
+        {
+          label: "聽她聊對未來戲路的期待",
+          internalEffects: { affection: { linMoLi: 7 }, stress: -8 },
+          resultText: "林茉莉眼睛亮晶晶的：『等我演到想演的角色，第一個請你吃飯！』"
+        },
+        {
+          label: "拍一張合照存進私密相簿",
+          internalEffects: { affection: { linMoLi: 6 }, stress: -7 },
+          resultText: "林茉莉湊過來檢查照片：『這張超自然，一定要存好！』"
+        }
+      ],
+      closing: "微風吹過樹梢，林茉莉揮手道別時還回頭看了好幾眼。"
+    },
+    spa: {
+      title: "卸妝後的糖霜假期",
+      lines: [
+        { speaker: "林茉莉", text: "敷完面膜感覺整個人又活過來了！" },
+        { speaker: "夏雨澄", text: "下次收工累了就找我，別自己硬扛。" }
+      ],
+      choices: [
+        {
+          label: "陪她做完完整保養流程",
+          internalEffects: { affection: { linMoLi: 8 }, stress: -12 },
+          resultText: "林茉莉抱著你撒嬌：『雨澄最靠譜了，這比放年假還治癒。』"
+        },
+        {
+          label: "聊以後想一起開的甜點店",
+          internalEffects: { affection: { linMoLi: 6 }, stress: -10 },
+          resultText: "林茉莉笑著拍手：『招牌就叫卡士達小舖，成交！』"
+        }
+      ],
+      closing: "走出 SPA 館時，兩人都像換了一個人一樣神采奕奕。"
+    },
+    cinema: {
+      title: "催淚片後的擊掌",
+      lines: [
+        { speaker: "林茉莉", text: "明明知道會哭還是要看，這就是友情吧？" },
+        { speaker: "夏雨澄", text: "對，哭完再一起去吃宵夜。" }
+      ],
+      choices: [
+        {
+          label: "跟她討論女主角的成長線",
+          internalEffects: { affection: { linMoLi: 7 }, acting: 2, stress: -6 },
+          resultText: "林茉莉用力點頭：『她撐過來的那段，我超有共鳴。』"
+        },
+        {
+          label: "買冰棒替她降溫眼睛",
+          internalEffects: { affection: { linMoLi: 6 }, stress: -7 },
+          resultText: "林茉莉碰了碰你的冰棒：『乾杯！下個月再約！』"
+        }
+      ],
+      closing: "夜色溫柔，兩人互道晚安後才各自搭車返家。"
+    }
+  },
+  aBao: {
+    shopping_street: {
+      title: "線報與滷味攤",
+      lines: [
+        { speaker: "阿寶", text: "這條街的風聲我幫你盯緊了，沒人敢亂寫你。" },
+        { speaker: "夏雨澄", text: "謝啦阿寶，今天這攤算我的。" }
+      ],
+      choices: [
+        {
+          label: "請他吃拼盤並對照舊案線索",
+          internalEffects: { affection: { aBao: 8 }, fame: 3, stress: -6 },
+          resultText: "阿寶壓低聲音補了一句：『放心，有風吹草動我第一個通知你。』"
+        },
+        {
+          label: "提醒他別只顧著拍別人忘了吃飯",
+          internalEffects: { affection: { aBao: 6 }, stress: -7 },
+          resultText: "阿寶摸了摸後腦勺：『難得有人管我吃飯，有點爽。』"
+        }
+      ],
+      closing: "離開商店街前，阿寶替你拍了一張沒修圖卻超自然的側影。"
+    },
+    park: {
+      title: "長椅上的翻案筆記",
+      lines: [
+        { speaker: "阿寶", text: "你現在的眼神跟第一年不一樣了，有底氣多了。" },
+        { speaker: "夏雨澄", text: "因為我知道自己想保護什麼。" }
+      ],
+      choices: [
+        {
+          label: "跟他分享下一個想挑戰的角色",
+          internalEffects: { affection: { aBao: 7 }, acting: 2, stress: -7 },
+          resultText: "阿寶比了個讚：『我看好你，到時候首映別忘了留票。』"
+        },
+        {
+          label: "勸他偶爾也放下相機休息",
+          internalEffects: { affection: { aBao: 6 }, stress: -8 },
+          resultText: "阿寶笑了笑：『等看你站上頒獎台那天再放假吧。』"
+        }
+      ],
+      closing: "公園的風吹散了白天的疲憊，兩人道別時默契十足。"
+    },
+    spa: {
+      title: "狗仔的難得放風",
+      lines: [
+        { speaker: "阿寶", text: "這地方太安靜，我都懷疑自己是不是誤入片場休息室。" },
+        { speaker: "夏雨澄", text: "今天就當作休刊日吧。" }
+      ],
+      choices: [
+        {
+          label: "讓他好好睡一覺再離開",
+          internalEffects: { affection: { aBao: 7 }, stress: -11 },
+          resultText: "阿寶伸了個大懶腰：『謝啦，這覺睡得比蹲點還香。』"
+        },
+        {
+          label: "買運動飲料替他補水",
+          internalEffects: { affection: { aBao: 6 }, stress: -9 },
+          resultText: "阿寶接過飲料：『夠義氣，下回換我請你喝好料。』"
+        }
+      ],
+      closing: "阿寶說自己又能再撐好幾週，揮手往捷運站走去。"
+    },
+    cinema: {
+      title: "影廳外的鏡頭拆解",
+      lines: [
+        { speaker: "阿寶", text: "這部片的剪輯節奏很敢，你以後接戲可以參考。" },
+        { speaker: "夏雨澄", text: "那你幫我當免費顧問？" }
+      ],
+      choices: [
+        {
+          label: "跟他整理運鏡與情緒轉折",
+          internalEffects: { affection: { aBao: 8 }, acting: 3, fame: 2, stress: -6 },
+          resultText: "阿寶邊走邊筆記：『這趟約會比上課還值回票價。』"
+        },
+        {
+          label: "開玩笑約定下次首映再一起",
+          internalEffects: { affection: { aBao: 6 }, stress: -6 },
+          resultText: "阿寶咧嘴一笑：『成交，記得算我友情價。』"
+        }
+      ],
+      closing: "影廳散場的燈光下，兩人笑著約定下次再一起看首映。"
+    }
+  }
+};
+
+function resolveYear2DateChoice(charId, venueId, choiceIndex = 0) {
+  const script = YEAR2_DATE_SCRIPTS_COMPLETE[charId]?.[venueId];
+  const fallbackClosing = "這趟約會平安結束了。";
+  if (!script) {
+    return { resultText: "", closing: fallbackClosing, effects: {} };
+  }
+  const choice = script.choices?.[choiceIndex] || script.choices?.[0];
+  return {
+    resultText: choice?.resultText || "",
+    closing: script.closing || fallbackClosing,
+    effects: choice?.internalEffects || {}
+  };
+}
+
 /* =====================================================================
  * 【整合接線】第 2 年（第 53～104 週）
  *   - 身世線與事業事件：每週結算後最多 1 則（身世線優先），依 weekRange 觸發
@@ -1670,11 +2018,14 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
 const _buildAlignedY1 = buildAlignedDateSession;
 buildAlignedDateSession = function (s, charId, venueId) {
   const session = _buildAlignedY1(s, charId, venueId);
-  const y2 = session && inYear2(s.week ?? 1) && YEAR2_DATE_SCRIPTS[charId] && YEAR2_DATE_SCRIPTS[charId][session.venueId];
+  if (!session || !inYear2(s.week ?? 1)) return session;
+  // 完整版（含 resultText 與 closing）優先，沒有時退回 YEAR2_DATE_SCRIPTS
+  const y2 = (YEAR2_DATE_SCRIPTS_COMPLETE[charId] || {})[session.venueId] || (YEAR2_DATE_SCRIPTS[charId] || {})[session.venueId];
   if (!y2) return session;
-  return { ...session, title: y2.title, lines: y2.lines, closing: "這趟約會平安結束了。",
-    choices: y2.choices.map((c) => ({ label: c.label, internalEffects: c.internalEffects, reply: c.resultText || "" })) };
+  return { ...session, title: y2.title, lines: y2.lines,
+    closing: resolveYear2DateChoice(charId, session.venueId).closing,
+    choices: y2.choices.map((c, i) => ({ label: c.label, internalEffects: c.internalEffects, reply: resolveYear2DateChoice(charId, session.venueId, i).resultText || c.resultText || "" })) };
 };
 
-window.Year2Pack = { YEAR2_STORY_AND_OTHER_EVENTS, YEAR2_DATE_SCRIPTS, pickYear2Event: (w) => pickYear2Event(w ?? state.week) };
+window.Year2Pack = { YEAR2_STORY_AND_OTHER_EVENTS, YEAR2_DATE_SCRIPTS, YEAR2_DATE_SCRIPTS_COMPLETE, resolveYear2DateChoice, pickYear2Event: (w) => pickYear2Event(w ?? state.week) };
 })();
