@@ -1,0 +1,943 @@
+(function () {
+// ===== 《星光卡士達》角色專屬約會、邀約與 CG 節流模組（完整更新版） =====
+// 角色：夏雨澄（主角） × 沈曜、顧廷宇、林茉莉、阿寶
+// 地點：商店街（shopping_street）、公園（park）、SPA 館（spa）、電影院（cinema）
+// CG 節流：單角冷卻 5～7 週（預設 6）、每角每年上限 3～7 張（預設 7，可調）、
+//          全體間隔 2 週防連發、優先顯示尚未解鎖的 cgPath
+// 註：好感度與內部數值皆在背景判定，UI 不顯示具體好感數字與加減幅度
+
+const CHARACTER_PROFILES = {
+  shenYao: { id: "shenYao", name: "沈曜", role: "毒舌音樂製作人" },
+  guTingYu: { id: "guTingYu", name: "顧廷宇", role: "沉穩投資人" },
+  linMoLi: { id: "linMoLi", name: "林茉莉", role: "甜美偶像" },
+  aBao: { id: "aBao", name: "阿寶", role: "狗仔與線報夥伴" }
+};
+
+const DATE_VENUES = {
+  shopping_street: { id: "shopping_street", name: "商店街", stressDelta: -5 },
+  park: { id: "park", name: "公園", stressDelta: -8 },
+  spa: { id: "spa", name: "SPA 館", stressDelta: -12 },
+  cinema: { id: "cinema", name: "電影院", stressDelta: -6 }
+};
+
+// ===== CG 節流設定 =====
+// 可調範圍（超出範圍的設定會被自動夾回範圍內）
+const CG_THROTTLE_LIMITS = {
+  cgCooldownWeeks: { min: 5, max: 7 },        // 單一角色冷卻週數
+  maxCgPerCharPerYear: { min: 3, max: 7 },    // 每角色每年上限張數
+  minCgPerCharPerYear: { min: 3, max: 7 },    // 每角色每年目標下限張數
+  globalCgCooldownWeeks: { min: 0, max: 7 }   // 全體防連發間隔（0 = 關閉）
+};
+
+const CG_THROTTLE_CONFIG = {
+  cgCooldownWeeks: 6,          // 單一角色冷卻：5～7 週（預設 6）
+  globalCgCooldownWeeks: 2,    // 全體角色防連發間隔：預設 2 週（可設 0 關閉）
+  minCgPerCharPerYear: 3,      // 每角色每年目標下限：3～7 張
+  maxCgPerCharPerYear: 7,      // 每角色每年上限：3～7 張（預設 7，可調）
+  weeksPerYear: 52,
+  defaultCgMinAffection: 20
+};
+
+const DATE_RULES = {
+  minInviteAffection: 12,
+  inviteAcceptThreshold: 16,
+  preferredVenueBonus: 6,
+  rejectCooldownWeeks: 6,
+  proactiveMinAffection: 28,
+  proactiveChancePerWeek: 0.25,
+  ...CG_THROTTLE_CONFIG
+};
+
+// ===== 四位角色專屬邀約詢問、答應／拒絕、主動約會台詞 =====
+const EXCLUSIVE_INVITE_SCRIPTS = {
+  shenYao: {
+    inviteAsk: (hero, venueName) =>
+      `${hero}：「沈老師，這週末有空嗎？我想約你去${venueName}走走。」`,
+    accept: (hero, venueName) =>
+      `沈曜：「……${venueName}？行吧，反正我剛好也要透氣。別遲到，我只等十分鐘。」`,
+    reject: (hero, venueName) =>
+      `沈曜：「免了，我手邊還有混音要修。${venueName}那種地方，改天再說。」`,
+    proactiveAsk: (hero, venueName) =>
+      `沈曜：「喂，${hero}，你這週排程沒塞死吧？剛好經過${venueName}附近……要一起去嗎？」`,
+    proactiveAcceptReply: (hero, venueName) =>
+      `${hero}：「好啊！難得沈老師主動開口，我一定準時到。」`,
+    proactiveDeclineReply: (hero, venueName) =>
+      `${hero}：「對不起啊沈老師，我這陣子剛好有點忙，下次再約可以嗎？」`
+  },
+  guTingYu: {
+    inviteAsk: (hero, venueName) =>
+      `${hero}：「廷宇，週末要不要一起去${venueName}放鬆一下？」`,
+    accept: (hero, venueName) =>
+      `顧廷宇：「${venueName}是個不錯的提議。把行程先放一旁，我來接你。」`,
+    reject: (hero, venueName) =>
+      `顧廷宇：「很遺憾，這週有幾份合約要審。等忙完這陣子，我再陪你去${venueName}。」`,
+    proactiveAsk: (hero, venueName) =>
+      `顧廷宇：「${hero}，${venueName}最近開了個安靜的角落。如果你不介意，想聽聽你這陣子的想法。」`,
+    proactiveAcceptReply: (hero, venueName) =>
+      `${hero}：「我很樂意，能跟廷宇一起喘口氣太棒了。」`,
+    proactiveDeclineReply: (hero, venueName) =>
+      `${hero}：「謝謝你想到我，不過這週我怕分身乏術，改天再約好嗎？」`
+  },
+  linMoLi: {
+    inviteAsk: (hero, venueName) =>
+      `${hero}：「茉莉！週末要不要一起去${venueName}逛逛、偷得浮生半日閒？」`,
+    accept: (hero, venueName) =>
+      `林茉莉：「哇～${venueName}！我早就想去那裡了，我們戴好帽子口罩就出發！」`,
+    reject: (hero, venueName) =>
+      `林茉莉：「嗚……經紀人剛排了定裝跟量體重，${venueName}只能先欠著了，下次一定！」`,
+    proactiveAsk: (hero, venueName) =>
+      `林茉莉：「${hero}～我發現${venueName}超好玩的！你週末有空嗎？想拉你一起去！」`,
+    proactiveAcceptReply: (hero, venueName) =>
+      `${hero}：「走吧！剛好我也想跟茉莉好好聊聊天。」`,
+    proactiveDeclineReply: (hero, venueName) =>
+      `${hero}：「啊好可惜，我這週剛好卡了通告，下次換我請你喝飲料！」`
+  },
+  aBao: {
+    inviteAsk: (hero, venueName) =>
+      `${hero}：「阿寶，週末去${venueName}晃晃？順便當作放風。」`,
+    accept: (hero, venueName) =>
+      `阿寶：「走啊！${venueName}我熟得很，哪家好吃、哪裡不會被堵，我罩你！」`,
+    reject: (hero, venueName) =>
+      `阿寶：「哎呀，我這趟在蹲一條大料，抽不開身啦！等收工再約${venueName}。」`,
+    proactiveAsk: (hero, venueName) =>
+      `阿寶：「${hero}，${venueName}那邊最近有點意思，要不要順便當約會去晃一圈？」`,
+    proactiveAcceptReply: (hero, venueName) =>
+      `${hero}：「聽起來很讚耶，那我們就去${venueName}會合吧！」`,
+    proactiveDeclineReply: (hero, venueName) =>
+      `${hero}：「我這陣子有點趕，先pass一次，等我空下來再找你。」`
+  }
+};
+
+// ===== 四位角色 × 四大地點專屬約會腳本 =====
+const EXCLUSIVE_DATE_SCRIPTS = {
+  shenYao: {
+    shopping_street: {
+      preferred: false,
+      cgMinAffection: 26,
+      cg: "images/cg_sy_shopping_street.jpg",
+      lines: [
+        { speaker: "沈曜", text: "商店街人擠得像罐頭，你挑這地方是想考驗我的耐心？" },
+        { speaker: "夏雨澄", text: "可是沈老師，那家樂器行櫥窗裡的撥片超好看，你剛剛也停下來看了吧。" },
+        { speaker: "沈曜", text: "……只是看它材質合不合手。別站在路中間擋道，過來挑。" }
+      ],
+      choices: [
+        {
+          label: "順手挑了一組深色撥片送他當作練團小禮物",
+          internalEffects: { stress: -5, affection: { shenYao: 6 } },
+          reply: "沈曜接過撥片轉了兩圈，低聲說算你有眼光，下次錄音順便用。"
+        },
+        {
+          label: "拉他去巷口買杯熱美式，讓他先坐下喘口氣",
+          internalEffects: { stress: -7, affection: { shenYao: 5 } },
+          reply: "沈曜喝了一口，眉頭鬆開些許：『總算沒白走這一趟。』"
+        }
+      ],
+      closing: "夜市的霓虹映在沈曜側臉上，他嘴上嫌吵，卻一路走在靠馬路的那一側。"
+    },
+    park: {
+      preferred: true,
+      cgMinAffection: 20,
+      cg: "images/cg_sy_park_bench.jpg",
+      lines: [
+        { speaker: "沈曜", text: "總算有點像人待的地方。樹影夠深，至少不會有人拿著手機衝過來。" },
+        { speaker: "夏雨澄", text: "以前我心情不好的時候，也會一個人來這裡哼歌。" },
+        { speaker: "沈曜", text: "那你現在呢？副歌的呼吸，聽起來比以前穩多了。" }
+      ],
+      choices: [
+        {
+          label: "小聲哼出他寫的 Demo 片段，看他反應",
+          internalEffects: { singing: 3, stress: -7, affection: { shenYao: 7 } },
+          reply: "沈曜側過頭看你，眼神難得柔和：『拍子還差一點，但感情沒跑掉。』"
+        },
+        {
+          label: "安靜靠在長椅背上，說謝謝他一直沒放棄自己",
+          internalEffects: { stress: -8, affection: { shenYao: 6 } },
+          reply: "沈曜沉默片刻，輕輕嗯了一聲，像是把這句話收進心底。"
+        }
+      ],
+      closing: "晚風吹過草地，兩人並肩坐到路燈亮起，沒有多餘的催促。"
+    },
+    spa: {
+      preferred: false,
+      cgMinAffection: 32,
+      cg: "images/cg_sy_spa_room.jpg",
+      lines: [
+        { speaker: "沈曜", text: "精油味道太重了……不過肩膀確實硬得像石頭。" },
+        { speaker: "夏雨澄", text: "沈老師平常熬夜改譜，早就該來鬆一下了。" },
+        { speaker: "沈曜", text: "按輕一點，別按到我拿不出筆的程度。" }
+      ],
+      choices: [
+        {
+          label: "請芳療師加強肩頸與手腕放鬆",
+          internalEffects: { stress: -12, affection: { shenYao: 5 } },
+          reply: "結束時沈曜活動了一下手指，難得沒再碎念。"
+        },
+        {
+          label: "趁休息時間替他遞上溫水與毛巾",
+          internalEffects: { stress: -10, affection: { shenYao: 6 } },
+          reply: "沈曜接過水杯，低聲說：『下次要來，先挑無香的。』"
+        }
+      ],
+      closing: "離開 SPA 館時，沈曜的步伐比進門時輕快了許多。"
+    },
+    cinema: {
+      preferred: true,
+      cgMinAffection: 24,
+      cg: "images/cg_sy_cinema_dark.jpg",
+      lines: [
+        { speaker: "沈曜", text: "爆米花買這麼大桶，你是打算當晚餐吃？" },
+        { speaker: "夏雨澄", text: "分你一半嘛！反正電影要兩個小時。" },
+        { speaker: "沈曜", text: "配樂倒是挺敢用留白的……等一下轉折別嚇到把整桶打翻。" }
+      ],
+      choices: [
+        {
+          label: "散場後跟他熱烈討論剛剛那段長鏡頭與配樂",
+          internalEffects: { acting: 2, singing: 2, stress: -6, affection: { shenYao: 7 } },
+          reply: "沈曜難得講了一長串分析，連走去搭車都沒停下。"
+        },
+        {
+          label: "笑著把最後一顆焦糖爆米花塞給他",
+          internalEffects: { stress: -6, affection: { shenYao: 6 } },
+          reply: "沈曜挑了挑眉，還是吃了下去。"
+        }
+      ],
+      closing: "影廳外的走廊安靜下來，沈曜把外套拉好才陪你往出口走。"
+    }
+  },
+
+  guTingYu: {
+    shopping_street: {
+      preferred: false,
+      cgMinAffection: 28,
+      cg: "images/cg_gty_shopping_street.jpg",
+      lines: [
+        { speaker: "顧廷宇", text: "很少看你在工作之外這麼專注地挑東西。" },
+        { speaker: "夏雨澄", text: "因為平常都是別人幫我決定要穿什麼、拿什麼。" },
+        { speaker: "顧廷宇", text: "那今天，完全照你的喜好來。" }
+      ],
+      choices: [
+        {
+          label: "請他幫你挑一件適合出席典禮的配件眼光",
+          internalEffects: { charm: 3, stress: -5, affection: { guTingYu: 6 } },
+          reply: "顧廷宇指了指簡約的銀飾：『低調，但足夠讓人記住。』"
+        },
+        {
+          label: "買兩份現烤點心，坐在騎樓邊聊邊吃",
+          internalEffects: { stress: -6, affection: { guTingYu: 5 } },
+          reply: "顧廷宇笑說這比董事會的下午茶有溫度得多。"
+        }
+      ],
+      closing: "離開商店街時，顧廷宇替你擋住擦身而過的人潮，節奏始終從容。"
+    },
+    park: {
+      preferred: true,
+      cgMinAffection: 20,
+      cg: "images/cg_gty_park_walk.jpg",
+      lines: [
+        { speaker: "顧廷宇", text: "這裡沒有報表，也沒有必須立刻回覆的訊息。" },
+        { speaker: "夏雨澄", text: "有時候我會怕，如果停下來，大家就會忘記我。" },
+        { speaker: "顧廷宇", text: "真正值得被記住的人，不需要靠焦慮來證明存在。" }
+      ],
+      choices: [
+        {
+          label: "坦白說出對未來星途與選角的猶豫",
+          internalEffects: { acting: 2, stress: -8, affection: { guTingYu: 7 } },
+          reply: "顧廷宇聽完後只說：『你比自己想得更有底氣。』"
+        },
+        {
+          label: "陪他繞湖走一圈，聊彼此小時候最喜歡的季節",
+          internalEffects: { stress: -9, affection: { guTingYu: 6 } },
+          reply: "湖面波光粼粼，你們的對話比平常少了幾分距離。"
+        }
+      ],
+      closing: "暮色漸濃，顧廷宇確認你搭上車後才轉身離開。"
+    },
+    spa: {
+      preferred: true,
+      cgMinAffection: 24,
+      cg: "images/cg_gty_spa_lounge.jpg",
+      lines: [
+        { speaker: "顧廷宇", text: "你最近眉頭鎖得太緊了，這趟行程算我替你補課。" },
+        { speaker: "夏雨澄", text: "投資人也懂得安排 SPA 嗎？" },
+        { speaker: "顧廷宇", text: "懂得維護核心資產，才算合格的合夥人。" }
+      ],
+      choices: [
+        {
+          label: "在休息區跟他一起喝草本茶，安靜放空",
+          internalEffects: { stress: -12, affection: { guTingYu: 7 } },
+          reply: "顧廷宇把茶杯推近你：『今天不用扮演任何人。』"
+        },
+        {
+          label: "開玩笑問他下次是不是要投資芳療館",
+          internalEffects: { charm: 2, stress: -10, affection: { guTingYu: 5 } },
+          reply: "顧廷宇低笑出聲：『如果股東都是你，我會考慮。』"
+        }
+      ],
+      closing: "走出 SPA 館時，你感覺連呼吸都變得柔軟。"
+    },
+    cinema: {
+      preferred: false,
+      cgMinAffection: 30,
+      cg: "images/cg_gty_cinema_seat.jpg",
+      lines: [
+        { speaker: "顧廷宇", text: "我挑了最後排靠走道的位置，方便也安靜。" },
+        { speaker: "夏雨澄", text: "你連看電影都像在算風險評估耶。" },
+        { speaker: "顧廷宇", text: "不，這叫把最好的視線留給你。" }
+      ],
+      choices: [
+        {
+          label: "散場後請他評價片中角色的情感轉折",
+          internalEffects: { acting: 3, stress: -6, affection: { guTingYu: 6 } },
+          reply: "顧廷宇點出幾個細節，讓你對表演有了新靈感。"
+        },
+        {
+          label: "小聲謝謝他抽空陪自己看這部冷門片",
+          internalEffects: { stress: -7, affection: { guTingYu: 6 } },
+          reply: "顧廷宇溫和地說：『能陪你看，就不算冷門。』"
+        }
+      ],
+      closing: "電影散場後，你們在街角多聊了幾句才各自返家。"
+    }
+  },
+
+  linMoLi: {
+    shopping_street: {
+      preferred: true,
+      cgMinAffection: 20,
+      cg: "images/cg_lml_shopping_street.jpg",
+      lines: [
+        { speaker: "林茉莉", text: "雨澄！你看那個髮夾，是不是超適合你？" },
+        { speaker: "夏雨澄", text: "你戴起來才更可愛吧，甜度直接超標！" },
+        { speaker: "林茉莉", text: "哎呀，在鏡頭前要裝甜很累，但跟你一起逛街是真的開心。" }
+      ],
+      choices: [
+        {
+          label: "跟她挑同款不同色的髮夾當閨蜜紀念",
+          internalEffects: { charm: 3, stress: -6, affection: { linMoLi: 7 } },
+          reply: "林茉莉開心到差點跳起來，立刻說下次活動要偷偷戴。"
+        },
+        {
+          label: "陪她去買兩杯減糖果茶，聊最近的煩惱",
+          internalEffects: { stress: -7, affection: { linMoLi: 6 } },
+          reply: "林茉莉吐了吐舌頭：『終於有人懂我不是只會笑的洋娃娃。』"
+        }
+      ],
+      closing: "商店街的燈火亮著，兩人的笑聲一路延續到公車站。"
+    },
+    park: {
+      preferred: false,
+      cgMinAffection: 28,
+      cg: "images/cg_lml_park_swing.jpg",
+      lines: [
+        { speaker: "林茉莉", text: "公園的鞦韆好久沒坐了，會不會太幼稚啊？" },
+        { speaker: "夏雨澄", text: "沒人看的時候，幼稚一點也沒關係。" },
+        { speaker: "林茉莉", text: "那你幫我推一下，不要太高喔～" }
+      ],
+      choices: [
+        {
+          label: "輕輕推著鞦韆，陪她聊出道前的夢想",
+          internalEffects: { stress: -8, affection: { linMoLi: 6 } },
+          reply: "林茉莉回頭笑著說：『有你在真好。』"
+        },
+        {
+          label: "坐在旁邊分享零食，聽她吐槽經紀人",
+          internalEffects: { stress: -7, affection: { linMoLi: 5 } },
+          reply: "她抱怨完立刻擦擦嘴：『好啦，我還是很愛工作的。』"
+        }
+      ],
+      closing: "微風吹過樹梢，林茉莉拍了張天空照傳給你。"
+    },
+    spa: {
+      preferred: true,
+      cgMinAffection: 22,
+      cg: "images/cg_lml_spa_relax.jpg",
+      lines: [
+        { speaker: "林茉莉", text: "敷完臉之後，我終於覺得自己的臉不是石膏做的了！" },
+        { speaker: "夏雨澄", text: "你平常連卸妝都要算時間，今天好好躺著吧。" },
+        { speaker: "林茉莉", text: "嗯……雨澄，如果有一天我唱不動了，你還會跟我當朋友嗎？" }
+      ],
+      choices: [
+        {
+          label: "認真握住她的手，說不管怎樣都會在",
+          internalEffects: { stress: -12, affection: { linMoLi: 8 } },
+          reply: "林茉莉眼眶微紅，小聲說：『你最犯規了。』"
+        },
+        {
+          label: "用輕鬆語氣開玩笑說可以一起開甜點店",
+          internalEffects: { stress: -10, affection: { linMoLi: 6 } },
+          reply: "她噗嗤笑出聲：『那招牌一定要寫卡士達！』"
+        }
+      ],
+      closing: "走出 SPA 館時，兩人都像換了一個人一樣神采奕奕。"
+    },
+    cinema: {
+      preferred: false,
+      cgMinAffection: 30,
+      cg: "images/cg_lml_cinema_popcorn.jpg",
+      lines: [
+        { speaker: "林茉莉", text: "這部愛情片好催淚喔……我衛生紙快用完了！" },
+        { speaker: "夏雨澄", text: "我包包裡還有，先擦擦鼻子。" },
+        { speaker: "林茉莉", text: "謝謝你，每次難過的時候你都在。" }
+      ],
+      choices: [
+        {
+          label: "散場後陪她去便利商店買冰棒降溫眼睛",
+          internalEffects: { charm: 2, stress: -7, affection: { linMoLi: 6 } },
+          reply: "林茉莉笑著碰了碰你的冰棒：『乾杯！』"
+        },
+        {
+          label: "跟她討論女主角的造型與演技",
+          internalEffects: { acting: 2, stress: -6, affection: { linMoLi: 5 } },
+          reply: "她說下次想挑戰看看不同戲路。"
+        }
+      ],
+      closing: "夜色溫柔，林茉莉揮手道別時還回頭看了好幾眼。"
+    }
+  },
+
+  aBao: {
+    shopping_street: {
+      preferred: true,
+      cgMinAffection: 22,
+      cg: "images/cg_ab_shopping_street.jpg",
+      lines: [
+        { speaker: "阿寶", text: "這條街的情報網比新聞台還靈，你看那攤滷味排多長。" },
+        { speaker: "夏雨澄", text: "你到底是來約會還是來踩點做田調的？" },
+        { speaker: "阿寶", text: "雙贏啊！先餵飽你，再順便聽聽圈內風聲。" }
+      ],
+      choices: [
+        {
+          label: "請他吃一份綜合拼盤，順便問最近哪個劇組最缺人",
+          internalEffects: { fame: 2, stress: -6, affection: { aBao: 7 } },
+          reply: "阿寶立刻壓低聲音給了你一條超實用的通告風向。"
+        },
+        {
+          label: "叮嚀他別只顧著拍別人，也要記得吃飯",
+          internalEffects: { stress: -7, affection: { aBao: 6 } },
+          reply: "阿寶摸了摸後腦勺：『難得有人管我吃飯，有點爽。』"
+        }
+      ],
+      closing: "離開商店街前，阿寶替你拍了一張沒修圖卻超自然的側影。"
+    },
+    park: {
+      preferred: false,
+      cgMinAffection: 30,
+      cg: "images/cg_ab_park_camera.jpg",
+      lines: [
+        { speaker: "阿寶", text: "難得看你坐得住，平常不是趕課就是趕棚。" },
+        { speaker: "夏雨澄", text: "偶爾想聽聽沒有剪輯過的聲音。" },
+        { speaker: "阿寶", text: "那我就不聊八卦了，說說你最近最想演什麼？" }
+      ],
+      choices: [
+        {
+          label: "老實說想挑戰能拿獎的深刻角色",
+          internalEffects: { acting: 2, stress: -7, affection: { aBao: 6 } },
+          reply: "阿寶點點頭：『我看好你，別被眼前的行程磨平了。』"
+        },
+        {
+          label: "反問他什麼時候才要放下相機休息",
+          internalEffects: { stress: -8, affection: { aBao: 6 } },
+          reply: "阿寶笑了笑：『等看你站上頒獎台那天吧。』"
+        }
+      ],
+      closing: "公園的風吹散了白天的疲憊，兩人道別時默契十足。"
+    },
+    spa: {
+      preferred: false,
+      cgMinAffection: 32,
+      cg: "images/cg_ab_spa_awkward.jpg",
+      lines: [
+        { speaker: "阿寶", text: "我這輩子沒躺過這麼軟的床，總覺得下一秒要被叫起來交稿。" },
+        { speaker: "夏雨澄", text: "放心，今天沒有截稿日，只有睡覺。" },
+        { speaker: "阿寶", text: "……好吧，那我就奢侈這一次。" }
+      ],
+      choices: [
+        {
+          label: "陪他安靜按完肩頸，讓他真正睡一覺",
+          internalEffects: { stress: -11, affection: { aBao: 6 } },
+          reply: "醒來後阿寶難得沒講幹話，語氣柔和許多。"
+        },
+        {
+          label: "出門後買罐運動飲料給他醒腦",
+          internalEffects: { stress: -9, affection: { aBao: 5 } },
+          reply: "阿寶接過飲料：『謝啦，夠義氣。』"
+        }
+      ],
+      closing: "阿寶伸了個大懶腰，說自己又能再撐好幾週。"
+    },
+    cinema: {
+      preferred: true,
+      cgMinAffection: 20,
+      cg: "images/cg_ab_cinema_review.jpg",
+      lines: [
+        { speaker: "阿寶", text: "這部片剪輯節奏很敢，我剛剛差點職業病發作想寫影評。" },
+        { speaker: "夏雨澄", text: "那你覺得女主角哪裡演得最好？" },
+        { speaker: "阿寶", text: "眼神夠硬，不像有些只會靠濾鏡撐場面的。" }
+      ],
+      choices: [
+        {
+          label: "跟他一起整理剛剛學到的鏡頭語言",
+          internalEffects: { acting: 3, fame: 2, stress: -6, affection: { aBao: 7 } },
+          reply: "阿寶邊走邊筆記，說這趟約會比上課還值回票價。"
+        },
+        {
+          label: "開玩笑說下次要讓他當自己的御用攝影師",
+          internalEffects: { stress: -6, affection: { aBao: 6 } },
+          reply: "阿寶咧嘴一笑：『成交，記得算我友情價。』"
+        }
+      ],
+      closing: "影廳散場的燈光下，兩人笑著約定下次再一起看首映。"
+    }
+  }
+};
+
+// ===== 狀態正規化與守衛 =====
+function normalizeExclusiveDatingState(state) {
+  state.affection = state.affection || {};
+  state.romanceGuards = state.romanceGuards || {};
+  state.romanceGuards.rejectedWeeks = state.romanceGuards.rejectedWeeks || {};
+  state.dateCgHistory = state.dateCgHistory || { _globalLastWeek: -99, _seen: [] };
+  if (typeof state.dateCgHistory._globalLastWeek !== "number") state.dateCgHistory._globalLastWeek = -99;
+  state.dateCgHistory._seen = Array.isArray(state.dateCgHistory._seen) ? state.dateCgHistory._seen : [];
+  state.dateHistory = Array.isArray(state.dateHistory) ? state.dateHistory : [];
+  return state;
+}
+
+function canInviteCharacter(state, charId) {
+  normalizeExclusiveDatingState(state);
+  const week = state.week ?? 1;
+  const aff = state.affection[charId] ?? 0;
+  const lastRejected = state.romanceGuards.rejectedWeeks[charId] ?? -99;
+
+  if (week - lastRejected < DATE_RULES.rejectCooldownWeeks) {
+    return {
+      allowed: false,
+      reason: "cooldown",
+      remainingWeeks: DATE_RULES.rejectCooldownWeeks - (week - lastRejected),
+      message: "最近好像還沒抓到合適的時機，再過幾週再邀約吧。"
+    };
+  }
+  if (aff < DATE_RULES.minInviteAffection) {
+    return {
+      allowed: false,
+      reason: "affection_too_low",
+      message: "彼此還不算太熟，先多聊聊或送份合適的禮物再邀約吧。"
+    };
+  }
+  return { allowed: true, reason: "ok", message: "可以發出約會邀請。" };
+}
+
+function startInviteDialogue(state, charId, venueId) {
+  normalizeExclusiveDatingState(state);
+  const hero = state.heroName || "夏雨澄";
+  const profile = CHARACTER_PROFILES[charId];
+  const venue = DATE_VENUES[venueId] || DATE_VENUES.park;
+  const scripts = EXCLUSIVE_INVITE_SCRIPTS[charId];
+  const gate = canInviteCharacter(state, charId);
+
+  if (!profile || !scripts) return { ok: false, reason: "invalid_character" };
+  if (!gate.allowed) return { ok: false, reason: gate.reason, message: gate.message, gate };
+
+  return {
+    ok: true,
+    charId,
+    venueId: venue.id,
+    venueName: venue.name,
+    askLine: scripts.inviteAsk(hero, venue.name)
+  };
+}
+
+function resolveInviteResponse(state, charId, venueId) {
+  normalizeExclusiveDatingState(state);
+  const hero = state.heroName || "夏雨澄";
+  const venue = DATE_VENUES[venueId] || DATE_VENUES.park;
+  const scripts = EXCLUSIVE_INVITE_SCRIPTS[charId];
+  const script = EXCLUSIVE_DATE_SCRIPTS[charId]?.[venue.id];
+  const aff = state.affection[charId] ?? 0;
+  const bonus = script?.preferred ? DATE_RULES.preferredVenueBonus : 0;
+
+  const accepted = aff + bonus >= DATE_RULES.inviteAcceptThreshold;
+  if (!accepted) {
+    state.romanceGuards.rejectedWeeks[charId] = state.week ?? 1;
+    return {
+      accepted: false,
+      reason: "rejected",
+      replyLine: scripts.reject(hero, venue.name)
+    };
+  }
+  return {
+    accepted: true,
+    reason: "accepted",
+    replyLine: scripts.accept(hero, venue.name)
+  };
+}
+
+function rollProactiveInvite(state, rng = Math.random) {
+  normalizeExclusiveDatingState(state);
+  const week = state.week ?? 1;
+  if (state.lastProactiveInviteWeek === week) return null;
+
+  const candidates = Object.keys(CHARACTER_PROFILES).filter((charId) => {
+    const aff = state.affection[charId] ?? 0;
+    if (aff < DATE_RULES.proactiveMinAffection) return false;
+    const lastRejected = state.romanceGuards.rejectedWeeks[charId] ?? -99;
+    return week - lastRejected >= DATE_RULES.rejectCooldownWeeks;
+  });
+
+  if (!candidates.length || rng() > DATE_RULES.proactiveChancePerWeek) return null;
+
+  const charId = candidates[Math.floor(rng() * candidates.length)];
+  const venueIds = Object.keys(DATE_VENUES);
+  const venueId = venueIds[Math.floor(rng() * venueIds.length)];
+  const venue = DATE_VENUES[venueId];
+  const hero = state.heroName || "夏雨澄";
+  const scripts = EXCLUSIVE_INVITE_SCRIPTS[charId];
+
+  state.lastProactiveInviteWeek = week;
+  return {
+    charId,
+    characterName: CHARACTER_PROFILES[charId].name,
+    venueId,
+    venueName: venue.name,
+    askLine: scripts.proactiveAsk(hero, venue.name),
+    acceptReply: scripts.proactiveAcceptReply(hero, venue.name),
+    declineReply: scripts.proactiveDeclineReply(hero, venue.name)
+  };
+}
+
+// ===== CG 節流 =====
+// 規則：
+//   1. 單角冷卻：同一角色兩次 CG 至少間隔 cgCooldownWeeks（5～7 週，預設 6）
+//   2. 每年上限：同一角色每年最多 maxCgPerCharPerYear 張（3～7，預設 7，可調）
+//   3. 全體防連發：任何角色的 CG 之間至少間隔 globalCgCooldownWeeks（預設 2 週）
+//   4. 優先未解鎖：約會地點的 CG 尚未解鎖就優先顯示；已解鎖的 CG 只有在該角色
+//      所有 CG 都解鎖後才會重播，避免重播佔掉每年名額
+//   5. 年度下限：若某角色今年張數低於 minCgPerCharPerYear，且剩餘週數不夠用原冷卻
+//      補足，冷卻會暫時降到下限 5 週（仍受全體間隔與年度上限限制）
+
+function clampCgSetting(key, value) {
+  const lim = CG_THROTTLE_LIMITS[key];
+  const num = Number(value);
+  if (!lim || !Number.isFinite(num)) return value;
+  return Math.max(lim.min, Math.min(lim.max, Math.round(num)));
+}
+
+// 取得夾在合法範圍內的設定（config 可傳入部分欄位覆寫）
+function resolveCgThrottleConfig(config = CG_THROTTLE_CONFIG) {
+  const merged = { ...CG_THROTTLE_CONFIG, ...(config || {}) };
+  for (const key of Object.keys(CG_THROTTLE_LIMITS)) {
+    merged[key] = clampCgSetting(key, merged[key]);
+  }
+  if (merged.minCgPerCharPerYear > merged.maxCgPerCharPerYear) {
+    merged.minCgPerCharPerYear = merged.maxCgPerCharPerYear;
+  }
+  merged.weeksPerYear = merged.weeksPerYear || 52;
+  return merged;
+}
+
+// 調整 CG 節流設定（例：setCgThrottleConfig({ maxCgPerCharPerYear: 5, cgCooldownWeeks: 7 })）
+function setCgThrottleConfig(patch = {}) {
+  const next = resolveCgThrottleConfig({ ...CG_THROTTLE_CONFIG, ...patch });
+  Object.assign(CG_THROTTLE_CONFIG, next);
+  Object.assign(DATE_RULES, next);
+  return { ...CG_THROTTLE_CONFIG };
+}
+
+function getCgYear(week, cfg) {
+  return Math.floor((Math.max(1, week) - 1) / (cfg.weeksPerYear || 52)) + 1;
+}
+
+// 節流檢查（不含好感與解鎖判定）
+function checkCgThrottle(state, charId, config = CG_THROTTLE_CONFIG) {
+  normalizeExclusiveDatingState(state);
+  const cfg = resolveCgThrottleConfig(config);
+  const week = state.week ?? 1;
+
+  const lastGlobalWeek = state.dateCgHistory._globalLastWeek ?? -99;
+  if (cfg.globalCgCooldownWeeks > 0 && week - lastGlobalWeek < cfg.globalCgCooldownWeeks) {
+    return { ok: false, reason: "global_cooldown" };
+  }
+
+  const hist = state.dateCgHistory[charId] || { lastWeek: -99, yearCounts: {} };
+  const year = getCgYear(week, cfg);
+  const countThisYear = hist.yearCounts?.[year] || 0;
+  if (countThisYear >= cfg.maxCgPerCharPerYear) {
+    return { ok: false, reason: "year_cap" };
+  }
+
+  let cooldown = cfg.cgCooldownWeeks;
+  const weekInYear = week - (year - 1) * cfg.weeksPerYear;
+  const weeksLeft = cfg.weeksPerYear - weekInYear + 1;
+  const shortfall = cfg.minCgPerCharPerYear - countThisYear;
+  if (shortfall > 0 && weeksLeft < shortfall * cooldown) {
+    cooldown = CG_THROTTLE_LIMITS.cgCooldownWeeks.min;
+  }
+  if (week - hist.lastWeek < cooldown) {
+    return { ok: false, reason: "char_cooldown" };
+  }
+  return { ok: true, reason: "ok" };
+}
+
+// 該角色目前好感已達門檻的 CG 清單
+function getEligibleCgPaths(state, charId) {
+  const aff = state.affection?.[charId] ?? 0;
+  return Object.values(EXCLUSIVE_DATE_SCRIPTS[charId] || {})
+    .filter((s) => s?.cg && aff >= (s.cgMinAffection ?? CG_THROTTLE_CONFIG.defaultCgMinAffection))
+    .map((s) => s.cg);
+}
+
+// 為這次約會挑選 CG：回傳 cgPath 或 null（優先未解鎖）
+function pickExclusiveCG(state, charId, venueScript, config = CG_THROTTLE_CONFIG) {
+  normalizeExclusiveDatingState(state);
+  if (!venueScript?.cg) return null;
+
+  const cfg = resolveCgThrottleConfig(config);
+  const aff = state.affection[charId] ?? 0;
+  const minAff = venueScript.cgMinAffection ?? cfg.defaultCgMinAffection;
+  if (aff < minAff) return null;
+  if (!checkCgThrottle(state, charId, cfg).ok) return null;
+
+  const seen = state.dateCgHistory._seen;
+  if (!seen.includes(venueScript.cg)) return venueScript.cg;   // 尚未解鎖 → 優先顯示
+
+  // 已解鎖：只有該角色所有 CG 都解鎖後才重播
+  const allCgs = Object.values(EXCLUSIVE_DATE_SCRIPTS[charId] || {}).map((s) => s?.cg).filter(Boolean);
+  if (allCgs.every((p) => seen.includes(p))) return venueScript.cg;
+  return null;
+}
+
+// 相容舊介面：回傳是否會顯示 CG
+function shouldShowExclusiveCG(state, charId, venueScript, config = CG_THROTTLE_CONFIG) {
+  return Boolean(pickExclusiveCG(state, charId, venueScript, config));
+}
+
+// 記錄 CG 已顯示：cgPath 必須傳入 session.cgPath
+function markExclusiveCGShown(state, charId, cgPath, config = CG_THROTTLE_CONFIG) {
+  normalizeExclusiveDatingState(state);
+  if (!cgPath) {
+    console.warn("markExclusiveCGShown：缺少 cgPath，請傳入 session.cgPath。");
+    return false;
+  }
+  const cfg = resolveCgThrottleConfig(config);
+  const week = state.week ?? 1;
+  const year = getCgYear(week, cfg);
+  const prev = state.dateCgHistory[charId] || { lastWeek: -99, yearCounts: {} };
+
+  state.dateCgHistory._globalLastWeek = week;
+  if (!state.dateCgHistory._seen.includes(cgPath)) {
+    state.dateCgHistory._seen.push(cgPath);
+  }
+
+  state.dateCgHistory[charId] = {
+    lastWeek: week,
+    yearCounts: {
+      ...prev.yearCounts,
+      [year]: (prev.yearCounts?.[year] || 0) + 1
+    }
+  };
+  return true;
+}
+
+function buildExclusiveDateSession(state, charId, venueId) {
+  normalizeExclusiveDatingState(state);
+  const venue = DATE_VENUES[venueId] || DATE_VENUES.park;
+  const script = EXCLUSIVE_DATE_SCRIPTS[charId]?.[venue.id];
+  if (!script) return null;
+
+  const cgPath = pickExclusiveCG(state, charId, script);
+  const session = {
+    charId,
+    characterName: CHARACTER_PROFILES[charId].name,
+    venueId: venue.id,
+    venueName: venue.name,
+    stressDelta: venue.stressDelta,
+    showCG: Boolean(cgPath),
+    cgPath,
+    cgIsNew: Boolean(cgPath) && !state.dateCgHistory._seen.includes(cgPath),
+    lines: script.lines,
+    choices: script.choices,
+    closing: script.closing
+  };
+
+  if (session.showCG) {
+    markExclusiveCGShown(state, charId, session.cgPath);
+  }
+  return session;
+}
+
+function applyExclusiveDateChoice(state, session, choiceIndex) {
+  normalizeExclusiveDatingState(state);
+  const choice = session?.choices?.[choiceIndex];
+  if (!choice) return { ok: false };
+
+  state.stats = state.stats || {};
+  const fx = choice.internalEffects || {};
+  for (const [k, v] of Object.entries(fx)) {
+    if (k === "affection") continue;
+    state.stats[k] = Math.max(0, Math.min(120, (state.stats[k] || 0) + v));
+  }
+
+  if (session.stressDelta) {
+    state.stats.stress = Math.max(0, Math.min(100, (state.stats.stress || 0) + session.stressDelta));
+  }
+
+  if (fx.affection) {
+    for (const [charId, delta] of Object.entries(fx.affection)) {
+      const next = (state.affection[charId] || 0) + delta;
+      state.affection[charId] = Math.max(0, Math.min(100, next));
+    }
+  }
+
+  state.dateHistory.push({
+    week: state.week ?? 1,
+    charId: session.charId,
+    venueId: session.venueId,
+    showedCG: session.showCG,
+    cgPath: session.cgPath
+  });
+
+  return { ok: true, reply: choice.reply, closing: session.closing };
+}
+
+/* =====================================================================
+ * 【整合接線】把專屬約會模組接進《星光卡士達》主程式
+ *   - 模組包在 IIFE 內，避免與主程式的 DATE_VENUES 等名稱衝突
+ *   - 約會地點新增：商店街／公園／SPA 館／電影院（原本遊樂園、KTV 保留）
+ *   - 約定專屬地點時走邀約對話（答應／拒絕，拒絕後冷卻）
+ *   - 赴約時播放角色專屬腳本；CG 依節流規則顯示（缺圖時以角色立繪代替）
+ *   - 每週結算後可能收到角色主動邀約
+ *   - 好感與數值都走主程式 applyEffects（含沈曜好感守衛與數值上限），UI 不顯示數字
+ * ===================================================================== */
+const EXCLUSIVE_VENUE_BG = { shopping_street: "street", park: "park", spa: "spa", cinema: "cinema" };
+const EXCLUSIVE_VENUE_LABEL = { shopping_street: "商店街", park: "公園", spa: "SPA 館", cinema: "電影院" };
+
+// 模組使用的狀態欄位對應到主程式存檔（邀約拒絕冷卻與告白冷卻分開記錄）
+function datingShim() {
+  state.dateInviteRejects = state.dateInviteRejects || {};
+  state.dateCgHistory = state.dateCgHistory || { _globalLastWeek: -99, _seen: [] };
+  state.dateHistory = Array.isArray(state.dateHistory) ? state.dateHistory : [];
+  return {
+    get week() { return state.week; },
+    get heroName() { return state.heroName; },
+    affection: state.affection,
+    romanceGuards: { rejectedWeeks: state.dateInviteRejects },
+    dateCgHistory: state.dateCgHistory,
+    dateHistory: state.dateHistory,
+    get lastProactiveInviteWeek() { return state.lastProactiveInviteWeek; },
+    set lastProactiveInviteWeek(v) { state.lastProactiveInviteWeek = v; }
+  };
+}
+const heroText = (t) => String(t || "").replace(/夏雨澄/g, "{heroName}");
+const cgAsset = (p) => (p ? "assets/" + String(p).split("/").pop() : null);
+// 已放進 assets/ 的約會 CG 檔名；不在清單內的先用角色立繪暫代（避免讀取不存在的圖）
+// 補圖後把檔名加進來即可，例如 "cg_ab_cinema_review.jpg"
+const DATE_CG_READY = new Set([]);
+function dateCgImage(ch, cgPath) {
+  if (!cgPath) return null;
+  const file = String(cgPath).split("/").pop();
+  if (DATE_CG_READY.has(file)) return cgAsset(cgPath);
+  return (ASSETS.characters && ASSETS.characters[ch]) || null;
+}
+const hasExclusive = (ch, vid) => Boolean(EXCLUSIVE_DATE_SCRIPTS[ch] && EXCLUSIVE_DATE_SCRIPTS[ch][vid]);
+
+// 1) 約會地點選單：專屬地點排在前面
+const _dateVenuesFor = window.dateVenuesFor;
+window.dateVenuesFor = function (ch) {
+  const base = _dateVenuesFor(ch);
+  if (!EXCLUSIVE_DATE_SCRIPTS[ch]) return base;
+  const extra = Object.keys(EXCLUSIVE_VENUE_BG).filter((v) => hasExclusive(ch, v))
+    .map((v) => ({ id: v, label: EXCLUSIVE_VENUE_LABEL[v], bg: EXCLUSIVE_VENUE_BG[v], exclusive: true }));
+  return [...extra, ...base];
+};
+
+// 2) 約定專屬地點 → 邀約對話（答應才排入行程）
+const _confirmDatePlan = window.confirmDatePlan;
+window.confirmDatePlan = function () {
+  const ch = state.selectedChar, vid = byId("dp-venue") && byId("dp-venue").value;
+  if (!hasExclusive(ch, vid)) return _confirmDatePlan();
+  const s = datingShim();
+  const start = startInviteDialogue(s, ch, vid);
+  if (!start.ok) {
+    closeInteractModal();
+    showDialogue([{ speaker: "系統", text: start.message || "現在還不是邀約的好時機。" }], null, null, { npc: ch, hideFx: true });
+    return;
+  }
+  const res = resolveInviteResponse(s, ch, vid);
+  const lines = [{ speaker: state.heroName, text: heroText(start.askLine) }, { speaker: CHARACTERS_META[ch].name, text: heroText(res.replyLine) }];
+  if (!res.accepted) {
+    closeInteractModal(); saveGame(false);
+    showDialogue([...lines, { speaker: "系統", text: "這次邀約沒有成功，過一陣子再試試吧。" }], null, null, { npc: ch, hideFx: true });
+    return;
+  }
+  // 答應：沿用原本的排程與行程衝突處理
+  const w = +byId("dp-week").value, d = +byId("dp-day").value, bg = EXCLUSIVE_VENUE_BG[vid], label = EXCLUSIVE_VENUE_LABEL[vid];
+  const input = { characterId: ch, venueId: vid, venueName: label, venueBg: bg, targetWeek: w, targetDayIndex: d };
+  const book = (res) => {
+    applyDateWithConflictResolution(state, input, res);
+    saveGame(false); renderPlanner(); renderStage();
+    return `已和 ${CHARACTERS_META[ch].name} 約好第 ${w} 週${DAYS[d]}去「${label}」。到了那天會自動赴約。`;
+  };
+  closeInteractModal();
+  showDialogue(lines, null, () => {
+    const cf = checkDateScheduleConflict(state, w, d);
+    if (!cf.hasConflict) { showDialogue([{ speaker: "系統", text: book("overwrite") }], null, null, { npc: ch, hideFx: true }); return; }
+    showDialogue([{ speaker: "系統", text: `那一天已經有「${cf.label}」的安排了，要怎麼處理？` }],
+      cf.options.map((o) => ({ text: o.label, effects: {}, affection: {}, onPick: () => book(o.id) })), null, { npc: ch, hideFx: true });
+  }, { npc: ch, hideFx: true });
+};
+
+// 3) 赴約：專屬地點改播角色專屬腳本（含 CG 節流）
+const _pickCharEvent = window.pickCharEvent;
+window.pickCharEvent = function (ch, ctx = {}) {
+  if (!ctx.venue || !hasExclusive(ch, ctx.venue)) return _pickCharEvent(ch, ctx);
+  const s = datingShim();
+  // 優先走主線狀態機的 buildAlignedDateSession（內部呼叫 buildExclusiveDateSession，並以 session.cgPath 記錄 CG）
+  const session = typeof window.buildAlignedDateSession === "function" ? window.buildAlignedDateSession(state, ch, ctx.venue) : buildExclusiveDateSession(s, ch, ctx.venue);
+  if (!session) return _pickCharEvent(ch, ctx);
+  const venue = DATE_VENUES[session.venueId];
+  return {
+    id: "xdate_" + ch + "_" + session.venueId + "_" + state.week,
+    character: ch,
+    title: `${session.characterName}・${session.venueName}`,
+    lines: session.lines.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })),
+    choices: session.choices.map((c, i) => {
+      const fx = splitFx(c.internalEffects || {});
+      return { text: heroText(c.label), effects: fx.effects, affection: fx.affection,
+        onPick: () => {
+          state.dateHistory.push({ week: state.week, charId: ch, venueId: session.venueId, showedCG: session.showCG, cgPath: session.cgPath, choice: i });
+          return heroText(c.reply) + "\n\n" + heroText(session.closing);
+        } };
+    }),
+    cg: dateCgImage(ch, session.cgPath),
+    bg: EXCLUSIVE_VENUE_BG[session.venueId],
+    mood: "happy", venue: session.venueId, location: null, matchTag: null, minAff: 0, unlockClue: null,
+    endFx: venue && venue.stressDelta ? { stress: venue.stressDelta } : null
+  };
+};
+
+// 4) 每週結算後：角色主動邀約（答應 → 排在下週六）
+function playProactiveInvite(done) {
+  if (state.ended || state.week > state.maxWeeks) { done(); return; }
+  const s = datingShim();
+  const inv = rollProactiveInvite(s);
+  if (!inv || !CHARACTERS_META[inv.charId]) { done(); return; }
+  const ch = inv.charId, bg = EXCLUSIVE_VENUE_BG[inv.venueId];
+  enterScene(bg, ch, "scene", null);
+  showDialogue([{ speaker: inv.characterName, text: heroText(inv.askLine) }], [
+    { text: "答應邀約", effects: {}, affection: {}, onPick: () => {
+        const w = Math.min(state.maxWeeks, state.week + 1);
+        scheduleDatePlan(state, { characterId: ch, venueId: inv.venueId, venueName: inv.venueName, venueBg: bg, targetWeek: w, targetDayIndex: 5 });
+        return heroText(inv.acceptReply) + `\n（已約好第 ${w} 週${DAYS[5]}在「${inv.venueName}」見面）`;
+      } },
+    { text: "婉拒", effects: {}, affection: {}, onPick: () => heroText(inv.declineReply) }
+  ], () => { locLeave(); renderPlanner(); saveGame(false); done(); }, { npc: ch, hideFx: true });
+}
+const _afterWeekSequence = window.afterWeekSequence;
+window.afterWeekSequence = function (cgs, encs, dates, done) {
+  return _afterWeekSequence(cgs, encs, dates, () => playProactiveInvite(done));
+};
+
+window.buildExclusiveDateSession = buildExclusiveDateSession;
+window.dateCgImage = dateCgImage;
+window.DatingExclusive = { DATE_CG_READY, setCgThrottleConfig, resolveCgThrottleConfig, checkCgThrottle, pickExclusiveCG, canInviteCharacter, rollProactiveInvite, getConfig: () => ({ ...CG_THROTTLE_CONFIG }) };
+})();
