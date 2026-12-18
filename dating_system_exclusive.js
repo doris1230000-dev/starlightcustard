@@ -1295,7 +1295,7 @@ gateInteraction("locInteract", () => locState.npc);
 // 主動邀約：只從已認識的角色裡挑
 const _rollProactiveInvite = rollProactiveInvite;
 rollProactiveInvite = function (s, rng) {
-  const met = Object.fromEntries(Object.entries(state.affection || {}).filter(([k]) => canTalkTo(k)));
+  const met = Object.fromEntries(Object.entries(state.affection || {}).filter(([k]) => canTalkTo(k) && !(window.hasRomanceInvitePending && window.hasRomanceInvitePending(k))));
   s.affection = met;   // datingShim 每次都是新物件，只換掉好感清單
   return _rollProactiveInvite(s, rng);
 };

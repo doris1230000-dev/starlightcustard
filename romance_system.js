@@ -602,15 +602,29 @@ function playRomanceThresholdEvent(ev, done) {
 }
 
 // 取代舊的 romanceTick：每週最多播一個門檻事件
-// 告白事件：好感達門檻後，由男主「主動邀約」排入約會，赴約當天才播告白
-const CONFESSION_INVITE_LINES = {
-  shenYao: ["這週空一天給我。……遊樂園的票，我已經買好了。", "別問為什麼。來就是了。"],
-  guTingYu: ["這週找一天，陪我去公園走走吧。", "有些話，我想在不是工作的地方，好好跟你說。"]
+// 感情門檻事件（心動＋告白）：好感達門檻後，由角色「主動邀約」排入約會，赴約當天才播
+const ROMANCE_INVITE_LINES = {
+  sy_tension_studio: ["……這週有空嗎？KTV 包廂我訂好了。", "就當作是練歌。別想太多。"],
+  sy_confession_ferris: ["這週空一天給我。……遊樂園的票，我已經買好了。", "別問為什麼。來就是了。"],
+  gt_tension_office: ["這週找個晚上留下來吧。", "有份企劃，我想先跟你一個人聊。"],
+  gt_confession_park: ["這週找一天，陪我去公園走走吧。", "有些話，我想在不是工作的地方，好好跟你說。"],
+  lml_tension_dressing: ["這週來後台找我！", "我有東西要給你看，不准說不喔。"],
+  ab_tension_photo: ["這週陪我去街上拍一輪？", "搭檔專屬外拍，不收錢。"]
 };
+const ROMANCE_VENUE_LABEL = { ktv: "KTV 包廂", amusement_park: "有摩天輪的遊樂園", park: "公園", office: "公司辦公室", stage: "後台化妝間", street: "街角" };
 const pendingConfessionPlan = (id) => (state.scheduledDates || []).find((p) => !p.completed && p.romanceEventId === id);
+const hasRomancePlan = (ch) => (state.scheduledDates || []).some((p) => !p.completed && p.romanceEventId && p.characterId === ch);
+window.hasRomanceInvitePending = hasRomancePlan;
 function inviteForConfession(ev, done) {
   const ch = ev.character, vid = ROMANCE_EVENT_BG[ev.id] || "park";
-  const venue = (window.dateVenuesFor(ch) || []).find((v) => v.id === vid) || { id: vid, label: vid, bg: vid };
+  const venue = { id: vid, label: ROMANCE_VENUE_LABEL[vid] || vid, bg: vid };
+  // 同一週已排的其他約會（同一角色）取消，避免一週約兩次
+  const dup = (state.scheduledDates || []).filter((p) => !p.completed && p.characterId === ch && p.targetWeek === state.week && !p.romanceEventId);
+  if (dup.length) {
+    const ids = new Set(dup.map((p) => "date:" + p.id));
+    state.scheduledDates = state.scheduledDates.filter((p) => !dup.includes(p));
+    state.weekPlan = state.weekPlan.map((t) => (ids.has(t) ? "rest_home" : t));
+  }
   const taken = (state.scheduledDates || []).filter((p) => !p.completed && p.targetWeek === state.week).map((p) => p.targetDayIndex);
   const day = [5, 6, 4, 3, 2, 1, 0].find((i) => !taken.includes(i));
   if (day === undefined) { done(); return; }
@@ -618,9 +632,9 @@ function inviteForConfession(ev, done) {
   if (!plan || !plan.id) { done(); return; }
   plan.isConfession = true; plan.romanceEventId = ev.id;
   saveGame(false); renderPlanner(); renderStage();
-  const m = CHARACTERS_META[ch], lines = (CONFESSION_INVITE_LINES[ch] || ["這週，陪我出去一趟吧。"]).map((t) => ({ speaker: m.name, text: t }));
+  const m = CHARACTERS_META[ch], lines = (ROMANCE_INVITE_LINES[ev.id] || ["這週，陪我出去一趟吧。"]).map((t) => ({ speaker: m.name, text: t }));
   enterScene("office", ch, "scene", null);
-  showDialogue([...lines, { speaker: "系統", text: `${m.name} 約你本週${DAYS[day]}一起去「${venue.label}」。` }], null, () => { locLeave(); done(); }, { npc: ch, hideFx: true });
+  showDialogue([...lines, { speaker: "系統", text: `${m.name} 約你本週${DAYS[day]}在「${venue.label}」見面。` }], null, () => { locLeave(); done(); }, { npc: ch, hideFx: true });
 }
 const _confessionEvent = window.confessionEvent;
 window.confessionEvent = function (ch, plan) {
@@ -642,10 +656,9 @@ window.romanceTick = function (done) {
   syncRelationshipStatus();
   if (state.ended) { done(); return; }
   const list = eligibleRomanceEventsNow();
-  const ev = list.find((e) => e.stage !== "confession") || list.find((e) => e.stage === "confession" && !pendingConfessionPlan(e.id));
+  const ev = list.find((e) => !pendingConfessionPlan(e.id) && !hasRomancePlan(e.character));
   if (!ev) { done(); return; }
-  if (ev.stage === "confession") inviteForConfession(ev, done);
-  else playRomanceThresholdEvent(ev, done);
+  inviteForConfession(ev, done);
 };
 
 // 舊存檔已排好的告白約會：答應時同步鎖定，並視同已觸發門檻告白
