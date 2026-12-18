@@ -819,6 +819,474 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     if (state.ended && state.week > state.maxWeeks) showMilestone(CFG.finalSummaryWeek);
   };
 
+
+  /* =====================================================================
+   * 《明星日報》頒獎系統（取代舊的週末頒獎）
+   *   - 每年 4 場典禮，用實際日期（月/日）設定，可在「製作人備忘」修改
+   *   - 典禮前 3 週發《明星日報》入圍電子報；入圍後典禮日自動鎖進行程
+   *   - 典禮當天：後台劇情 → 揭曉 → 得獎號外／典禮紀實電子報
+   *   - 入圍容易、得獎中等，兩者都要經營作品；知名度高很容易得獎
+   *   - UI 不顯示好感數字與得獎機率
+   * ===================================================================== */
+
+  // ---------- 1. 可自行修改的文字與設定 ----------
+  const NEWS_TEXT = {
+    paperName: "明星日報",
+    sectionNomination: "影視娛樂・特刊",
+    sectionWinner: "號外・得獎快報",
+    sectionRecap: "影視娛樂・典禮紀實",
+    worksBadge: "作品名稱",
+    notNominatedNote: "本屆{heroName}未能入圍，繼續累積作品與人氣，下一屆再挑戰！"
+  };
+
+  // 四大獎：日期（月/日）為預設值；入圍／得獎條件都在這裡調整
+  //   statKey：看哪一項屬性（queen 取演技・歌唱・魅力平均）
+  //   works：看哪一類殺青作品（ad／music／screen=戲劇＋電影／total=全部）
+  //   nomWorks、nomStat、nomFame：入圍＝作品數達標，且（屬性或知名度其中一項達標）
+  //   winWorks：得獎最低作品數（未達標不會得獎）
+  //   winStat：屬性達標時得獎機會提高；fameBoost／fameSure：知名度高時很容易得獎
+  const AWARDS_V2 = [
+    { id: "award_best_ad", slot: 1, date: "3/14", ceremony: "春季星光大賞", name: "最佳廣告代言獎",
+      headline2: "最佳廣告代言獎入圍揭曉", bannerTitle: "星光大賞入圍名單揭曉", bannerSub: "春季盛典震撼登場",
+      statKey: "charm", works: "ad", nomWorks: 1, nomStat: 25, nomFame: 25, winWorks: 3, winStat: 45, fameBoost: 60, fameSure: 85 },
+    { id: "award_best_music", slot: 2, date: "6/20", ceremony: "夏日音樂盛典", name: "最佳音樂獎",
+      headline2: "年度最佳單曲入圍揭曉", bannerTitle: "音樂盛典入圍揭曉", bannerSub: "夏日聲浪席捲全城",
+      statKey: "singing", works: "music", nomWorks: 1, nomStat: 25, nomFame: 25, winWorks: 3, winStat: 50, fameBoost: 60, fameSure: 85 },
+    { id: "award_best_acting", slot: 3, date: "9/19", ceremony: "秋影戲劇獎", name: "最佳戲劇／電影獎",
+      headline2: "最佳女主角入圍揭曉", bannerTitle: "戲劇獎項入圍揭曉", bannerSub: "秋影交鋒演技對決",
+      statKey: "acting", works: "screen", nomWorks: 1, nomStat: 25, nomFame: 30, winWorks: 2, winStat: 50, fameBoost: 65, fameSure: 90 },
+    { id: "award_starlight_queen", slot: 4, date: "12/20", ceremony: "年度星光天后典禮", name: "年度星光天后獎",
+      headline2: "年度天后候選名單揭曉", bannerTitle: "天后典禮入圍揭曉", bannerSub: "歲末星光終極加冕",
+      statKey: "allround", works: "total", nomWorks: 3, nomStat: 30, nomFame: 40, winWorks: 8, winStat: 50, fameBoost: 75, fameSure: 95 }
+  ];
+  const WIN_CHANCE = { base: 0.35, statOk: 0.65, fameBoost: 0.85, fameSure: 0.95 };   // 背景判定，不顯示
+
+  // 陪榜（競爭對手）：portrait 填圖片路徑即可換成立繪；沒有圖時顯示名字首字
+  const RIVALS = {
+    linMoLi: { name: "林茉莉", age: 18, zoom: 2.6, portrait: () => (ASSETS.characters || {}).linMoLi || null },
+    suWanQing: { name: "蘇晚晴", age: 20, portrait: null },
+    heYuTong: { name: "何語彤", age: 23, portrait: null }
+  };
+  const RIVAL_LINEUP = {
+    award_best_ad: [["linMoLi", "《蜜糖氣泡飲》"], ["suWanQing", "《晨光保養系列》"]],
+    award_best_music: [["linMoLi", "《蜜糖星河》"], ["suWanQing", "《雨季鋼琴》"]],
+    award_best_acting: [["heYuTong", "《長夜微光》"], ["suWanQing", "《雨後的告白》"]],
+    award_starlight_queen: [["linMoLi", "《蜜糖星河》"], ["heYuTong", "《長夜微光》"]]
+  };
+  const HERO_BASE_AGE = 19;
+  const HERO_PORTRAIT_ZOOM = 1.6;   // 立繪在報紙方框裡的放大倍率
+
+  // ---------- 2. 日期 ↔ 週次（本作日曆：第 1 週從 1/1 開始，每週 7 天、一年 52 週） ----------
+  const MONTH_START = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+  const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  function parseMD(str) {
+    const m = String(str || "").trim().match(/^(\d{1,2})\s*[\/\-月.]\s*(\d{1,2})\s*日?$/);
+    if (!m) return null;
+    const mo = +m[1], d = +m[2];
+    if (mo < 1 || mo > 12 || d < 1 || d > MONTH_DAYS[mo - 1]) return null;
+    const doy = MONTH_START[mo - 1] + d - 1;
+    if (doy > 363) return null;   // 一年 52 週＝364 天（12/31 不在行程表內）
+    return { month: mo, day: d, doy, label: `${mo}/${d}` };
+  }
+  function ceremonyDatesFor(s, year) {
+    const c = s.ceremonyDates && s.ceremonyDates[year];
+    return AWARDS_V2.map((a, i) => (Array.isArray(c) && parseMD(c[i]) ? c[i] : a.date));
+  }
+  function ceremonyInstances(s) {
+    const out = [];
+    for (let y = 1; y <= 3; y++) {
+      const dates = ceremonyDatesFor(s, y);
+      AWARDS_V2.forEach((a, i) => {
+        const md = parseMD(dates[i]) || parseMD(a.date);
+        out.push({ ...a, instanceId: `y${y}_${a.id}`, year: y, dateLabel: md.label,
+          week: (y - 1) * 52 + Math.floor(md.doy / 7) + 1, day: md.doy % 7 });
+      });
+    }
+    return out;
+  }
+  const instById = (s, id) => ceremonyInstances(s).find((x) => x.instanceId === id);
+
+  // ---------- 3. 存檔欄位 ----------
+  function ensureAwardsV2(s) {
+    s.ceremonyDates = s.ceremonyDates || {};
+    s.awardsV2 = s.awardsV2 || { announced: {}, resolved: {} };
+    s.awardsV2.announced = s.awardsV2.announced || {};
+    s.awardsV2.resolved = s.awardsV2.resolved || {};
+    s.awardHistory = Array.isArray(s.awardHistory) ? s.awardHistory : [];
+    s.awardWinCounts = s.awardWinCounts || {};
+    s.earnedAwards = Array.isArray(s.earnedAwards) ? s.earnedAwards : [];
+    return s;
+  }
+  // 舊存檔：同一年同一場已在舊系統頒過，就不再重辦
+  const heldBefore = (s, inst) => s.awardHistory.some((r) => r && (r.instanceId === inst.instanceId || (!r.instanceId && r.year === inst.year && r.slot === inst.slot)));
+
+  // ---------- 4. 判定 ----------
+  function statFor(s, a) {
+    const st = s.stats || {};
+    if (a.statKey === "allround") return Math.round(((st.acting || 0) + (st.singing || 0) + (st.charm || 0)) / 3);
+    return st[a.statKey] || 0;
+  }
+  const worksFor = (w, a) => (a.works === "screen" ? w.screen : w[a.works]) || 0;
+  function titlesFor(w, a) {
+    if (a.works === "total") return w.wrappedTitles || [];
+    return (w.titlesByType && w.titlesByType[a.works]) || [];
+  }
+  function isNominated(s, a) {
+    const w = getWrappedWorksSummary(s), fame = (s.stats || {}).fame || 0;
+    return worksFor(w, a) >= a.nomWorks && (statFor(s, a) >= a.nomStat || fame >= a.nomFame);
+  }
+  function rollWin(s, a, rng = Math.random) {
+    const w = getWrappedWorksSummary(s), fame = (s.stats || {}).fame || 0;
+    if (worksFor(w, a) < a.winWorks) return false;   // 作品數不夠：不會得獎
+    if (a.id === "award_starlight_queen" && w.distinctCategories < 2) return false;
+    let p = statFor(s, a) >= a.winStat ? WIN_CHANCE.statOk : WIN_CHANCE.base;
+    if (fame >= a.fameSure) p = Math.max(p, WIN_CHANCE.fameSure);
+    else if (fame >= a.fameBoost) p = Math.max(p, WIN_CHANCE.fameBoost);
+    return rng() < p;
+  }
+  function heroWorkFor(s, a) {
+    const list = titlesFor(getWrappedWorksSummary(s), a);
+    return list.length ? list[list.length - 1] : "（代表作）";
+  }
+
+  // ---------- 5. 《明星日報》電子報 ----------
+  const fill = (t) => String(t || "").replace(/\{heroName\}/g, state.heroName || "夏雨澄").replace(/夏雨澄/g, state.heroName || "夏雨澄");
+  const heroPortrait = () => (ASSETS.hero && (ASSETS.hero.happy || ASSETS.hero.idle)) || "";
+  function heroNominee(s, inst) {
+    return { name: s.heroName, age: HERO_BASE_AGE + inst.year - 1, work: heroWorkFor(s, inst), portrait: heroPortrait(), zoom: HERO_PORTRAIT_ZOOM, isHero: true };
+  }
+  function rivalNominees(inst) {
+    return (RIVAL_LINEUP[inst.id] || []).map(([k, work]) => {
+      const r = RIVALS[k]; const p = typeof r.portrait === "function" ? r.portrait() : r.portrait;
+      return { name: r.name, age: r.age + inst.year - 1, work, portrait: p, zoom: r.zoom, isHero: false };
+    });
+  }
+  function paperCard(n) {
+    const t = String(n.work).replace(/^《|》$/g, "");
+    const pic = n.portrait ? `<img src="${esc(n.portrait)}" alt="${esc(n.name)}" style="--z:${n.zoom || 1.5}">` : `<span class="sp-initial">${esc(n.name.slice(0, 1))}</span>`;
+    return `<div class="sp-card ${n.isHero ? "hero" : ""} ${n.winner ? "winner" : ""}"><div class="sp-pic">${pic}</div>
+      <div class="sp-info"><div class="sp-name">${esc(n.name)}${n.winner ? ' <span class="sp-crown">🏆</span>' : ""}</div><div class="sp-age">${esc(n.age)}歲</div>
+      <span class="sp-badge">${esc(NEWS_TEXT.worksBadge)}</span><div class="sp-work">《${esc(t)}》</div></div></div>`;
+  }
+  // 直排：逐字排列（不依賴字型的直排資料，手機與電腦顯示一致）
+  const vchars = (t) => [...String(t || "")].map((c) => `<i>${esc(c === "！" ? "︕" : c === "，" ? "︐" : c === "。" ? "︒" : c === "「" ? "﹁" : c === "」" ? "﹂" : c === "《" ? "︽" : c === "》" ? "︾" : c === "・" ? "・" : c === "（" ? "︵" : c === "）" ? "︶" : c)}</i>`).join("");
+  // edition: { section, headline1, headline2, bannerTitle, bannerSub, article, nominees, note }
+  function renderNewspaper(ed) {
+    return `<article class="sp-paper">
+      <header class="sp-mast"><div class="sp-brand">${esc(NEWS_TEXT.paperName)}</div><div class="sp-section">${esc(ed.section)}</div></header>
+      <div class="sp-head1">${esc(ed.headline1)}</div><div class="sp-head2">${esc(ed.headline2)}</div>
+      <div class="sp-body"><div class="sp-col">${ed.nominees.map(paperCard).join("")}</div>
+        <div class="sp-article">${vchars(ed.article)}</div>
+        <aside class="sp-banner"><div class="sp-banner-main">${vchars(ed.bannerTitle)}</div><div class="sp-banner-sub">${vchars(ed.bannerSub)}</div></aside></div>
+      ${ed.note ? `<div class="sp-note">${esc(ed.note)}</div>` : ""}</article>`;
+  }
+  function nominationEdition(s, inst, nominated) {
+    const noms = (nominated ? [heroNominee(s, inst)] : []).concat(rivalNominees(inst));
+    return {
+      section: NEWS_TEXT.sectionNomination,
+      headline1: `第 ${inst.year} 年${inst.ceremony}入圍名單揭曉`, headline2: inst.headline2,
+      bannerTitle: inst.bannerTitle, bannerSub: inst.bannerSub,
+      article: `本屆「${inst.ceremony}」將於 ${inst.dateLabel} 登場，${inst.name}入圍名單今日正式公布。` +
+        (nominated ? `新生代藝人${s.heroName}以《${String(heroWorkFor(s, inst)).replace(/^《|》$/g, "")}》入圍，與前輩們同台競逐，成為本屆最受矚目的焦點之一。` : "各家經紀公司摩拳擦掌，業界都在關注這座獎最後花落誰家。") +
+        "評審團表示，作品表現與觀眾聲勢都會列入考量。",
+      nominees: noms,
+      note: nominated ? `🗓️ 典禮日 ${inst.dateLabel}（第 ${inst.week} 週${DAYS[inst.day]}）已自動排入行程。` : fill(NEWS_TEXT.notNominatedNote)
+    };
+  }
+  function resultEdition(s, inst, won, winnerIdx, firstWin) {
+    const hero = { ...heroNominee(s, inst), winner: won };
+    const rivals = rivalNominees(inst).map((r, i) => ({ ...r, winner: !won && i === winnerIdx }));
+    const winnerName = won ? s.heroName : rivals[winnerIdx].name;
+    return {
+      section: won ? NEWS_TEXT.sectionWinner : NEWS_TEXT.sectionRecap,
+      headline1: `第 ${inst.year} 年${inst.ceremony}得獎揭曉`,
+      headline2: won ? `${s.heroName}${firstWin ? "勇奪" : "再度拿下"}${inst.name}！` : `${inst.name}由${winnerName}奪下`,
+      bannerTitle: won ? (firstWin ? "號外！新星封后" : "號外！再度封后") : "典禮紀實特刊",
+      bannerSub: won ? `${s.heroName}奪冠` : "星光續航・期待下一屆",
+      article: won
+        ? `${s.heroName}在台上哽咽致詞：「謝謝評審與觀眾對《${String(hero.work).replace(/^《|》$/g, "")}》的肯定，這座獎我會好好珍惜，也會繼續努力！」全場掌聲久久不散。`
+        : `雖然這次與獎座擦肩而過，${s.heroName}仍大方為得主${winnerName}鼓掌：「能站上這個舞台已經很幸福，下一屆再見！」`,
+      nominees: won ? [hero, ...rivals] : [rivals[winnerIdx], hero, ...rivals.filter((_, i) => i !== winnerIdx)]
+    };
+  }
+
+  // ---------- 6. 入圍公告（典禮前 3 週）與行程鎖定 ----------
+  const ANNOUNCE_LEAD = 3;
+  function announceDue(s, completedWeek, logs) {
+    ensureAwardsV2(s);
+    for (const inst of ceremonyInstances(s)) {
+      if (s.awardsV2.announced[inst.instanceId] || heldBefore(s, inst)) continue;
+      if (completedWeek < inst.week - ANNOUNCE_LEAD || completedWeek >= inst.week) continue;
+      const nominated = isNominated(s, inst);
+      s.awardsV2.announced[inst.instanceId] = { nominated, week: completedWeek, work: nominated ? heroWorkFor(s, inst) : null };
+      logs.push(`📰 ${inst.ceremony}入圍名單揭曉：${nominated ? `入圍「${inst.name}」！典禮 ${inst.dateLabel}（第 ${inst.week} 週${DAYS[inst.day]}）已排入行程` : "這次沒有入圍"}`);
+      if (!nominated) s.awardHistory.push({ instanceId: inst.instanceId, year: inst.year, week: inst.week, slot: inst.slot, label: inst.ceremony, results: [], worksSummary: getWrappedWorksSummary(s) });
+      pushPopup(renderNewspaper(nominationEdition(s, inst, nominated)));
+    }
+  }
+  const lockedCeremonies = (s) => ensureAwardsV2(s) && ceremonyInstances(s).filter((i) => (s.awardsV2.announced[i.instanceId] || {}).nominated && !s.awardsV2.resolved[i.instanceId]);
+  function applyCeremonyLocks() {
+    if (!state || !Array.isArray(state.weekPlan)) return;
+    ensureAwardsV2(state);
+    const vw = (typeof viewWeek === "function" ? viewWeek() : state.week);
+    const mine = lockedCeremonies(state).filter((i) => i.week === vw);
+    state.weekPlan = state.weekPlan.map((t, d) => {
+      const hit = mine.find((i) => i.day === d);
+      if (hit) return "cer:" + hit.instanceId;
+      return String(t).startsWith("cer:") ? "rest_home" : t;   // 複製課表帶進來的舊典禮格 → 休息
+    });
+  }
+  const ceremonyOn = (w, d) => lockedCeremonies(state).find((i) => i.week === w && i.day === d);
+
+  // ---------- 7. 典禮當天：劇情 → 揭曉 → 電子報 ----------
+  function companionLine(s) {
+    const rel = s.relationships || {};
+    if ((rel.shenYao || {}).status === "dating") return { ch: "shenYao", line: { speaker: "沈曜", text: "領帶跟麥克風都確認好了。上台別緊張，把每一句話都穩穩說完就夠了。" } };
+    if ((rel.guTingYu || {}).status === "dating") return { ch: "guTingYu", line: { speaker: "顧廷宇", text: "今晚的鎂光燈只是陪襯。無論結果如何，我都在台下等你。" } };
+    if ((s.metCharacters || []).includes("linMoLi")) return { ch: "linMoLi", line: { speaker: "林茉莉", text: "{heroName}！不管今天誰拿獎，你在我心裡已經是最閃亮的那一個了！" } };
+    return { ch: null, line: { speaker: "經紀人", text: "深呼吸，你已經走到這裡了。剩下的，就交給舞台吧。" } };
+  }
+  function resolveCeremony(s, inst, rng = Math.random) {
+    ensureAwardsV2(s);
+    if (s.awardsV2.resolved[inst.instanceId]) return s.awardsV2.resolved[inst.instanceId];
+    const won = rollWin(s, inst, rng);
+    const firstWin = !(s.awardWinCounts[inst.id] > 0);
+    const winnerIdx = Math.floor(rng() * (RIVAL_LINEUP[inst.id] || [1]).length);
+    const crit = MAJOR_AWARDS_CRITERIA.find((a) => a.id === inst.id);
+    const reward = crit ? crit.reward : { fame: 5 };
+    if (won) {
+      if (!s.earnedAwards.includes(inst.id)) s.earnedAwards.push(inst.id);
+      s.awardWinCounts[inst.id] = (s.awardWinCounts[inst.id] || 0) + 1;
+      const { money = 0, ...rest } = reward;
+      applyEffects({ ...rest, money });
+    }
+    const works = getWrappedWorksSummary(s);
+    s.awardHistory.push({ instanceId: inst.instanceId, year: inst.year, week: inst.week, slot: inst.slot, label: inst.ceremony, worksSummary: works,
+      results: [{ awardId: inst.id, name: inst.name, slot: inst.slot, nominated: true, won, alreadyWon: !firstWin, representativeWorks: titlesFor(works, inst) }] });
+    const r = { won, firstWin, winnerIdx, reward: won ? reward : null };
+    s.awardsV2.resolved[inst.instanceId] = r;
+    return r;
+  }
+  function rewardHtml(reward) {
+    if (!reward) return "";
+    const { money = 0, ...rest } = reward;
+    return `<div class="aw-card won"><div class="aw-row"><span>🎁 得獎獎勵</span></div><div class="aw-works">${esc(formatEffectsText(rest, money))}</div></div>`;
+  }
+  function playCeremony(inst, done) {
+    const s = state, comp = companionLine(s);
+    const work = String(heroWorkFor(s, inst)).replace(/^《|》$/g, "");
+    enterScene("stage", comp.ch, "scene", null);
+    const backstage = [
+      { speaker: "系統", text: `${inst.dateLabel}，${inst.ceremony}會場外擠滿了媒體與粉絲。{heroName}換上禮服，準備走上紅毯。` },
+      comp.line
+    ];
+    const choices = [
+      { text: "深呼吸調整狀態，自信走上紅毯", effects: { stress: -4, charm: 1 }, affection: {}, resultText: "閃光燈此起彼落，{heroName}穩穩地揮手微笑。" },
+      { text: "向工作人員與夥伴一一道謝後登台", effects: { stress: -2, fame: 1 }, affection: {}, resultText: "後台的大家都笑著替{heroName}加油。" }
+    ];
+    showDialogue(backstage, choices, () => {
+      const r = resolveCeremony(s, inst);
+      const rivals = rivalNominees(inst);
+      const winner = r.won ? `《${work}》，${s.heroName}` : `${rivals[r.winnerIdx].work}，${rivals[r.winnerIdx].name}`;
+      const reveal = [
+        { speaker: "主持人", text: `接下來要頒發本屆的「${inst.name}」。入圍的有——${[s.heroName, ...rivals.map((x) => x.name)].join("、")}。` },
+        { speaker: "主持人", text: `得獎的是……${winner}！` },
+        r.won ? { speaker: "{heroName}", text: r.firstWin ? "我、我真的拿到了嗎……謝謝評審，謝謝一路陪著我的每一個人！" : "能再次站上這裡，謝謝大家一直以來的支持，我會繼續努力！" }
+              : { speaker: "{heroName}", text: "（用力鼓掌）……沒關係，下一次，我一定會站上那個位置。" }
+      ];
+      showDialogue(reveal, null, () => {
+        locLeave(); renderTopBar(); saveGame(false);
+        pushPopup(renderNewspaper(resultEdition(s, inst, r.won, r.winnerIdx, r.firstWin)) + rewardHtml(r.reward));
+        whenPopupsClosed(done);
+      }, { npc: comp.ch, hideFx: true });
+    }, { npc: comp.ch, hideFx: true });
+  }
+  const popupWaiters = [];
+  function whenPopupsClosed(cb) { if (byId("award-modal").hidden && !queue.length) cb(); else popupWaiters.push(cb); }
+  const _awardNext = window.awardNext;
+  window.awardNext = function () { _awardNext(); if (byId("award-modal").hidden) popupWaiters.splice(0).forEach((f) => f()); };
+
+  // ---------- 8. 接進主流程 ----------
+  // 週末：發入圍電子報；年終結算照舊（不再於週末直接頒獎）
+  window.checkAwardsAtWeekEnd = function (s, week, totalWeeks, logs) {
+    ensureAwardsV2(s);
+    // 防呆：入圍但典禮日沒有執行到（舊存檔等），週末補頒
+    const playing = new Set(runnerState.ceremonies || []);   // 本週典禮日有執行到的 → 稍後播放典禮劇情
+    for (const inst of lockedCeremonies(s).filter((i) => i.week <= week && !playing.has(i.instanceId))) {
+      const r = resolveCeremony(s, inst);
+      logs.push(`🏆 ${inst.ceremony}：${r.won ? "榮獲" + inst.name : "入圍" + inst.name}`);
+      pushPopup(renderNewspaper(resultEdition(s, inst, r.won, r.winnerIdx, r.firstWin)) + rewardHtml(r.reward));
+    }
+    announceDue(s, week, logs);
+    if (MILESTONE_WEEKS.includes(week)) showMilestone(week);
+  };
+  // 年終結算不再呼叫舊判定頒獎
+  configForWeek = function () { return { ...CFG, yearSlots: [] }; };
+
+  // 行程格「cer:<典禮>」
+  const _findTaskById = window.findTaskById;
+  window.findTaskById = function (taskId) {
+    if (typeof taskId === "string" && taskId.startsWith("cer:")) {
+      const inst = instById(state, taskId.slice(4));
+      if (inst && lockedCeremonies(state).some((i) => i.instanceId === inst.instanceId))
+        return { id: taskId, isCeremony: true, instanceId: inst.instanceId, category: "ceremony", name: `頒獎典禮：${inst.ceremony}`, icon: "🏆", thumb: null,
+          bg: "stage", mood: "happy", effects: {}, affection: {}, rewardMoney: 0, costMoney: 0, desc: `${inst.dateLabel}「${inst.ceremony}」，入圍${inst.name}。` };
+      return { ...SCHEDULES_DATA.rest[0], category: "rest" };
+    }
+    return _findTaskById(taskId);
+  };
+  const _execDayCer = window.executeDay;
+  window.executeDay = function (idx) {
+    const task = findTaskById(state.weekPlan[idx]);
+    if (!task.isCeremony) return _execDayCer(idx);
+    runnerState.ceremonies = runnerState.ceremonies || [];
+    runnerState.ceremonies.push(task.instanceId);
+    const dayName = DAYS[idx];
+    runnerState.logs.push(`${dayName}【${task.name}】${task.desc}`);
+    state.bg = "stage"; state.mood = "happy";
+    return { idx, dayName, shown: task, deltaStr: "", desc: task.desc };
+  };
+  const _runWeekCer = window.runWeek;
+  window.runWeek = function () { runnerState.ceremonies = []; applyCeremonyLocks(); return _runWeekCer.apply(this, arguments); };
+  const _afterWeekCer = window.afterWeekSequence;
+  window.afterWeekSequence = function (cgs, encs, dates, done) {
+    const list = (runnerState.ceremonies || []).splice(0).map((id) => instById(state, id)).filter((i) => i && !state.awardsV2.resolved[i.instanceId]);
+    const next = () => { const inst = list.shift(); if (!inst) { _afterWeekCer(cgs, encs, dates, done); return; } playCeremony(inst, next); };
+    next();
+  };
+
+  // 典禮日鎖定：任何行程變動後重新套用；不能把其他行程排到典禮日
+  const _renderPlannerCer = window.renderPlanner;
+  window.renderPlanner = function () { applyCeremonyLocks(); return _renderPlannerCer.apply(this, arguments); };
+  const _autoScheduleCer = window.autoScheduleProjects;
+  window.autoScheduleProjects = function () {
+    applyCeremonyLocks();
+    const saved = state.weekPlan.map((t) => (String(t).startsWith("cer:") ? t : null));
+    // 通告不排進典禮日：先把典禮格當成約會格保留
+    const fakeDates = [];
+    saved.forEach((t, d) => { if (t) fakeDates.push({ id: "__cer" + d, targetWeek: state.week, targetDayIndex: d, completed: false, characterId: "linMoLi", venueName: "", __cer: true }); });
+    state.scheduledDates = (state.scheduledDates || []).concat(fakeDates);
+    try { return _autoScheduleCer.apply(this, arguments); }
+    finally {
+      state.scheduledDates = state.scheduledDates.filter((p) => !p.__cer);
+      state.weekPlan = state.weekPlan.map((t, d) => saved[d] || t);
+      if (typeof renderPlanner === "function") renderPlanner();
+    }
+  };
+  const _assignCer = window.assignTaskToSelectedDay;
+  window.assignTaskToSelectedDay = function (taskId) {
+    if (String(state.weekPlan[state.selectedDay]).startsWith("cer:")) {
+      plannerMsg = "這一天是頒獎典禮，行程已鎖定。"; renderPlanner(); return;
+    }
+    return _assignCer.apply(this, arguments);
+  };
+  // 約會不排在典禮日：自動挪到同週其他空日
+  const _scheduleDatePlanCer = window.scheduleDatePlan;
+  window.scheduleDatePlan = function (s, opts) {
+    const o = { ...opts };
+    const w = o.targetWeek ?? s.week + 1, d = o.targetDayIndex ?? 5;
+    if (ceremonyOn(w, d)) {
+      const alt = [5, 6, 4, 3, 2, 1, 0].find((i) => i !== d && !ceremonyOn(w, i));
+      if (alt !== undefined) o.targetDayIndex = alt;
+    }
+    return _scheduleDatePlanCer(s, o);
+  };
+  const _checkConflictCer = window.checkDateScheduleConflict;
+  window.checkDateScheduleConflict = function (s, w, d) {
+    const inst = ceremonyOn(w, d);
+    if (inst) return { hasConflict: true, label: `頒獎典禮：${inst.ceremony}`, options: [{ id: "postpone", label: "約會改到同週其他天" }] };
+    return _checkConflictCer.apply(this, arguments);
+  };
+  const _applyDateCer = window.applyDateWithConflictResolution;
+  window.applyDateWithConflictResolution = function (s, input, res) {
+    if (ceremonyOn(input.targetWeek, input.targetDayIndex)) return window.scheduleDatePlan(s, input);   // 典禮日 → 自動改到同週其他天
+    return _applyDateCer.apply(this, arguments);
+  };
+
+  // ---------- 9. 製作人備忘：改成以日期設定典禮 ----------
+  renderMemo = function (msg = "") {
+    const head = `<div class="memo-head"><span></span>${AWARDS_V2.map((a) => `<span>${esc(a.ceremony)}</span>`).join("")}</div>`;
+    const years = [1, 2, 3].map((y) => `<div class="memo-year"><b>第 ${y} 年</b>${ceremonyDatesFor(state, y).map((v, i) =>
+      `<input type="text" inputmode="numeric" id="cs-${y}-${i}" value="${esc(v)}" placeholder="${esc(AWARDS_V2[i].date)}" aria-label="第 ${y} 年 ${esc(AWARDS_V2[i].ceremony)} 日期">`).join("")}</div>`).join("");
+    const upcoming = ceremonyInstances(state).filter((i) => i.week >= state.week).slice(0, 4)
+      .map((i) => `<div class="aw-works">🏆 第 ${i.year} 年 ${esc(i.dateLabel)}（第 ${i.week} 週${DAYS[i.day]}）${esc(i.ceremony)}・${esc(i.name)}</div>`).join("");
+    const slots = [1, 2, 3].map((n) => { const info = slotInfo(n);
+      return `<div class="aw-card slot-row"><b>槽位 ${n}</b><span>${info ? esc(info) : "（空）"}</span><span style="display:flex;gap:6px">
+        <button onclick="memoSaveSlot(${n})">💾 存入</button><button ${info ? "" : "disabled"} onclick="memoLoadSlot(${n})">📂 讀取</button>
+        <button class="ghost" ${info ? "" : "disabled"} onclick="memoClearSlot(${n})">✕</button></span></div>`; }).join("");
+    byId("memo-box").innerHTML = `<h3>📝 製作人備忘</h3><div class="aw-sub">設定・頒獎典禮日期・存檔工具</div><div class="memo-msg" id="memo-msg">${esc(msg)}</div>
+      <div class="aw-sec">🏆 每年 4 場頒獎典禮日期（月/日，例如 3/14）</div>${head}${years}
+      <div class="aw-card">${upcoming || '<div class="aw-works">之後沒有典禮了。</div>'}<div class="aw-works">入圍名單會在典禮前 3 週公布，入圍後典禮日自動排入行程。</div></div>
+      <div class="aw-actions"><button class="ghost" onclick="memoResetSlots()">恢復預設</button><button onclick="memoSaveCeremony()">儲存典禮日期</button></div>
+      <div class="aw-sec">🗂️ 3 槽位存檔</div>${slots}
+      <div class="aw-sec">📤 JSON 匯出／匯入（測試用）</div>
+      <textarea id="memo-json" placeholder="按「匯出」產生目前進度的 JSON；或貼上 JSON 後按「匯入」。"></textarea>
+      <div class="aw-actions"><button class="ghost" onclick="memoExport()">匯出</button><button class="ghost" onclick="memoCopy()">複製</button>
+        <button class="ghost" onclick="memoDownload()">下載 .json</button>
+        <label class="ghost" style="cursor:pointer;padding:6px 10px;border:2px solid #d8bd8f;border-radius:10px">選擇檔案<input type="file" accept=".json,application/json" hidden onchange="memoFile(this)"></label>
+        <button onclick="memoImport()">匯入</button></div>
+      <div class="aw-actions"><button onclick="closeMemo()">關閉</button></div>`;
+  };
+  window.memoSaveCeremony = function () {
+    ensureAwardsV2(state);
+    const next = {};
+    for (const y of [1, 2, 3]) {
+      const v = [0, 1, 2, 3].map((i) => parseMD(byId(`cs-${y}-${i}`).value));
+      const bad = v.findIndex((x) => !x);
+      if (bad >= 0) { memoMsg(`第 ${y} 年「${AWARDS_V2[bad].ceremony}」的日期格式不正確（請填 月/日，例如 3/14；12/31 不可用）。`); return; }
+      if (new Set(v.map((x) => x.doy)).size !== 4) { memoMsg(`第 ${y} 年的 4 場典禮日期不能重複。`); return; }
+      next[y] = v.map((x) => x.label);
+    }
+    // 已公布入圍的典禮不改期
+    const fixed = ceremonyInstances(state).filter((i) => state.awardsV2.announced[i.instanceId] || heldBefore(state, i));
+    for (const i of fixed) next[i.year][i.slot - 1] = i.dateLabel;
+    state.ceremonyDates = next;
+    saveGame(false); renderPlanner(); renderMemo(fixed.length ? "已儲存典禮日期。已公布入圍或已舉辦的典禮維持原日期。" : "已儲存典禮日期。");
+  };
+  window.memoResetSlots = function () {
+    ensureAwardsV2(state);
+    const fixed = ceremonyInstances(state).filter((i) => state.awardsV2.announced[i.instanceId] || heldBefore(state, i));
+    state.ceremonyDates = {};
+    for (const i of fixed) { state.ceremonyDates[i.year] = state.ceremonyDates[i.year] || AWARDS_V2.map((a) => a.date); state.ceremonyDates[i.year][i.slot - 1] = i.dateLabel; }
+    saveGame(false); renderPlanner(); renderMemo("已恢復預設日期。");
+  };
+
+  // ---------- 10. 電子報樣式（版面參考《明星日報》範本） ----------
+  const paperCss = document.createElement("style");
+  paperCss.textContent = `
+    .sp-paper{--sp-ink:#2b2129;--sp-plum:#5c3f5a;--sp-lav:#b9a3c4;--sp-paper:#f3ece0;background:var(--sp-paper);color:var(--sp-ink);border:3px solid var(--sp-ink);padding:10px;font-family:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+    .sp-mast{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:8px;border-bottom:4px double var(--sp-ink);padding-bottom:6px;position:relative}
+    .sp-mast::before{content:"";position:absolute;left:0;right:42%;top:50%;height:10px;transform:translateY(-50%);background:var(--sp-lav);opacity:.55;z-index:0}
+    .sp-brand{position:relative;z-index:1;justify-self:center;background:var(--sp-paper);padding:0 10px;font-size:clamp(22px,7vw,36px);font-weight:900;letter-spacing:4px;white-space:nowrap;color:var(--sp-plum)}
+    .sp-section{align-self:center;background:var(--sp-lav);color:#fff;font-weight:800;font-size:clamp(11px,3.4vw,15px);padding:4px 10px;letter-spacing:2px;white-space:nowrap}
+    .sp-head1,.sp-head2{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:900;text-align:center;line-height:1.25;letter-spacing:1px}
+    .sp-head1{font-size:clamp(15px,4.7vw,24px);margin-top:8px}
+    .sp-head2{font-size:clamp(17px,5.6vw,28px);padding-bottom:6px;border-bottom:2px solid var(--sp-ink)}
+    .sp-body{display:grid;grid-template-columns:minmax(0,1fr) 46px 60px;gap:8px;margin-top:8px}
+    .sp-col{display:flex;flex-direction:column;gap:8px}
+    .sp-card{display:flex;gap:10px;align-items:center;background:#f7f1e8;border:1.5px solid #8f7f8e;padding:7px}
+    .sp-card.hero{background:#f6ecf6}.sp-card.winner{background:#fff2cf;border-color:#b07a1a;box-shadow:0 0 0 2px #e6c36c}
+    .sp-pic{width:clamp(60px,18vw,96px);aspect-ratio:1;flex-shrink:0;background:linear-gradient(160deg,#d9c8e3,#bca6cb);border:1px solid #8f7f8e;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .sp-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(var(--z,1.5));transform-origin:50% 6%}
+    .sp-initial{font-size:34px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+    .sp-info{min-width:0}
+    .sp-name{font-size:clamp(17px,5.2vw,26px);white-space:nowrap;font-weight:900;line-height:1.1}
+    .sp-crown{font-size:.8em}
+    .sp-age{font-size:13px;font-weight:700;margin:2px 0 4px}
+    .sp-badge{display:inline-block;background:var(--sp-lav);color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;white-space:nowrap}
+    .sp-work{font-size:clamp(13px,4vw,17px);font-weight:800;margin-top:3px;word-break:break-word}
+    .sp-article{display:grid;grid-template-rows:repeat(24,13px);grid-auto-flow:column;grid-auto-columns:13px;direction:rtl;justify-content:start;gap:0 2px;font-size:11px;line-height:13px;color:#4a3d48;border-left:1px solid #8f7f8e;border-right:1px solid #8f7f8e;padding:4px 2px;overflow:hidden}
+    .sp-article i,.sp-banner i{font-style:normal;text-align:center}
+    .sp-banner{background:var(--sp-plum);color:#f6e9f3;border:2px solid var(--sp-ink);outline:2px solid var(--sp-lav);outline-offset:-6px;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:4px;padding:14px 4px;font-weight:900}
+    .sp-banner > div{display:flex;flex-direction:column;align-items:center}
+    .sp-banner-main{font-size:24px;line-height:1.12}
+    .sp-banner-sub{font-size:15px;line-height:1.15;opacity:.9;margin-top:24px}
+    .sp-note{margin-top:8px;font-size:13px;font-weight:700;text-align:center;border-top:1px dashed #8f7f8e;padding-top:6px}
+    .aw-box .sp-paper + .aw-card{margin-top:10px}`;
+  document.head.appendChild(paperCss);
+
+  window.StarNews = { NEWS_TEXT, AWARDS_V2, WIN_CHANCE, RIVALS, RIVAL_LINEUP, ceremonyInstances: () => ceremonyInstances(state), renderNewspaper, nominationEdition: (id, nom) => nominationEdition(state, instById(state, id), nom), resultEdition: (id, won, wi, first) => resultEdition(state, instById(state, id), won, wi ?? 0, first ?? true), isNominated: (id) => isNominated(state, instById(state, id)), parseMD };
+
   window.normalizeGameState = normalizeGameState;
   // 任何數值變動後立即套用上限（避免殺青、事件等加成超過上限）
   ["applyEffects", "applyInternalEffects"].forEach((fn) => {
