@@ -902,7 +902,7 @@ function datingShim() {
     set lastProactiveInviteWeek(v) { state.lastProactiveInviteWeek = v; }
   };
 }
-const heroText = (t) => String(t || "").replace(/夏雨澄/g, "{heroName}");
+const heroText = (t) => String(t || "").replace(/夏雨澄/g, "{heroName}").replace(/雨澄/g, "{heroName}");   // 女主角可改名：「雨澄」暱稱也換成玩家取的名字
 const cgAsset = (p) => (p ? "assets/" + String(p).split("/").pop() : null);
 // 已放進 assets/ 的約會 CG 檔名；不在清單內的先用角色立繪暫代（避免讀取不存在的圖）
 // 補圖後把檔名加進來即可，例如 "cg_ab_cinema_review.jpg"
@@ -1293,6 +1293,48 @@ window.canInteractWithCharacter = canInteractWithCharacter;
 window.getPendingIntroEvent = getPendingIntroEvent;
 window.completeCharacterIntro = completeCharacterIntro;
 window.CHARACTER_INTRO_EVENTS = CHARACTER_INTRO_EVENTS;
+
+// 第 1 年固定劇情 × 初見門檻
+//   - 「電梯停電」「林茉莉請喝飲料」本身就是初見：若已透過初見事件認識就不重播，未認識則以劇情代替初見
+//   - 其他劇情若有尚未認識的角色出場，先播該角色的初見自我介紹，再播劇情
+//   - 給未出場、也未認識角色的好感不套用
+const STORY_INTRO_EQUIV = { y1_m1_w4_elevator_gu: "guTingYu", y1_m3_w10_moli_encounter: "linMoLi" };
+const SPEAKER_ID = { 沈曜: "shenYao", 顧廷宇: "guTingYu", 林茉莉: "linMoLi", 阿寶: "aBao" };
+function nextStoryEvent() {
+  if (typeof EVENTS_DATA === "undefined" || !Array.isArray(EVENTS_DATA)) return null;
+  const t = getTimeInfo(state.week);
+  return EVENTS_DATA.find((e) => {
+    if ((state.triggeredEvents || []).includes(e.id)) return false;
+    if (typeof e.exactWeek === "number") return state.week === e.exactWeek;
+    if (Array.isArray(e.monthRange)) return t.month >= e.monthRange[0] && t.month <= e.monthRange[1] && t.year === 1;
+    return false;
+  }) || null;
+}
+const markMet = (ch) => completeCharacterIntro({ metCharacters: state.metCharacters, seenIntroIds: state.seenIntroIds, affection: {}, stats: {} }, ch, 0);
+const _checkStory = window.checkAndTriggerEvent;
+window.checkAndTriggerEvent = function () {
+  ensureIntroGateState(state);
+  const ev = nextStoryEvent();
+  if (!ev) return _checkStory.apply(this, arguments);
+  const eq = STORY_INTRO_EQUIV[ev.id];
+  if (eq) {
+    if (hasMetCharacter(state, eq)) { state.triggeredEvents.push(ev.id); return window.checkAndTriggerEvent(); }   // 已認識：不重播同一段相遇
+    markMet(eq);
+    return _checkStory.apply(this, arguments);
+  }
+  const need = [...new Set((ev.dialogue || []).map((l) => SPEAKER_ID[l.speaker]).filter(Boolean))].filter((ch) => !hasMetCharacter(state, ch));
+  (ev.choices || []).forEach((c) => {
+    if (c.affection) for (const k of Object.keys(c.affection)) if (!hasMetCharacter(state, k) && !need.includes(k)) delete c.affection[k];
+  });
+  if (!need.length) return _checkStory.apply(this, arguments);
+  const chain = () => {
+    const ch = need.shift();
+    if (!ch) { _checkStory(); return; }
+    playCharacterIntro(ch, ev.bg, () => { if (locState.open) locLeave(); chain(); });
+  };
+  chain();
+  return true;
+};
 
 // ===== 《星光卡士達》第 2 年（第 53～104 週）身世、角色線與 4×4 約會腳本 =====
 // 地點白名單：shopping_street（商店街）、park（公園）、spa（SPA 館）、cinema（電影院）
@@ -1975,6 +2017,15 @@ if (typeof CLUES_DATA !== "undefined") {
   ].forEach((c) => { if (!CLUES_DATA.some((x) => x.id === c.id)) CLUES_DATA.push(c); });
 }
 
+// 第 1 年埋下、原本沒有取得途徑的兩條線索，改在「雙生名單的對照」一起揭曉
+const Y2_EXTRA_CLUES = { y2_origin_02_twin_rumor: () => ["clue_02_contract"].concat(isMet("linMoLi") ? ["clue_03_moli_secret"] : []) };
+const Y2_EXTRA_LINES = {
+  y2_origin_02_twin_rumor: () => [{ speaker: "系統", text: "爆料文件的角落，蓋著一枚卡士達娛樂舊合約的印記——條款格式和顧廷宇手上的那份如出一轍。" }]
+    .concat(isMet("linMoLi") ? [{ speaker: "系統", text: "而那份舊試鏡名單上，林茉莉的名字，就排在{heroName}的下一行。" }] : [])
+};
+if (typeof CLUES_DATA !== "undefined") {
+  for (const id of ["clue_02_contract", "clue_03_moli_secret"]) { const c = CLUES_DATA.find((x) => x.id === id); if (c) c.hint = "第 2 年・第 76 週前後"; }
+}
 // 選項是否提到未認識的角色；好感只留給已認識的角色
 function y2Choice(c) {
   const named = Object.entries(CHAR_NAME_TO_ID).filter(([n]) => String(c.label).includes(n)).map(([, id]) => id);
@@ -2003,11 +2054,15 @@ function playYear2Event(done) {
   const ev = pickYear2Event(week);
   if (!ev) { done(); return; }
   const bg = Y2_EVENT_BG[ev.id] || Y2_BG[ev.category] || "home";
+  const extra = Y2_EXTRA_LINES[ev.id] ? Y2_EXTRA_LINES[ev.id]() : [];
   playStoryEvent({
     id: ev.id, character: null, cg: null, bg, unlockClue: ev.unlockClue || null,
-    lines: [{ speaker: "系統", text: `【${ev.title}】` }, ...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) }))],
+    lines: [{ speaker: "系統", text: `【${ev.title}】` }, ...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })), ...extra],
     choices: ev.choices.map(y2Choice).filter(Boolean)
-  }, bg, () => { if (locState.open) locLeave(); renderPlanner(); done(); });
+  }, bg, () => {
+    for (const c of (Y2_EXTRA_CLUES[ev.id] ? Y2_EXTRA_CLUES[ev.id]() : [])) if (!state.clues.includes(c)) state.clues.push(c);
+    if (locState.open) locLeave(); renderTopBar(); renderPlanner(); saveGame(false); done();
+  });
 }
 const _afterWeekY2 = window.afterWeekSequence;
 window.afterWeekSequence = function (cgs, encs, dates, done) {

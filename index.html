@@ -2063,25 +2063,25 @@
         id: "ending_superstar",
         title: "大結局：星光卡士達・璀璨巨星",
         check: (s) => s.stats.fame >= 80 && [s.stats.acting, s.stats.singing, s.stats.charm].filter(v => v >= 65).length >= 2,
-        summary: "歷經三年（156 週）的汗水、笑聲與風雨，我 終於站上最耀眼的舞台，成為獨一無二的星光。"
+        summary: "歷經三年（156 週）的汗水、笑聲與風雨，我終於站上最耀眼的舞台，成為獨一無二的星光。"
       },
       {
         id: "ending_truth_indie",
         title: "大結局：拼圖完整・自由之聲",
         check: (s) => s.clues.includes("clue_01_melody") && s.stats.fame >= 45,
-        summary: "三年過去，我 拼湊出過去的真相，選擇用自己的歌聲與故事療癒人心，走出最真實的路。"
+        summary: "三年過去，我拼湊出過去的真相，選擇用自己的歌聲與故事療癒人心，走出最真實的路。"
       },
       {
         id: "ending_overwork",
         title: "大結局：過度燃燒・暫別舞台",
         check: (s) => s.stats.stress >= 90,
-        summary: "三年的高壓與奔波讓 我 暫時停下了腳步，回到溫暖日常的我依然握著吉他，等待下一次出發。"
+        summary: "三年的高壓與奔波讓我暫時停下了腳步，回到溫暖日常的我依然握著吉他，等待下一次出發。"
       },
       {
         id: "ending_sweet_rookie",
         title: "大結局：微光不滅・新的起點",
         check: () => true,
-        summary: "三年（156 週）的時光悄然走完，我 在演藝圈留下屬於自己的溫度與故事，新的旅程正要開始。"
+        summary: "三年（156 週）的時光悄然走完，我在演藝圈留下屬於自己的溫度與故事，新的旅程正要開始。"
       }
     ];
 

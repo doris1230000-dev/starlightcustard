@@ -548,7 +548,15 @@ const ROMANCE_EVENT_BG = {
   lml_tension_dressing: "stage", ab_tension_photo: "street"
 };
 const LEADS = ["shenYao", "guTingYu"];
-const heroText2 = (t) => String(t || "").replace(/夏雨澄/g, "{heroName}");
+const heroText2 = (t) => String(t || "").replace(/夏雨澄/g, "{heroName}").replace(/雨澄/g, "{heroName}");
+// 摯友線（阿寶）的心動事件語氣調整為搭檔情誼，避免與摯友路線矛盾
+(function () {
+  const ab = ROMANCE_THRESHOLD_EVENTS.find((e) => e.id === "ab_tension_photo");
+  if (ab) {
+    ab.dialogue[1].text = "我拍過很多人最狼狽的樣子，只有你，讓我每次按下快門前都先想想：這張會不會讓你受傷。";
+    ab.choices[0].resultText = "阿寶咧嘴一笑，把底片塞進她手心：『只給你看，算是搭檔福利。』";
+  }
+})();
 const lockedLead = () => LEADS.find((c) => state.romanceFlags && state.romanceFlags[c + "_locked"]) || null;
 
 // 鎖定旗標 → 主程式的交往狀態（聊天語氣、牽手擁抱、送回家等沿用原系統）
