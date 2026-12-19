@@ -926,10 +926,14 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     if (a.statKey === "allround") return Math.round(((st.acting || 0) + (st.singing || 0) + (st.charm || 0)) / 3);
     return st[a.statKey] || 0;
   }
-  const worksFor = (w, a) => (a.works === "screen" ? w.screen : w[a.works]) || 0;
+  const worksFor = (w, a) => titlesFor(w, a).length;   // 作品數＝真正殺青的作品數
+  // 代表作只取「真正殺青」的作品（completedProjects），不看合約狀態
   function titlesFor(w, a) {
-    if (a.works === "total") return w.wrappedTitles || [];
-    return (w.titlesByType && w.titlesByType[a.works]) || [];
+    const types = a.works === "total" ? null : a.works === "screen" ? ["drama", "movie"] : [a.works];
+    return (state.completedProjects || []).filter((cp) => {
+      const p = PROJECTS_DATA.find((x) => x.id === cp.id);
+      return p && (!types || types.includes(p.jobType));
+    }).map((cp) => cp.masterpiece || String(cp.name || "").replace(/^【.*?】/, "")).filter(Boolean);
   }
   function isNominated(s, a) {
     const w = getWrappedWorksSummary(s), fame = (s.stats || {}).fame || 0;

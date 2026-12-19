@@ -60,11 +60,11 @@ const DATE_VENUES = {
 
 const RANDOM_ENCOUNTER_CONFIG = {
   maxPerWeek: 1,               // 每週最多 1 次隨機碰面
-  minCharCooldownWeeks: 1,     // 同角冷卻下限：1 週
+  minCharCooldownWeeks: 2,     // 同角冷卻下限：2 週（好感 50 以上）
   maxCharCooldownWeeks: 4,     // 同角冷卻上限：4 週
-  defaultCharCooldownWeeks: 2, // 預設同角冷卻：2 週
+  defaultCharCooldownWeeks: 3, // 同角一般冷卻：3～4 週（隨機）
   highAffectionThreshold: 50,  // 好感大於此值（背景判定，不顯示）
-  highAffectionCooldownWeeks: 1, // 好感高時同角冷卻：1 週
+  highAffectionCooldownWeeks: 2, // 好感 50 以上：2 週
   chancePerWeek: 0.25
 };
 
@@ -827,9 +827,11 @@ function canTriggerRandomCharacterAppearance(state, charId, rng = Math.random, c
   const week = state.week ?? 1;
   if (guard.lastWeek !== week) guard.weeklyCount = 0;   // 跨週重設
   if (guard.weeklyCount >= (config.maxPerWeek ?? 1)) return false;
-  const highAff = (state.affection[charId] ?? 0) > (config.highAffectionThreshold ?? 50);
-  const base = highAff ? (config.highAffectionCooldownWeeks ?? 1) : (config.defaultCharCooldownWeeks ?? 2);
-  const cooldown = Math.max(config.minCharCooldownWeeks ?? 1, Math.min(config.maxCharCooldownWeeks ?? 4, base));
+  const highAff = (state.affection[charId] ?? 0) >= (config.highAffectionThreshold ?? 50);
+  // 一般 3～4 週（每次碰面後隨機決定）；好感 50 以上 2 週
+  const rolled = (guard.perCharCooldown && guard.perCharCooldown[charId]) || (config.defaultCharCooldownWeeks ?? 3);
+  const base = highAff ? (config.highAffectionCooldownWeeks ?? 2) : rolled;
+  const cooldown = Math.max(config.minCharCooldownWeeks ?? 2, Math.min(config.maxCharCooldownWeeks ?? 4, base));
   const charLast = guard.perCharLastWeek[charId] ?? -99;
   if (week - charLast < cooldown) return false;
   return rng() < (config.chancePerWeek ?? 0.25);
@@ -842,6 +844,8 @@ function markRandomCharacterAppearance(state, charId) {
   guard.lastWeek = week;
   guard.weeklyCount += 1;
   guard.perCharLastWeek[charId] = week;
+  guard.perCharCooldown = guard.perCharCooldown || {};
+  guard.perCharCooldown[charId] = Math.random() < 0.5 ? 3 : 4;
 }
 
 function filterEncounterEventsForKnownCharacters(state, events = []) {
