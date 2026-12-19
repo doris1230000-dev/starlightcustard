@@ -1298,6 +1298,7 @@
         office: { label: "經紀公司辦公室", src: "assets/bg_office.jpg" },
         training: { label: "訓練中心", src: "assets/bg_training.jpg" },
         stage: { label: "電視台攝影棚", src: "assets/bg_tv.jpg" },
+        award_hall: { label: "頒獎典禮會場", src: "assets/bg_award_hall.jpg" },
         street: { label: "商業街", src: "assets/bg_street.jpg" },
         home: { label: "主角家", src: "assets/bg_home.jpg" },
         cinema: { label: "電影中心", src: "assets/bg_cinema.jpg" },
@@ -3650,8 +3651,9 @@
       // 約會當天：立刻播放約會劇情／CG，結束後再繼續跑行程（不再等到週末）
       const todays = (runnerState.dateScenes || []).splice(datesBefore);
       if (todays.length) {
-        runnerState.paused = true; clearRunnerTimer();
+        runnerState.paused = true; clearRunnerTimer(); runnerState.pendingDates = todays;
         runnerState.timerId = setTimeout(() => {
+          runnerState.pendingDates = null;
           byId("daily-runner").hidden = true;
           playDates(todays, () => {
             if (locState.open) locLeave();
@@ -3669,7 +3671,29 @@
     function skipRunnerToSummary() {
       if (!runnerState.running) return;
       clearRunnerTimer();
-      while (runnerState.dayIndex < 7) { executeDay(runnerState.dayIndex); runnerState.dayIndex += 1; }
+      runnerState.skipping = true;
+      if (runnerState.pendingDates) {   // 剛好卡在約會開演前按快轉：先播完這場
+        const pend = runnerState.pendingDates; runnerState.pendingDates = null;
+        runnerState.paused = true; byId("daily-runner").hidden = true;
+        playDates(pend, () => { if (locState.open) locLeave(); if (!runnerState.running) return; runnerState.paused = false; byId("daily-runner").hidden = false; skipRunnerToSummary(); });
+        return;
+      }
+      while (runnerState.dayIndex < 7) {
+        const datesBefore = (runnerState.dateScenes || []).length;
+        executeDay(runnerState.dayIndex); runnerState.dayIndex += 1;
+        const todays = (runnerState.dateScenes || []).splice(datesBefore);
+        if (todays.length) {   // 快轉中遇到約會：當天先播，播完繼續快轉
+          runnerState.paused = true; byId("daily-runner").hidden = true; renderTopBar(); renderStage();
+          playDates(todays, () => {
+            if (locState.open) locLeave();
+            if (!runnerState.running) return;
+            runnerState.paused = false; byId("daily-runner").hidden = false;
+            skipRunnerToSummary();
+          });
+          return;
+        }
+      }
+      runnerState.skipping = false;
       finishWeekRunner();
     }
 

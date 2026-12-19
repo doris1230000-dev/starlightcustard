@@ -910,11 +910,16 @@ const heroText = (t) => String(t || "").replace(/夏雨澄/g, "{heroName}").repl
 const cgAsset = (p) => (p ? "assets/" + String(p).split("/").pop() : null);
 // 已放進 assets/ 的約會 CG 檔名；不在清單內的先用角色立繪暫代（避免讀取不存在的圖）
 // 補圖後把檔名加進來即可，例如 "cg_ab_cinema_review.jpg"
-const DATE_CG_READY = new Set(["cg_sy_shopping_street.jpg", "cg_sy_park_bench.jpg", "cg_sy_spa_room.jpg", "cg_sy_cinema_dark.jpg", "cg_gty_shopping_street.jpg", "cg_gty_park_walk.jpg", "cg_gty_spa_lounge.jpg", "cg_gty_cinema_seat.jpg"]);
+const DATE_CG_READY = new Set(["cg_sy_shopping_street.jpg", "cg_sy_park_bench.jpg", "cg_sy_spa_room.jpg", "cg_sy_cinema_dark.jpg", "cg_gty_shopping_street.jpg", "cg_gty_park_walk.jpg", "cg_gty_spa_lounge.jpg", "cg_gty_cinema_seat.jpg",
+  "cg_lml_shopping_street.jpg", "cg_lml_park_swing.jpg", "cg_lml_spa_relax.jpg", "cg_lml_cinema_popcorn.jpg"]);
+const DATE_CG_VARIANTS = { "cg_lml_shopping_street.jpg": 3, "cg_lml_park_swing.jpg": 3, "cg_lml_spa_relax.jpg": 3, "cg_lml_cinema_popcorn.jpg": 3 };
 function dateCgImage(ch, cgPath) {
   if (!cgPath) return null;
   const file = String(cgPath).split("/").pop();
-  if (DATE_CG_READY.has(file)) return cgAsset(cgPath);
+  if (DATE_CG_READY.has(file)) {
+    const n = DATE_CG_VARIANTS[file] || 1, k = Math.floor(Math.random() * n);   // 有多個版本時隨機挑一張
+    return k ? cgAsset(file.replace(/\.jpg$/, `_v${k + 1}.jpg`)) : cgAsset(cgPath);
+  }
   return (ASSETS.characters && ASSETS.characters[ch]) || null;
 }
 const hasExclusive = (ch, vid) => Boolean(EXCLUSIVE_DATE_SCRIPTS[ch] && EXCLUSIVE_DATE_SCRIPTS[ch][vid]);

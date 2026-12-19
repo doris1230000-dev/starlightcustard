@@ -1092,6 +1092,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
       const r = resolveCeremony(s, inst);
       const rivals = rivalNominees(inst);
       const winner = r.won ? `《${work}》，${s.heroName}` : `${rivals[r.winnerIdx].work}，${rivals[r.winnerIdx].name}`;
+      locState.bgKey = "award_hall"; locApplyBg(); locRender();   // 頒獎時切到典禮會場
       const reveal = [
         { speaker: "主持人", text: `接下來要頒發本屆的「${inst.name}」。入圍的有——${[s.heroName, ...rivals.map((x) => x.name)].join("、")}。` },
         { speaker: "主持人", text: `得獎的是……${winner}！` },
