@@ -257,10 +257,10 @@ function resolveRomanceThresholdChoice(state, eventId, choiceIndex) {
 // 註：好感度與內部數值皆在背景判定，UI 不顯示具體好感數字與加減幅度
 
 const ROUTE_CONFIG = {
-  shenYao: { name: "沈曜", type: "romance", lockFlag: "shenYao_locked", endingTitle: "星光與餘音：沈曜戀人結局" },
-  guTingYu: { name: "顧廷宇", type: "romance", lockFlag: "guTingYu_locked", endingTitle: "棋局之外：顧廷宇戀人結局" },
-  linMoLi: { name: "林茉莉", type: "bestie", lockFlag: "linMoLi_bestie_locked", endingTitle: "聚光燈下的摯友：林茉莉友情結局" },
-  aBao: { name: "阿寶", type: "bestie", lockFlag: "aBao_bestie_locked", endingTitle: "鏡頭背後的搭檔：阿寶摯友結局" }
+  shenYao: { name: "沈曜", type: "romance", lockFlag: "shenYao_locked", endingTitle: "未完星光的合奏戀人" },
+  guTingYu: { name: "顧廷宇", type: "romance", lockFlag: "guTingYu_locked", endingTitle: "棋局之外的唯一籌碼" },
+  linMoLi: { name: "林茉莉", type: "bestie", lockFlag: "linMoLi_bestie_locked", endingTitle: "糖霜卸下後的摯友" },
+  aBao: { name: "阿寶", type: "bestie", lockFlag: "aBao_bestie_locked", endingTitle: "快門背後的翻案搭檔" }
 };
 
 const DATE_VENUES_SYNC = {
@@ -449,17 +449,25 @@ function evaluateFinalRelationshipAndEnding(state, milestoneSummary = null) {
 // ===== 《星光卡士達》156 週結局說明文字表 =====
 const ENDING_DESCRIPTIONS = {
   romance: {
+    shenYao_locked_true: {
+      title: "未完星光的合奏戀人",
+      subtitle: "沈曜・戀愛結局",
+      description: "錄音室的紅燈熄滅後，沈曜沒有再戴上冷冰冰的監聽耳機，而是牽著夏雨澄走向共同的舞台。"
+    },
     shenYao_locked: {
-      title: "星光與餘音：沈曜戀人結局",
-      subtitle: "從師徒與舊旋律走到並肩的戀人",
-      description:
-        "走過爭執、舊旋律的試探與無數個深夜錄音室後，沈曜終於不再只站在陰影裡替你修音。典禮燈光落下的那一刻，他牽起你的手，把「只對你偏心」變成此生最堅定的承諾。"
+      title: "毒舌製作人的偏愛",
+      subtitle: "沈曜・戀愛結局",
+      description: "他依舊會在排練時挑剔換氣，卻總在收工後替夏雨澄留一盞燈與溫熱的茶。"
+    },
+    guTingYu_locked_true: {
+      title: "棋局之外的唯一籌碼",
+      subtitle: "顧廷宇・戀愛結局",
+      description: "顧廷宇收起所有風控算計，把最不划算的餘生條款留給夏雨澄，在燈亮前始終守在門外。"
     },
     guTingYu_locked: {
-      title: "棋局之外：顧廷宇戀人結局",
-      subtitle: "算計盡頭留下的偏愛與守護",
-      description:
-        "從電梯裡的禮貌試探到合約背後的默默撐腰，顧廷宇替你擋下所有風雨後，終於放下習慣權衡的算計。他把你寫進未來最不願失去的變數裡，陪你迎向星光最盛的篇章。"
+      title: "顧問席上的低調誓約",
+      subtitle: "顧廷宇・戀愛結局",
+      description: "合約之外，他學會用不強求的溫柔陪著夏雨澄走過每一場風浪。"
     },
     undecided: {
       title: "未完的餘韻",
@@ -470,16 +478,14 @@ const ENDING_DESCRIPTIONS = {
   },
   bestie: {
     linMoLi_bestie_locked: {
-      title: "聚光燈下的摯友：林茉莉友情結局",
-      subtitle: "卸妝後依然能放心大笑的閨蜜",
-      description:
-        "在鏡頭與熱搜之外，林茉莉始終是你最懂委屈的女孩。你們一起分享減糖飲料、守住彼此的秘密，成為演藝圈裡最難得、也最不會走散的閨蜜。"
+      title: "糖霜卸下後的摯友",
+      subtitle: "林茉莉・摯友結局",
+      description: "卸下偶像包袱後，她們在沒有鎂光燈的午後聊著夢想與點心，友誼比獎座更長久。"
     },
     aBao_bestie_locked: {
-      title: "鏡頭背後的搭檔：阿寶摯友結局",
-      subtitle: "風聲裡最靠譜的線報與戰友",
-      description:
-        "從第一捲底片到頒獎台下的歡呼，阿寶始終用他的方式替你盯緊風聲、護住底線。他或許還是愛嘴硬開玩笑，但只要你需要，永遠是第一個站在你身側的戰友。"
+      title: "快門背後的翻案搭檔",
+      subtitle: "阿寶・摯友結局",
+      description: "舊案塵埃落定，阿寶把相機調成最溫柔的焦段，永遠站在夏雨澄最信任的側邊。"
     }
   },
   career: {
@@ -512,6 +518,10 @@ function enrichFinalEndingSummary(endingResult, state = {}) {
       : endingResult?.romanceEnding
         ? "undecided"
         : null;
+  // 戀人結局依好感分兩種文案（75 以上為較深的版本）；判定邏輯不變
+  const romKeyFinal = romKey === "shenYao_locked" && (state?.affection?.shenYao ?? 0) >= 75 ? "shenYao_locked_true"
+    : romKey === "guTingYu_locked" && (state?.affection?.guTingYu ?? 0) >= 75 ? "guTingYu_locked_true"
+      : romKey;
 
   const careerKey =
     endingResult?.careerTier === "星光天后傳奇"
@@ -527,7 +537,7 @@ function enrichFinalEndingSummary(endingResult, state = {}) {
   return {
     ...endingResult,
     careerDetail: ENDING_DESCRIPTIONS.career[careerKey],
-    romanceDetail: romKey ? ENDING_DESCRIPTIONS.romance[romKey] : null,
+    romanceDetail: romKeyFinal ? ENDING_DESCRIPTIONS.romance[romKeyFinal] : null,
     bestieDetails: bestieCards
   };
 }
@@ -708,7 +718,7 @@ window.resolveConfession = function (s, ch, accepted) {
 };
 
 // 結局對話：職涯結局＋感情／摯友結局（文字取自 ENDING_DESCRIPTIONS，不顯示好感數字）
-const NO_ROMANCE = { title: "專注舞台", subtitle: "把心思留給了星光", description: "這三年，夏雨澄把心思都留給了舞台。愛情或許還在下一個轉角等著。" };
+const NO_ROMANCE = { title: "獨自發光的星軌", subtitle: "單身／專注自我・感情結局", description: "沒有依附任何人的名字，夏雨澄以最完整的自己站上第 156 週的終點。" };
 function finalEndingDetail(summary) {
   return enrichFinalEndingSummary(evaluateFinalRelationshipAndEnding(state, summary), state);
 }
