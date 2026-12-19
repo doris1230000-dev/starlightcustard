@@ -2265,7 +2265,8 @@
       heroEl.style.display = "";
       heroEl.classList.toggle("running-step", runnerState.running);
       const effectiveMood = state.stats.stress >= 75 ? "tired" : (state.mood || "idle");
-      const heroSrc = ASSETS.hero[effectiveMood] || ASSETS.hero.idle;
+      const equippedDef = OUTFITS_DATA.find(x => x.id === state.equippedOutfit);
+      const heroSrc = (equippedDef && equippedDef.img) || ASSETS.hero[effectiveMood] || ASSETS.hero.idle;
       const emoMap = { happy: "✨😄", tired: "💦😵‍💫", idle: "🍮🎶" };
 
       heroEl.innerHTML = "";
@@ -3211,7 +3212,12 @@
       { id: "outfit_casual", name: "舒適連帽 T 套裝", icon: "👕", price: 800, stressDay: -1, desc: "穿起來很放鬆，通告日壓力 −1。" },
       { id: "outfit_cute", name: "可愛蛋糕連身裙", icon: "👗", price: 1500, pay: { ad: 0.2 }, desc: "廣告通告酬勞 +20%。" },
       { id: "outfit_stage", name: "舞台亮片外套", icon: "🧥", price: 1800, pay: { music: 0.2 }, desc: "音樂／錄音通告酬勞 +20%。" },
-      { id: "outfit_gown", name: "優雅星光晚禮服", icon: "🥻", price: 2500, pay: { movie: 0.2, drama: 0.1 }, desc: "電影酬勞 +20%、戲劇／電視 +10%。" }
+      { id: "outfit_gown", name: "優雅星光晚禮服", icon: "🥻", price: 2500, pay: { movie: 0.2, drama: 0.1 }, desc: "電影酬勞 +20%、戲劇／電視 +10%。" },
+      { id: "outfit_trench", name: "經典米色風衣", icon: "🧥", price: 2200, img: "assets/hero_outfit_trench.png", pay: { drama: 0.15 }, desc: "戲劇／電視酬勞 +15%。" },
+      { id: "outfit_denim", name: "牛仔吊帶背心裙", icon: "👖", price: 1200, img: "assets/hero_outfit_denim.png", stressDay: -1, pay: { ad: 0.1 }, desc: "廣告酬勞 +10%，通告日壓力 −1。" },
+      { id: "outfit_lace", name: "珍珠蕾絲洋裝", icon: "👚", price: 2800, img: "assets/hero_outfit_lace.png", pay: { music: 0.2 }, desc: "音樂／錄音酬勞 +20%。" },
+      { id: "outfit_tweed", name: "粗花呢名媛套裝", icon: "🧶", price: 2000, img: "assets/hero_outfit_tweed.png", pay: { ad: 0.1, drama: 0.1 }, desc: "廣告與戲劇／電視酬勞各 +10%。" },
+      { id: "outfit_bomber", name: "活力黃白外套", icon: "🧢", price: 1000, img: "assets/hero_outfit_bomber.png", stressDay: -1, desc: "通告日壓力 −1，青春元氣的街頭穿搭。" }
     ];
 
     const ITEMS_DATA = [
@@ -3293,11 +3299,11 @@
     function shopMsg(t) { locClearNpc(); showDialogue([{ speaker: "系統", text: t }]); }
     function buyOutfit(id) {
       const o = OUTFITS_DATA.find(x => x.id === id); if (!o || state.money < o.price || activeDialogueQueue) return;
-      state.money -= o.price; state.ownedOutfits.push(id); state.equippedOutfit = id; renderTopBar(); saveGame(false);
+      state.money -= o.price; state.ownedOutfits.push(id); state.equippedOutfit = id; renderTopBar(); renderStage(); saveGame(false);
       shopMsg(`買下「${o.name}」並換上了！${o.desc}`);
     }
     function toggleOutfit(id) {
-      state.equippedOutfit = state.equippedOutfit === id ? null : id; saveGame(false); locRender();
+      state.equippedOutfit = state.equippedOutfit === id ? null : id; saveGame(false); renderStage(); locRender();
     }
     function buyItem(id) {
       const i = ITEMS_DATA.find(x => x.id === id); if (!i || state.money < i.price || activeDialogueQueue) return;
@@ -4632,7 +4638,7 @@
     let shopTab = "gift", shopMode = "mall", bagSel = null;
     const SHOP_TABS = { mall: [["gift", "🎁 禮品店"], ["outfit", "👗 服飾店"], ["bag", "🎒 背包"]], home: [["bag", "🎒 背包"], ["wardrobe", "👗 衣櫃"]] };
     const GIFT_USE = { care: "保養類", office: "文具類", gear: "器材類", food: "點心類", music: "音樂類", fashion: "時尚類" };
-    const OUTFIT_TAGS = { outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
+    const OUTFIT_TAGS = { outfit_trench: "成熟・俐落知性", outfit_denim: "活潑・清爽甜心", outfit_lace: "夢幻・甜美典雅", outfit_tweed: "名媛・精緻優雅", outfit_bomber: "青春・元氣街頭", outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
     function openShop(tab = "gift", mode = "mall") { if (activeDialogueQueue) return; shopTab = tab; shopMode = mode; bagSel = null; byId("shop-toast").textContent = ""; byId("shop-modal").hidden = false; renderShop(); }
     function closeShop() { byId("shop-modal").hidden = true; if (typeof locRender === "function") locRender(); renderTopBar(); }
     function switchShopTab(t) { shopTab = t; bagSel = null; byId("shop-toast").textContent = ""; renderShop(); }
@@ -4690,7 +4696,7 @@
       }
     }
     function selectBag(id) { bagSel = id; renderShop(); }
-    function wearOutfit(id) { state.equippedOutfit = id; saveGame(false); renderShop(); shopToast(id ? `換上了「${OUTFITS_DATA.find(o => o.id === id).name}」！` : "換回日常便服。"); }
+    function wearOutfit(id) { state.equippedOutfit = id; saveGame(false); renderStage(); renderShop(); shopToast(id ? `換上了「${OUTFITS_DATA.find(o => o.id === id).name}」！` : "換回日常便服。"); }
     function buyGift(id) {
       const g = GIFTS_DATA.find(x => x.id === id); if (!g) return;
       if (giftBuysLeft() <= 0) return shopToast("本週禮品已達限購數量，下週再來吧。");
@@ -4700,7 +4706,7 @@
     }
     function buyOutfitShop(id) {
       const o = OUTFITS_DATA.find(x => x.id === id); if (!o || state.money < o.price) return;
-      state.money -= o.price; state.ownedOutfits.push(id); state.equippedOutfit = id; saveGame(false); renderTopBar(); renderShop();
+      state.money -= o.price; state.ownedOutfits.push(id); state.equippedOutfit = id; saveGame(false); renderTopBar(); renderStage(); renderShop();
       shopToast(`買下「${o.name}」並換上了！`);
     }
     function useItemShop(id) {
