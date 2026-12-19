@@ -1018,7 +1018,7 @@ function playProactiveInvite(done) {
     { text: "答應邀約", effects: {}, affection: {}, onPick: () => {
         const w = Math.min(state.maxWeeks, state.week + 1);
         scheduleDatePlan(state, { characterId: ch, venueId: inv.venueId, venueName: inv.venueName, venueBg: bg, targetWeek: w, targetDayIndex: 5 });
-        return heroText(inv.acceptReply) + `\n（已約好第 ${w} 週${DAYS[5]}在「${inv.venueName}」見面）`;
+        return heroText(inv.acceptReply) + `\n（已約好第 ${w} 週${DAYS[5]}（${dayDateLabel(w, 5)}）在「${inv.venueName}」見面）`;
       } },
     { text: "婉拒", effects: {}, affection: {}, onPick: () => heroText(inv.declineReply) }
   ], () => { locLeave(); renderPlanner(); saveGame(false); done(); }, { npc: ch, hideFx: true });
@@ -2140,4 +2140,230 @@ buildAlignedDateSession = function (s, charId, venueId) {
 };
 
 window.Year2Pack = { YEAR2_STORY_AND_OTHER_EVENTS, YEAR2_DATE_SCRIPTS, YEAR2_DATE_SCRIPTS_COMPLETE, resolveYear2DateChoice, pickYear2Event: (w) => pickYear2Event(w ?? state.week) };
+// ===== 《星光卡士達》顧廷宇第 1 年（第 1～52 週）過渡事件腳本 =====
+// 目標：修正「第一年就出現老熟人／曖昧對話」的跳 tone 問題
+// 規則：需先完成初見（metCharacters.guTingYu）；UI 不顯示數值與加減幅度
+
+const GU_TING_YU_Y1_TRANSITION_EVENTS = [
+  {
+    id: "gt_y1_w04_intro_compliance",
+    character: "guTingYu",
+    yearRange: [1, 1],
+    weekRange: [1, 16],
+    stage: "acquaintance",
+    location: "meeting_room",
+    isIntro: true,
+    prereqEvents: [],
+    title: "初見：顧問席上的核對",
+    dialogue: [
+      { speaker: "系統", text: "卡士達娛樂的會議室裡，一位穿著深色西裝的男人正翻閱新人名冊。" },
+      { speaker: "顧廷宇", text: "你好，我是顧廷宇，負責這家公司的投資與法律合規。今天只是確認基本資料，不用緊張。" }
+    ],
+    choices: [
+      {
+        label: "遞上履歷與行程表，禮貌自我介紹",
+        internalEffects: { affection: { guTingYu: 4 }, charm: 1 },
+        resultText: "顧廷宇點頭致意：『資料很齊全，接下來有合約問題再走正式流程。』"
+      },
+      {
+        label: "安靜聽完說明，只確認違約與肖像條款",
+        internalEffects: { affection: { guTingYu: 3 }, acting: 1 },
+        resultText: "他對你的謹慎略感意外，語氣依舊客氣有禮。"
+      }
+    ]
+  },
+  {
+    id: "gt_y1_w18_contract_handoff",
+    character: "guTingYu",
+    yearRange: [1, 1],
+    weekRange: [14, 28],
+    stage: "acquaintance",
+    location: "office",
+    requireMet: true,
+    prereqEvents: ["gt_y1_w04_intro_compliance"],
+    title: "補件與冷靜提醒",
+    dialogue: [
+      { speaker: "顧廷宇", text: "上次那份試鏡同意書少了一個簽名，我順便幫你標出要注意的時效。" },
+      { speaker: "夏雨澄", text: "抱歉，我還在適應公司流程，謝謝顧先生特別提醒。" }
+    ],
+    choices: [
+      {
+        label: "請教他新人最容易踩的合約盲點",
+        internalEffects: { affection: { guTingYu: 5 }, charm: 2 },
+        resultText: "顧廷宇簡短列了兩點：『先顧好底線，比急著接曝光重要。』"
+      },
+      {
+        label: "核對完畢就道謝離開，不打擾他工作",
+        internalEffects: { affection: { guTingYu: 4 }, stress: -2 },
+        resultText: "他合上資料夾：『很有分寸，這樣就好。』"
+      }
+    ]
+  },
+  {
+    id: "gt_y1_w33_risk_briefing",
+    character: "guTingYu",
+    yearRange: [1, 1],
+    weekRange: [29, 44],
+    stage: "friend",
+    location: "meeting_room",
+    requireMet: true,
+    prereqEvents: ["gt_y1_w18_contract_handoff"],
+    title: "風聲剛起時的對帳",
+    dialogue: [
+      { speaker: "顧廷宇", text: "外頭有幾則關於舊試鏡名單的耳語，目前還構不成爆料，但公關口徑要一致。" },
+      { speaker: "夏雨澄", text: "我需要配合做什麼說明嗎？" }
+    ],
+    choices: [
+      {
+        label: "把實際經過完整交代，交由他評估風險",
+        internalEffects: { affection: { guTingYu: 6 }, acting: 2, stress: -3 },
+        resultText: "顧廷宇記下重點：『事實清楚就好，剩下的交給專業處理。』"
+      },
+      {
+        label: "先穩住通告節奏，問他最壞情況會怎樣",
+        internalEffects: { affection: { guTingYu: 5 }, fame: 1 },
+        resultText: "他替你推演了備案，語氣沉穩得像定心丸。"
+      }
+    ]
+  },
+  {
+    id: "gt_y1_w49_year_end_review",
+    character: "guTingYu",
+    yearRange: [1, 1],
+    weekRange: [43, 52],
+    stage: "friend",
+    location: "office",
+    requireMet: true,
+    prereqEvents: ["gt_y1_w33_risk_briefing"],
+    title: "第一年的結算與界線",
+    dialogue: [
+      { speaker: "顧廷宇", text: "第一年帳面算下來，你比當初投資評估時撐得更久。休息幾天再準備第二年吧。" },
+      { speaker: "夏雨澄", text: "謝謝你這一年都在關鍵時候把關。" }
+    ],
+    choices: [
+      {
+        label: "遞上一杯熱茶，聊第二年想挑戰的方向",
+        internalEffects: { affection: { guTingYu: 6 }, stress: -5 },
+        resultText: "顧廷宇接過茶杯：『方向定了就照規矩走，別硬扛。』"
+      },
+      {
+        label: "正式道謝並約定年後再對企劃",
+        internalEffects: { affection: { guTingYu: 5 }, charm: 2 },
+        resultText: "你們的關係正式從公事公辦跨入可信賴的夥伴。"
+      }
+    ]
+  }
+];
+
+function canTriggerGuTingYuY1Event(state, ev) {
+  const week = state?.week ?? 1;
+  const year = Math.ceil(week / 52);
+  if (year !== 1) return false;
+  if (week < ev.weekRange[0] || week > ev.weekRange[1]) return false;
+
+  const history = state?.eventHistory || {};
+  if (history[ev.id]) return false;
+
+  const met = Boolean(state?.metCharacters?.guTingYu);
+  if (ev.requireMet && !met) return false;
+
+  const prereqs = ev.prereqEvents || [];
+  return prereqs.every((pid) => Boolean(history[pid]));
+}
+
+/* =====================================================================
+ * 【整合接線】顧廷宇第 1 年過渡事件 × 關係門檻守衛
+ *   - 每週結算後最多播 1 段過渡事件；依 canTriggerGuTingYuY1Event 檢查週次、初見、前置事件
+ *   - 錯過週次視窗的事件會在之後補播（照前置順序），避免卡住整條顧廷宇線
+ *   - 完成 gt_y1_w49_year_end_review（好朋友里程碑）之前：
+ *     不出現顧廷宇的心動／告白、私下出遊事件（KTV／遊樂園）、主動邀約
+ *   - home／home_dropoff 地點：未鎖定戀愛前不觸發
+ *   - UI 不顯示好感數字
+ * ===================================================================== */
+const GU_FRIEND_MILESTONE = "gt_y1_w49_year_end_review";
+const GU_Y1_BG = { meeting_room: "office", office: "office" };
+// 顧廷宇在第 1 個月的電梯事件已經認識：初見事件改成「正式介紹」的語氣，並要求已認識
+(function () {
+  const ev = GU_TING_YU_Y1_TRANSITION_EVENTS.find((e) => e.id === "gt_y1_w04_intro_compliance");
+  if (!ev) return;
+  ev.requireMet = true;
+  ev.title = "顧問席上的正式介紹";
+  ev.dialogue[1].text = "電梯裡匆匆見過一面——正式介紹一下，我是顧廷宇，負責這家公司的投資與法律合規。今天只是確認基本資料，不用緊張。";
+})();
+
+const guSeen = (id) => (state.seenEvents || []).includes(id);
+function guFriendMilestoneDone(s = state) { return (s.seenEvents || []).includes(GU_FRIEND_MILESTONE); }
+function guIsDevoted(s = state) { return Boolean(s.romanceFlags && s.romanceFlags.guTingYu_locked); }
+
+// 出沒地點守衛：未鎖定戀愛前，不在家／送到家門口觸發
+function canTriggerGuTingYuEvent(s, eventDef) {
+  const loc = eventDef && (eventDef.location || eventDef.bg || eventDef.venue);
+  if ((loc === "home" || loc === "home_dropoff") && !guIsDevoted(s)) return false;
+  return true;
+}
+// 告白／心動守衛（內部好感與約會次數由感情模組另外檢查）
+function canTriggerGuTingYuConfession(s, ev) {
+  if (!guFriendMilestoneDone(s)) return false;
+  return canTriggerGuTingYuEvent(s, ev || {});
+}
+
+function guY1Shim(ev) {
+  const history = Object.fromEntries((state.seenEvents || []).map((id) => [id, true]));
+  // 錯過視窗：以視窗內最後一週檢查，讓事件可以補播
+  const week = Math.max(1, Math.min(state.week - 1, ev.weekRange[1]));
+  return { week, eventHistory: history, metCharacters: { guTingYu: canTalkTo("guTingYu") } };
+}
+function pickGuY1Event() {
+  const done = state.week - 1;
+  return GU_TING_YU_Y1_TRANSITION_EVENTS.find((ev) => done >= ev.weekRange[0] && canTriggerGuTingYuY1Event(guY1Shim(ev), ev) && canTriggerGuTingYuEvent(state, ev)) || null;
+}
+function playGuY1Event(done) {
+  if (state.ended) { done(); return; }
+  const ev = pickGuY1Event();
+  if (!ev) { done(); return; }
+  const bg = GU_Y1_BG[ev.location] || "office";
+  playStoryEvent({
+    id: ev.id, character: "guTingYu", cg: null, bg, unlockClue: null,
+    lines: [{ speaker: "系統", text: `【${ev.title}】` }, ...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) }))],
+    choices: ev.choices.map((c) => { const fx = splitFx(c.internalEffects || {}); return { text: heroText(c.label), effects: fx.effects, affection: fx.affection, resultText: heroText(c.resultText || "") }; })
+  }, bg, () => { if (locState.open) locLeave(); renderTopBar(); saveGame(false); done(); });
+}
+const _afterWeekGu = window.afterWeekSequence;
+window.afterWeekSequence = function (cgs, encs, dates, done) {
+  return _afterWeekGu(cgs, encs, dates, () => playGuY1Event(done));
+};
+
+// 好朋友里程碑前：第 2 年由顧廷宇開口的事件延後（補播完里程碑後再出現）
+const _pickYear2Gu = pickYear2Event;
+pickYear2Event = function (week) {
+  const ev = _pickYear2Gu(week);
+  if (ev && !guFriendMilestoneDone() && ev.dialogue.some((l) => l.speaker === "顧廷宇")) return null;
+  return ev;
+};
+// 里程碑前：KTV／遊樂園的顧廷宇私下事件不進候選池
+const _pickVenueGu = pickVenueEvent;
+pickVenueEvent = function (venue, rng) {
+  const ev = _pickVenueGu(venue, rng);
+  return ev && ev.target === "guTingYu" && !guFriendMilestoneDone() ? null : ev;
+};
+const _pickCharGu = window.pickCharEvent;
+window.pickCharEvent = function (ch, ctx = {}) {
+  if (ch === "guTingYu" && !guFriendMilestoneDone() && ctx.venue && EXTRA_VENUE_FALLBACK[ctx.venue]) {
+    // 里程碑前在 KTV／遊樂園約他：只走一般約會，不播私交事件
+    if (!ctx.dateFallback) return null;
+    const n = CHARACTERS_META.guTingYu.name;
+    return normEvent({ id: `date_${ctx.venue}_guTingYu_${state.week}`, character: "guTingYu", bg: ctx.venue, mood: "idle",
+      lines: [{ speaker: "系統", text: `{heroName} 和 ${n} 依約來到「${ctx.venue === "ktv" ? "KTV 包廂" : "遊樂園"}」。他客氣地陪著，話不多，但始終保持著恰當的距離。` }],
+      internalEffects: { stress: -6, affection: { guTingYu: 2 } } });
+  }
+  return _pickCharGu(ch, ctx);
+};
+// 里程碑前：顧廷宇不主動邀約
+const _rollInviteGu = rollProactiveInvite;
+rollProactiveInvite = function (s, rng) {
+  const inv = _rollInviteGu(s, rng);
+  return inv && inv.charId === "guTingYu" && !guFriendMilestoneDone() ? null : inv;
+};
+
+Object.assign(window, { GU_TING_YU_Y1_TRANSITION_EVENTS, canTriggerGuTingYuY1Event, canTriggerGuTingYuEvent, canTriggerGuTingYuConfession, guFriendMilestoneDone });
 })();

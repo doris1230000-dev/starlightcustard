@@ -582,6 +582,9 @@ const ROMANCE_GATES = {
 };
 function leadDateCount(ch) { return (state.dateCounts && state.dateCounts[ch]) || 0; }
 function romanceGateOk(ev) {
+  // 顧廷宇：未完成第 1 年好朋友里程碑前，心動／告白一律跳過；地點守衛
+  if (ev.character === "guTingYu" && typeof window.canTriggerGuTingYuConfession === "function"
+    && !window.canTriggerGuTingYuConfession(state, { location: ROMANCE_EVENT_BG[ev.id] })) return false;
   const g = ROMANCE_GATES[LEADS.includes(ev.character) ? "lead" : "bestie"][ev.stage];
   if (!g) return true;
   if (state.week < g.minWeek || leadDateCount(ev.character) < g.minDates) return false;
@@ -665,7 +668,7 @@ function inviteForConfession(ev, done) {
   saveGame(false); renderPlanner(); renderStage();
   const m = CHARACTERS_META[ch], lines = (ROMANCE_INVITE_LINES[ev.id] || ["這週，陪我出去一趟吧。"]).map((t) => ({ speaker: m.name, text: t }));
   enterScene("office", ch, "scene", null);
-  showDialogue([...lines, { speaker: "系統", text: `${m.name} 約你本週${DAYS[day]}在「${venue.label}」見面。` }], null, () => { locLeave(); done(); }, { npc: ch, hideFx: true });
+  showDialogue([...lines, { speaker: "系統", text: `${m.name} 約你本週${DAYS[day]}（${dayDateLabel(state.week, day)}）在「${venue.label}」見面。` }], null, () => { locLeave(); done(); }, { npc: ch, hideFx: true });
 }
 const _confessionEvent = window.confessionEvent;
 window.confessionEvent = function (ch, plan) {

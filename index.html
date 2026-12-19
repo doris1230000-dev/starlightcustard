@@ -2312,6 +2312,11 @@
 
     const DAYS_EN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const STAT_LABELS = zhLabelMap(["stress", "fame", "singing", "acting", "charm"]);
+    function dayDateLabel(week, day) { const a = new Date(weekStartDate(week).getTime() + day * 864e5); return `${a.getUTCMonth() + 1}/${a.getUTCDate()}`; }
+    function refreshDpDays() {
+      const w = +byId("dp-week").value, sel = byId("dp-day"); if (!sel) return;
+      [...sel.options].forEach((o, i) => { o.textContent = `${DAYS[i]}（${dayDateLabel(w, i)}）`; });
+    }
     function weekDateRange(week) {
       const a = weekStartDate(week), b = new Date(a.getTime() + 6 * 864e5);
       return `${a.getUTCMonth() + 1}/${a.getUTCDate()} ~ ${b.getUTCMonth() + 1}/${b.getUTCDate()}`;
@@ -3637,10 +3642,27 @@
     function stepDailyRunner() {
       if (!runnerState.running || runnerState.paused) return;
       if (runnerState.dayIndex >= 7) { finishWeekRunner(); return; }
+      const datesBefore = (runnerState.dateScenes || []).length;
       const r = executeDay(runnerState.dayIndex);
       renderTopBar(); renderStage(); renderPlanner();
       renderRunnerCard(r.idx, r.dayName, r.shown, r.deltaStr, r.desc);
       runnerState.dayIndex += 1;
+      // 約會當天：立刻播放約會劇情／CG，結束後再繼續跑行程（不再等到週末）
+      const todays = (runnerState.dateScenes || []).splice(datesBefore);
+      if (todays.length) {
+        runnerState.paused = true; clearRunnerTimer();
+        runnerState.timerId = setTimeout(() => {
+          byId("daily-runner").hidden = true;
+          playDates(todays, () => {
+            if (locState.open) locLeave();
+            if (!runnerState.running) return;
+            byId("daily-runner").hidden = false; runnerState.paused = false;
+            renderTopBar(); renderStage();
+            runnerState.timerId = setTimeout(stepDailyRunner, 600);
+          });
+        }, 700);
+        return;
+      }
       runnerState.timerId = setTimeout(stepDailyRunner, 950);
     }
 
@@ -4189,14 +4211,14 @@
     }
     function renderDateTab() {
       const ch = state.selectedChar, box = byId("interact-content"), venues = dateVenuesFor(ch);
-      const weeks = []; for (let w = state.week; w <= Math.min(state.maxWeeks, state.week + 7); w++) weeks.push(`<option value="${w}">第 ${w} 週${w === state.week ? "（本週）" : w === state.week + 1 ? "（下週）" : ""}</option>`);
+      const weeks = []; for (let w = state.week; w <= Math.min(state.maxWeeks, state.week + 7); w++) weeks.push(`<option value="${w}">第 ${w} 週${w === state.week ? "（本週）" : w === state.week + 1 ? "（下週）" : ""}　${weekDateRange(w)}</option>`);
       const mine = (state.scheduledDates || []).filter(d => d.characterId === ch && !d.completed);
       box.innerHTML = romanceCardHtml(ch) + `<div class="interact-card"><div class="interact-card-desc">選好日子和地點，到了那天就會自動赴約。</div>
-        <div class="proj-step"><select id="dp-week">${weeks.join("")}</select>
-        <select id="dp-day">${DAYS.map((d, i) => `<option value="${i}" ${i === 5 ? "selected" : ""}>${d}</option>`).join("")}</select></div>
+        <div class="proj-step"><select id="dp-week" onchange="refreshDpDays()">${weeks.join("")}</select>
+        <select id="dp-day">${DAYS.map((d, i) => `<option value="${i}" ${i === 5 ? "selected" : ""}>${d}（${dayDateLabel(state.week, i)}）</option>`).join("")}</select></div>
         <div class="proj-step"><select id="dp-venue">${venues.map(v => `<option value="${v.id}">${v.label}</option>`).join("")}</select>
         <button onclick="confirmDatePlan()">📅 約定</button></div></div>` +
-        mine.map(d => `<div class="interact-card"><div class="interact-card-top"><span>💞 第 ${d.targetWeek} 週 ${DAYS[d.targetDayIndex]}・${d.venueName}</span>
+        mine.map(d => `<div class="interact-card"><div class="interact-card-top"><span>💞 第 ${d.targetWeek} 週 ${DAYS[d.targetDayIndex]}（${dayDateLabel(d.targetWeek, d.targetDayIndex)}）・${d.venueName}</span>
           <button onclick="cancelDatePlan('${d.id}')">取消</button></div></div>`).join("");
     }
     function cancelDatePlan(id) {
