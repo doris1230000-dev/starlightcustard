@@ -103,7 +103,7 @@ const EXCLUSIVE_INVITE_SCRIPTS = {
     reject: (hero, venueName) =>
       `沈曜：「免了，我手邊還有混音要修。${venueName}那種地方，改天再說。」`,
     proactiveAsk: (hero, venueName) =>
-      `沈曜：「喂，${hero}，你這週排程沒塞死吧？剛好經過${venueName}附近……要一起去嗎？」`,
+      `沈曜：「喂，${hero}，下週排程沒塞死吧？剛好經過${venueName}附近……要一起去嗎？」`,
     proactiveAcceptReply: (hero, venueName) =>
       `${hero}：「好啊！難得沈老師主動開口，我一定準時到。」`,
     proactiveDeclineReply: (hero, venueName) =>
@@ -145,7 +145,7 @@ const EXCLUSIVE_INVITE_SCRIPTS = {
     reject: (hero, venueName) =>
       `阿寶：「哎呀，我這趟在蹲一條大料，抽不開身啦！等收工再約${venueName}。」`,
     proactiveAsk: (hero, venueName) =>
-      `阿寶：「${hero}，${venueName}那邊最近有點意思，要不要順便當約會去晃一圈？」`,
+      `阿寶：「${hero}，${venueName}那邊最近有點意思，下週要不要一起去晃一圈？」`,
     proactiveAcceptReply: (hero, venueName) =>
       `${hero}：「聽起來很讚耶，那我們就去${venueName}會合吧！」`,
     proactiveDeclineReply: (hero, venueName) =>
@@ -1019,9 +1019,9 @@ function playProactiveInvite(done) {
   if (!inv || !CHARACTERS_META[inv.charId]) { done(); return; }
   const ch = inv.charId, bg = EXCLUSIVE_VENUE_BG[inv.venueId];
   enterScene(bg, ch, "scene", null);
-  showDialogue([{ speaker: inv.characterName, text: heroText(inv.askLine) }], [
+  showDialogue([{ speaker: inv.characterName, text: heroText(String(inv.askLine).replace(/^[^：「]{1,6}：「([\s\S]*)」$/, "$1")) }], [
     { text: "答應邀約", effects: {}, affection: {}, onPick: () => {
-        const w = Math.min(state.maxWeeks, state.week + 1);
+        const w = Math.min(state.maxWeeks, state.week + 1);  // 週末結算後邀約 → 排下週
         scheduleDatePlan(state, { characterId: ch, venueId: inv.venueId, venueName: inv.venueName, venueBg: bg, targetWeek: w, targetDayIndex: 5 });
         return heroText(inv.acceptReply) + `\n（已約好第 ${w} 週${DAYS[5]}（${dayDateLabel(w, 5)}）在「${inv.venueName}」見面）`;
       } },

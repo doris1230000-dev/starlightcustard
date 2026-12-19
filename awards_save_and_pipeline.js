@@ -970,7 +970,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     const pic = n.portrait ? `<img src="${esc(n.portrait)}" alt="${esc(n.name)}" style="--z:${n.zoom || 1.5}">` : `<span class="sp-initial">${esc(n.name.slice(0, 1))}</span>`;
     return `<div class="sp-card ${n.isHero ? "hero" : ""} ${n.winner ? "winner" : ""}"><div class="sp-pic">${pic}</div>
       <div class="sp-info"><div class="sp-name">${esc(n.name)}${n.winner ? ' <span class="sp-crown">🏆</span>' : ""}</div><div class="sp-age">${esc(n.age)}歲</div>
-      <span class="sp-badge">${esc(NEWS_TEXT.worksBadge)}</span><div class="sp-work">《${esc(t)}》</div></div></div>`;
+      <span class="sp-badge">${esc(NEWS_TEXT.worksBadge)}</span><div class="sp-work">${/《/.test(t) ? esc(t) : "《" + esc(t) + "》"}</div></div></div>`;
   }
   // 直排：逐字排列（不依賴字型的直排資料，手機與電腦顯示一致）
   const vchars = (t) => [...String(t || "")].map((c) => `<i>${esc(c === "！" ? "︕" : c === "，" ? "︐" : c === "。" ? "︒" : c === "「" ? "﹁" : c === "」" ? "﹂" : c === "《" ? "︽" : c === "》" ? "︾" : c === "・" ? "・" : c === "（" ? "︵" : c === "）" ? "︶" : c)}</i>`).join("");
@@ -1043,10 +1043,12 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   const ceremonyOn = (w, d) => lockedCeremonies(state).find((i) => i.week === w && i.day === d);
 
   // ---------- 7. 典禮當天：劇情 → 揭曉 → 電子報 ----------
-  function companionLine(s) {
+  function companionLine(s, inst) {
     const rel = s.relationships || {};
     if ((rel.shenYao || {}).status === "dating") return { ch: "shenYao", line: { speaker: "沈曜", text: "領帶跟麥克風都確認好了。上台別緊張，把每一句話都穩穩說完就夠了。" } };
     if ((rel.guTingYu || {}).status === "dating") return { ch: "guTingYu", line: { speaker: "顧廷宇", text: "今晚的鎂光燈只是陪襯。無論結果如何，我都在台下等你。" } };
+    const lmlNominee = inst && (RIVAL_LINEUP[inst.id] || []).some(([k]) => k === "linMoLi" || (RIVALS[k] || {}).name === "林茉莉");
+    if (lmlNominee && (s.metCharacters || []).includes("linMoLi")) return { ch: "linMoLi", line: { speaker: "林茉莉", text: "{heroName}，今天我們是對手喔！不過不管誰拿獎，散場後都要一起去吃宵夜！" } };
     if ((s.metCharacters || []).includes("linMoLi")) return { ch: "linMoLi", line: { speaker: "林茉莉", text: "{heroName}！不管今天誰拿獎，你在我心裡已經是最閃亮的那一個了！" } };
     return { ch: null, line: { speaker: "經紀人", text: "深呼吸，你已經走到這裡了。剩下的，就交給舞台吧。" } };
   }
@@ -1077,7 +1079,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     return `<div class="aw-card won"><div class="aw-row"><span>🎁 得獎獎勵</span></div><div class="aw-works">${esc(formatEffectsText(rest, money))}</div></div>`;
   }
   function playCeremony(inst, done) {
-    const s = state, comp = companionLine(s);
+    const s = state, comp = companionLine(s, inst);
     const work = String(heroWorkFor(s, inst)).replace(/^《|》$/g, "");
     enterScene("stage", comp.ch, "scene", null);
     const backstage = [
@@ -1091,7 +1093,8 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     showDialogue(backstage, choices, () => {
       const r = resolveCeremony(s, inst);
       const rivals = rivalNominees(inst);
-      const winner = r.won ? `《${work}》，${s.heroName}` : `${rivals[r.winnerIdx].work}，${rivals[r.winnerIdx].name}`;
+      const wrap = (t) => /《/.test(String(t)) ? String(t) : `《${t}》`;
+      const winner = r.won ? `${wrap(String(work).replace(/^《|》$/g, ""))}，${s.heroName}` : `${wrap(rivals[r.winnerIdx].work)}，${rivals[r.winnerIdx].name}`;
       locState.bgKey = "award_hall"; locApplyBg(); locRender();   // 頒獎時切到典禮會場
       const reveal = [
         { speaker: "主持人", text: `接下來要頒發本屆的「${inst.name}」。入圍的有——${[s.heroName, ...rivals.map((x) => x.name)].join("、")}。` },

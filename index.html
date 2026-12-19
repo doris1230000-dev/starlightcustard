@@ -3608,7 +3608,7 @@
             effects = mergeFx(effects, p.completion.effects); aff = mergeFx(aff, p.completion.affection);
             state.activeProjects = state.activeProjects.filter(a => a.id !== p.id);
             state.completedProjects.push({ id: p.id, name: p.name, week: runnerState.completedWeek, masterpiece: p.completion.masterpiece });
-            runnerState.wraps.push(`${p.icon}《${p.name.replace(/^【.*?】/, "")}》殺青完成！\n尾款 $${p.finalMoney.toLocaleString()}｜${formatEffectsText(p.completion.effects, 0, p.completion.affection)}\n🏆 代表作紀錄：${p.completion.masterpiece}`);
+            runnerState.wraps.push(`${p.icon}《${p.name.replace(/^【.*?】/, "").replace(/^《|》$/g, "")}》殺青完成！\n尾款 $${p.finalMoney.toLocaleString()}｜${formatEffectsText(p.completion.effects, 0, p.completion.affection)}\n🏆 代表作紀錄：${p.completion.masterpiece}`);
             onJobCompleted(state, p, runnerState.wraps);
             runnerState.wrapCgs = runnerState.wrapCgs || [];
             runnerState.wrapCgs.push({ job: p, final: p.finalMoney + Math.round(p.finalMoney * ob.pay), fx: p.completion.effects, aff: p.completion.affection });
@@ -3716,7 +3716,7 @@
       const lines = [
         { speaker: "本週行程結算", text: `第 ${completedWeek} 週七天行程已完成！目前資金 $${state.money.toLocaleString()}，壓力 ${state.stats.stress}。` },
         { speaker: "每日紀錄", text: logs.join("\n") },
-        ...wraps.map(w => ({ speaker: w.startsWith("🏅") ? "🏅 成就解鎖" : "🎬 殺青通知", text: w })),
+        ...wraps.map(w => ({ speaker: w.startsWith("🏅") ? "🏅 成就解鎖" : "🎬 殺青通知", text: String(w).replace(/《《/g, "《").replace(/》》/g, "》") })),
         ...awardLogs.map(w => ({ speaker: "🏆 頒獎典禮", text: w })),
         ...(getCurrentMonthIndex(state.week) > getCurrentMonthIndex(completedWeek) ? [{ speaker: "📅 通告更新", text: `第 ${getCurrentMonthIndex(state.week)} 月通告已更新！各區域出現新的通告陣容，進行中的通告會保留。` }] : [])
       ];
@@ -3886,8 +3886,8 @@
     const SHEN_YAO_EVENTS_DATA = [
       { id: "sy_cg_01_honey_tea", character: "shenYao", title: "毒舌製作人的第一堂震撼教育", location: "training", cg: "assets/cg_shenyao_01_honey_tea.jpg", bg: "training", mood: "tired", internalMinAffection: 0,
         dialogue: [
-          { speaker: "系統", text: "錄音室門外，沈曜聽完 {heroName} 唱的副歌後眉頭深鎖，語氣冷得像冰水。" },
-          { speaker: "沈曜", text: "情感平得像白開水，換氣也斷得莫名其妙。重來，別浪費錄音室的時間。" },
+          { speaker: "系統", text: "錄音室門外，沈曜把 {heroName} 這陣子的練唱錄音從頭聽到尾，眉頭依然沒鬆開。" },
+          { speaker: "沈曜", text: "比上次那首有起色了，但副歌的換氣還是斷得莫名其妙。再來一次——這次給我唱到心裡去。" },
           { speaker: "系統", text: "隔天一早，{heroName} 的桌上卻靜靜放著一瓶溫熱的蜂蜜柚子茶，杯身還留著溫度。" }],
         choices: [
           { text: "捧著溫熱的茶杯偷偷笑出來，心裡覺得這人其實刀子嘴豆腐心。", internalEffects: { stress: -6, singing: 2, affection: { shenYao: 6 } }, resultText: "{heroName} 喝了一口暖呼呼的茶，感覺剛才被罵的委屈少了大半。" },
@@ -4447,7 +4447,7 @@
         const other = target === "shenYao" ? "guTingYu" : "shenYao";
         applyInternalEffects(s, { affection: { [other]: -4 }, stress: 6 });
         return { type: "rivalry_paparazzi", activeChar: target, otherChar: other, lines: [
-          { speaker: "阿寶", text: "（快門聲一閃）哎呀～{heroName} 最近行程滿檔，連約會對象都排得這麼緊湊？" },
+          { speaker: "阿寶", text: "（快門聲一閃）哎呀～{heroName} 又跟同一個人出門啦？這已經是連續第幾次了～" },
           { speaker: "系統", text: "照片流傳開的風聲隱約傳進另一位耳裡，空氣裡多了一絲說不出的微妙。" }] };
       }
       return { type: "none" };
