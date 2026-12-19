@@ -575,6 +575,32 @@ function syncRelationshipStatus() {
   }
 }
 
+// 時間＋互動門檻：好感夠了還要相處夠久、約會夠多，才會進入心動／告白
+const ROMANCE_GATES = {
+  lead:   { tension: { minWeek: 40, minDates: 3 }, confession: { minWeek: 105, minDates: 8, weeksAfterTension: 16 } },
+  bestie: { tension: { minWeek: 26, minDates: 2 }, confession: { minWeek: 999, minDates: 99 } }
+};
+function leadDateCount(ch) { return (state.dateCounts && state.dateCounts[ch]) || 0; }
+function romanceGateOk(ev) {
+  const g = ROMANCE_GATES[LEADS.includes(ev.character) ? "lead" : "bestie"][ev.stage];
+  if (!g) return true;
+  if (state.week < g.minWeek || leadDateCount(ev.character) < g.minDates) return false;
+  if (g.weeksAfterTension) {
+    const t = ROMANCE_THRESHOLD_EVENTS.find((e) => e.character === ev.character && e.stage === "tension");
+    if (!t || !(state.triggeredRomanceEvents || []).includes(t.id)) return false;   // 要先經過心動事件
+    const tw = state.romanceEventWeek && state.romanceEventWeek[t.id];   // 舊存檔沒有紀錄週數 → 不再等待
+    if (tw && state.week - tw < g.weeksAfterTension) return false;
+  }
+  return true;
+}
+// 約會次數（所有地點都算，含角色邀約的約會）
+const _playDatesCount = window.playDates;
+window.playDates = function (list, done) {
+  state.dateCounts = state.dateCounts || {};
+  for (const p of list || []) state.dateCounts[p.characterId] = (state.dateCounts[p.characterId] || 0) + 1;
+  return _playDatesCount(list, done);
+};
+
 // 可觸發的感情事件：門檻達標＋路線過濾＋單一鎖定
 function eligibleRomanceEventsNow() {
   ensureMainRelationshipState(state);
@@ -584,7 +610,7 @@ function eligibleRomanceEventsNow() {
     if (!mainIds.has(ev.id)) return false;
     if (window.canInteractWithCharacter && !window.canInteractWithCharacter(state, ev.character).allowed) return false;   // 未認識前不觸發
     if (ev.stage === "confession" && lock) return false;   // 已鎖定一位男主：不再出現告白事件
-    return true;
+    return romanceGateOk(ev);
   });
 }
 
@@ -654,7 +680,8 @@ window.confessionEvent = function (ch, plan) {
     bg: plan.venueBg, mood: "happy", endFx: null, unlockClue: null,
     lines: ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) })),
     choices: ev.choices.map((c, i) => ({ text: heroText2(c.label), effects: {}, affection: {},
-      onPick: () => { const r = resolveMainRelationshipEvent(state, ev.id, i); afterRomanceResolve(); return heroText2(r.resultText); } }))
+      onPick: () => { state.romanceEventWeek = state.romanceEventWeek || {}; state.romanceEventWeek[ev.id] = state.week;
+        const r = withAffectionSource("romance", () => resolveMainRelationshipEvent(state, ev.id, i)); afterRomanceResolve(); return heroText2(r.resultText); } }))
   };
 };
 window.romanceTick = function (done) {

@@ -2467,11 +2467,20 @@
       blockedCategories: ["training", "jobs", "big_jobs", "schedule_encounter_auto"],
       blockedScheduleIds: ["train_vocal", "job_street_busking", "big_job_recording_starlight", "big_job_movie_lead"]
     };
+    const LEAD_WEEKLY_AFFECTION_CAP = 6;   // 沈曜／顧廷宇每週最多累積的好感（好感 60 以上減半）
     let affectionSource = "event";   // 目前結算中的好感來源
     function withAffectionSource(src, fn) { const prev = affectionSource; affectionSource = src; try { return fn(); } finally { affectionSource = prev; } }
     function applySafeAffectionDelta(s, charId, delta, sourceType = "event") {
       if (!s.affection) s.affection = {};
       if (charId === "shenYao" && AFFECTION_LOCK_POLICY.blockedCategories.includes(sourceType)) return;
+      // 雙男主好感每週上限：避免短時間互動就衝到曖昧／告白（感情門檻事件本身的選項不受限）
+      if (delta > 0 && (charId === "shenYao" || charId === "guTingYu") && sourceType !== "romance") {
+        const g = s.affWeekGain && s.affWeekGain.week === s.week ? s.affWeekGain : (s.affWeekGain = { week: s.week });
+        const cap = (s.affection[charId] || 0) >= 60 ? Math.ceil(LEAD_WEEKLY_AFFECTION_CAP / 2) : LEAD_WEEKLY_AFFECTION_CAP;
+        const room = Math.max(0, cap - (g[charId] || 0));
+        delta = Math.min(delta, room); g[charId] = (g[charId] || 0) + delta;
+        if (!delta) return;
+      }
       s.affection[charId] = (s.affection[charId] || 0) + delta;
     }
     function stripShenYaoAffectionFromWorkAndTraining(...lists) {
