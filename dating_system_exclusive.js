@@ -929,9 +929,27 @@ const EXTRA_DATE_VENUES = [
   { id: "ktv", label: "KTV 包廂", bg: "ktv" },
   { id: "amusement_park", label: "有摩天輪的遊樂園", bg: "amusement_park" }
 ];
+const EXTRA_VENUE_FALLBACK_BY_CHAR = {
+  shenYao: {
+    ktv: ["包廂裡，沈曜靠在沙發上不肯開口，只在 {heroName} 唱錯拍時淡淡吐槽一句「慢了半拍」。", "直到最後一首，他才拿起麥克風，低低地和了一段副歌——{heroName} 聽得忘了接下一句。", "沈曜：「別看我。……今天只是剛好嗓子狀態不錯而已。」"],
+    amusement_park: ["沈曜一路板著臉，說遊樂園吵得讓人頭痛，卻默默替 {heroName} 排完了所有長長的隊伍。", "坐完雲霄飛車，他別過頭整理被吹亂的瀏海，耳根卻有點紅。", "沈曜：「……下次換個安靜點的地方。不過，如果是你想來，也不是不行。」"]
+  },
+  guTingYu: {
+    ktv: ["顧廷宇點了一首老派情歌，唱得四平八穩，像在開一場有條不紊的簡報。", "{heroName} 忍不住笑出聲，他也跟著無奈地彎起嘴角，替她把下一首歌排進清單。", "顧廷宇：「唱歌我不擅長，聽你唱倒是很享受。」"],
+    amusement_park: ["顧廷宇事先查好了每個設施的排隊時間，連休息的長椅都規劃在路線裡。", "傍晚，他把一支冰淇淋遞給 {heroName}，自己則安靜地看著摩天輪慢慢亮起燈。", "顧廷宇：「行程表上寫的是『放鬆』。看來今天，我們都有確實執行。」"]
+  },
+  linMoLi: {
+    ktv: ["林茉莉一進包廂就霸佔麥克風，從偶像團體的歌一路唱到動漫主題曲，還硬拉 {heroName} 一起跳。", "唱到最後兩個人都笑倒在沙發上，嗓子啞了也停不下來。", "林茉莉：「下次我們練一首合唱歌，在粉絲見面會上偷偷唱給大家聽！」"],
+    amusement_park: ["林茉莉拉著 {heroName} 衝向每一台刺激設施，尖叫聲比誰都大。", "最後兩人戴著同款髮箍，在旋轉木馬前拍了一整排的自拍。", "林茉莉：「今天是我們的閨蜜紀念日！照片我要設成手機桌布！」"]
+  },
+  aBao: {
+    ktv: ["阿寶一邊唱一邊把手機架在桌上錄影，說要剪成「{heroName} 私下超真實」的花絮。", "{heroName} 搶過麥克風反擊，他就笑著把鏡頭轉向自己，唱得五音不全。", "阿寶：「放心，這段只留在我的私人收藏。……大概啦。」"],
+    amusement_park: ["阿寶帶著相機，在遊樂園裡四處找角度，替 {heroName} 拍下好幾張自然的笑臉。", "排隊時，他還順手教她怎麼在鏡頭前找到最舒服的姿勢。", "阿寶：「這幾張拿去當社群照片，絕對比棚拍還有感覺。」"]
+  }
+};
 const EXTRA_VENUE_FALLBACK = {
-  ktv: (n) => [`{heroName} 和 ${n} 在包廂裡輪流點歌，從抒情唱到快歌，笑到嗓子都有點啞。`, `離開時，${n} 說下次要挑一首兩個人都會唱的。`],
-  amusement_park: (n) => [`{heroName} 和 ${n} 從旋轉木馬玩到雲霄飛車，最後在摩天輪下買了兩支冰淇淋。`, `夕陽落下時，${n} 說今天過得比想像中還要快。`]
+  ktv: (n, ch) => (EXTRA_VENUE_FALLBACK_BY_CHAR[ch] || {}).ktv || [`{heroName} 和 ${n} 在包廂裡輪流點歌，從抒情唱到快歌，笑聲沒停過。`, `離開時，${n} 說下次要挑一首兩個人都會唱的。`],
+  amusement_park: (n, ch) => (EXTRA_VENUE_FALLBACK_BY_CHAR[ch] || {}).amusement_park || [`{heroName} 和 ${n} 從旋轉木馬玩到雲霄飛車，最後在摩天輪下買了兩支冰淇淋。`, `夕陽落下時，${n} 說今天過得比想像中還要快。`]
 };
 window.dateVenuesFor = function (ch) {
   return ALLOWED_DATE_VENUE_WHITELIST.filter((v) => hasExclusive(ch, v.id) || !EXCLUSIVE_DATE_SCRIPTS[ch])
@@ -983,7 +1001,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
     if (ev || !ctx.dateFallback) return ev;
     const n = (CHARACTERS_META[ch] || {}).name || "";
     return normEvent({ id: `date_${ctx.venue}_${ch}_${state.week}`, character: ch, bg: ctx.venue, mood: "happy",
-      lines: EXTRA_VENUE_FALLBACK[ctx.venue](n).map((t) => ({ speaker: "系統", text: t })), internalEffects: { stress: -8, affection: { [ch]: 3 } } });
+      lines: EXTRA_VENUE_FALLBACK[ctx.venue](n, ch).map((t) => { const m = t.match(/^(\S{2,4})：「([\s\S]*)」$/); return m ? { speaker: m[1], text: m[2] } : { speaker: "系統", text: t }; }), internalEffects: { stress: -8, affection: { [ch]: 3 } } });
   }
   if (!ctx.venue || !hasExclusive(ch, ctx.venue)) return _pickCharEvent(ch, ctx);
   const s = datingShim();
