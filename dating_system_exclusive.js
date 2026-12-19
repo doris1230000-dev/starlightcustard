@@ -2286,7 +2286,7 @@ function canTriggerGuTingYuY1Event(state, ev) {
  *   - UI 不顯示好感數字
  * ===================================================================== */
 const GU_FRIEND_MILESTONE = "gt_y1_w49_year_end_review";
-const GU_Y1_BG = { meeting_room: "office", office: "office" };
+const GU_Y1_BG = { meeting_room: "office", office: "office", street: "street", shopping_street: "street", night_market: "street", studio: "stage", archive: "office" };
 // 顧廷宇在第 1 個月的電梯事件已經認識：初見事件改成「正式介紹」的語氣，並要求已認識
 (function () {
   const ev = GU_TING_YU_Y1_TRANSITION_EVENTS.find((e) => e.id === "gt_y1_w04_intro_compliance");
@@ -2328,7 +2328,7 @@ function playGuY1Event(done) {
   if (!ev) { done(); return; }
   const bg = GU_Y1_BG[ev.location] || "office";
   playStoryEvent({
-    id: ev.id, character: "guTingYu", cg: null, bg, unlockClue: null,
+    id: ev.id, character: ev.character || "guTingYu", cg: null, bg, unlockClue: null,
     lines: [{ speaker: "系統", text: `【${ev.title}】` }, ...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) }))],
     choices: ev.choices.map((c) => { const fx = splitFx(c.internalEffects || {}); return { text: heroText(c.label), effects: fx.effects, affection: fx.affection, resultText: heroText(c.resultText || "") }; })
   }, bg, () => { if (locState.open) locLeave(); renderTopBar(); saveGame(false); done(); });
@@ -2371,4 +2371,270 @@ rollProactiveInvite = function (s, rng) {
 };
 
 Object.assign(window, { GU_TING_YU_Y1_TRANSITION_EVENTS, canTriggerGuTingYuY1Event, canTriggerGuTingYuEvent, canTriggerGuTingYuConfession, guFriendMilestoneDone });
+
+// ===== 《星光卡士達》林茉莉 & 阿寶 第 1 年（第 1～52 週）完整事件腳本 =====
+// 路線：皆為摯友線（不寫入戀愛鎖定、不進告白池）
+// 規則：需先完成初見（metCharacters）；UI 不顯示好感數字與加減幅度
+
+const LIN_MOLI_Y1_EVENTS = [
+  {
+    id: "lml_y1_w08_street_probe",
+    character: "linMoLi",
+    routeType: "bestie",
+    yearRange: [1, 1],
+    weekRange: [1, 16],
+    stage: "acquaintance",
+    location: "street",
+    isIntro: true,
+    prereqEvents: [],
+    unlockClue: "clue_03_moli_secret",
+    title: "甜美國民妹妹的親切試探",
+    dialogue: [
+      { speaker: "系統", text: "陽光灑在街角，林茉莉笑盈盈地遞來一杯飲料，眼神卻在夏雨澄的項鍊與髮夾上停頓了一下。" },
+      { speaker: "林茉莉", text: "哈囉～我是林茉莉！看你眼熟得很，你小時候是不是常來這附近呀？" }
+    ],
+    choices: [
+      {
+        label: "笑著接過飲料：我也是剛來不久，很高興認識你！",
+        internalEffects: { affection: { linMoLi: 6 }, charm: 2 },
+        resultText: "林茉莉眨了眨眼：『太好了，以後有空一起喝飲料吧！』"
+      },
+      {
+        label: "順勢聊起髮夾由來，保留一點分寸",
+        internalEffects: { affection: { linMoLi: 5 }, acting: 1 },
+        resultText: "她沒有再追問，只是把笑容維持得很甜美。"
+      }
+    ]
+  },
+  {
+    id: "lml_y1_w20_sneak_out",
+    character: "linMoLi",
+    routeType: "bestie",
+    yearRange: [1, 1],
+    weekRange: [15, 28],
+    stage: "friend",
+    location: "shopping_street",
+    requireMet: true,
+    prereqEvents: ["lml_y1_w08_street_probe"],
+    title: "街區散步與偷偷放風",
+    dialogue: [
+      { speaker: "林茉莉", text: "噓——把帽子壓低一點！今天趁經紀人去買咖啡溜出來的，終於不用算鏡頭秒數了。" },
+      { speaker: "夏雨澄", text: "你這樣偷跑真的沒問題嗎？" }
+    ],
+    choices: [
+      {
+        label: "陪她逛一圈小店，提醒她時間到就撤退",
+        internalEffects: { affection: { linMoLi: 6 }, stress: -6 },
+        resultText: "林茉莉像小貓一樣滿足：『有你陪我放風，安心多了。』"
+      },
+      {
+        label: "幫她拍一張沒修圖的街拍留念",
+        internalEffects: { affection: { linMoLi: 5 }, charm: 2 },
+        resultText: "她看著照片笑個不停，說這是今年最像自己的畫面。"
+      }
+    ]
+  },
+  {
+    id: "lml_y1_w34_set_cheer",
+    character: "linMoLi",
+    routeType: "bestie",
+    yearRange: [1, 1],
+    weekRange: [29, 42],
+    stage: "friend",
+    location: "studio",
+    requireMet: true,
+    prereqEvents: ["lml_y1_w20_sneak_out"],
+    title: "片場走廊的元氣打氣",
+    dialogue: [
+      { speaker: "系統", text: "錄音與拍攝空檔，林茉莉拎著保溫瓶出現在走廊盡頭。" },
+      { speaker: "林茉莉", text: "剛才聽見你的副歌了喔！別緊張，這場一定會過！" }
+    ],
+    choices: [
+      {
+        label: "跟她擊掌並分享剛才的卡關點",
+        internalEffects: { affection: { linMoLi: 6 }, singing: 2, stress: -4 },
+        resultText: "林茉莉立刻幫你想了個俏皮的換氣口訣。"
+      },
+      {
+        label: "請她喝一口熱飲，感謝她特地過來",
+        internalEffects: { affection: { linMoLi: 5 }, fame: 1 },
+        resultText: "兩人短暫充電後，各自回到崗位。"
+      }
+    ]
+  },
+  {
+    id: "lml_y1_w48_neon_guard",
+    character: "linMoLi",
+    routeType: "bestie",
+    yearRange: [1, 1],
+    weekRange: [43, 52],
+    stage: "friend",
+    location: "street",
+    requireMet: true,
+    prereqEvents: ["lml_y1_w34_set_cheer"],
+    title: "霓虹燈下的真心與防線",
+    dialogue: [
+      { speaker: "林茉莉", text: "（望著遠處自己的大型廣告看板）越靠近夢想，有時候越怕大家只喜歡看板上的我。" },
+      { speaker: "夏雨澄", text: "不管看板怎麼變，我記得的是會喊累、會請我喝飲料的林茉莉。" }
+    ],
+    choices: [
+      {
+        label: "握住她的手：明年也一起守住自己的底線吧。",
+        internalEffects: { affection: { linMoLi: 8 }, stress: -7 },
+        resultText: "林茉莉眼眶微熱，點頭答應與你並肩走進第二年。"
+      },
+      {
+        label: "開玩笑說等拿獎後請她吃最貴的蛋糕",
+        internalEffects: { affection: { linMoLi: 6 }, charm: 2, stress: -5 },
+        resultText: "氣氛重新亮起來，閨蜜默契更深一層。"
+      }
+    ]
+  }
+];
+
+const A_BAO_Y1_EVENTS = [
+  {
+    id: "ab_y1_w11_window_camera",
+    character: "aBao",
+    routeType: "bestie",
+    yearRange: [1, 1],
+    weekRange: [1, 16],
+    stage: "acquaintance",
+    location: "archive",
+    isIntro: true,
+    prereqEvents: [],
+    unlockClue: "clue_01_melody",
+    title: "窗外的相機與舊試鏡名單",
+    dialogue: [
+      { speaker: "系統", text: "舊資料室窗外晃過一道快門聲，阿寶掛著相機探出頭來。" },
+      { speaker: "阿寶", text: "嘿，新人，你剛哼的那段《未完成的星光》可不是普通老歌。我是阿寶，有空聊聊嗎？" }
+    ],
+    choices: [
+      {
+        label: "開門問他這首歌背後到底發生過什麼",
+        internalEffects: { affection: { aBao: 6 }, fame: 1 },
+        resultText: "阿寶收起一半玩笑：『水很深，但你既然碰到了，我就記你一筆。』"
+      },
+      {
+        label: "先警告他別亂拍，再聽他講重點",
+        internalEffects: { affection: { aBao: 5 }, acting: 1 },
+        resultText: "阿寶舉雙手投降，反而更欣賞你的膽識。"
+      }
+    ]
+  },
+  {
+    id: "ab_y1_w24_night_market_chase",
+    character: "aBao",
+    routeType: "bestie",
+    yearRange: [1, 1],
+    weekRange: [16, 30],
+    stage: "friend",
+    location: "night_market",
+    requireMet: true,
+    prereqEvents: ["ab_y1_w11_window_camera"],
+    title: "夜市蹲點與狗仔的爆笑日常",
+    dialogue: [
+      { speaker: "阿寶", text: "說好只吃不拍吃相喔！你剛剛是不是偷偷舉起手機了？" },
+      { speaker: "夏雨澄", text: "誰叫你咬著滷味還一臉防備，太好笑了！" }
+    ],
+    choices: [
+      {
+        label: "跟他互虧並分食秘密基地的小吃",
+        internalEffects: { affection: { aBao: 6 }, stress: -7 },
+        resultText: "兩人在攤位旁笑成一團，防備心徹底卸下。"
+      },
+      {
+        label: "趁機打聽最近媒體對新人的風向",
+        internalEffects: { affection: { aBao: 5 }, fame: 2 },
+        resultText: "阿寶挑出兩條真假難辨的傳聞替你打底。"
+      }
+    ]
+  },
+  {
+    id: "ab_y1_w37_set_tipoff",
+    character: "aBao",
+    routeType: "bestie",
+    yearRange: [1, 1],
+    weekRange: [30, 43],
+    stage: "friend",
+    location: "studio",
+    requireMet: true,
+    prereqEvents: ["ab_y1_w24_night_market_chase"],
+    title: "拍攝空檔的花絮與提醒",
+    dialogue: [
+      { speaker: "阿寶", text: "（壓低聲音靠在器材旁）今天外圍有陌生鏡頭在晃，收工走側門比較省事。" },
+      { speaker: "夏雨澄", text: "謝謝你專程來通風報信。" }
+    ],
+    choices: [
+      {
+        label: "照他的路線走並請他看剛拍的側影",
+        internalEffects: { affection: { aBao: 6 }, acting: 2, stress: -3 },
+        resultText: "阿寶比了個讚，替你擋掉不必要的麻煩。"
+      },
+      {
+        label: "問他這組鏡頭是不是跟舊案有關",
+        internalEffects: { affection: { aBao: 5 }, fame: 1 },
+        resultText: "他眼神閃了一下，暗示第二年再一起對帳。"
+      }
+    ]
+  },
+  {
+    id: "ab_y1_w50_year_end_pact",
+    character: "aBao",
+    routeType: "bestie",
+    yearRange: [1, 1],
+    weekRange: [44, 52],
+    stage: "friend",
+    location: "street",
+    requireMet: true,
+    prereqEvents: ["ab_y1_w37_set_tipoff"],
+    title: "年終收鏡與翻案前奏",
+    dialogue: [
+      { speaker: "阿寶", text: "第一年你沒被輿論啃掉，算我沒看走眼。等第二年線索湊齊，我們再算總帳。" },
+      { speaker: "夏雨澄", text: "好，到時候別只顧著拍照，記得陪我一起查到底。" }
+    ],
+    choices: [
+      {
+        label: "跟他擊掌立下第二年調查約定",
+        internalEffects: { affection: { aBao: 8 }, fame: 2, stress: -5 },
+        resultText: "阿寶把相機背好，正式成為你最靠譜的情報搭檔。"
+      },
+      {
+        label: "送他一包護眼眼藥水當作年終謝禮",
+        internalEffects: { affection: { aBao: 6 }, stress: -6 },
+        resultText: "他嘴上嫌囉嗦，卻立刻塞進口袋裡。"
+      }
+    ]
+  }
+];
+
+/* =====================================================================
+ * 【整合接線】林茉莉／阿寶 第 1 年事件（摯友線）
+ *   - 第一段與既有主線事件重疊（林茉莉街角試探＝y1_m3_w10_moli_encounter；
+ *     阿寶窗外相機＝y1_m3_w11_climax_melody），以主線事件為準、不重播，播過後即視為完成，後續段落照順序接上
+ *   - 不寫入戀愛鎖定、不進告白池；線索仍由主線事件解鎖（林茉莉的秘密留到第 2 年）
+ *   - 與顧廷宇過渡事件共用「每週結算後最多 1 段」；錯過視窗會補播
+ * ===================================================================== */
+const BESTIE_Y1_EQUIV = { lml_y1_w08_street_probe: "y1_m3_w10_moli_encounter", ab_y1_w11_window_camera: "y1_m3_w11_climax_melody" };
+const BESTIE_Y1_EVENTS = [...LIN_MOLI_Y1_EVENTS, ...A_BAO_Y1_EVENTS];
+function syncBestieEquiv() {
+  state.seenEvents = state.seenEvents || [];
+  for (const [id, story] of Object.entries(BESTIE_Y1_EQUIV)) if ((state.triggeredEvents || []).concat(state.seenEvents).includes(story) && !state.seenEvents.includes(id)) state.seenEvents.push(id);
+}
+function canTriggerBestieY1Event(ev) {
+  if (BESTIE_Y1_EQUIV[ev.id]) return false;   // 由主線事件代替
+  const done = state.week - 1, seen = state.seenEvents || [];
+  if (done < ev.weekRange[0] || seen.includes(ev.id)) return false;
+  if (ev.requireMet && !canTalkTo(ev.character)) return false;
+  return (ev.prereqEvents || []).every((id) => seen.includes(id));
+}
+const _pickGuOnly = pickGuY1Event;
+pickGuY1Event = function () {
+  syncBestieEquiv();
+  const list = [_pickGuOnly(), ...BESTIE_Y1_EVENTS.filter(canTriggerBestieY1Event)].filter(Boolean);
+  // 先播視窗開始得最早的（落後最多的補播優先）
+  list.sort((a, b) => a.weekRange[0] - b.weekRange[0]);
+  return list[0] || null;
+};
+Object.assign(window, { LIN_MOLI_Y1_EVENTS, A_BAO_Y1_EVENTS });
 })();
