@@ -906,7 +906,7 @@ const heroText = (t) => String(t || "").replace(/夏雨澄/g, "{heroName}").repl
 const cgAsset = (p) => (p ? "assets/" + String(p).split("/").pop() : null);
 // 已放進 assets/ 的約會 CG 檔名；不在清單內的先用角色立繪暫代（避免讀取不存在的圖）
 // 補圖後把檔名加進來即可，例如 "cg_ab_cinema_review.jpg"
-const DATE_CG_READY = new Set([]);
+const DATE_CG_READY = new Set(["cg_sy_shopping_street.jpg", "cg_sy_park_bench.jpg", "cg_sy_spa_room.jpg", "cg_sy_cinema_dark.jpg"]);
 function dateCgImage(ch, cgPath) {
   if (!cgPath) return null;
   const file = String(cgPath).split("/").pop();
