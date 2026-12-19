@@ -731,6 +731,8 @@
       gap: 6px;
     }
 
+    .shop-outfit-pic{width:100%;height:150px;background:#f1e4cc;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .shop-outfit-pic img{height:100%;width:auto;object-fit:contain}
     .interact-card-top {
       display: flex;
       justify-content: space-between;
@@ -4668,7 +4670,8 @@
           const own = state.ownedOutfits.includes(o.id), on = state.equippedOutfit === o.id;
           const btn = own ? `<button class="buy" onclick="toggleOutfit('${o.id}');renderShop()">${on ? "脫下" : "穿上"}</button>`
             : `<button class="buy" ${state.money >= o.price ? "" : "disabled"} onclick="buyOutfitShop('${o.id}')">$${o.price}</button>`;
-          return `<div class="interact-card"><div class="interact-card-top"><span>${o.icon} ${o.name}${on ? "（穿著中）" : ""}</span>${btn}</div><div class="interact-card-desc">${o.desc}</div></div>`;
+          const thumb = o.img ? `<div class="shop-outfit-pic"><img src="${o.img}" alt="${o.name}"></div>` : "";
+          return `<div class="interact-card">${thumb}<div class="interact-card-top"><span>${o.icon} ${o.name}${on ? "（穿著中）" : ""}</span>${btn}</div><div class="interact-card-desc">${o.desc}</div></div>`;
         }).join("") + `<div class="loc-sec">🧴 生活道具</div>` + ITEMS_DATA.map(i => `<div class="interact-card"><div class="interact-card-top"><span>${i.icon} ${i.name}（持有 ${state.inventory[i.id] || 0}）</span>
           <button class="buy" ${state.money >= i.price ? "" : "disabled"} onclick="buyItem('${i.id}');renderShop()">$${i.price}</button></div><div class="interact-card-desc">${i.desc}</div></div>`).join("");
       } else if (shopTab === "wardrobe") {
