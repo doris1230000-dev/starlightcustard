@@ -1280,7 +1280,7 @@ const notMetLine = (ch) => ({ speaker: "系統", text: `你和 ${CHARACTERS_META
 const canTalkTo = (ch) => canInteractWithCharacter(state, ch).allowed;
 
 // 播放初見事件；回傳 false 表示該角色已認識（沒有初見可播）
-const INTRO_CG = { intro_guTingYu: "assets/cg_gty_intro_elevator.jpg" };
+const INTRO_CG = { intro_guTingYu: "assets/cg_gt_y1_elevator.jpg" };
 function playCharacterIntro(ch, fallbackBg, done) {
   const ev = getPendingIntroEvent(state, ch);
   if (!ev) { if (done) done(); return false; }
@@ -2338,7 +2338,7 @@ function guY1Shim(ev) {
   const week = Math.max(1, Math.min(state.week - 1, ev.weekRange[1]));
   return { week, eventHistory: history, metCharacters: { guTingYu: canTalkTo("guTingYu") } };
 }
-const GU_Y1_CG = { gt_y1_w04_intro_compliance: "assets/cg_gty_acq_meeting.jpg", gt_y1_w18_contract_handoff: "assets/cg_gty_acq_contract.jpg", gt_y1_w33_risk_briefing: "assets/cg_gty_friend_briefing.jpg", gt_y1_w49_year_end_review: "assets/cg_gty_friend_night.jpg" };
+const GU_Y1_CG = { gt_y1_w04_intro_compliance: "assets/cg_gt_y1_meeting_room.jpg", gt_y1_w18_contract_handoff: "assets/cg_gt_y1_contract_office.jpg", gt_y1_w33_risk_briefing: "assets/cg_gt_y1_risk_briefing.jpg", gt_y1_w49_year_end_review: "assets/cg_gt_y1_year_end.jpg" };
 function pickGuY1Event() {
   const done = state.week - 1;
   return GU_TING_YU_Y1_TRANSITION_EVENTS.find((ev) => done >= ev.weekRange[0] && canTriggerGuTingYuY1Event(guY1Shim(ev), ev) && canTriggerGuTingYuEvent(state, ev)) || null;
