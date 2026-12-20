@@ -9,6 +9,7 @@
 // ===== 0. 數值與欄位名稱中文化映射 =====
 const STAT_LABEL_ZH = {
   singing: "歌唱", vocal: "歌唱", acting: "演技", charm: "魅力", fame: "知名度", popularity: "知名度",
+  etiquette: "儀態", eloquence: "口才", wisdom: "智慧",
   stress: "壓力", fatigue: "疲勞", stamina: "體力", money: "資金", funds: "資金",
   shenYao: "沈曜", guTingYu: "顧廷宇", linMoLi: "林茉莉", aBao: "阿寶", heroName: "夏雨澄",
   shopping_street: "商店街", park: "公園", spa: "SPA 館", cinema: "電影院",

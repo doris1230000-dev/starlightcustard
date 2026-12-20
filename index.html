@@ -1364,9 +1364,41 @@
           effects: { charm: 4, acting: 1, stress: 7 },
           affection: {},
           desc: "{heroName} 頭頂著書練走姿，努力讓笑容甜而不僵硬。"
+        },
+        {
+          id: "tr_etiquette", name: "儀態與鏡頭微笑特訓", icon: "💃", bg: "training", mood: "idle", costMoney: 400,
+          effects: { etiquette: 4, stress: 6 }, affection: {}, desc: "{heroName} 對著鏡子反覆練習站姿與微笑，直到每個轉身都自然優雅。"
+        },
+        {
+          id: "tr_eloquence", name: "主持與配音口條課", icon: "🗣️", bg: "training", mood: "idle", costMoney: 500,
+          effects: { eloquence: 4, stress: 7 }, affection: {}, desc: "{heroName} 對著稿子練斷句與語調，把每一句台詞都說得清楚有力。"
+        },
+        {
+          id: "tr_wisdom", name: "劇本分析與推理思維課", icon: "📖", bg: "training", mood: "idle", costMoney: 550,
+          effects: { wisdom: 4, stress: 6 }, affection: {}, desc: "{heroName} 拆解劇本的伏筆與人物動機，越讀越能看出角色的心思。"
         }
       ],
       rest: [
+        {
+          id: "venue_spa", name: "去 SPA 舒壓", icon: "💆", bg: "street", mood: "happy", costMoney: 1200,
+          effects: { etiquette: 1, stress: -22 }, affection: {}, desc: "{heroName} 泡完精油SPA，全身都放鬆下來，連姿態都變得更從容。"
+        },
+        {
+          id: "venue_park", name: "去公園散步充電", icon: "🌳", bg: "street", mood: "idle", costMoney: 0,
+          effects: { charm: 1, stress: -12 }, affection: {}, desc: "{heroName} 在公園的林蔭道慢慢走，吹著風讓腦袋放空。"
+        },
+        {
+          id: "venue_cinema", name: "去電影院看片", icon: "🎬", bg: "street", mood: "idle", costMoney: 350,
+          effects: { acting: 1, wisdom: 1, stress: -12 }, affection: {}, desc: "{heroName} 窩進電影院的座位，跟著銀幕上的劇情揣摩角色。"
+        },
+        {
+          id: "venue_ktv", name: "去 KTV 練唱放電", icon: "🎤", bg: "stage", mood: "happy", costMoney: 600,
+          effects: { singing: 2, eloquence: 1, stress: -14 }, affection: {}, desc: "{heroName} 在包廂裡放開嗓子唱到盡興，壓力跟著一起散掉。"
+        },
+        {
+          id: "job_parttime", name: "打工（便利商店夜班）", icon: "🧾", bg: "street", mood: "tired", costMoney: 0, rewardMoney: 1400,
+          effects: { eloquence: 1, wisdom: 1, charm: 1, fame: 1, stress: 10 }, affection: {}, desc: "{heroName} 利用空檔去打工，收銀、補貨、招呼客人，累得有點狼狽，但多了一點收入。"
+        },
         {
           id: "rest_home",
           name: "在家彈吉他放空充電",
@@ -2108,7 +2140,7 @@
 
     function createInitialState(heroName = "夏雨澄", birthMonth = 4, birthDay = 15) {
       const zodiac = calcZodiac(birthMonth, birthDay);
-      const stats = { acting: 10, singing: 10, charm: 10, fame: 0, stress: 10 };
+      const stats = { acting: 10, singing: 10, charm: 10, fame: 0, stress: 0, etiquette: 10, eloquence: 10, wisdom: 10 };
       stats[zodiac.stat] += zodiac.bonus;
       return {
         heroName: heroName.trim() || "夏雨澄",
@@ -2158,7 +2190,7 @@
     }
 
     /* 數值名稱中文化：dating_system_exclusive.js 載入後會換成模組的 getStatLabelZh／formatUiStatusText */
-    const UI_STAT_ZH = { acting: "演技", singing: "歌唱", vocal: "歌唱", charm: "魅力", fame: "知名度", popularity: "知名度", stress: "壓力", fatigue: "疲勞", stamina: "體力", money: "資金", funds: "資金" };
+    const UI_STAT_ZH = { acting: "演技", singing: "歌唱", vocal: "歌唱", charm: "魅力", etiquette: "儀態", eloquence: "口才", wisdom: "智慧", fame: "知名度", popularity: "知名度", stress: "壓力", fatigue: "疲勞", stamina: "體力", money: "資金", funds: "資金" };
     function getStatLabelZh(key, fallback = "屬性") { return (key && UI_STAT_ZH[key]) || fallback; }
     function formatUiStatusText(tagKey, extra = "") { const zh = getStatLabelZh(tagKey, ""); return zh ? (extra ? `${zh}・${extra}` : zh) : extra; }
     function zhLabelMap(keys) { const o = {}; keys.forEach(k => Object.defineProperty(o, k, { enumerable: true, get: () => getStatLabelZh(k) })); return o; }
@@ -2188,15 +2220,15 @@
       { key: "home", label: "主角家", icon: "🏠", hint: "休息・沉澱" }
     ];
 
-    const GIG_STAT_LABEL = zhLabelMap(["acting", "singing", "charm", "fame"]);
+    const GIG_STAT_LABEL = zhLabelMap(["acting", "singing", "charm", "fame", "etiquette", "eloquence", "wisdom"]);
     const GIG_AFF_LABEL = { shenYao: "沈曜", linMoLi: "林茉莉", guTingYu: "顧廷宇", aBao: "阿寶" };
 
     function checkGigRequirement(gig) {
       const missing = [];
       const r = gig.req || {};
-      for (const k of ["acting", "singing", "charm", "fame"]) {
-        if (r[k] != null && state.stats[k] < r[k]) {
-          missing.push(`還差${GIG_STAT_LABEL[k]} ${r[k] - state.stats[k]}`);
+      for (const k of ["acting", "singing", "charm", "fame", "etiquette", "eloquence", "wisdom"]) {
+        if (r[k] != null && (state.stats[k] || 0) < r[k]) {
+          missing.push(`還差${GIG_STAT_LABEL[k]} ${r[k] - (state.stats[k] || 0)}`);
         }
       }
       if (r.maxStress != null && state.stats.stress > r.maxStress) {
@@ -2212,7 +2244,7 @@
     function reqText(gig) {
       const r = gig.req || {};
       const parts = [];
-      for (const k of ["acting", "singing", "charm", "fame"]) if (r[k] != null) parts.push(`${GIG_STAT_LABEL[k]}≥${r[k]}`);
+      for (const k of ["acting", "singing", "charm", "fame", "etiquette", "eloquence", "wisdom"]) if (r[k] != null) parts.push(`${GIG_STAT_LABEL[k]}≥${r[k]}`);
       if (r.maxStress != null) parts.push(`壓力≤${r.maxStress}`);
       for (const [npc, v] of Object.entries(r.affection || {})) parts.push(`與${GIG_AFF_LABEL[npc]}有一定交情`);
       return parts.join("、") || "無";
@@ -2300,6 +2332,9 @@
         <div class="bar"><span class="lbl">${getStatLabelZh("acting")}</span><i><b style="width:${clampPct(s.acting)}%"></b></i><span class="val">${s.acting}</span></div>
         <div class="bar"><span class="lbl">${getStatLabelZh("singing")}</span><i><b style="width:${clampPct(s.singing)}%"></b></i><span class="val">${s.singing}</span></div>
         <div class="bar"><span class="lbl">${getStatLabelZh("charm")}</span><i><b style="width:${clampPct(s.charm)}%"></b></i><span class="val">${s.charm}</span></div>
+        <div class="bar"><span class="lbl">${getStatLabelZh("etiquette")}</span><i><b style="width:${clampPct(s.etiquette || 0)}%"></b></i><span class="val">${s.etiquette || 0}</span></div>
+        <div class="bar"><span class="lbl">${getStatLabelZh("eloquence")}</span><i><b style="width:${clampPct(s.eloquence || 0)}%"></b></i><span class="val">${s.eloquence || 0}</span></div>
+        <div class="bar"><span class="lbl">${getStatLabelZh("wisdom")}</span><i><b style="width:${clampPct(s.wisdom || 0)}%"></b></i><span class="val">${s.wisdom || 0}</span></div>
         <div class="bar"><span class="lbl">${getStatLabelZh("fame")}</span><i><b style="width:${clampPct(s.fame)}%"></b></i><span class="val">${s.fame}</span></div>
         <div class="bar s"><span class="lbl">${getStatLabelZh("stress")}</span><i><b style="width:${clampPct(s.stress)}%"></b></i><span class="val">${s.stress}</span></div>
       `;
@@ -2996,7 +3031,7 @@
       { id: "proj_tv", jobType: "drama", location: "stage", short: "電視", icon: "📺", bg: "stage", mood: "happy",
         name: "【電視】黃金檔星光舞台與戲劇特別篇",
         totalDays: 20, daysPerWeek: { min: 1, max: 4, default: 3 },
-        req: { acting: 45, charm: 35, fame: 25 },
+        req: { acting: 24, etiquette: 18 },
         dayMoney: 400, finalMoney: 9000, dayEffects: { stress: 5 },
         milestones: [
           { day: 7, effects: { charm: 1 }, text: "第一週錄影結束，化妝師說我上鏡的角度越來越準。" },
@@ -3009,7 +3044,7 @@
       { id: "proj_record", jobType: "music", location: "training", short: "錄音", icon: "🎙️", bg: "training", mood: "idle",
         name: "【音樂錄音】《未完成的星光》單曲錄音",
         totalDays: 10, daysPerWeek: { min: 1, max: 3, default: 2 },
-        req: { singing: 30 },
+        req: { singing: 25, wisdom: 14 },
         dayMoney: 300, finalMoney: 5000, dayEffects: { stress: 4 },
         milestones: [{ day: 5, effects: { singing: 2 }, text: "副歌終於一次過，沈曜在控制室沒說話，只是把音量調大了。" }],
         completion: { effects: { singing: 5, fame: 4 }, affection: { shenYao: 3 }, masterpiece: "單曲《未完成的星光》" },
@@ -3019,7 +3054,7 @@
       { id: "proj_ad", jobType: "ad", location: "ad", short: "廣告", icon: "🍮", bg: "ad", mood: "happy",
         name: "【廣告】卡士達品牌年度代言廣告",
         totalDays: 5, daysPerWeek: { min: 1, max: 5, default: 3 },
-        req: { charm: 30, fame: 10 },
+        req: { etiquette: 22, charm: 18, fame: 15 },
         dayMoney: 600, finalMoney: 3000, dayEffects: { stress: 3 },
         milestones: [{ day: 3, effects: { charm: 1 }, text: "攝影師說這支廣告的笑容，是整季最自然的一張。" }],
         completion: { effects: { charm: 3, fame: 5 }, affection: {}, masterpiece: "卡士達品牌年度代言" },
@@ -3254,6 +3289,8 @@
     ];
 
     function normalizeProgressState(s) {
+      s.stats = s.stats || {};
+      for (const k of ["etiquette", "eloquence", "wisdom"]) if (typeof s.stats[k] !== "number") s.stats[k] = 10;
       s.jobCounts = { ...INITIAL_JOB_COUNTS, ...(s.jobCounts || {}) };
       s.unlockedAchievements = Array.isArray(s.unlockedAchievements) ? s.unlockedAchievements : [];
       s.earnedAwards = Array.isArray(s.earnedAwards) ? s.earnedAwards : [];
