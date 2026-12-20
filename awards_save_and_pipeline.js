@@ -848,18 +848,18 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   const AWARDS_V2 = [
     { id: "award_best_ad", slot: 1, date: "3/14", ceremony: "春季星光大賞", name: "最佳廣告代言獎",
       headline2: "最佳廣告代言獎入圍揭曉", bannerTitle: "星光大賞入圍名單揭曉", bannerSub: "春季盛典震撼登場",
-      statKey: "charm", works: "ad", nomWorks: 1, nomStat: 25, nomFame: 25, winWorks: 3, winStat: 45, fameBoost: 60, fameSure: 85 },
+      statKey: "charm", works: "ad", nomWorks: 1, nomStat: 25, nomFame: 25, winWorks: 3, winStat: 60, fameBoost: 60, fameSure: 85 },
     { id: "award_best_music", slot: 2, date: "6/20", ceremony: "夏日音樂盛典", name: "最佳音樂獎",
       headline2: "年度最佳單曲入圍揭曉", bannerTitle: "音樂盛典入圍揭曉", bannerSub: "夏日聲浪席捲全城",
-      statKey: "singing", works: "music", nomWorks: 1, nomStat: 25, nomFame: 25, winWorks: 3, winStat: 50, fameBoost: 60, fameSure: 85 },
+      statKey: "singing", works: "music", nomWorks: 1, nomStat: 25, nomFame: 25, winWorks: 3, winStat: 60, fameBoost: 60, fameSure: 85 },
     { id: "award_best_acting", slot: 3, date: "9/19", ceremony: "秋影戲劇獎", name: "最佳戲劇／電影獎",
       headline2: "最佳女主角入圍揭曉", bannerTitle: "戲劇獎項入圍揭曉", bannerSub: "秋影交鋒演技對決",
-      statKey: "acting", works: "screen", nomWorks: 1, nomStat: 25, nomFame: 30, winWorks: 2, winStat: 50, fameBoost: 65, fameSure: 90 },
+      statKey: "acting", works: "screen", nomWorks: 1, nomStat: 25, nomFame: 30, winWorks: 2, winStat: 60, fameBoost: 65, fameSure: 90 },
     { id: "award_starlight_queen", slot: 4, date: "12/20", ceremony: "年度星光天后典禮", name: "年度星光天后獎",
       headline2: "年度天后候選名單揭曉", bannerTitle: "天后典禮入圍揭曉", bannerSub: "歲末星光終極加冕",
-      statKey: "allround", works: "total", nomWorks: 3, nomStat: 30, nomFame: 40, winWorks: 8, winStat: 50, fameBoost: 75, fameSure: 95 }
+      statKey: "allround", works: "total", nomWorks: 3, nomStat: 30, nomFame: 40, winWorks: 8, winStat: 60, fameBoost: 75, fameSure: 95 }
   ];
-  const WIN_CHANCE = { base: 0.35, statOk: 0.65, fameBoost: 0.85, fameSure: 0.95 };   // 背景判定，不顯示
+  const WIN_CHANCE = { base: 0.25, statOk: 0.6, fameBoost: 0.85, fameSure: 0.95 };   // 背景判定，不顯示
 
   // 陪榜（競爭對手）：portrait 填圖片路徑即可換成立繪；沒有圖時顯示名字首字
   const RIVALS = {
@@ -932,7 +932,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     const types = a.works === "total" ? null : a.works === "screen" ? ["drama", "movie"] : [a.works];
     return (state.completedProjects || []).filter((cp) => {
       const p = PROJECTS_DATA.find((x) => x.id === cp.id);
-      return p && (!types || types.includes(p.jobType));
+      return p && !p.repeatable && (!types || types.includes(p.jobType));   // 重複接的通告（如街頭試唱）不算作品
     }).map((cp) => cp.masterpiece || String(cp.name || "").replace(/^【.*?】/, "")).filter(Boolean);
   }
   function isNominated(s, a) {
