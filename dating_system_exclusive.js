@@ -1280,13 +1280,14 @@ const notMetLine = (ch) => ({ speaker: "系統", text: `你和 ${CHARACTERS_META
 const canTalkTo = (ch) => canInteractWithCharacter(state, ch).allowed;
 
 // 播放初見事件；回傳 false 表示該角色已認識（沒有初見可播）
+const INTRO_CG = { intro_guTingYu: "assets/cg_gty_intro_elevator.jpg" };
 function playCharacterIntro(ch, fallbackBg, done) {
   const ev = getPendingIntroEvent(state, ch);
   if (!ev) { if (done) done(); return false; }
   // completeCharacterIntro 只用來寫入認識紀錄；數值改由主程式套用（含沈曜好感守衛、數值上限）
   const mark = (i) => completeCharacterIntro({ metCharacters: state.metCharacters, seenIntroIds: state.seenIntroIds, affection: {}, stats: {} }, ch, i);
   playStoryEvent({
-    id: ev.id, character: ch, cg: null, bg: INTRO_BG[ev.location] || fallbackBg || "office",
+    id: ev.id, character: ch, cg: INTRO_CG[ev.id] || null, bg: INTRO_BG[ev.location] || fallbackBg || "office",
     lines: ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })),
     choices: ev.choices.map((c, i) => {
       const fx = splitFx(c.internalEffects || {});
@@ -2337,6 +2338,7 @@ function guY1Shim(ev) {
   const week = Math.max(1, Math.min(state.week - 1, ev.weekRange[1]));
   return { week, eventHistory: history, metCharacters: { guTingYu: canTalkTo("guTingYu") } };
 }
+const GU_Y1_CG = { gt_y1_w04_intro_compliance: "assets/cg_gty_acq_meeting.jpg", gt_y1_w18_contract_handoff: "assets/cg_gty_acq_contract.jpg", gt_y1_w33_risk_briefing: "assets/cg_gty_friend_briefing.jpg", gt_y1_w49_year_end_review: "assets/cg_gty_friend_night.jpg" };
 function pickGuY1Event() {
   const done = state.week - 1;
   return GU_TING_YU_Y1_TRANSITION_EVENTS.find((ev) => done >= ev.weekRange[0] && canTriggerGuTingYuY1Event(guY1Shim(ev), ev) && canTriggerGuTingYuEvent(state, ev)) || null;
@@ -2347,7 +2349,7 @@ function playGuY1Event(done) {
   if (!ev) { done(); return; }
   const bg = GU_Y1_BG[ev.location] || "office";
   playStoryEvent({
-    id: ev.id, character: ev.character || "guTingYu", cg: null, bg, unlockClue: null,
+    id: ev.id, character: ev.character || "guTingYu", cg: GU_Y1_CG[ev.id] || null, bg, unlockClue: null,
     lines: [{ speaker: "系統", text: `【${ev.title}】` }, ...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) }))],
     choices: ev.choices.map((c) => { const fx = splitFx(c.internalEffects || {}); return { text: heroText(c.label), effects: fx.effects, affection: fx.affection, resultText: heroText(c.resultText || "") }; })
   }, bg, () => { if (locState.open) locLeave(); renderTopBar(); saveGame(false); done(); });

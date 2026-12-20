@@ -1578,7 +1578,7 @@
 
   guTingYu: [
     {
-      id: "gty_chat_1",
+      id: "gty_chat_1", cg: "assets/cg_gty_chat_tea.jpg",
       minAffection: 0,
       topic: "【懸疑試探】聊卡士達娛樂的未來與投資眼光",
       lines: [
@@ -1590,7 +1590,7 @@
       stressChange: -2
     },
     {
-      id: "gty_chat_2",
+      id: "gty_chat_2", cg: "assets/cg_gty_chat_afternoon.jpg",
       minAffection: 15,
       topic: "【搞笑吐槽】溫文投資人的冷面幽默",
       lines: [
@@ -1602,7 +1602,7 @@
       stressChange: -4
     },
     {
-      id: "gty_chat_3",
+      id: "gty_chat_3", cg: "assets/cg_gty_chat_street.jpg",
       minAffection: 22,
       topic: "【甜虐心事】追問合約背後的真正用意",
       reqClue: "clue_02_contract",
@@ -3057,7 +3057,7 @@
         req: { etiquette: 22, charm: 18, fame: 15 },
         dayMoney: 600, finalMoney: 3000, dayEffects: { stress: 3 },
         milestones: [{ day: 3, effects: { charm: 1 }, text: "攝影師說這支廣告的笑容，是整季最自然的一張。" }],
-        completion: { effects: { charm: 3, fame: 5 }, affection: {}, masterpiece: "卡士達品牌年度代言" },
+        completion: { effects: { charm: 3, fame: 5, etiquette: 3 }, affection: {}, masterpiece: "卡士達品牌年度代言" },
         desc: "品牌拍攝現場，{heroName} 吃著卡士達拍出最自然的笑容。",
         dayLines: ["{heroName} 第 N 次咬下卡士達，還要笑得像第一次吃。", "換了五套衣服，{heroName} 的臉頰都笑到發痠。"] },
 
@@ -4287,11 +4287,13 @@
       const ss = getSession(ch); closeInteractModal();
       if (!canChatInSession(ss)) { showDialogue([{ speaker: "系統", text: "這次見面已經聊過了，下次再遇到時再聊吧。" }], null, null, { hideFx: true }); return; }
       ss.hasChatted = true; locSetNpc(ch); state.mood = "happy"; renderStage();
-      showDialogue(topic.lines, null, () => {
+      const afterChat = () => {
         applyEffects({ stress: topic.stressChange || 0 }, { [ch]: topic.affectionGain || 0 });
         saveGame(false); renderTopBar(); renderStage();
         showDialogue([{ speaker: "互動結算", text: `與 ${CHARACTERS_META[ch].name} 聊得很愉快！` }], null, null, { npc: ch, hideFx: true });
-      }, { npc: ch, hideFx: true });
+      };
+      if (topic.cg) playStoryEvent({ id: topic.id, character: ch, cg: topic.cg, bg: "office", mood: "happy", lines: topic.lines, choices: [] }, "office", afterChat);
+      else showDialogue(topic.lines, null, afterChat, { npc: ch, hideFx: true });
     }
     function renderGiftTab() {
       const ch = state.selectedChar, used = !canGiftInSession(getSession(ch)), box = byId("interact-content");
