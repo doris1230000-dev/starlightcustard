@@ -1024,6 +1024,8 @@
     .bag-detail p{margin:4px 0;font-size:14px}
     .bag-detail .use{display:inline-block;font-size:12px;background:#efe0c4;border-radius:999px;padding:2px 10px;margin:4px 8px 4px 0}
     .bag-detail small{display:block;color:var(--muted);font-size:12px}
+    .wd-preview{height:300px;margin-bottom:12px;background:linear-gradient(#f6ead2,#ecd9b5);border-radius:12px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+    .wd-preview img{height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
     .wd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .wd-card{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fffaf0;border:3px solid #b98a58;border-radius:14px;padding:8px 8px 10px;box-shadow:0 6px 0 #d9b98a;text-align:center}
     .wd-card.on{border-color:var(--gold)}
@@ -3282,7 +3284,12 @@
       { id: "outfit_blue_gown", name: "星砂藍紗禮服", icon: "💎", price: 3000, img: "assets/hero_outfit_blue_idle.png", portraits: { idle: "assets/hero_outfit_blue_idle.png", shy: "assets/hero_outfit_blue_shy.png", happy: "assets/hero_outfit_blue_happy.png" }, pay: { movie: 0.15, music: 0.15 }, desc: "電影與音樂酬勞各 +15%。" },
       { id: "outfit_black_gown", name: "黑絲絨露肩晚禮服", icon: "🖤", price: 3200, img: "assets/hero_outfit_black.png", portraits: { happy: "assets/hero_outfit_black.png" }, pay: { drama: 0.2 }, desc: "戲劇／電視酬勞 +20%。" },
       { id: "outfit_leather", name: "機車皮衣套裝", icon: "🏍️", price: 1600, img: "assets/hero_outfit_leather_idle.png", portraits: { idle: "assets/hero_outfit_leather_idle.png", happy: "assets/hero_outfit_leather_happy.png" }, stressDay: -1, pay: { music: 0.15 }, desc: "音樂／錄音酬勞 +15%，通告日壓力 −1。" },
-      { id: "outfit_red_gown", name: "緋紅蕾絲晚禮服", icon: "❤️", price: 3500, img: "assets/hero_outfit_red.png", portraits: { happy: "assets/hero_outfit_red.png" }, pay: { movie: 0.15, ad: 0.15 }, desc: "電影與廣告酬勞各 +15%。" }
+      { id: "outfit_red_gown", name: "緋紅蕾絲晚禮服", icon: "❤️", price: 3500, img: "assets/hero_outfit_red.png", portraits: { happy: "assets/hero_outfit_red.png" }, pay: { movie: 0.15, ad: 0.15 }, desc: "電影與廣告酬勞各 +15%。" },
+      { id: "outfit_camellia_tux", name: "山茶珍珠黑禮帽禮服", icon: "🎩", price: 5200, img: "assets/hero_outfit_tux_idle.png", portraits: { idle: "assets/hero_outfit_tux_idle.png", shy: "assets/hero_outfit_tux_shy.png", happy: "assets/hero_outfit_tux_happy.png" }, pay: { movie: 0.2, music: 0.15 }, desc: "電影酬勞 +20%、音樂／錄音 +15%。" },
+      { id: "outfit_wedding", name: "星紗蕾絲長袖婚紗", icon: "👰", price: 6800, img: "assets/hero_outfit_wedding_idle.png", portraits: { idle: "assets/hero_outfit_wedding_idle.png", shy: "assets/hero_outfit_wedding_idle.png", happy: "assets/hero_outfit_wedding_happy.png", tired: "assets/hero_outfit_wedding_tired.png" }, pay: { movie: 0.25, drama: 0.15 }, desc: "電影酬勞 +25%、戲劇／電視 +15%。" },
+      { id: "outfit_longcoat", name: "黑色雙排釦長大衣", icon: "🧥", price: 2800, img: "assets/hero_outfit_coat_idle.png", portraits: { idle: "assets/hero_outfit_coat_idle.png", shy: "assets/hero_outfit_coat_shy.png", happy: "assets/hero_outfit_coat_happy.png", tired: "assets/hero_outfit_coat_tired.png" }, stressDay: -1, pay: { drama: 0.15 }, desc: "戲劇／電視酬勞 +15%，通告日壓力 −1。" },
+      { id: "outfit_cream_suit", name: "米白三件式西裝套裝", icon: "🤍", price: 3800, img: "assets/hero_outfit_suit_idle.png", portraits: { idle: "assets/hero_outfit_suit_idle.png", shy: "assets/hero_outfit_suit_idle.png", happy: "assets/hero_outfit_suit_happy.png" }, pay: { ad: 0.2, drama: 0.1 }, desc: "廣告酬勞 +20%、戲劇／電視 +10%。" },
+      { id: "outfit_knit_cardigan", name: "粉杏針織層次開襟", icon: "🧶", price: 3200, img: "assets/hero_outfit_cardigan_idle.png", stressDay: -1, pay: { ad: 0.15, music: 0.1 }, desc: "廣告酬勞 +15%、音樂／錄音 +10%，通告日壓力 −1。" }
     ];
 
     const ITEMS_DATA = [
@@ -3463,10 +3470,23 @@
       if (!locState.open) return;
       locState.npc = charKey; locState.bgKey = bgKey || null; locApplyBg();
     }
+    // 主角目前穿著與心情對應的立繪（衣櫃預覽、主角家場景共用）
+    function heroPortraitSrc() {
+      const mood = state.stats.stress >= 75 ? "tired" : (state.mood || "idle");
+      const def = OUTFITS_DATA.find(x => x.id === state.equippedOutfit);
+      const pic = def && ((def.portraits && (def.portraits[mood] || def.portraits.idle)) || def.img);
+      return pic || ASSETS.hero[mood] || ASSETS.hero.idle;
+    }
     function locSetPortrait(npcKey) {
       const img = byId("loc-portrait");
+      if (!npcKey && locState.key === "home" && locState.mode === "normal") {   // 在家：顯示主角本人（含目前穿著）
+        const src = heroPortraitSrc(); img.dataset.k = "hero";
+        if (img.getAttribute("src") !== src) img.src = src;
+        img.onerror = () => { img.hidden = true; };
+        img.hidden = false; return;
+      }
       if (!npcKey || !ASSETS.characters[npcKey]) { img.hidden = true; return; }
-      if (img.dataset.k !== npcKey) { img.dataset.k = npcKey; img.src = ASSETS.characters[npcKey]; }
+      if (img.dataset.k !== npcKey || img.getAttribute("src") !== ASSETS.characters[npcKey]) { img.dataset.k = npcKey; img.src = ASSETS.characters[npcKey]; }
       img.onerror = () => { img.hidden = true; };
       img.hidden = false;
     }
@@ -4695,6 +4715,11 @@
     })();
     const GIFT_WEEKLY_LIMIT = 2;
     function giftStock(s = state) { s.giftInventory = s.giftInventory || {}; return s.giftInventory; }
+    const OUTFIT_WEEKLY_LIMIT = 2;   // 服飾店每週限購 2 件
+    function outfitBuysLeft() {
+      if (!state.outfitShop || state.outfitShop.week !== state.week) state.outfitShop = { week: state.week, bought: 0 };
+      return Math.max(0, OUTFIT_WEEKLY_LIMIT - state.outfitShop.bought);
+    }
     function giftBuysLeft() {
       if (!state.giftShop || state.giftShop.week !== state.week) state.giftShop = { week: state.week, bought: 0 };
       return Math.max(0, GIFT_WEEKLY_LIMIT - state.giftShop.bought);
@@ -4705,7 +4730,7 @@
     let shopTab = "gift", shopMode = "mall", bagSel = null;
     const SHOP_TABS = { mall: [["gift", "🎁 禮品店"], ["outfit", "👗 服飾店"], ["bag", "🎒 背包"]], home: [["bag", "🎒 背包"], ["wardrobe", "👗 衣櫃"]] };
     const GIFT_USE = { care: "保養類", office: "文具類", gear: "器材類", food: "點心類", music: "音樂類", fashion: "時尚類" };
-    const OUTFIT_TAGS = { outfit_blue_gown: "夢幻・星砂純淨", outfit_black_gown: "成熟・高貴優雅", outfit_leather: "酷颯・叛逆帥氣", outfit_red_gown: "熱情・璀璨奪目", outfit_trench: "成熟・俐落知性", outfit_denim: "活潑・清爽甜心", outfit_lace: "夢幻・甜美典雅", outfit_tweed: "名媛・精緻優雅", outfit_bomber: "青春・元氣街頭", outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
+    const OUTFIT_TAGS = { outfit_blue_gown: "夢幻・星砂純淨", outfit_black_gown: "成熟・高貴優雅", outfit_leather: "酷颯・叛逆帥氣", outfit_red_gown: "熱情・璀璨奪目", outfit_camellia_tux: "紳雅・山茶珍珠", outfit_wedding: "純白・夢幻誓言", outfit_longcoat: "沉靜・知性冬日", outfit_cream_suit: "俐落・奶油職場", outfit_knit_cardigan: "溫柔・粉杏針織", outfit_trench: "成熟・俐落知性", outfit_denim: "活潑・清爽甜心", outfit_lace: "夢幻・甜美典雅", outfit_tweed: "名媛・精緻優雅", outfit_bomber: "青春・元氣街頭", outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
     function openShop(tab = "gift", mode = "mall") { if (activeDialogueQueue) return; shopTab = tab; shopMode = mode; bagSel = null; byId("shop-toast").textContent = ""; byId("shop-modal").hidden = false; renderShop(); }
     function closeShop() { byId("shop-modal").hidden = true; if (typeof locRender === "function") locRender(); renderTopBar(); }
     function switchShopTab(t) { shopTab = t; bagSel = null; byId("shop-toast").textContent = ""; renderShop(); }
@@ -4722,7 +4747,7 @@
       lim.hidden = false;
       lim.textContent = shopTab === "gift" ? `🎁 本週禮品限購 ${GIFT_WEEKLY_LIMIT} 個（剩餘 ${left}/${GIFT_WEEKLY_LIMIT}）`
         : shopTab === "bag" ? `🎁 隨身行囊・禮品與收藏（本週已購禮物：${GIFT_WEEKLY_LIMIT - left}/${GIFT_WEEKLY_LIMIT}）`
-        : shopTab === "wardrobe" ? `👗 ${state.heroName}的穿搭空間` : "👗 服飾店・換季新品";
+        : shopTab === "wardrobe" ? `👗 ${state.heroName}的穿搭空間` : `👗 服飾店・本週限購 ${OUTFIT_WEEKLY_LIMIT} 件（剩餘 ${outfitBuysLeft()}/${OUTFIT_WEEKLY_LIMIT}）`;
       if (shopTab === "gift") {
         body.innerHTML = `<div class="gift-grid">` + GIFTS_DATA.map(g => {
           const ok = left > 0 && state.money >= g.price, own = giftStock()[g.id] || 0;
@@ -4734,14 +4759,14 @@
         body.innerHTML = OUTFITS_DATA.map(o => {
           const own = state.ownedOutfits.includes(o.id), on = state.equippedOutfit === o.id;
           const btn = own ? `<button class="buy" onclick="toggleOutfit('${o.id}');renderShop()">${on ? "脫下" : "穿上"}</button>`
-            : `<button class="buy" ${state.money >= o.price ? "" : "disabled"} onclick="buyOutfitShop('${o.id}')">$${o.price}</button>`;
+            : `<button class="buy" ${state.money >= o.price && outfitBuysLeft() > 0 ? "" : "disabled"} onclick="buyOutfitShop('${o.id}')">$${o.price.toLocaleString()}</button>`;
           const thumb = o.img ? `<div class="shop-outfit-pic"><img src="${o.img}" alt="${o.name}"></div>` : "";
           return `<div class="interact-card">${thumb}<div class="interact-card-top"><span>${o.icon} ${o.name}${on ? "（穿著中）" : ""}</span>${btn}</div><div class="interact-card-desc">${o.desc}</div></div>`;
         }).join("") + `<div class="loc-sec">🧴 生活道具</div>` + ITEMS_DATA.map(i => `<div class="interact-card"><div class="interact-card-top"><span>${i.icon} ${i.name}（持有 ${state.inventory[i.id] || 0}）</span>
           <button class="buy" ${state.money >= i.price ? "" : "disabled"} onclick="buyItem('${i.id}');renderShop()">$${i.price}</button></div><div class="interact-card-desc">${i.desc}</div></div>`).join("");
       } else if (shopTab === "wardrobe") {
         const owned = [{ id: null, name: "日常便服", icon: "🧶", desc: "最自在的日常穿搭，沒有額外加成。" }, ...OUTFITS_DATA.filter(o => state.ownedOutfits.includes(o.id))];
-        body.innerHTML = `<div class="wd-grid">` + owned.map(o => {
+        body.innerHTML = `<div class="wd-preview"><img src="${heroPortraitSrc()}" alt="${state.heroName}"></div><div class="wd-grid">` + owned.map(o => {
           const on = (state.equippedOutfit || null) === o.id;
           return `<div class="wd-card ${on ? "on" : ""}"><div class="pic">${o.img ? `<img src="${o.img}" alt="">` : `<span>${o.icon}</span>`}</div>
             <b>${o.name}</b><small>${o.id ? OUTFIT_TAGS[o.id] || "" : "日常・自在舒適"}</small><small class="eff">${o.desc}</small>
@@ -4764,7 +4789,7 @@
       }
     }
     function selectBag(id) { bagSel = id; renderShop(); }
-    function wearOutfit(id) { state.equippedOutfit = id; saveGame(false); renderStage(); renderShop(); shopToast(id ? `換上了「${OUTFITS_DATA.find(o => o.id === id).name}」！` : "換回日常便服。"); }
+    function wearOutfit(id) { state.equippedOutfit = id; saveGame(false); renderStage(); if (locState.open) locRender(); renderShop(); shopToast(id ? `換上了「${OUTFITS_DATA.find(o => o.id === id).name}」！` : "換回日常便服。"); }
     function buyGift(id) {
       const g = GIFTS_DATA.find(x => x.id === id); if (!g) return;
       if (giftBuysLeft() <= 0) return shopToast("本週禮品已達限購數量，下週再來吧。");
@@ -4773,7 +4798,10 @@
       saveGame(false); renderTopBar(); renderShop(); shopToast(`買下了「${g.name}」，已放進背包。`);
     }
     function buyOutfitShop(id) {
-      const o = OUTFITS_DATA.find(x => x.id === id); if (!o || state.money < o.price) return;
+      const o = OUTFITS_DATA.find(x => x.id === id); if (!o || state.ownedOutfits.includes(id)) return;
+      if (outfitBuysLeft() <= 0) return shopToast("本週服飾已達限購 2 件，下週再來吧。");
+      if (state.money < o.price) return shopToast("資金不足。");
+      state.outfitShop.bought += 1;
       state.money -= o.price; state.ownedOutfits.push(id); state.equippedOutfit = id; saveGame(false); renderTopBar(); renderStage(); renderShop();
       shopToast(`買下「${o.name}」並換上了！`);
     }

@@ -1034,7 +1034,7 @@ function resolveJobSpecialEvent(state, eventId, choiceId) {
   "use strict";
   // 通告類型 → 大地圖地點
   const JOB_LOCATION = { movie: "cinema", drama: "stage", ad: "ad", music: "training" };
-  const HOST_LOCATION = "office";   // 主持通告由經紀公司指派
+  const HOST_LOCATION = "stage";   // 主持通告放在電視台（電視中心）
   const MAIN_STAT = { movie: "acting", drama: "acting", ad: "charm", music: "singing", host: "charm" };
   const EVENT_BG = { park: "park", street: "street", mall: "mall", cafe: "street" };   // studio → 通告所在地
 
