@@ -1578,7 +1578,7 @@
 
   guTingYu: [
     {
-      id: "gty_chat_1", cg: "assets/cg_gty_chat_tea.jpg",
+      id: "gty_chat_1",
       minAffection: 0,
       topic: "【懸疑試探】聊卡士達娛樂的未來與投資眼光",
       lines: [
@@ -1590,7 +1590,7 @@
       stressChange: -2
     },
     {
-      id: "gty_chat_2", cg: "assets/cg_gty_chat_afternoon.jpg",
+      id: "gty_chat_2",
       minAffection: 15,
       topic: "【搞笑吐槽】溫文投資人的冷面幽默",
       lines: [
@@ -1602,7 +1602,7 @@
       stressChange: -4
     },
     {
-      id: "gty_chat_3", cg: "assets/cg_gty_chat_street.jpg",
+      id: "gty_chat_3",
       minAffection: 22,
       topic: "【甜虐心事】追問合約背後的真正用意",
       reqClue: "clue_02_contract",
@@ -2202,7 +2202,7 @@
       if (moneyDelta > 0) parts.push(`資金+$${moneyDelta}`);
       if (moneyDelta < 0) parts.push(`資金-$${Math.abs(moneyDelta)}`);
       for (const [k, v] of Object.entries(effects)) {
-        if (v !== 0) parts.push(`${getStatLabelZh(k, k)}${v > 0 ? "+" : ""}${v}`);
+        if (typeof v === "number" && v !== 0) parts.push(`${getStatLabelZh(k, k)}${v > 0 ? "+" : ""}${v}`);
       }
       return parts.length ? parts.join("、") : "無變化";
     }
@@ -4287,13 +4287,11 @@
       const ss = getSession(ch); closeInteractModal();
       if (!canChatInSession(ss)) { showDialogue([{ speaker: "系統", text: "這次見面已經聊過了，下次再遇到時再聊吧。" }], null, null, { hideFx: true }); return; }
       ss.hasChatted = true; locSetNpc(ch); state.mood = "happy"; renderStage();
-      const afterChat = () => {
+      showDialogue(topic.lines, null, () => {
         applyEffects({ stress: topic.stressChange || 0 }, { [ch]: topic.affectionGain || 0 });
         saveGame(false); renderTopBar(); renderStage();
         showDialogue([{ speaker: "互動結算", text: `與 ${CHARACTERS_META[ch].name} 聊得很愉快！` }], null, null, { npc: ch, hideFx: true });
-      };
-      if (topic.cg) playStoryEvent({ id: topic.id, character: ch, cg: topic.cg, bg: "office", mood: "happy", lines: topic.lines, choices: [] }, "office", afterChat);
-      else showDialogue(topic.lines, null, afterChat, { npc: ch, hideFx: true });
+      }, { npc: ch, hideFx: true });
     }
     function renderGiftTab() {
       const ch = state.selectedChar, used = !canGiftInSession(getSession(ch)), box = byId("interact-content");

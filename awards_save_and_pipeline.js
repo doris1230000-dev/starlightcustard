@@ -490,7 +490,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   window.EVENTS_DATA = SCHEDULE_ENCOUNTER_RULES;                                            // 行程自動巧遇
 
   // 本作資料沒有 category 欄位，先標上來源（不動通告的入場門檻 req）
-  const SKIP_TAG = new Set(["req", "requirement", "affection", "effects", "internalEffects", "reward", "stats", "lines", "introLines", "dayLines"]);
+  const SKIP_TAG = new Set(["req", "requirement", "affection", "effects", "internalEffects", "reward", "stats", "lines", "introLines", "dayLines", "dayEffects", "completion", "pay"]);
   function tagSource(node, type, depth = 0) {
     if (!node || typeof node !== "object" || depth > 6) return;
     if (Array.isArray(node)) { node.forEach((n) => tagSource(n, type, depth + 1)); return; }

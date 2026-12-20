@@ -2350,7 +2350,7 @@ function playGuY1Event(done) {
   const bg = GU_Y1_BG[ev.location] || "office";
   playStoryEvent({
     id: ev.id, character: ev.character || "guTingYu", cg: GU_Y1_CG[ev.id] || null, bg, unlockClue: null,
-    lines: [{ speaker: "系統", text: `【${ev.title}】` }, ...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) }))],
+    lines: [...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) }))],
     choices: ev.choices.map((c) => { const fx = splitFx(c.internalEffects || {}); return { text: heroText(c.label), effects: fx.effects, affection: fx.affection, resultText: heroText(c.resultText || "") }; })
   }, bg, () => { if (locState.open) locLeave(); renderTopBar(); saveGame(false); done(); });
 }
