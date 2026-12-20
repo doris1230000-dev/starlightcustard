@@ -953,8 +953,8 @@
     #planner-sheet{background:#efe2c8 url("assets/bg_office.jpg") center/cover;}
     .nb-top{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:2px 2px 8px}
     .pill{white-space:nowrap;background:linear-gradient(#fffaf0,#f3e3c3);border:2px solid #a8794a;border-radius:14px;padding:8px 14px;font-weight:800;color:var(--tx);box-shadow:0 3px 0 rgba(122,82,48,.25)}
-    .nb-tabs{display:flex;gap:6px;padding:0 10px;position:relative;z-index:1}
-    .nb-tabs button{flex:1;white-space:nowrap;font-size:14px;border:2px solid #b88a5a;border-bottom:0;border-radius:12px 12px 0 0;background:#ead7b3;font-weight:800;padding:8px 4px;color:var(--tx);box-shadow:none}
+    .nb-tabs{display:flex;gap:4px;padding:0 8px;position:relative;z-index:1}
+    .nb-tabs button{flex:1;min-width:0;white-space:nowrap;font-size:12.5px;border:2px solid #b88a5a;border-bottom:0;border-radius:12px 12px 0 0;background:#ead7b3;font-weight:800;padding:8px 2px;color:var(--tx);box-shadow:none}
     .nb-tabs button.on{background:#fffaf0;transform:translateY(2px)}
     .planner-card.notebook{background:#fffaf0;border:3px solid #8a5a32;border-radius:16px;padding:14px 12px 14px 30px;position:relative;
       background-image:radial-gradient(circle at 12px 30px,#7a5230 0 5px,transparent 6px);background-size:100% 54px;background-repeat:repeat-y}
@@ -1100,6 +1100,7 @@
         <button id="nbt-cal" onclick="switchNbTab('cal')">🗓️ 月曆</button>
         <button id="nbt-book" onclick="switchNbTab('book')">🪙 帳簿</button>
         <button id="nbt-note" onclick="switchNbTab('note')">📔 記事本</button>
+        <button id="nbt-works" onclick="switchNbTab('works')">🎬 作品集</button>
       </div>
       <section class="planner-card notebook">
       <div id="nb-plan">
@@ -2410,7 +2411,7 @@
     function toggleQuickRow() { byId("quick-row").hidden = !byId("quick-row").hidden; }
     function switchNbTab(t) {
       nbTab = t;
-      ["plan", "cal", "book", "note"].forEach(x => byId("nbt-" + x).classList.toggle("on", x === t));
+      ["plan", "cal", "book", "note", "works"].forEach(x => byId("nbt-" + x).classList.toggle("on", x === t));
       byId("nb-plan").hidden = t !== "plan"; byId("nb-other").hidden = t === "plan";
       if (t !== "plan") byId("nb-other").innerHTML = nbPageHtml(t);
     }
@@ -2434,6 +2435,23 @@
           <div class="nb-line"><b>預計收入</b><b style="color:var(--ok)">+$${inc.toLocaleString()}</b></div>
           <div class="nb-line"><b>預計支出</b><b style="color:var(--danger)">-$${out.toLocaleString()}</b></div>
           <div class="nb-line"><b>目前資金</b><b>$${state.money.toLocaleString()}</b></div>`;
+      }
+      if (t === "works") {
+        const CATS = [["movie", "🎞️ 電影"], ["drama", "📺 戲劇／電視"], ["music", "🎙️ 音樂／錄音"], ["ad", "🍮 廣告"]];
+        const list = state.completedProjects || [];
+        if (!list.length) return `<div class="wk-head"><div class="wk-ribbon">作品集</div></div><div class="interact-card-desc">還沒有作品。完成一個通告專案就會記錄在這裡。</div>`;
+        const typeOf = (c) => (PROJECTS_DATA.find(p => p.id === c.id) || {}).jobType || "ad";
+        let h = `<div class="wk-head"><div class="wk-ribbon">作品集</div></div>`;
+        for (const [key, label] of CATS) {
+          const items = list.filter(c => typeOf(c) === key).sort((a, b) => (a.week || 0) - (b.week || 0));
+          if (!items.length) continue;
+          h += `<div class="loc-sec">${label}（${items.length}）</div>` + items.map(c => {
+            const ti = getTimeInfo(c.week || 1);
+            const title = c.masterpiece || c.name || "";
+            return `<div class="nb-line"><span>${title}</span><span>第 ${ti.year} 年 ${ti.month} 月・第 ${c.week} 週</span></div>`;
+          }).join("");
+        }
+        return h;
       }
       const gifts = (state.giftHistory || []).slice(-8).reverse();
       return `<div class="wk-head"><div class="wk-ribbon">記事本</div></div>
