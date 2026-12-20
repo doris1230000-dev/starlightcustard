@@ -595,6 +595,10 @@ function romanceGateOk(ev) {
   // 顧廷宇：未完成第 1 年好朋友里程碑前，心動／告白一律跳過；地點守衛
   if (ev.character === "guTingYu" && typeof window.canTriggerGuTingYuConfession === "function"
     && !window.canTriggerGuTingYuConfession(state, { location: ROMANCE_EVENT_BG[ev.id] })) return false;
+  // 顧廷宇心動事件（深夜修改保密條款）屬於第 2 年劇情：第 1 年結束前不觸發
+  if (ev.character === "guTingYu" && ev.stage === "tension" && state.week < 53) return false;
+  // 挽回後重新開啟的告白：至少再等 6 週
+  if (ev.character === "guTingYu" && ev.stage === "confession" && state.guExtra && state.guExtra.reopenWeek && state.week - state.guExtra.reopenWeek < 6) return false;
   const g = ROMANCE_GATES[LEADS.includes(ev.character) ? "lead" : "bestie"][ev.stage];
   if (!g) return true;
   if (state.week < g.minWeek || leadDateCount(ev.character) < g.minDates) return false;

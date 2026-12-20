@@ -2139,7 +2139,7 @@ function playYear2Event(done) {
   const extra = Y2_EXTRA_LINES[ev.id] ? Y2_EXTRA_LINES[ev.id]() : [];
   playStoryEvent({
     id: ev.id, character: null, cg: null, bg, unlockClue: ev.unlockClue || null,
-    lines: [{ speaker: "系統", text: `【${ev.title}】` }, ...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })), ...extra],
+    lines: [...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })), ...extra],
     choices: ev.choices.map(y2Choice).filter(Boolean)
   }, bg, () => {
     for (const c of (Y2_EXTRA_CLUES[ev.id] ? Y2_EXTRA_CLUES[ev.id]() : [])) if (!state.clues.includes(c)) state.clues.push(c);
@@ -2313,7 +2313,8 @@ const GU_Y1_BG = { meeting_room: "office", office: "office", street: "street", s
   if (!ev) return;
   ev.requireMet = true;
   ev.title = "顧問席上的正式介紹";
-  ev.dialogue[1].text = "電梯裡匆匆見過一面——正式介紹一下，我是顧廷宇，負責這家公司的投資與法律合規。今天只是確認基本資料，不用緊張。";
+  ev.dialogue = ev.dialogue.filter((l) => l.speaker !== "系統");   // 不加系統旁白，直接進對話
+  ev.dialogue[0].text = "電梯裡匆匆見過一面——正式介紹一下，我是顧廷宇，負責這家公司的投資與法律合規。今天只是確認基本資料，不用緊張。";
 })();
 
 const guSeen = (id) => (state.seenEvents || []).includes(id);
@@ -2392,6 +2393,126 @@ rollProactiveInvite = function (s, rng) {
 };
 
 Object.assign(window, { GU_TING_YU_Y1_TRANSITION_EVENTS, canTriggerGuTingYuY1Event, canTriggerGuTingYuEvent, canTriggerGuTingYuConfession, guFriendMilestoneDone });
+/* =====================================================================
+ * 【整合接線】顧廷宇補充事件（取自 GU_TING_YU_COMPLETE_EVENTS）
+ *   - 心動／告白沿用感情模組原本的 gt_tension_office／gt_confession_park 與門檻（不重複新增）
+ *   - gt_elevator_familiar_check：完成「補件與冷靜提醒」後的熟識電梯事件
+ *   - gt_friend_office_tea：完成「風聲剛起時的對帳」後的好朋友茶敘
+ *   - gt_reconcile_after_reject：告白時選了「再等等」且未交往，滿 6 週後挽回（只一次）；接受後再等 6 週可重新告白
+ *   - gt_devoted_home_dropoff：與顧廷宇交往後，約會當週 25% 機率送回家（每 8 週最多一次）
+ *   - 顧廷宇事件之間至少間隔 3 週；不顯示好感數字；不加系統旁白
+ * ===================================================================== */
+const GU_EXTRA_GAP = 3, GU_RECONCILE_WEEKS = 6, GU_DROPOFF_CHANCE = 0.25, GU_DROPOFF_GAP = 8;
+const GU_EXTRA_EVENTS = [
+  {
+    id: "gt_elevator_familiar_check", prereq: "gt_y1_w18_contract_handoff", bg: "office", cg: "assets/cg_gt_y1_elevator.jpg",
+    dialogue: [
+      { speaker: "夏雨澄", text: "（電梯頓了一下，燈光全暗）……顧先生，聽說停電的時候講冷笑話，燈會比較快亮。" },
+      { speaker: "顧廷宇", text: "（輕笑）這句冷笑話比你上次在會議室的簡報還敢冒險。合約細節我已經幫你對過了，別急著走，等燈亮再說。" }
+    ],
+    choices: [
+      { label: "順勢問他剛才那份條款最需要注意哪裡", internalEffects: { affection: { guTingYu: 5 }, charm: 2 }, resultText: "顧廷宇簡短點出兩個重點，語氣像是老練的顧問在替你留後路。" },
+      { label: "笑著吐槽他：顧先生連停電都像在控管風險", internalEffects: { affection: { guTingYu: 4 }, stress: -4 }, resultText: "他難得沒接話，只是眼底多了幾分笑意。" }
+    ]
+  },
+  {
+    id: "gt_friend_office_tea", prereq: "gt_y1_w33_risk_briefing", bg: "office", cg: "assets/cg_gt_office_tea.jpg",
+    dialogue: [
+      { speaker: "顧廷宇", text: "把這份修正條款看完再簽。你把原本不被看好的通告撐起來了，算好朋友的話，我得提醒你別透支。" },
+      { speaker: "夏雨澄", text: "謝謝顧先生，每次看你把複雜的事拆解得很清楚，我都安心不少。" }
+    ],
+    choices: [
+      { label: "請教他對下一部戲的市場評估", internalEffects: { affection: { guTingYu: 6 }, wisdom: 2 }, resultText: "你們從工作聊到作息，關係正式跨入熟識的朋友。" },
+      { label: "替他倒杯熱茶，聊點輕鬆的日常", internalEffects: { affection: { guTingYu: 5 }, stress: -5 }, resultText: "顧廷宇難得放下鋼筆，語氣少了幾分公事公辦。" }
+    ]
+  },
+  {
+    id: "gt_reconcile_after_reject", bg: "office", cg: "assets/cg_gt_office_tea.jpg",
+    dialogue: [
+      { speaker: "顧廷宇", text: "（把一杯熱茶推到你手邊）那天在公園，我尊重你的猶豫。如果現在願意給彼此一個重新開始的機會，我隨時在。" }
+    ],
+    choices: [
+      { label: "接過熱茶，給彼此一次重新靠近的機會", internalEffects: { affection: { guTingYu: 8 }, stress: -4 }, resultText: "空氣裡的距離重新鬆動。", reopen: true },
+      { label: "謝謝他的茶，先把心思放在工作上", internalEffects: { stress: -3 }, resultText: "顧廷宇點點頭，沒有再追問，只把茶杯往你這邊推近了一點。" }
+    ]
+  }
+];
+const GU_DROPOFF_EVENT = {
+  id: "gt_devoted_home_dropoff", bg: "home", cg: null,
+  dialogue: [
+    { speaker: "顧廷宇", text: "（替你把門鎖確認好，額頭輕輕抵著你的髮頂）今天累壞了吧？進屋後傳個訊息，我等看到燈亮再走。" },
+    { speaker: "夏雨澄", text: "你每次都要等我關門才肯走，明明自己明天還有早會。" }
+  ],
+  choices: [
+    { label: "踮腳親吻他的臉頰，催他快回去休息", internalEffects: { affection: { guTingYu: 6 }, stress: -8 }, resultText: "顧廷宇低笑著扣住你的腰回吻了一下，才甘願轉身。" },
+    { label: "抱緊他一下：明天見，我的顧先生。", internalEffects: { affection: { guTingYu: 5 }, stress: -7 }, resultText: "他揉了揉你的頭髮，語氣溫柔得不像平時的投資人。" }
+  ]
+};
+const GU_CONFESSION_ID = "gt_confession_park";
+function guLastWeek() { return (state.guExtra && state.guExtra.lastWeek) || -99; }
+function guMark(id) {
+  state.guExtra = state.guExtra || {};
+  state.guExtra.lastWeek = state.week;
+  state.seenEvents = state.seenEvents || [];
+  if (!state.seenEvents.includes(id)) state.seenEvents.push(id);
+}
+function guReconcileReady() {
+  const fl = state.romanceFlags || {};
+  if (fl.guTingYu_locked || fl.shenYao_locked) return false;
+  if (!(state.triggeredRomanceEvents || []).includes(GU_CONFESSION_ID)) return false;
+  const w = state.romanceEventWeek && state.romanceEventWeek[GU_CONFESSION_ID];
+  return typeof w === "number" && state.week - w >= GU_RECONCILE_WEEKS;
+}
+function pickGuExtraEvent() {
+  if (!canTalkTo("guTingYu") || state.week - guLastWeek() < GU_EXTRA_GAP) return null;
+  const seen = state.seenEvents || [];
+  return GU_EXTRA_EVENTS.find((ev) => {
+    if (ev.id === "gt_reconcile_after_reject") return !(state.guExtra && state.guExtra.reconciled) && guReconcileReady();   // 只挽回一次
+    return !seen.includes(ev.id) && seen.includes(ev.prereq);
+  }) || null;
+}
+function guDropoffEvent() {
+  if (!guIsDevoted()) return null;
+  const last = (state.guExtra && state.guExtra.dropoffWeek) || -99;
+  if (state.week - last < GU_DROPOFF_GAP) return null;
+  const dated = state.guExtra && state.guExtra.lastDateWeek === state.week - 1;   // 剛結算的那一週有和他約會
+  if (!dated || Math.random() > GU_DROPOFF_CHANCE) return null;
+  return GU_DROPOFF_EVENT;
+}
+function playGuExtra(ev, done) {
+  playStoryEvent({
+    id: ev.id, character: "guTingYu", cg: ev.cg, bg: ev.bg, unlockClue: null,
+    lines: ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })),
+    choices: ev.choices.map((c) => { const fx = splitFx(c.internalEffects || {}); return { text: heroText(c.label), effects: fx.effects, affection: fx.affection, resultText: heroText(c.resultText || ""),
+      onPick: c.reopen ? () => {   // 重新開啟告白：允許感情模組再次邀約
+        state.triggeredRomanceEvents = (state.triggeredRomanceEvents || []).filter((id) => id !== GU_CONFESSION_ID);
+        state.guExtra = state.guExtra || {}; state.guExtra.reopenWeek = state.week;   // 重新開啟後再等 6 週才會再告白
+        return heroText(c.resultText || "");
+      } : undefined }; })
+  }, ev.bg, () => {
+    if (ev.id === GU_DROPOFF_EVENT.id) { state.guExtra = state.guExtra || {}; state.guExtra.dropoffWeek = state.week; state.guExtra.lastWeek = state.week; }
+    else if (ev.id === "gt_reconcile_after_reject") { state.guExtra = state.guExtra || {}; state.guExtra.reconciled = true; state.guExtra.lastWeek = state.week; }
+    else guMark(ev.id);
+    if (locState.open) locLeave(); renderTopBar(); saveGame(false); done();
+  });
+}
+// 記錄和顧廷宇約會的週數（已赴約的約會在結算時會被移除）
+const _playDatesGu = window.playDates;
+window.playDates = function (list, done) {
+  if ((list || []).some((p) => p.characterId === "guTingYu")) { state.guExtra = state.guExtra || {}; state.guExtra.lastDateWeek = state.week; }
+  return _playDatesGu(list, done);
+};
+// 第 1 年過渡事件播出時也記錄週數，讓補充事件與它錯開
+const _playGuY1Mark = playGuY1Event;
+playGuY1Event = function (done) {
+  const ev = state.ended ? null : pickGuY1Event();
+  if (ev) { state.guExtra = state.guExtra || {}; state.guExtra.lastWeek = state.week; return _playGuY1Mark(done); }
+  if (state.ended) { done(); return; }
+  const extra = guDropoffEvent() || pickGuExtraEvent();
+  if (!extra) { done(); return; }
+  playGuExtra(extra, done);
+};
+Object.assign(window, { GU_EXTRA_EVENTS, GU_DROPOFF_EVENT });
 
 // ===== 《星光卡士達》林茉莉 & 阿寶 第 1 年（第 1～52 週）完整事件腳本 =====
 // 路線：皆為摯友線（不寫入戀愛鎖定、不進告白池）
