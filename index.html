@@ -1301,6 +1301,7 @@
         training: { label: "訓練中心", src: "assets/bg_training.jpg" },
         stage: { label: "電視台攝影棚", src: "assets/bg_tv.jpg" },
         award_hall: { label: "頒獎典禮會場", src: "assets/bg_award_hall.jpg" },
+        award_backstage: { label: "頒獎典禮後台", src: "assets/bg_award_backstage.jpg" },
         street: { label: "商業街", src: "assets/bg_street.jpg" },
         home: { label: "主角家", src: "assets/bg_home.jpg" },
         cinema: { label: "電影中心", src: "assets/bg_cinema.jpg" },
@@ -2268,7 +2269,8 @@
       heroEl.classList.toggle("running-step", runnerState.running);
       const effectiveMood = state.stats.stress >= 75 ? "tired" : (state.mood || "idle");
       const equippedDef = OUTFITS_DATA.find(x => x.id === state.equippedOutfit);
-      const heroSrc = (equippedDef && equippedDef.img) || ASSETS.hero[effectiveMood] || ASSETS.hero.idle;
+      const outfitPic = equippedDef && ((equippedDef.portraits && (equippedDef.portraits[effectiveMood] || equippedDef.portraits.idle)) || equippedDef.img);
+      const heroSrc = outfitPic || ASSETS.hero[effectiveMood] || ASSETS.hero.idle;
       const emoMap = { happy: "✨😄", tired: "💦😵‍💫", idle: "🍮🎶" };
 
       heroEl.innerHTML = "";
@@ -3219,7 +3221,11 @@
       { id: "outfit_denim", name: "牛仔吊帶背心裙", icon: "👖", price: 1200, img: "assets/hero_outfit_denim.png", stressDay: -1, pay: { ad: 0.1 }, desc: "廣告酬勞 +10%，通告日壓力 −1。" },
       { id: "outfit_lace", name: "珍珠蕾絲洋裝", icon: "👚", price: 2800, img: "assets/hero_outfit_lace.png", pay: { music: 0.2 }, desc: "音樂／錄音酬勞 +20%。" },
       { id: "outfit_tweed", name: "粗花呢名媛套裝", icon: "🧶", price: 2000, img: "assets/hero_outfit_tweed.png", pay: { ad: 0.1, drama: 0.1 }, desc: "廣告與戲劇／電視酬勞各 +10%。" },
-      { id: "outfit_bomber", name: "活力黃白外套", icon: "🧢", price: 1000, img: "assets/hero_outfit_bomber.png", stressDay: -1, desc: "通告日壓力 −1，青春元氣的街頭穿搭。" }
+      { id: "outfit_bomber", name: "活力黃白外套", icon: "🧢", price: 1000, img: "assets/hero_outfit_bomber.png", stressDay: -1, desc: "通告日壓力 −1，青春元氣的街頭穿搭。" },
+      { id: "outfit_blue_gown", name: "星砂藍紗禮服", icon: "💎", price: 3000, img: "assets/hero_outfit_blue_idle.png", portraits: { idle: "assets/hero_outfit_blue_idle.png", shy: "assets/hero_outfit_blue_shy.png", happy: "assets/hero_outfit_blue_happy.png" }, pay: { movie: 0.15, music: 0.15 }, desc: "電影與音樂酬勞各 +15%。" },
+      { id: "outfit_black_gown", name: "黑絲絨露肩晚禮服", icon: "🖤", price: 3200, img: "assets/hero_outfit_black.png", portraits: { happy: "assets/hero_outfit_black.png" }, pay: { drama: 0.2 }, desc: "戲劇／電視酬勞 +20%。" },
+      { id: "outfit_leather", name: "機車皮衣套裝", icon: "🏍️", price: 1600, img: "assets/hero_outfit_leather_idle.png", portraits: { idle: "assets/hero_outfit_leather_idle.png", happy: "assets/hero_outfit_leather_happy.png" }, stressDay: -1, pay: { music: 0.15 }, desc: "音樂／錄音酬勞 +15%，通告日壓力 −1。" },
+      { id: "outfit_red_gown", name: "緋紅蕾絲晚禮服", icon: "❤️", price: 3500, img: "assets/hero_outfit_red.png", portraits: { happy: "assets/hero_outfit_red.png" }, pay: { movie: 0.15, ad: 0.15 }, desc: "電影與廣告酬勞各 +15%。" }
     ];
 
     const ITEMS_DATA = [
@@ -4640,7 +4646,7 @@
     let shopTab = "gift", shopMode = "mall", bagSel = null;
     const SHOP_TABS = { mall: [["gift", "🎁 禮品店"], ["outfit", "👗 服飾店"], ["bag", "🎒 背包"]], home: [["bag", "🎒 背包"], ["wardrobe", "👗 衣櫃"]] };
     const GIFT_USE = { care: "保養類", office: "文具類", gear: "器材類", food: "點心類", music: "音樂類", fashion: "時尚類" };
-    const OUTFIT_TAGS = { outfit_trench: "成熟・俐落知性", outfit_denim: "活潑・清爽甜心", outfit_lace: "夢幻・甜美典雅", outfit_tweed: "名媛・精緻優雅", outfit_bomber: "青春・元氣街頭", outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
+    const OUTFIT_TAGS = { outfit_blue_gown: "夢幻・星砂純淨", outfit_black_gown: "成熟・高貴優雅", outfit_leather: "酷颯・叛逆帥氣", outfit_red_gown: "熱情・璀璨奪目", outfit_trench: "成熟・俐落知性", outfit_denim: "活潑・清爽甜心", outfit_lace: "夢幻・甜美典雅", outfit_tweed: "名媛・精緻優雅", outfit_bomber: "青春・元氣街頭", outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
     function openShop(tab = "gift", mode = "mall") { if (activeDialogueQueue) return; shopTab = tab; shopMode = mode; bagSel = null; byId("shop-toast").textContent = ""; byId("shop-modal").hidden = false; renderShop(); }
     function closeShop() { byId("shop-modal").hidden = true; if (typeof locRender === "function") locRender(); renderTopBar(); }
     function switchShopTab(t) { shopTab = t; bagSel = null; byId("shop-toast").textContent = ""; renderShop(); }

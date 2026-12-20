@@ -1082,6 +1082,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     const s = state, comp = companionLine(s, inst);
     const work = String(heroWorkFor(s, inst)).replace(/^《|》$/g, "");
     enterScene("stage", comp.ch, "scene", null);
+    locState.bgKey = "award_backstage"; locApplyBg(); locRender();   // 後台場景
     const backstage = [
       { speaker: "系統", text: `${inst.dateLabel}，${inst.ceremony}會場外擠滿了媒體與粉絲。{heroName}換上禮服，準備走上紅毯。` },
       comp.line
