@@ -1320,7 +1320,7 @@
     const CHARACTERS_META = {
       shenYao: { name: "沈曜", role: "毒舌音樂製作人", icon: "🎹" },
       linMoLi: { name: "林茉莉", role: "甜美國民妹妹", icon: "🍓" },
-      guTingYu: { name: "顧廷宇", role: "溫文投資人", icon: "🎩" },
+      guTingYu: { name: "顧廷宇", role: "娛樂公司老闆", icon: "🎩" },
       aBao: { name: "阿寶", role: "熱血八卦狗仔", icon: "📷" }
     };
 
@@ -1580,9 +1580,9 @@
     {
       id: "gty_chat_1",
       minAffection: 0,
-      topic: "【懸疑試探】聊卡士達娛樂的未來與投資眼光",
+      topic: "【懸疑試探】聊卡士達娛樂的未來與經營眼光",
       lines: [
-        { speaker: "顧廷宇", text: "我投資一間公司，看的從來不只是帳面數字，還有『變數』。" },
+        { speaker: "顧廷宇", text: "我經營一間公司，看的從來不只是帳面數字，還有『變數』。" },
         { speaker: "{heroName}", text: "那我算是哪一種變數呀？" },
         { speaker: "顧廷宇", text: "（溫和一笑）能讓平靜水面起漣漪的那一種。希望這圈漣漪，最後會帶你走向想去的地方。" }
       ],
@@ -1592,7 +1592,7 @@
     {
       id: "gty_chat_2",
       minAffection: 15,
-      topic: "【搞笑吐槽】溫文投資人的冷面幽默",
+      topic: "【搞笑吐槽】溫文老闆的冷面幽默",
       lines: [
         { speaker: "{heroName}", text: "顧先生，你平常看起來都好冷靜，難道不會有手忙腳亂的時候嗎？" },
         { speaker: "顧廷宇", text: "有的。比如上次看見 {heroName} 為了趕通告，把兩隻不同顏色的襪子穿出門卻還一臉驕傲。" },
@@ -1954,28 +1954,28 @@
   },
   {
     id: "y1_m1_w4_elevator_gu",
-    title: "電梯裡的溫和紳士",
+    title: "初見：老闆與法務席的核對",
     monthRange: [1, 1],
-    bg: "street",
+    bg: "office",
+    cg: "assets/cg_gt_y1_meeting_room.jpg",
     mood: "idle",
-    tone: "懸疑伏筆＋小搞笑",
+    tone: "公事界線＋懸疑伏筆",
     dialogue: [
-      { speaker: "系統", text: "傍晚離開大樓時，電梯突然頓了一下並短暫停電，我立刻擺出鎮定架勢想講冷笑話緩解氣氛。" },
-      { speaker: "{heroName}", text: "大家別慌！你知道為什麼星星不會掉下來嗎？因為牠們有星光……呃，抱歉，這句好像有點冷。" },
-      { speaker: "顧廷宇", text: "（輕笑一聲，語氣溫和卻帶著觀察）很有勇氣的冷笑話。你是卡士達娛樂的新人吧？我看過你的資料。" }
+      { speaker: "顧廷宇", text: "（合上新人資料夾）我是顧廷宇，這家公司的負責人，也親自看過法務條款。今天不談夢想，只確認你的合約權責與底線。" },
+      { speaker: "{heroName}", text: "顧先生好，我是{heroName}。條款的部分，我想先確認清楚再簽。" }
     ],
     choices: [
       {
-        text: "禮貌向他自我介紹，並問他怎麼會知道我。",
+        text: "條理清楚地確認肖像與檔期條款，再禮貌致意",
         effects: { charm: 2, fame: 1 },
-        affection: { guTingYu: 6 },
-        resultText: "顧廷宇微笑著說只是剛好留意到這家小公司，眼神卻在我臉上多停了一秒。"
+        affection: { guTingYu: 4 },
+        resultText: "顧廷宇點頭：『很好，知道自己要什麼，合作起來會省事很多。』"
       },
       {
-        text: "保持警覺，客氣回應後趁電梯恢復趕緊道別。",
-        effects: { acting: 2, stress: 2 },
+        text: "請教公司對新人的培訓節奏與資源分配",
+        effects: { acting: 2 },
         affection: { guTingYu: 3 },
-        resultText: "顧廷宇沒有多問，只是溫和地點點頭，看著我離去的背影若有所思。"
+        resultText: "他簡短說明了規矩，神情始終客氣有度。"
       }
     ]
   },
@@ -2864,8 +2864,12 @@
       state.mood = ev.mood || "idle";
       renderStage();
 
+      if (ev.cg && typeof playStoryEvent === "function") {   // 有 CG 的劇情：走 CG 播放流程
+        playStoryEvent({ ...ev, lines: ev.dialogue }, ev.bg, () => { renderTopBar(); renderStage(); checkEndingOrContinue(); });
+        return true;
+      }
       showDialogue(
-        [{ speaker: "事件・" + ev.title, text: "【劇情觸發】" + fmtText(ev.title) }, ...ev.dialogue],
+        ev.dialogue,
         ev.choices,
         () => {
           renderTopBar();

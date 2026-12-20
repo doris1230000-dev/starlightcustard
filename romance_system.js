@@ -60,19 +60,19 @@ const ROMANCE_THRESHOLD_EVENTS = [
     minAffection: 35,
     cg: "images/cg_gt_rom_y2_office.jpg",
     dialogue: [
-      { speaker: "系統", text: "深夜的辦公室只剩桌燈亮著，顧廷宇把一份修改過的保密條款推到夏雨澄面前。" },
-      { speaker: "顧廷宇", text: "這份條款對公司最有利，唯獨對我最不划算。……夏雨澄，你什麼時候才願意相信，我留住你不是為了算計？" }
+      { speaker: "顧廷宇", text: "（把一份修改過的保密條款推到你面前）這份條款對公司最有利，唯獨對我最不划算。夏雨澄，你什麼時候才願意相信，我留你不是為了算計？" },
+      { speaker: "夏雨澄", text: "那你呢？如果有一天我不需要任何保護了，你還會留下嗎？" }
     ],
     choices: [
       {
-        label: "看著他的眼睛：那我今天就信你一次，但你要把真心也寫進合約裡。",
+        label: "直視他：那我今天就信你一次，但你要把真心也算進去。",
         internalEffects: { affection: { guTingYu: 10 }, stress: -4 },
-        resultText: "顧廷宇微微一愣，隨即露出這些年來最真實、也最柔和的笑容。"
+        resultText: "顧廷宇神情微動，眼底的克制悄悄鬆開。"
       },
       {
-        label: "禮貌道謝並問他：顧先生是不是很少為別人破例？",
+        label: "輕笑：顧先生很少為別人破例吧？",
         internalEffects: { affection: { guTingYu: 7 } },
-        resultText: "顧廷宇輕輕合上鋼筆，低聲說『你是第一個』。"
+        resultText: "他低聲說：『你是第一個。』"
       }
     ]
   },
@@ -705,7 +705,9 @@ window.romanceTick = function (done) {
   syncRelationshipStatus();
   if (state.ended) { done(); return; }
   const list = eligibleRomanceEventsNow();
-  const ev = list.find((e) => !pendingConfessionPlan(e.id) && !hasRomancePlan(e.character));
+  // 同一週已播過顧廷宇的補充／暗線事件：他的心動／告白邀約順延到下週，避免同週疊兩段
+  const guBusy = (e) => e.character === "guTingYu" && state.guExtra && state.guExtra.lastWeek === state.week;
+  const ev = list.find((e) => !pendingConfessionPlan(e.id) && !hasRomancePlan(e.character) && !guBusy(e));
   if (!ev) { done(); return; }
   inviteForConfession(ev, done);
 };
