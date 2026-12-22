@@ -2,12 +2,16 @@
 // 註：好感度與內部數值皆在背景判定，UI 不顯示具體好感數字
 
 const STAT_CAPS = {
-  acting: 100,
-  singing: 100,
-  charm: 100,
+  // 六項能力沒有上限；知名度、壓力、好感維持各自的範圍
+  acting: Infinity,
+  singing: Infinity,
+  charm: Infinity,
+  etiquette: Infinity,
+  eloquence: Infinity,
+  wisdom: Infinity,
   beauty: 100,
   stamina: 100,
-  fame: 120,
+  fame: 200,
   stress: 100,
   affection: 100
 };
@@ -27,7 +31,7 @@ const ANNUAL_AWARD_CEREMONY_CONFIG = {
 // ===== 作品／代表作彙整（供入圍、得獎與頒獎彈窗顯示） =====
 function getWrappedWorksSummary(state) {
   const contracts = Array.isArray(state?.activeContracts) ? state.activeContracts : [];
-  const wrapped = contracts.filter((c) => c.status === "wrapped");
+  const wrapped = contracts.filter((c) => c.status === "wrapped" && !c.renew);   // 續約不算新作品
 
   const byType = { ad: 0, music: 0, drama: 0, movie: 0 };
   const titlesByType = { ad: [], music: [], drama: [], movie: [], screen: [], all: [] };
@@ -44,7 +48,8 @@ function getWrappedWorksSummary(state) {
     if (String(c.jobId || "").startsWith("big_job_")) bigJobsWrapped += 1;
   }
 
-  const counts = state?.jobCounts || {};
+  const again = (state?.completedProjects || []).filter((c) => c && c.renew).length;   // 續約只有廣告類
+  const jc = state?.jobCounts || {}, counts = { ...jc, ad: Math.max(0, (jc.ad || 0) - again), total: Math.max(0, (jc.total || 0) - again) };
   const ad = Math.max(byType.ad, counts.ad || 0);
   const music = Math.max(byType.music, counts.music || 0);
   const drama = Math.max(byType.drama, counts.drama || 0);
@@ -516,13 +521,13 @@ function sanitizeShenYaoAffectionSources(collections = []) {
       if (!s.activeContracts.some((c) => c.jobId === ap.id && c.status !== "wrapped"))
         s.activeContracts.push({ contractId: `ct_${ap.id}_m${ap.acceptedWeek || 0}`, jobId: ap.id, name: workTitle(p), jobType: p.jobType,
           totalDays: p.totalDays, remainingDays: Math.max(0, p.totalDays - (ap.completedDays || 0)), rewardMoney: 0, effects: {},
-          status: ap.completedDays ? "filming" : "negotiated" });
+          status: ap.completedDays ? "filming" : "negotiated", ...(ap.renew ? { renew: ap.renew } : {}) });
     }
     for (const cp of s.completedProjects) {               // 舊存檔：殺青紀錄補上 wrapped 合約（代表作名稱）
       const p = getProject(cp.id); if (!p) continue;
       if (!s.activeContracts.some((c) => c.jobId === cp.id && c.status === "wrapped" && c.wrappedWeek === cp.week))
         s.activeContracts.push({ contractId: `ct_${cp.id}_w${cp.week}`, jobId: cp.id, name: cp.masterpiece || workTitle(p), jobType: p.jobType,
-          totalDays: p.totalDays, remainingDays: 0, rewardMoney: 0, effects: {}, status: "wrapped", wrappedWeek: cp.week });
+          totalDays: p.totalDays, remainingDays: 0, rewardMoney: 0, effects: {}, status: "wrapped", wrappedWeek: cp.week, ...(cp.renew ? { renew: cp.renew } : {}) });
     }
   }
   function normalizeGameState(raw) {
@@ -555,6 +560,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   css.textContent = `
     .aw-modal:not([hidden]){position:fixed;inset:0;z-index:130;background:rgba(20,10,5,.78);display:flex;align-items:center;justify-content:center;padding:12px}
     .aw-box{width:min(560px,100%);max-height:94dvh;overflow-y:auto;background:#fbf2df;border:4px solid #9a6a3c;border-radius:20px;padding:16px;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+    #award-box .aw-actions{position:sticky;bottom:-16px;margin:10px -16px -16px;padding:10px 16px 14px;background:linear-gradient(rgba(251,242,223,0),#fbf2df 30%)}
     .aw-box h3{margin:0 0 4px;text-align:center;font-size:22px}
     .aw-sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:12px}
     .aw-card{background:#fffaf0;border:2px solid #d8bd8f;border-radius:14px;padding:10px 12px;margin-bottom:8px}
@@ -570,7 +576,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     .aw-num b{display:block;font-size:22px}.aw-num small{color:var(--muted)}
     .aw-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
     .memo-year{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px}
-    .memo-year input{width:100%;font-size:16px;padding:6px;border:2px solid #d8bd8f;border-radius:8px;text-align:center}
+    .memo-year input{width:100%;box-sizing:border-box;font-size:16px;letter-spacing:-.5px;padding:6px 2px;border:2px solid #d8bd8f;border-radius:8px;text-align:center}
     .memo-head{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr));gap:6px;font-size:11px;color:var(--muted);text-align:center}
     .slot-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
     .slot-row span{font-size:13px;color:var(--muted)}
@@ -648,7 +654,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   function bestieRows() {
     const flags = state.bestieFlags || {};
     return [["linMoLi", "linMoLi_bestie_locked"], ["aBao", "aBao_bestie_locked"]].map(([ch, f]) => {
-      const deep = flags[f] || (state.affection[ch] || 0) >= 55;
+      const deep = typeof window.isBestieDeep === "function" ? window.isBestieDeep(state, ch) : Boolean(flags[f]);
       const zh = window.formatUiStatusText || ((k, x) => x);
       return `<div class="aw-card"><div class="aw-row"><span>${esc(CHARACTERS_META[ch].name)}</span><span class="aw-tag">${deep ? "🤝 " + zh("bestie", "情誼深厚") : "🌱 " + zh("bestie", "持續累積中")}</span></div></div>`;
     }).join("");
@@ -660,8 +666,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     const hero = (t) => esc(String(t).replace(/夏雨澄/g, state.heroName));
     const card = (label, d, won) => `<div class="aw-card ${won ? "won" : ""}"><div class="aw-row"><span>${label}</span><span class="aw-tag">${hero(d.title)}</span></div>
       <div class="aw-works"><b>${hero(d.subtitle)}</b></div><div class="aw-works">${hero(d.description)}</div></div>`;
-    const none = { title: "專注舞台", subtitle: "把心思留給了星光", description: "這三年，夏雨澄把心思都留給了舞台。愛情或許還在下一個轉角等著。" };
-    return `<div class="aw-sec">🎬 結局</div>${card("🌟 星途評價", r.careerDetail, true)}${card("💞 感情結局", r.romanceDetail || none)}${r.bestieDetails.map((d) => card("🤝 摯友結局", d)).join("")}`;
+    return `<div class="aw-sec">🎬 結局</div>${card("🌟 星途評價", r.careerDetail, true)}${r.starDetail ? card("🎼 星光後記", r.starDetail) : ""}${r.romanceDetail ? card("💞 感情結局", r.romanceDetail) : ""}${r.bestieDetails.map((d) => card("🤝 摯友結局", d)).join("")}`;
   }
   function showMilestone(week) {
     if (state.milestonesShown.includes(week)) return;
@@ -748,9 +753,13 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   window.startNewGame = function () {
     const ev = window.checkAndTriggerEvent; window.checkAndTriggerEvent = () => false;
     try { _startNewGame(); } finally { window.checkAndTriggerEvent = ev; }
-    state = normalizeGameState(state); renderAll(); checkAndTriggerEvent();
+    state = normalizeGameState(state); saveGame(false); renderAll(); checkAndTriggerEvent();
   };
-  window.resetGame = function () { _resetGame(); state = normalizeGameState(state); renderAll(); };
+  window.resetGame = function () {
+    const ev = window.checkAndTriggerEvent; window.checkAndTriggerEvent = () => false;
+    try { _resetGame(); } finally { window.checkAndTriggerEvent = ev; }
+    state = normalizeGameState(state); saveGame(false); renderAll(); checkAndTriggerEvent();
+  };
 
   window.acceptProject = function (id) {
     if (runnerState.running || activeDialogueQueue || state.ended) return;
@@ -759,6 +768,8 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     const st = checkGigRequirement(p);
     if (!st.ok) { showDialogue([{ speaker: "系統", text: `尚未達到「${p.name}」的條件：${st.missing.join("、")}。` }]); return; }
     if (getActive(id)) return;
+    const renew = jobTerms(p, null).renew;
+    if (!p.repeatable && !renew && (state.completedProjects || []).some((c) => c.id === id)) return;   // 已殺青又還不能續約
     if ((state.activeProjects || []).some((a) => getProject(a.id).location === p.location)) {
       showDialogue([{ speaker: "系統", text: "這個區域已經有進行中的通告，殺青後才能接下一個。" }]); return;
     }
@@ -767,11 +778,12 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     // 酬勞與殺青效果仍由主程式逐日結算，合約只記錄進度（rewardMoney 0、effects 空）以免重複發放
     const r = acceptJobContract(state, { id, name: workTitle(p), jobType: p.jobType, durationDays: p.totalDays, rewardMoney: 0, effects: {} });
     if (!r.ok) { showDialogue([{ speaker: "系統", text: r.reason }]); return; }
-    state.activeProjects.push({ id, completedDays: 0, daysPerWeek: n, acceptedWeek: state.week });
+    if (renew) r.contract.renew = renew;
+    state.activeProjects.push({ id, completedDays: 0, daysPerWeek: n, acceptedWeek: state.week, ...(renew ? { renew } : {}) });
     delete locState.pick[id];
     autoScheduleProjects(); saveGame(false); renderTopBar();
     showDialogue([{ speaker: "簽約", text: fmtText(p.desc) },
-      { speaker: "系統", text: `已接下「${p.name}」！總需求 ${p.totalDays} 天、每週 ${n} 天，預估 ${Math.ceil(p.totalDays / n)} 週殺青。已自動排入本週行程，可在「排程」中調整。` }]);
+      { speaker: "系統", text: `${renew ? "已續約" : "已接下"}「${p.name}」！總需求 ${p.totalDays} 天、每週 ${n} 天，預估 ${Math.ceil(p.totalDays / n)} 週殺青。已自動排入本週行程，可在「排程」中調整。` }]);
   };
 
   // 每日結算：通告實際推進一天（非 NG、非超量）才 tick 合約
@@ -816,7 +828,12 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   const _checkEnding = window.checkEndingOrContinue;
   window.checkEndingOrContinue = function () {
     _checkEnding();
-    if (state.ended && state.week > state.maxWeeks) showMilestone(CFG.finalSummaryWeek);
+    if (!(state.ended && state.week > state.maxWeeks)) return;
+    // 先演完結局對話與 CG，再跳出最終結算，避免結算卡先劇透
+    const q = activeDialogueQueue, show = () => showMilestone(CFG.finalSummaryWeek);
+    if (!q) return show();
+    const cb = q.onClose;
+    q.onClose = () => { if (typeof cb === "function") cb(); show(); };
   };
 
 
@@ -842,24 +859,29 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   // 四大獎：日期（月/日）為預設值；入圍／得獎條件都在這裡調整
   //   statKey：看哪一項屬性（queen 取演技・歌唱・魅力平均）
   //   works：看哪一類殺青作品（ad／music／screen=戲劇＋電影／total=全部）
+  //   作品只算典禮前一年內（52 週）殺青的新作；廣告獎另外把續約拍攝算進當年表現
   //   nomWorks、nomStat、nomFame：入圍＝作品數達標，且（屬性或知名度其中一項達標）
   //   winWorks：得獎最低作品數（未達標不會得獎）
-  //   winStat：屬性達標時得獎機會提高；fameBoost／fameSure：知名度高時很容易得獎
+  //   topWorks：近一年有這麼多件 S 級作品時，得獎機會明顯提高
+  //   winStat：評審期待的能力，依 [第 1 年, 第 2 年, 第 3 年] 逐年提高；達標時得獎機會提高
+  //   fameBoost／fameSure：能力達標且知名度高時比較容易得獎；能力沒跟上，光靠知名度幫助有限
   const AWARDS_V2 = [
     { id: "award_best_ad", slot: 1, date: "3/14", ceremony: "春季星光大賞", name: "最佳廣告代言獎",
       headline2: "最佳廣告代言獎入圍揭曉", bannerTitle: "星光大賞入圍名單揭曉", bannerSub: "春季盛典震撼登場",
-      statKey: "charm", works: "ad", nomWorks: 1, nomStat: 25, nomFame: 25, winWorks: 3, winStat: 60, fameBoost: 60, fameSure: 85 },
+      statKey: "charm", works: "ad", nomWorks: 1, nomStat: 35, nomFame: 60, winWorks: 3, topWorks: 1, winStat: [75, 180, 320], fameBoost: 150, fameSure: 185 },
     { id: "award_best_music", slot: 2, date: "6/20", ceremony: "夏日音樂盛典", name: "最佳音樂獎",
       headline2: "年度最佳單曲入圍揭曉", bannerTitle: "音樂盛典入圍揭曉", bannerSub: "夏日聲浪席捲全城",
-      statKey: "singing", works: "music", nomWorks: 1, nomStat: 25, nomFame: 25, winWorks: 3, winStat: 60, fameBoost: 60, fameSure: 85 },
+      statKey: "singing", works: "music", nomWorks: 1, nomStat: 35, nomFame: 60, winWorks: 2, topWorks: 1, winStat: [75, 180, 320], fameBoost: 150, fameSure: 185 },
     { id: "award_best_acting", slot: 3, date: "9/19", ceremony: "秋影戲劇獎", name: "最佳戲劇／電影獎",
       headline2: "最佳女主角入圍揭曉", bannerTitle: "戲劇獎項入圍揭曉", bannerSub: "秋影交鋒演技對決",
-      statKey: "acting", works: "screen", nomWorks: 1, nomStat: 25, nomFame: 30, winWorks: 2, winStat: 60, fameBoost: 65, fameSure: 90 },
+      statKey: "acting", works: "screen", nomWorks: 1, nomStat: 35, nomFame: 70, winWorks: 2, topWorks: 1, winStat: [75, 180, 320], fameBoost: 160, fameSure: 190 },
     { id: "award_starlight_queen", slot: 4, date: "12/20", ceremony: "年度星光天后典禮", name: "年度星光天后獎",
       headline2: "年度天后候選名單揭曉", bannerTitle: "天后典禮入圍揭曉", bannerSub: "歲末星光終極加冕",
-      statKey: "allround", works: "total", nomWorks: 3, nomStat: 30, nomFame: 40, winWorks: 8, winStat: 60, fameBoost: 75, fameSure: 95 }
+      statKey: "allround", works: "total", nomWorks: 3, nomStat: 45, nomFame: 90, winWorks: 6, topWorks: 3, winStat: [75, 180, 320], fameBoost: 170, fameSure: 195 }
   ];
-  const WIN_CHANCE = { base: 0.25, statOk: 0.6, fameBoost: 0.85, fameSure: 0.95 };   // 背景判定，不顯示
+  const WIN_CHANCE = { base: 0.1, statOk: 0.35, fameBoost: 0.45, fameSure: 0.5, fameOnly: 0.15, fameOnlySure: 0.25, topWork: 0.25 };   // 背景判定，不顯示
+  const winStatFor = (a) => (Array.isArray(a.winStat) ? a.winStat[Math.max(0, Math.min(a.winStat.length, a.year || 1) - 1)] : a.winStat);
+  const AWARD_STAT_TEXT = { charm: "魅力", singing: "歌唱", acting: "演技", allround: "演技、歌唱、魅力的平均" };
 
   // 陪榜（競爭對手）：portrait 填圖片路徑即可換成立繪；沒有圖時顯示名字首字
   const RIVALS = {
@@ -923,18 +945,27 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   // ---------- 4. 判定 ----------
   function statFor(s, a) {
     const st = s.stats || {};
-    if (a.statKey === "allround") return Math.round(((st.acting || 0) + (st.singing || 0) + (st.charm || 0)) / 3);
+    // 全方位：每項最多以當年標準的 4/3 計，避免只練一項就把平均拉到達標
+    const cap = Math.round(winStatFor(a) * 4 / 3);
+    if (a.statKey === "allround") return Math.round(["acting", "singing", "charm"].reduce((t, k) => t + Math.min(cap, st[k] || 0), 0) / 3);
     return st[a.statKey] || 0;
   }
-  const worksFor = (w, a) => titlesFor(w, a).length;   // 作品數＝真正殺青的作品數
-  // 代表作只取「真正殺青」的作品（completedProjects），不看合約狀態
-  function titlesFor(w, a) {
+  const worksFor = (w, a) => recentWorks(a).length;   // 作品數＝近一年真正殺青的作品數
+  // 只看典禮前一年內「真正殺青」的作品（completedProjects），不看合約狀態
+  const pubWeekOf = (cp) => cp.pubWeek || cp.week || 0;   // pubWeek：《未完成的星光》以結案公開那一週為準
+  function recentWorks(a) {
     const types = a.works === "total" ? null : a.works === "screen" ? ["drama", "movie"] : [a.works];
+    const end = a.week || state.week;
     return (state.completedProjects || []).filter((cp) => {
+      if (pubWeekOf(cp) <= end - 52 || (cp.renew && a.works !== "ad")) return false;
       const p = PROJECTS_DATA.find((x) => x.id === cp.id);
-      return p && !p.repeatable && (!types || types.includes(p.jobType));   // 重複接的通告（如街頭試唱）不算作品
-    }).map((cp) => cp.masterpiece || String(cp.name || "").replace(/^【.*?】/, "")).filter(Boolean);
+      return p && !p.repeatable && !(window.starAwardHold && window.starAwardHold(cp.id)) && (!types || types.includes(p.jobType));   // 重複接的通告（如街頭試唱）不算作品
+    });
   }
+  const titleOf = (cp) => cp.masterpiece || String(cp.name || "").replace(/^【.*?】/, "");
+  const titlesFor = (w, a) => [...new Set(recentWorks(a).map(titleOf).filter(Boolean))];
+  const topCount = (a) => recentWorks(a).filter((cp) => cp.grade === "S").length;
+  const categoryCount = (a) => new Set(recentWorks(a).map((cp) => (getProject(cp.id) || {}).jobType)).size;
   function isNominated(s, a) {
     const w = getWrappedWorksSummary(s), fame = (s.stats || {}).fame || 0;
     return worksFor(w, a) >= a.nomWorks && (statFor(s, a) >= a.nomStat || fame >= a.nomFame);
@@ -942,15 +973,17 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   function rollWin(s, a, rng = Math.random) {
     const w = getWrappedWorksSummary(s), fame = (s.stats || {}).fame || 0;
     if (worksFor(w, a) < a.winWorks) return false;   // 作品數不夠：不會得獎
-    if (a.id === "award_starlight_queen" && w.distinctCategories < 2) return false;
-    let p = statFor(s, a) >= a.winStat ? WIN_CHANCE.statOk : WIN_CHANCE.base;
-    if (fame >= a.fameSure) p = Math.max(p, WIN_CHANCE.fameSure);
-    else if (fame >= a.fameBoost) p = Math.max(p, WIN_CHANCE.fameBoost);
+    if (a.id === "award_starlight_queen" && categoryCount(a) < 2) return false;
+    const able = statFor(s, a) >= winStatFor(a), C = WIN_CHANCE;
+    const p = (fame >= a.fameSure ? (able ? C.fameSure : C.fameOnlySure) : fame >= a.fameBoost ? (able ? C.fameBoost : C.fameOnly) : able ? C.statOk : C.base)
+      + (able && topCount(a) >= a.topWorks ? C.topWork : 0);
     return rng() < p;
   }
   function heroWorkFor(s, a) {
-    const list = titlesFor(getWrappedWorksSummary(s), a);
-    return list.length ? list[list.length - 1] : "（代表作）";
+    // 代表作：近一年評價最好的一件，同評價取較新的（舊存檔沒有評價時取最新的）
+    const rank = (cp) => "BAS".indexOf(cp.grade || "B");
+    const best = recentWorks(a).filter(titleOf).sort((x, y) => rank(y) - rank(x) || pubWeekOf(y) - pubWeekOf(x))[0];
+    return best ? titleOf(best) : "（代表作）";
   }
 
   // ---------- 5. 《明星日報》電子報 ----------
@@ -980,9 +1013,15 @@ function sanitizeShenYaoAffectionSources(collections = []) {
       <header class="sp-mast"><div class="sp-brand">${esc(NEWS_TEXT.paperName)}</div><div class="sp-section">${esc(ed.section)}</div></header>
       <div class="sp-head1">${esc(ed.headline1)}</div><div class="sp-head2">${esc(ed.headline2)}</div>
       <div class="sp-body"><div class="sp-col">${ed.nominees.map(paperCard).join("")}</div>
-        <div class="sp-article">${vchars(ed.article)}</div>
+        <div class="sp-article" style="grid-template-rows:repeat(${Math.max(24, Math.ceil([...String(ed.article || "")].length / 4))},13px)">${vchars(ed.article)}</div>
         <aside class="sp-banner"><div class="sp-banner-main">${vchars(ed.bannerTitle)}</div><div class="sp-banner-sub">${vchars(ed.bannerSub)}</div></aside></div>
       ${ed.note ? `<div class="sp-note">${esc(ed.note)}</div>` : ""}</article>`;
+  }
+  // 入圍後的提醒：只說還能加強什麼，不顯示得獎機率
+  function nomHint(s, inst) {
+    if (recentWorks(inst).length < inst.winWorks) return `\n💡 近一年的${TYPE_WORD[inst.id]}作品還不多，典禮前再完成幾件會更有希望。`;
+    if (statFor(s, inst) < winStatFor(inst)) return `\n💡 評審今年更看重實力：${AWARD_STAT_TEXT[inst.statKey]}達到 ${winStatFor(inst)} 左右會更有把握。`;
+    return topCount(inst) < inst.topWorks ? "\n💡 近一年拿到 S 級評價的作品越多，得獎越有把握。" : "";
   }
   function nominationEdition(s, inst, nominated) {
     const noms = (nominated ? [heroNominee(s, inst)] : []).concat(rivalNominees(inst));
@@ -992,9 +1031,10 @@ function sanitizeShenYaoAffectionSources(collections = []) {
       bannerTitle: inst.bannerTitle, bannerSub: inst.bannerSub,
       article: `本屆「${inst.ceremony}」將於 ${inst.dateLabel} 登場，${inst.name}入圍名單今日正式公布。` +
         (nominated ? `新生代藝人${s.heroName}以《${String(heroWorkFor(s, inst)).replace(/^《|》$/g, "")}》入圍，與前輩們同台競逐，成為本屆最受矚目的焦點之一。` : "各家經紀公司摩拳擦掌，業界都在關注這座獎最後花落誰家。") +
-        "評審團表示，作品表現與觀眾聲勢都會列入考量。",
+        "評審團表示，近一年的作品、殺青評價與觀眾聲勢都會列入考量。",
       nominees: noms,
-      note: nominated ? `🗓️ 典禮日 ${inst.dateLabel}（第 ${inst.week} 週${DAYS[inst.day]}）已自動排入行程。` : fill(NEWS_TEXT.notNominatedNote)
+      note: nominated ? `🗓️ 典禮日 ${inst.dateLabel}（第 ${inst.week} 週${DAYS[inst.day]}）已自動排入行程。` + nomHint(s, inst)
+        : (recentWorks(inst).length ? "" : `近一年還沒有新的${TYPE_WORD[inst.id]}作品。`) + fill(NEWS_TEXT.notNominatedNote)
     };
   }
   function resultEdition(s, inst, won, winnerIdx, firstWin) {
@@ -1104,9 +1144,18 @@ function sanitizeShenYaoAffectionSources(collections = []) {
               : { speaker: "{heroName}", text: "（用力鼓掌）……沒關係，下一次，我一定會站上那個位置。" }
       ];
       showDialogue(reveal, null, () => {
-        locLeave(); renderTopBar(); saveGame(false);
-        pushPopup(renderNewspaper(resultEdition(s, inst, r.won, r.winnerIdx, r.firstWin)) + rewardHtml(r.reward));
-        whenPopupsClosed(done);
+        const afterReveal = () => {
+          locLeave(); renderTopBar(); saveGame(false);
+          pushPopup(renderNewspaper(resultEdition(s, inst, r.won, r.winnerIdx, r.firstWin)) + rewardHtml(r.reward));
+          whenPopupsClosed(done);
+        };
+        // 得獎：先播得獎紀念 CG（主角捧獎特寫），關閉後才出現號外
+        if (r.won && typeof showWrapCgQueue === "function") {
+          showWrapCgQueue([{ album: true, rwText: `🏆 ${inst.ceremony || "頒獎典禮"}・${inst.name}`, job: {
+            jobType: "award", name: `第 ${inst.year} 年${inst.ceremony || "頒獎典禮"}`,
+            wrapCg: "assets/cg_award_win.jpg", wrapCgTitle: `榮獲「${inst.name}」！`,
+            wrapCgCaption: "聚光燈打下來的那一刻，{heroName} 握著獎座，眼眶泛紅卻笑得很燦爛。" } }], afterReveal);
+        } else afterReveal();
       }, { npc: comp.ch, hideFx: true });
     }, { npc: comp.ch, hideFx: true });
   }
@@ -1271,7 +1320,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     .sp-head1,.sp-head2{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:900;text-align:center;line-height:1.25;letter-spacing:1px}
     .sp-head1{font-size:clamp(15px,4.7vw,24px);margin-top:8px}
     .sp-head2{font-size:clamp(17px,5.6vw,28px);padding-bottom:6px;border-bottom:2px solid var(--sp-ink)}
-    .sp-body{display:grid;grid-template-columns:minmax(0,1fr) 46px 60px;gap:8px;margin-top:8px}
+    .sp-body{display:grid;grid-template-columns:minmax(0,1fr) 65px 56px;gap:7px;margin-top:8px}
     .sp-col{display:flex;flex-direction:column;gap:8px}
     .sp-card{display:flex;gap:10px;align-items:center;background:#f7f1e8;border:1.5px solid #8f7f8e;padding:7px}
     .sp-card.hero{background:#f6ecf6}.sp-card.winner{background:#fff2cf;border-color:#b07a1a;box-shadow:0 0 0 2px #e6c36c}
@@ -1285,16 +1334,17 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     .sp-badge{display:inline-block;background:var(--sp-lav);color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;white-space:nowrap}
     .sp-work{font-size:clamp(13px,4vw,17px);font-weight:800;margin-top:3px;word-break:break-word}
     .sp-article{display:grid;grid-template-rows:repeat(24,13px);grid-auto-flow:column;grid-auto-columns:13px;direction:rtl;justify-content:start;gap:0 2px;font-size:11px;line-height:13px;color:#4a3d48;border-left:1px solid #8f7f8e;border-right:1px solid #8f7f8e;padding:4px 2px;overflow:hidden}
+    @media (max-width:480px){.sp-paper .sp-body{grid-template-columns:minmax(0,1fr) 65px 57px;gap:5px}.sp-paper .sp-card{gap:6px;padding:6px 5px}.sp-paper .sp-pic{width:50px;height:56px;flex:none}.sp-paper .sp-name{font-size:17px}.sp-paper .sp-work{font-size:13px}.sp-paper .sp-badge{font-size:10px;padding:1px 6px}}
     .sp-article i,.sp-banner i{font-style:normal;text-align:center}
     .sp-banner{background:var(--sp-plum);color:#f6e9f3;border:2px solid var(--sp-ink);outline:2px solid var(--sp-lav);outline-offset:-6px;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;gap:4px;padding:14px 4px;font-weight:900}
     .sp-banner > div{display:flex;flex-direction:column;align-items:center}
     .sp-banner-main{font-size:24px;line-height:1.12}
     .sp-banner-sub{font-size:15px;line-height:1.15;opacity:.9;margin-top:24px}
-    .sp-note{margin-top:8px;font-size:13px;font-weight:700;text-align:center;border-top:1px dashed #8f7f8e;padding-top:6px}
+    .sp-note{white-space:pre-line;margin-top:8px;font-size:13px;font-weight:700;text-align:center;border-top:1px dashed #8f7f8e;padding-top:6px}
     .aw-box .sp-paper + .aw-card{margin-top:10px}`;
   document.head.appendChild(paperCss);
 
-  window.StarNews = { NEWS_TEXT, AWARDS_V2, WIN_CHANCE, RIVALS, RIVAL_LINEUP, ceremonyInstances: () => ceremonyInstances(state), renderNewspaper, nominationEdition: (id, nom) => nominationEdition(state, instById(state, id), nom), resultEdition: (id, won, wi, first) => resultEdition(state, instById(state, id), won, wi ?? 0, first ?? true), isNominated: (id) => isNominated(state, instById(state, id)), parseMD };
+  window.StarNews = { rollWin: (inst, rng) => rollWin(state, inst, rng), NEWS_TEXT, AWARDS_V2, WIN_CHANCE, RIVALS, RIVAL_LINEUP, ceremonyInstances: () => ceremonyInstances(state), renderNewspaper, nominationEdition: (id, nom) => nominationEdition(state, instById(state, id), nom), resultEdition: (id, won, wi, first) => resultEdition(state, instById(state, id), won, wi ?? 0, first ?? true), isNominated: (id) => isNominated(state, instById(state, id)), parseMD };
 
   window.normalizeGameState = normalizeGameState;
   // 任何數值變動後立即套用上限（避免殺青、事件等加成超過上限）

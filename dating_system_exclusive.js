@@ -63,7 +63,7 @@ const RANDOM_ENCOUNTER_CONFIG = {
   maxPerWeek: 1,               // 每週最多 1 次隨機碰面
   minCharCooldownWeeks: 2,     // 同角冷卻下限：2 週（好感 50 以上）
   maxCharCooldownWeeks: 4,     // 同角冷卻上限：4 週
-  defaultCharCooldownWeeks: 3, // 同角一般冷卻：3～4 週（隨機）
+  defaultCharCooldownWeeks: 3, // 同角一般冷卻：3 週
   highAffectionThreshold: 50,  // 好感大於此值（背景判定，不顯示）
   highAffectionCooldownWeeks: 2, // 好感 50 以上：2 週
   chancePerWeek: 0.25
@@ -623,7 +623,11 @@ function rollProactiveInvite(state, rng = Math.random) {
     const aff = state.affection[charId] ?? 0;
     if (aff < DATE_RULES.proactiveMinAffection) return false;
     const lastRejected = state.romanceGuards.rejectedWeeks[charId] ?? -99;
-    return week - lastRejected >= DATE_RULES.rejectCooldownWeeks;
+    if (week - lastRejected < DATE_RULES.rejectCooldownWeeks) return false;
+    // 同一角色主動邀約冷卻：一般 3 週，好感達高好感門檻後 2 週
+    const lastInv = (state.proactiveInviteByChar || {})[charId] ?? -99;
+    const cd = aff >= RANDOM_ENCOUNTER_CONFIG.highAffectionThreshold ? RANDOM_ENCOUNTER_CONFIG.highAffectionCooldownWeeks : RANDOM_ENCOUNTER_CONFIG.defaultCharCooldownWeeks;
+    return week - lastInv >= cd;
   });
   if (!candidates.length || rng() > DATE_RULES.proactiveChancePerWeek) return null;
 
@@ -634,6 +638,8 @@ function rollProactiveInvite(state, rng = Math.random) {
   const hero = state.heroName || "夏雨澄";
   const scripts = EXCLUSIVE_INVITE_SCRIPTS[charId];
   state.lastProactiveInviteWeek = week;
+  state.proactiveInviteByChar = state.proactiveInviteByChar || {};
+  state.proactiveInviteByChar[charId] = week;
   return {
     charId,
     characterName: CHARACTER_PROFILES[charId].name,
@@ -830,7 +836,7 @@ function canTriggerRandomCharacterAppearance(state, charId, rng = Math.random, c
   if (guard.weeklyCount >= (config.maxPerWeek ?? 1)) return false;
   const highAff = (state.affection[charId] ?? 0) >= (config.highAffectionThreshold ?? 50);
   // 一般 3～4 週（每次碰面後隨機決定）；好感 50 以上 2 週
-  const rolled = (guard.perCharCooldown && guard.perCharCooldown[charId]) || (config.defaultCharCooldownWeeks ?? 3);
+  const rolled = config.defaultCharCooldownWeeks ?? 3;   // 一般 3 週（不再隨機 3～4 週）
   const base = highAff ? (config.highAffectionCooldownWeeks ?? 2) : rolled;
   const cooldown = Math.max(config.minCharCooldownWeeks ?? 2, Math.min(config.maxCharCooldownWeeks ?? 4, base));
   const charLast = guard.perCharLastWeek[charId] ?? -99;
@@ -846,7 +852,7 @@ function markRandomCharacterAppearance(state, charId) {
   guard.weeklyCount += 1;
   guard.perCharLastWeek[charId] = week;
   guard.perCharCooldown = guard.perCharCooldown || {};
-  guard.perCharCooldown[charId] = Math.random() < 0.5 ? 3 : 4;
+  guard.perCharCooldown[charId] = RANDOM_ENCOUNTER_CONFIG.defaultCharCooldownWeeks;
 }
 
 function filterEncounterEventsForKnownCharacters(state, events = []) {
@@ -1018,6 +1024,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
     choices: session.choices.map((c, i) => {
       const fx = splitFx(c.internalEffects || {});
       return { text: heroText(c.label), effects: fx.effects, affection: fx.affection,
+        after: c.after ? c.after.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })) : null,
         onPick: () => {
           state.dateHistory.push({ week: state.week, charId: ch, venueId: session.venueId, showedCG: session.showCG, cgPath: session.cgPath, choice: i });
           return (c.reply ? heroText(c.reply) + "\n\n" : "") + heroText(session.closing);
@@ -1126,25 +1133,27 @@ const CHARACTER_INTRO_EVENTS = {
   guTingYu: {
     id: "intro_guTingYu",
     character: "guTingYu",
-    title: "初見：老闆與法務席的核對",
+    title: "初見：老闆與新人",
     location: "meeting_room",
     isIntro: true,
     dialogue: [
-      { speaker: "顧廷宇", text: "（合上新人資料夾）我是顧廷宇，這家公司的負責人，也親自看過法務條款。今天不談夢想，只確認你的合約權責與底線。" },
-      { speaker: "夏雨澄", text: "顧先生好，我是夏雨澄。條款的部分，我想先確認清楚再簽。" }
-    ],
+        { speaker: "系統", text: "會議結束後，其他人陸續離開會議室。\n坐在主位的男人翻了翻手中的資料，確認最後一頁後，才抬起頭看向你。" },
+        { speaker: "顧廷宇", text: "我是顧廷宇，也是這間公司的負責人。" },
+        { speaker: "顧廷宇", text: "妳的合約我看過了。有幾個地方，我想親自跟妳確認。" },
+        { speaker: "夏雨澄", text: "好的，顧總。" }
+      ],
     choices: [
-      {
-        label: "條理清楚地確認肖像與檔期條款，再禮貌致意",
-        internalEffects: { affection: { guTingYu: 4 }, charm: 1 },
-        resultText: "顧廷宇點頭：『很好，知道自己要什麼，合作起來會省事很多。』"
-      },
-      {
-        label: "請教公司對新人的培訓節奏與資源分配",
-        internalEffects: { affection: { guTingYu: 3 }, acting: 1 },
-        resultText: "他簡短說明了規矩，神情始終客氣有度。"
-      }
-    ]
+        {
+          label: "我想先確認一下，關於肖像授權和工作檔期的部分，之後如果有調整，會再另外協議嗎？",
+          internalEffects: { affection: { guTingYu: 4 }, charm: 1 },
+          resultText: "顧廷宇：「會。這些都會以雙方確認過的內容為準。」\n「剛進這個圈子，有不清楚的地方就直接問，不需要不好意思。」"
+        },
+        {
+          label: "我想知道，公司對新人的培訓和工作安排，大概會怎麼規劃？",
+          internalEffects: { affection: { guTingYu: 3 }, acting: 1 },
+          resultText: "顧廷宇：「前期會先安排適合妳的工作，不會一開始就把所有機會都塞給妳。」\n「先把基礎打好，比急著增加曝光更重要。」"
+        }
+      ]
   },
 
   linMoLi: {
@@ -1254,7 +1263,7 @@ function completeCharacterIntro(state, charId, choiceIndex = 0) {
     state.stats = state.stats || {};
     for (const [k, v] of Object.entries(choice.internalEffects)) {
       if (k === "affection") continue;
-      state.stats[k] = Math.max(0, Math.min(120, (state.stats[k] || 0) + v));
+      state.stats[k] = Math.max(0, Math.min(k === "fame" ? 200 : k === "stress" ? 100 : Infinity, (state.stats[k] || 0) + v));
     }
     if (choice.internalEffects.affection) {
       for (const [id, delta] of Object.entries(choice.internalEffects.affection)) {
@@ -1417,80 +1426,11 @@ window.locSubAction = function () {
 };
 window.VenueEvents = { VENUE_EVENT_IDS, pickVenueEvent: (v, rng) => pickVenueEvent(v, rng) };
 
-// ===== 《星光卡士達》第 2 年（第 53～104 週）身世、角色線與 4×4 約會腳本 =====
+// ===== 《星光卡士達》第 2 年（第 53～104 週）事業、角色線與 4×4 約會腳本 =====
 // 地點白名單：shopping_street（商店街）、park（公園）、spa（SPA 館）、cinema（電影院）
 // 規則：先完成初見才可觸發；沈曜/顧廷宇曖昧升溫；林茉莉/阿寶摯友線；UI 不顯示數值
 
 const YEAR2_STORY_AND_OTHER_EVENTS = [
-  {
-    id: "y2_origin_01_erased_credit",
-    category: "origin",
-    weekRange: [58, 66],
-    unlockClue: "clue_y2_origin_sheet",
-    title: "署名被抹去的 Demo",
-    dialogue: [
-      { speaker: "系統", text: "夏雨澄在舊檔案夾深處找到《未完成的星光》母帶盒，內頁的製作人與主唱欄曾被反覆塗改。" },
-      { speaker: "夏雨澄", text: "這行字跡……為什麼跟家裡那張舊照片上的筆畫這麼像？" }
-    ],
-    choices: [
-      {
-        label: "把母帶編號記下，先拿去請沈曜辨認",
-        internalEffects: { singing: 3, affection: { shenYao: 6 }, stress: 3 },
-        resultText: "你握緊筆記本，決定不再只當被動聽話的新人。"
-      },
-      {
-        label: "先收進保險箱，等合約與風聲穩一點再查",
-        internalEffects: { acting: 3, affection: { guTingYu: 4 }, stress: -2 },
-        resultText: "你選擇用冷靜替自己留出緩衝空間。"
-      }
-    ]
-  },
-  {
-    id: "y2_origin_02_twin_rumor",
-    category: "origin",
-    weekRange: [76, 85],
-    unlockClue: "clue_y2_contract_seal",
-    title: "雙生名單的對照",
-    dialogue: [
-      { speaker: "系統", text: "網路突然出現影射「代唱與替身」的爆料，把夏雨澄與當年的舊試鏡名單綁在一起。" },
-      { speaker: "夏雨澄", text: "流言可以吵，但我的舞台不能自己先垮。" }
-    ],
-    choices: [
-      {
-        label: "用現場清唱與作品實力正面回應",
-        internalEffects: { singing: 4, fame: 4, stress: 4 },
-        resultText: "現場掌聲壓過了雜音，爭議暫時降溫。"
-      },
-      {
-        label: "交由法務與團隊發聲明，專心備戰下一部戲",
-        internalEffects: { acting: 4, charm: 2, stress: -2 },
-        resultText: "風波被控制在最小範圍，你保住了節奏。"
-      }
-    ]
-  },
-  {
-    id: "y2_origin_03_rain_truth",
-    category: "origin",
-    weekRange: [94, 103],
-    unlockClue: "y2_origin_revealed",
-    title: "雨夜裡的真相拼圖",
-    dialogue: [
-      { speaker: "系統", text: "雨聲敲打窗戶，夏雨澄對齊舊髮夾與錄音卡帶，終於拼出當年被刻意封存的真相。" },
-      { speaker: "夏雨澄", text: "原來我不是誰的替代品……而是當年被藏在風暴之外、等著自己長大的那個人。" }
-    ],
-    choices: [
-      {
-        label: "把真相寫進下一張作品的創作理念",
-        internalEffects: { fame: 6, singing: 3, acting: 3, stress: -4 },
-        resultText: "你終於能抬頭面對過去，不再害怕被問起起點。"
-      },
-      {
-        label: "先與身邊最信任的人分享，再決定公開時機",
-        internalEffects: { affection: { shenYao: 5, guTingYu: 5, linMoLi: 5, aBao: 5 }, stress: -6 },
-        resultText: "有人願意接住你的重量，心裡的石頭輕了許多。"
-      }
-    ]
-  },
   {
     id: "y2_career_live_monitor_cut",
     category: "career",
@@ -1599,7 +1539,7 @@ const YEAR2_DATE_SCRIPTS = {
     park: {
       title: "湖畔的坦白與退路",
       lines: [
-        { speaker: "顧廷宇", text: "如果有一天真相掀開，你願意讓我站在你這邊，而不是只當顧問？" },
+        { speaker: "顧廷宇", text: "如果有一天風向變了，你願意讓我站在你這邊，而不是只當顧問？" },
         { speaker: "夏雨澄", text: "只要你不是為了算計，我就敢。" }
       ],
       choices: [
@@ -1684,7 +1624,7 @@ const YEAR2_DATE_SCRIPTS = {
         { speaker: "夏雨澄", text: "謝啦阿寶，今天這攤算我的。" }
       ],
       choices: [
-        { label: "請他吃拼盤並對照舊案線索", internalEffects: { affection: { aBao: 8 }, fame: 3, stress: -6 } },
+        { label: "請他吃拼盤並聊聊最近的圈內八卦", internalEffects: { affection: { aBao: 8 }, fame: 3, stress: -6 } },
         { label: "提醒他別只顧著拍別人忘了吃飯", internalEffects: { affection: { aBao: 6 }, stress: -7 } }
       ]
     },
@@ -1834,7 +1774,7 @@ const YEAR2_DATE_SCRIPTS_COMPLETE = {
     park: {
       title: "湖畔的坦白與退路",
       lines: [
-        { speaker: "顧廷宇", text: "如果有一天真相掀開，你願意讓我站在你這邊，而不是只當顧問？" },
+        { speaker: "顧廷宇", text: "如果有一天風向變了，你願意讓我站在你這邊，而不是只當顧問？" },
         { speaker: "夏雨澄", text: "只要你不是為了算計，我就敢。" }
       ],
       choices: [
@@ -1983,7 +1923,7 @@ const YEAR2_DATE_SCRIPTS_COMPLETE = {
       ],
       choices: [
         {
-          label: "請他吃拼盤並對照舊案線索",
+          label: "請他吃拼盤並聊聊最近的圈內八卦",
           internalEffects: { affection: { aBao: 8 }, fame: 3, stress: -6 },
           resultText: "阿寶壓低聲音補了一句：『放心，有風吹草動我第一個通知你。』"
         },
@@ -2074,39 +2014,18 @@ function resolveYear2DateChoice(charId, venueId, choiceIndex = 0) {
 
 /* =====================================================================
  * 【整合接線】第 2 年（第 53～104 週）
- *   - 身世線與事業事件：每週結算後最多 1 則（身世線優先），依 weekRange 觸發
- *     身世線依序解鎖 clue_y2_origin_sheet → clue_y2_contract_seal → y2_origin_revealed；
- *     錯過視窗時第 2 年內仍會補播，避免身世線卡住
+ *   - 事業事件：每週結算後最多 1 則，依 weekRange 觸發
  *   - 觸發前檢查初見：提到未認識角色的選項不顯示；給未認識角色的好感不套用
  *   - 第 2 年約會改用 YEAR2_DATE_SCRIPTS（四大地點白名單），CG 節流沿用原規則
  *   - 約會只增加好感，不寫入任何戀愛／摯友鎖定旗標；UI 不顯示數值
  * ===================================================================== */
 const YEAR2_RANGE = [53, 104];
 const inYear2 = (w) => w >= YEAR2_RANGE[0] && w <= YEAR2_RANGE[1];
-const Y2_BG = { origin: "home", career: "stage" };
-const Y2_EVENT_BG = { y2_career_fitting_crisis: "ad", y2_origin_02_twin_rumor: "office" };
-const Y2_PREREQ = { y2_origin_02_twin_rumor: "clue_y2_origin_sheet", y2_origin_03_rain_truth: "clue_y2_contract_seal" };
+const Y2_BG = { career: "stage" };
+const Y2_EVENT_BG = { y2_career_fitting_crisis: "ad" };
 const CHAR_NAME_TO_ID = { 沈曜: "shenYao", 顧廷宇: "guTingYu", 林茉莉: "linMoLi", 阿寶: "aBao" };
 const isMet = (ch) => canInteractWithCharacter(state, ch).allowed;
 
-// 身世線線索加入線索簿
-if (typeof CLUES_DATA !== "undefined") {
-  [
-    { id: "clue_y2_origin_sheet", title: "署名被抹去的母帶", hint: "第 2 年・第 58 週前後", summary: "《未完成的星光》母帶盒內頁的製作人與主唱欄被反覆塗改，字跡竟和家裡舊照片上的筆畫極為相似。" },
-    { id: "clue_y2_contract_seal", title: "雙生名單與合約印記", hint: "第 2 年・第 76 週前後", summary: "「代唱與替身」的爆料把我和當年的舊試鏡名單綁在一起，名單背後似乎藏著一枚被刻意蓋上的合約印記。" },
-    { id: "y2_origin_revealed", title: "雨夜裡的真相", hint: "第 2 年・第 94 週前後", summary: "舊髮夾與錄音卡帶拼出了被封存的真相：我不是誰的替代品，而是當年被藏在風暴之外、等著自己長大的那個人。" }
-  ].forEach((c) => { if (!CLUES_DATA.some((x) => x.id === c.id)) CLUES_DATA.push(c); });
-}
-
-// 第 1 年埋下、原本沒有取得途徑的兩條線索，改在「雙生名單的對照」一起揭曉
-const Y2_EXTRA_CLUES = { y2_origin_02_twin_rumor: () => ["clue_02_contract"].concat(isMet("linMoLi") ? ["clue_03_moli_secret"] : []) };
-const Y2_EXTRA_LINES = {
-  y2_origin_02_twin_rumor: () => [{ speaker: "系統", text: "爆料文件的角落，蓋著一枚卡士達娛樂舊合約的印記——條款格式和顧廷宇手上的那份如出一轍。" }]
-    .concat(isMet("linMoLi") ? [{ speaker: "系統", text: "而那份舊試鏡名單上，林茉莉的名字，就排在{heroName}的下一行。" }] : [])
-};
-if (typeof CLUES_DATA !== "undefined") {
-  for (const id of ["clue_02_contract", "clue_03_moli_secret"]) { const c = CLUES_DATA.find((x) => x.id === id); if (c) c.hint = "第 2 年・第 76 週前後"; }
-}
 // 選項是否提到未認識的角色；好感只留給已認識的角色
 function y2Choice(c) {
   const named = Object.entries(CHAR_NAME_TO_ID).filter(([n]) => String(c.label).includes(n)).map(([, id]) => id);
@@ -2119,15 +2038,12 @@ function pickYear2Event(week) {
   state.seenEvents = state.seenEvents || [];
   const ok = (ev) => {
     if (state.seenEvents.includes(ev.id)) return false;
-    if (Y2_PREREQ[ev.id] && !state.clues.includes(Y2_PREREQ[ev.id])) return false;
-    const end = ev.category === "origin" ? YEAR2_RANGE[1] : ev.weekRange[1];   // 身世線錯過視窗仍可在第 2 年內補播
-    if (week < ev.weekRange[0] || week > end) return false;
+    if (week < ev.weekRange[0] || week > ev.weekRange[1]) return false;
     const speakers = ev.dialogue.map((l) => CHAR_NAME_TO_ID[l.speaker]).filter(Boolean);
     if (speakers.some((id) => !isMet(id))) return false;   // 觸發前檢查初見
     return ev.choices.some((c) => y2Choice(c));
   };
-  return YEAR2_STORY_AND_OTHER_EVENTS.filter((e) => e.category === "origin").find(ok)
-    || YEAR2_STORY_AND_OTHER_EVENTS.filter((e) => e.category !== "origin").find(ok) || null;
+  return YEAR2_STORY_AND_OTHER_EVENTS.find(ok) || null;
 }
 function playYear2Event(done) {
   const week = state.week - 1;   // 結算完成的那一週
@@ -2135,13 +2051,11 @@ function playYear2Event(done) {
   const ev = pickYear2Event(week);
   if (!ev) { done(); return; }
   const bg = Y2_EVENT_BG[ev.id] || Y2_BG[ev.category] || "home";
-  const extra = Y2_EXTRA_LINES[ev.id] ? Y2_EXTRA_LINES[ev.id]() : [];
   playStoryEvent({
     id: ev.id, character: null, cg: null, bg, unlockClue: ev.unlockClue || null,
-    lines: [...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })), ...extra],
+    lines: [...ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) }))],
     choices: ev.choices.map(y2Choice).filter(Boolean)
   }, bg, () => {
-    for (const c of (Y2_EXTRA_CLUES[ev.id] ? Y2_EXTRA_CLUES[ev.id]() : [])) if (!state.clues.includes(c)) state.clues.push(c);
     if (locState.open) locLeave(); renderTopBar(); renderPlanner(); saveGame(false); done();
   });
 }
@@ -2178,21 +2092,23 @@ const GU_TING_YU_Y1_TRANSITION_EVENTS = [
     location: "meeting_room",
     isIntro: true,
     prereqEvents: [],
-    title: "初見：顧問席上的核對",
+    title: "初見：老闆與新人",
     dialogue: [
-      { speaker: "系統", text: "卡士達娛樂的會議室裡，一位穿著深色西裝的男人正翻閱新人名冊。" },
-      { speaker: "顧廷宇", text: "你好，我是顧廷宇，負責這家公司的投資與法律合規。今天只是確認基本資料，不用緊張。" }
+      { speaker: "系統", text: "會議結束後，其他人陸續離開會議室。\n坐在主位的男人翻了翻手中的資料，確認最後一頁後，才抬起頭看向你。" },
+      { speaker: "顧廷宇", text: "我是顧廷宇，也是這間公司的負責人。" },
+      { speaker: "顧廷宇", text: "妳的合約我看過了。有幾個地方，我想親自跟妳確認。" },
+      { speaker: "夏雨澄", text: "好的，顧總。" }
     ],
     choices: [
       {
-        label: "遞上履歷與行程表，禮貌自我介紹",
+        label: "我想先確認一下，關於肖像授權和工作檔期的部分，之後如果有調整，會再另外協議嗎？",
         internalEffects: { affection: { guTingYu: 4 }, charm: 1 },
-        resultText: "顧廷宇點頭致意：『資料很齊全，接下來有合約問題再走正式流程。』"
+        resultText: "顧廷宇：「會。這些都會以雙方確認過的內容為準。」\n「剛進這個圈子，有不清楚的地方就直接問，不需要不好意思。」"
       },
       {
-        label: "安靜聽完說明，只確認違約與肖像條款",
+        label: "我想知道，公司對新人的培訓和工作安排，大概會怎麼規劃？",
         internalEffects: { affection: { guTingYu: 3 }, acting: 1 },
-        resultText: "他對你的謹慎略感意外，語氣依舊客氣有禮。"
+        resultText: "顧廷宇：「前期會先安排適合妳的工作，不會一開始就把所有機會都塞給妳。」\n「先把基礎打好，比急著增加曝光更重要。」"
       }
     ]
   },
@@ -2205,21 +2121,23 @@ const GU_TING_YU_Y1_TRANSITION_EVENTS = [
     location: "office",
     requireMet: true,
     prereqEvents: ["gt_y1_w04_intro_compliance"],
-    title: "補件與冷靜提醒",
+    title: "補件與提醒",
     dialogue: [
-      { speaker: "顧廷宇", text: "上次那份試鏡同意書少了一個簽名，我順便幫你標出要注意的時效。" },
-      { speaker: "夏雨澄", text: "抱歉，我還在適應公司流程，謝謝顧先生特別提醒。" }
+      { speaker: "系統", text: "顧廷宇將整理好的文件遞給你，幾個需要補充的地方都已經做了標記。" },
+      { speaker: "顧廷宇", text: "這幾份是需要補簽的附件，我把需要注意的地方標出來了。" },
+      { speaker: "顧廷宇", text: "妳先看過，有不懂的地方再問我，不用急著簽。" },
+      { speaker: "夏雨澄", text: "謝謝顧總，麻煩你了。" }
     ],
     choices: [
       {
-        label: "請教他新人最容易踩的合約盲點",
+        label: "最近幾個通告裡，有沒有哪個是公司比較希望我優先準備的？",
         internalEffects: { affection: { guTingYu: 5 }, charm: 2 },
-        resultText: "顧廷宇簡短列了兩點：『先顧好底線，比急著接曝光重要。』"
+        resultText: "顧廷宇：「目前是這兩個。」\n「不過不用為了趕進度，把其他事情都擠掉。妳現在最重要的是把自己的狀態維持好。」"
       },
       {
-        label: "核對完畢就道謝離開，不打擾他工作",
+        label: "我回去會再仔細看過，有問題再向你請教。",
         internalEffects: { affection: { guTingYu: 4 }, stress: -2 },
-        resultText: "他合上資料夾：『很有分寸，這樣就好。』"
+        resultText: "顧廷宇：「好。慢慢看，不急。」\n他看了一眼你手上的文件。\n「工作上的事，弄清楚再答應，這點很好。」"
       }
     ]
   },
@@ -2234,7 +2152,7 @@ const GU_TING_YU_Y1_TRANSITION_EVENTS = [
     prereqEvents: ["gt_y1_w18_contract_handoff"],
     title: "風聲剛起時的對帳",
     dialogue: [
-      { speaker: "顧廷宇", text: "外頭有幾則關於舊試鏡名單的耳語，目前還構不成爆料，但公關口徑要一致。" },
+      { speaker: "顧廷宇", text: "外頭有幾則關於新人行程的耳語，目前還構不成爆料，但公關口徑要一致。" },
       { speaker: "夏雨澄", text: "我需要配合做什麼說明嗎？" }
     ],
     choices: [
@@ -2259,21 +2177,23 @@ const GU_TING_YU_Y1_TRANSITION_EVENTS = [
     location: "office",
     requireMet: true,
     prereqEvents: ["gt_y1_w33_risk_briefing"],
-    title: "第一年的結算與界線",
+    title: "第一年的結算",
     dialogue: [
-      { speaker: "顧廷宇", text: "第一年帳面算下來，你比當初投資評估時撐得更久。休息幾天再準備第二年吧。" },
-      { speaker: "夏雨澄", text: "謝謝你這一年都在關鍵時候把關。" }
+      { speaker: "系統", text: "年末，辦公室裡的工作逐漸告一段落。\n顧廷宇看著桌上的年度報告，翻到最後一頁後，將資料闔上。" },
+      { speaker: "顧廷宇", text: "今年的工作總算告一段落了。" },
+      { speaker: "顧廷宇", text: "老實說，妳比我一開始預期的還要適應得快。" },
+      { speaker: "夏雨澄", text: "這一年真的受到公司很多照顧，也謝謝你一直幫我處理那些事情。" }
     ],
     choices: [
       {
-        label: "遞上一杯熱茶，聊第二年想挑戰的方向",
+        label: "明年我想試試看不同類型的作品，不想一直停留在同一種角色。",
         internalEffects: { affection: { guTingYu: 6 }, stress: -5 },
-        resultText: "顧廷宇接過茶杯：『方向定了就照規矩走，別硬扛。』"
+        resultText: "顧廷宇：「有想法是好事。」\n「妳可以先整理幾個方向，年後我們再一起討論。」\n他停了一下，又補了一句。\n「不過，休假期間就先別想工作了。」"
       },
       {
-        label: "正式道謝並約定年後再對企劃",
+        label: "那我就不打擾你了，明年開工再討論接下來的安排。",
         internalEffects: { affection: { guTingYu: 5 }, charm: 2 },
-        resultText: "你們的關係正式從公事公辦跨入可信賴的夥伴。"
+        resultText: "顧廷宇：「好，回去好好休息。」\n「新年快樂，雨澄。」"
       }
     ]
   }
@@ -2306,37 +2226,18 @@ function canTriggerGuTingYuY1Event(state, ev) {
  * ===================================================================== */
 const GU_FRIEND_MILESTONE = "gt_y1_w49_year_end_review";
 const GU_Y1_BG = { meeting_room: "office", office: "office", street: "street", shopping_street: "street", night_market: "street", studio: "stage", archive: "office" };
-// 人設：卡士達娛樂負責人＋法律顧問＋舊案受託人。初見已改為會議室裡的「老闆與法務席核對」，
+// 人設：卡士達娛樂負責人＋法律顧問。初見已改為會議室裡的「老闆與法務席核對」，
 // 因此 gt_y1_w04_intro_compliance 視同初見本身：認識後直接記為已完成，不再重播
 const GU_Y1_TEXT = {
-  gt_y1_w18_contract_handoff: {
-    dialogue: [
-      { speaker: "顧廷宇", text: "這份合作附件我替你標出時效了。身為老闆，我希望你接得住機會；身為法務，我不准你簽看不懂的字。" },
-      { speaker: "夏雨澄", text: "謝謝顧先生，有你先幫我把關，我安心很多。" }
-    ],
-    choices: [
-      { label: "順便請教最近幾份通告的風險排序", resultText: "顧廷宇圈出兩項重點，叮嚀你先顧好基本盤。" },
-      { label: "對完細節就道謝離開，不佔用他太多時間", resultText: "他微微頷首：『分寸抓得不錯。』" }
-    ]
-  },
+  // w18／w49 已改用 gu_y1_user.js 的新版對話，不再覆蓋
   gt_y1_w33_risk_briefing: {
     dialogue: [
-      { speaker: "顧廷宇", text: "外面開始有人拿舊試鏡名單做文章。目前只是耳語，但公關口徑要提前對齊。" },
+      { speaker: "顧廷宇", text: "外面開始有人拿新人的行程做文章。目前只是耳語，但公關口徑要提前對齊。" },
       { speaker: "夏雨澄", text: "需要我配合什麼說明，還是先照原行程走？" }
     ],
     choices: [
       { label: "把你知道的細節完整交代，交由公司評估", resultText: "顧廷宇記下筆記：『事實清楚就好，應對方式我來定。』" },
       { label: "先穩住手邊工作，問他最需要留意哪一環", resultText: "他替你列出避險清單，語氣沉穩。" }
-    ]
-  },
-  gt_y1_w49_year_end_review: {
-    dialogue: [
-      { speaker: "顧廷宇", text: "第一年結算下來，你比當初評估時撐得更穩。年假先好好休息，第二年再談下一步。" },
-      { speaker: "夏雨澄", text: "這一年謝謝你，不管是公司還是我個人都受惠很多。" }
-    ],
-    choices: [
-      { label: "遞上熱茶，聊第二年想嘗試的作品方向", resultText: "顧廷宇接過茶杯：『方向定了就照規矩走，別硬扛。』" },
-      { label: "正式道謝，約定開工後再對企劃", resultText: "你們的默契在不知不覺中穩固下來。" }
     ]
   }
 };
@@ -2437,7 +2338,6 @@ Object.assign(window, { GU_TING_YU_Y1_TRANSITION_EVENTS, canTriggerGuTingYuY1Eve
  *   - gt_friend_office_tea：完成「風聲剛起時的對帳」後的好朋友茶敘
  *   - gt_reconcile_after_reject：告白時選了「再等等」且未交往，滿 6 週後挽回（只一次）；接受後再等 6 週可重新告白
  *   - gt_devoted_home_dropoff：與顧廷宇交往後，約會當週 25% 機率送回家（每 8 週最多一次）
- *   - 隱藏暗線（舊案受託人）3 段：gt_trust_y2_sealed_dossier → gt_trust_y2_mandate_intent → gt_trust_y3_card_choice
  *   - 顧廷宇事件之間至少間隔 3 週；不顯示好感數字；不加系統旁白
  * ===================================================================== */
 const GU_EXTRA_GAP = 3, GU_RECONCILE_WEEKS = 6, GU_DROPOFF_CHANCE = 0.25, GU_DROPOFF_GAP = 8;
@@ -2445,102 +2345,96 @@ const GU_EXTRA_EVENTS = [
   {
     id: "gt_elevator_familiar_check", prereq: "gt_y1_w18_contract_handoff", bg: "office", cg: "assets/cg_gt_y1_elevator.jpg",
     dialogue: [
-      { speaker: "夏雨澄", text: "（電梯頓了一下，燈光全暗）……顧先生，聽說停電的時候講冷笑話，燈會比較快亮。" },
-      { speaker: "顧廷宇", text: "（輕笑）這句冷笑話比你上次在會議室的簡報還敢冒險。剛對完的條款我記下了，等燈亮再走。" }
+      { speaker: "系統", text: "傍晚，妳和顧廷宇剛好搭上同一部電梯。\n電梯才往下移動幾層，燈光突然閃了兩下，整部電梯停了下來。\n妳愣了一下，試著講了個冷笑話緩和氣氛。" },
+      { speaker: "系統", text: "他原本正要拿手機，聽完後忍不住笑了一聲。" },
+      { speaker: "顧廷宇", text: "妳這個笑話……還真是出乎意料。" },
+      { speaker: "顧廷宇", text: "不過不用擔心，緊急通話應該還能使用。我先聯絡管理室。" },
+      { speaker: "夏雨澄", text: "你連這種時候都這麼冷靜嗎？" },
+      { speaker: "顧廷宇", text: "總不能兩個人一起慌吧。" }
     ],
     choices: [
-      { label: "順勢問他剛才那份條款最需要注意哪裡", internalEffects: { affection: { guTingYu: 5 }, charm: 2 }, resultText: "他用兩句話點出重點，像是老練的顧問在替你留後路。" },
-      { label: "笑著吐槽他：顧先生連停電都像在控管風險", internalEffects: { affection: { guTingYu: 4 }, stress: -4 }, resultText: "他難得沒接話，眼底多了幾分笑意。" }
+      {
+        label: "你剛才是不是還有事情沒處理完？",
+        internalEffects: { affection: { guTingYu: 5 }, charm: 2 },
+        resultText: "顧廷宇：「嗯，原本想回去再看一份文件。」\n「不過現在看來，今天應該可以提早結束工作了。」"
+      },
+      {
+        label: "我懷疑你是不是連電梯停電，都已經安排好應變計畫了。",
+        internalEffects: { affection: { guTingYu: 4 }, stress: -4 },
+        resultText: "顧廷宇：「沒有這麼誇張。」\n他看了妳一眼，嘴角帶著笑意。\n「但如果妳再講幾個剛才那種笑話，我可能真的需要一點心理準備。」"
+      }
     ]
   },
   {
     id: "gt_friend_office_tea", prereq: "gt_y1_w33_risk_briefing", bg: "office", cg: "assets/cg_gt_office_tea.jpg",
     dialogue: [
-      { speaker: "顧廷宇", text: "修正條款看完了再簽。你把原本不被看好的通告撐起來了，算熟識的話，我得提醒你別透支。" },
-      { speaker: "夏雨澄", text: "每次看你把複雜的事拆解得很清楚，我都安心不少。" }
+      { speaker: "系統", text: "妳拿著修正後的文件來找顧廷宇。\n他看完最後幾處修改，將文件放到一旁，順手替妳倒了杯茶。" },
+      { speaker: "顧廷宇", text: "這次的內容沒問題，可以了。" },
+      { speaker: "顧廷宇", text: "最近幾個工作表現得不錯，之前那個大家都不太看好的通告，最後反而有不錯的反響。" },
+      { speaker: "夏雨澄", text: "我自己也沒想到會這麼順利。" },
+      { speaker: "顧廷宇", text: "所以，有時候不用太早替自己下結論。" },
+      { speaker: "顧廷宇", text: "對了，最近是不是很忙？看妳這幾天好像都沒什麼休息。" }
     ],
     choices: [
-      { label: "請教他對下一部戲的市場評估", internalEffects: { affection: { guTingYu: 6 }, acting: 2 }, resultText: "你們從工作聊到作息，距離自然拉近。" },
-      { label: "替他倒杯熱茶，聊點輕鬆的日常", internalEffects: { affection: { guTingYu: 5 }, stress: -5 }, resultText: "顧廷宇放下鋼筆，語氣少了幾分公事公辦。" }
+      {
+        label: "聽說公司最近在評估一部新戲，你看過劇本了嗎？",
+        internalEffects: { affection: { guTingYu: 6 }, acting: 2 },
+        resultText: "顧廷宇：「看過初版了。」\n「如果妳有興趣，我可以讓企劃部把資料整理給妳。不過角色適不適合，還是要妳自己看過才知道。」"
+      },
+      {
+        label: "其實還好，只是最近事情比較多。你呢？感覺你每天都比我們晚下班。",
+        internalEffects: { affection: { guTingYu: 5 }, stress: -5 },
+        resultText: "顧廷宇：「習慣了。」\n他端起茶杯，停了一下。\n「不過妳倒是提醒我了，最近確實很久沒準時下班。」"
+      }
     ]
   },
   {
     id: "gt_reconcile_after_reject", bg: "office", cg: "assets/cg_gt_office_tea.jpg",
     dialogue: [
-      { speaker: "顧廷宇", text: "（把一杯熱茶推到你手邊）那天在公園，我尊重你的猶豫。如果現在願意給彼此一個重新開始的機會，我隨時在。" }
+      { speaker: "系統", text: "午後，顧廷宇將一杯熱茶放到妳面前。\n兩人聊完工作後，他沒有像往常一樣立刻結束話題。" },
+      { speaker: "顧廷宇", text: "上次的事，我一直記得。" },
+      { speaker: "顧廷宇", text: "我沒有想催妳，也不希望妳因為那件事感到有壓力。" },
+      { speaker: "系統", text: "他看著妳，語氣平和。" },
+      { speaker: "顧廷宇", text: "只是如果現在的妳，已經有了不一樣的想法，我想再問一次。" },
+      { speaker: "顧廷宇", text: "我們有沒有可能，重新試著往前走？" }
     ],
     choices: [
-      { label: "接過熱茶，給彼此一次重新靠近的機會", internalEffects: { affection: { guTingYu: 8 }, stress: -4 }, resultText: "空氣裡的距離重新鬆動。", reopen: true },
-      { label: "謝謝他的茶，先把心思放在工作上", internalEffects: { stress: -3 }, resultText: "顧廷宇點點頭，沒有再追問，只把茶杯往你這邊推近了一點。" }
+      {
+        label: "接過熱茶，給彼此一次重新靠近的機會",
+        internalEffects: { affection: { guTingYu: 8 }, stress: -4 }, reopen: true,
+        resultText: "你接過熱茶，指尖碰到杯緣的溫度。\n顧廷宇：「謝謝妳願意再給我一次機會。」\n他沒有多說什麼，只是替你把茶杯扶穩。"
+      },
+      {
+        label: "謝謝他的茶，先把心思放在工作上",
+        internalEffects: { stress: -3 },
+        resultText: "顧廷宇點點頭，沒有再追問。\n「好。那就照原本的步調來，不急。」\n他把茶杯往你這邊推近了一點。"
+      }
     ]
   }
 ];
-// 隱藏暗線：舊案受託人（3 段）。條件只在背景判定，UI 不顯示
-//   1 封存卷宗：第 2 年起、完成年終結算、好感達心動門檻、持有旋律或合約相關線索
-//   2 託付本意：第 65 週起、完成第 1 段、好感更高、持有旋律或身世相關線索；未與沈曜交往
-//   3 底牌與退路：第 3 年、完成第 2 段、未與沈曜交往
-const GU_TRUST_ARC = [
-  {
-    id: "gt_trust_y2_sealed_dossier", prereq: "gt_y1_w49_year_end_review", minWeek: 53, minAff: 35,
-    cluesAny: ["clue_01_melody", "clue_02_contract", "clue_y2_contract_seal"], bg: "office", cg: null,
-    dialogue: [
-      { speaker: "夏雨澄", text: "顧先生，我整理舊資料時看到這份名單的經手紀錄有你。你以前就認識我，還是只是剛好負責這批檔案？" },
-      { speaker: "顧廷宇", text: "算半個受託人吧。當年有人把這份資料交給我保管，要我留意後續動向。那時候你還沒進公司，我也不好提前提。" }
-    ],
-    choices: [
-      { label: "原來如此。方便讓我知道這份名單到底留了什麼嗎？", internalEffects: { affection: { guTingYu: 8 } }, flags: { gt_trustee_arc_started: true, gt_shared_dossier: true },
-        resultText: "顧廷宇點頭：『可以，但只限你我與合約範圍內。太早公開對你沒好處。』" },
-      { label: "謝謝你替我留著，至少沒隨便流出去，我慢慢看就好。", internalEffects: { affection: { guTingYu: 5 }, acting: 2 }, flags: { gt_trustee_arc_started: true },
-        resultText: "他語氣溫和：『不急，有問題再拿回來對。』" }
-    ]
-  },
-  {
-    id: "gt_trust_y2_mandate_intent", prereq: "gt_trust_y2_sealed_dossier", minWeek: 65, minAff: 45, noRival: true,
-    cluesAny: ["clue_01_melody", "clue_y2_origin_sheet"], bg: "park", cg: null,
-    dialogue: [
-      { speaker: "顧廷宇", text: "其實當初託付我的人，交代的不是封口，而是希望這份資料別被埋死，留給合適的人看。" },
-      { speaker: "顧廷宇", text: "起初我確實只是照規矩辦事。只是看你一路走到現在，我才發現自己對這件事的投入，已經超過受託人的本分了。" }
-    ],
-    choices: [
-      { label: "那你現在留下來，是因為那份託付，還是想看我走到哪裡？", internalEffects: { affection: { guTingYu: 10 } }, flags: { gt_mandate_truth_known: true },
-        resultText: "顧廷宇輕聲回應：『託付早就算完了。現在是我想留下。』" },
-      { label: "不管起點是什麼，能把事情走得這麼體面已經很難得了。", internalEffects: { affection: { guTingYu: 8 }, stress: -5 }, flags: { gt_mandate_truth_known: true },
-        resultText: "他笑意略鬆：『你這麼說，我倒是輕鬆不少。』" }
-    ]
-  },
-  {
-    id: "gt_trust_y3_card_choice", prereq: "gt_trust_y2_mandate_intent", minWeek: 105, minAff: 45, noRival: true,
-    cluesAny: null, bg: "office", cg: null,
-    dialogue: [
-      { speaker: "顧廷宇", text: "舊案的脈絡已經夠清楚了。你可以選擇把完整資料交出去、用自己的名字收尾；也可以讓我以公司負責人的身分先穩住輿論，再慢慢對外說明。" },
-      { speaker: "夏雨澄", text: "如果走第一條，你那邊會不會有麻煩？" }
-    ],
-    choices: [
-      { label: "我想用自己的方式說清楚，不靠遮掩。", internalEffects: { affection: { guTingYu: 12 }, fame: 4 }, flags: { gt_truth_public: true }, clue: "y2_origin_revealed",
-        resultText: "顧廷宇替你整了整衣領：『好，那我幫你把時間點與說法順好，不讓你單打獨鬥。』" },
-      { label: "先穩住局面吧，等一切落定再一起面對。", internalEffects: { affection: { guTingYu: 10 } }, flags: { gt_risk_shielded: true }, clue: "y2_origin_revealed",
-        resultText: "他低聲應下：『行，那這陣子的風向交給我顧著。』" }
-    ]
-  }
-];
-function guTrustReady(ev) {
-  const seen = state.seenEvents || [];
-  if (seen.includes(ev.id) || !seen.includes(ev.prereq)) return false;
-  if (state.week < ev.minWeek || ((state.affection && state.affection.guTingYu) || 0) < ev.minAff) return false;
-  if (ev.noRival && state.romanceFlags && state.romanceFlags.shenYao_locked) return false;
-  if (ev.cluesAny && !ev.cluesAny.some((c) => (state.clues || []).includes(c))) return false;
-  return true;
-}
 const GU_DROPOFF_EVENT = {
   id: "gt_devoted_home_dropoff", bg: "home", cg: null,
   dialogue: [
-    { speaker: "顧廷宇", text: "（替你把門鎖確認好，額頭輕輕抵著你的髮頂）今天累壞了吧？進屋後傳個訊息，我等看到燈亮再走。" },
-    { speaker: "夏雨澄", text: "你每次都要等我關門才肯走，明明自己明天還有早會。" }
-  ],
+      { speaker: "系統", text: "車子停在住處樓下。\n顧廷宇替妳拿出放在後座的東西，陪妳走到門口。\n看著妳拿出鑰匙，他才稍稍放下心。" },
+      { speaker: "顧廷宇", text: "今天累壞了吧？" },
+      { speaker: "顧廷宇", text: "進去早點休息，明天不用特別早起。" },
+      { speaker: "夏雨澄", text: "你每次都要看著我進門才肯走，明明自己明天還有早會。" },
+      { speaker: "顧廷宇", text: "這兩件事沒有衝突。" },
+      { speaker: "系統", text: "他笑了笑。" },
+      { speaker: "顧廷宇", text: "而且，我想確定妳安全到家。" }
+    ],
   choices: [
-    { label: "踮腳親吻他的臉頰，催他快回去休息", internalEffects: { affection: { guTingYu: 6 }, stress: -8 }, resultText: "顧廷宇低笑著扣住你的腰回吻了一下，才甘願轉身。" },
-    { label: "抱緊他一下：明天見，我的顧先生。", internalEffects: { affection: { guTingYu: 5 }, stress: -7 }, resultText: "他揉了揉你的頭髮，語氣溫柔得不像平時的掌舵人。" }
-  ]
+      {
+        label: "這樣可以了吧？晚安。",
+        internalEffects: { affection: { guTingYu: 6 }, stress: -8 },
+        resultText: "顧廷宇低頭親了親妳的額頭。\n「嗯，晚安。」\n「明天見。」"
+      },
+      {
+        label: "今天謝謝你陪我。",
+        internalEffects: { affection: { guTingYu: 5 }, stress: -7 },
+        resultText: "顧廷宇伸手將妳攬進懷裡。\n「跟我不用這麼客氣。」\n他輕輕拍了拍妳的背。\n「好了，快進去吧。到了裡面再跟我說一聲。」"
+      }
+    ]
 };
 const GU_CONFESSION_ID = "gt_confession_park";
 function guLastWeek() { return (state.guExtra && state.guExtra.lastWeek) || -99; }
@@ -2559,11 +2453,9 @@ function guReconcileReady() {
 }
 function pickGuExtraEvent() {
   if (!canTalkTo("guTingYu") || state.week - guLastWeek() < GU_EXTRA_GAP) return null;
-  // 本週已排了他的心動／告白約會：補充事件與暗線順延，避免同週疊兩段
+  // 本週已排了他的心動／告白約會：補充事件順延，避免同週疊兩段
   if ((state.scheduledDates || []).some((p) => !p.completed && p.characterId === "guTingYu" && p.romanceEventId && p.targetWeek === state.week)) return null;
   const seen = state.seenEvents || [];
-  const trust = GU_TRUST_ARC.find(guTrustReady);
-  if (trust) return trust;
   return GU_EXTRA_EVENTS.find((ev) => {
     if (ev.id === "gt_reconcile_after_reject") return !(state.guExtra && state.guExtra.reconciled) && guReconcileReady();   // 只挽回一次
     return !seen.includes(ev.id) && seen.includes(ev.prereq);
@@ -2583,12 +2475,7 @@ function playGuExtra(ev, done) {
     id: ev.id, character: "guTingYu", cg: ev.cg, bg: ev.bg, unlockClue: null,
     lines: ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })),
     choices: ev.choices.map((c) => { const fx = splitFx(c.internalEffects || {}); return { text: heroText(c.label), effects: fx.effects, affection: fx.affection, resultText: heroText(c.resultText || ""),
-      onPick: (c.flags || c.clue) ? () => {   // 暗線旗標與線索：只寫入背景狀態
-        state.storyFlags = state.storyFlags || {};
-        Object.assign(state.storyFlags, c.flags || {});
-        if (c.clue && !(state.clues || []).includes(c.clue)) state.clues.push(c.clue);
-        return heroText(c.resultText || "");
-      } : c.reopen ? () => {   // 重新開啟告白：允許感情模組再次邀約
+      onPick: c.reopen ? () => {   // 重新開啟告白：允許感情模組再次邀約
         state.triggeredRomanceEvents = (state.triggeredRomanceEvents || []).filter((id) => id !== GU_CONFESSION_ID);
         state.guExtra = state.guExtra || {}; state.guExtra.reopenWeek = state.week;   // 重新開啟後再等 6 週才會再告白
         return heroText(c.resultText || "");
@@ -2616,7 +2503,7 @@ playGuY1Event = function (done) {
   if (!extra) { done(); return; }
   playGuExtra(extra, done);
 };
-Object.assign(window, { GU_EXTRA_EVENTS, GU_DROPOFF_EVENT, GU_TRUST_ARC });
+Object.assign(window, { GU_EXTRA_EVENTS, GU_DROPOFF_EVENT });
 
 // ===== 《星光卡士達》林茉莉 & 阿寶 第 1 年（第 1～52 週）完整事件腳本 =====
 // 路線：皆為摯友線（不寫入戀愛鎖定、不進告白池）
@@ -2637,7 +2524,7 @@ const LIN_MOLI_Y1_EVENTS = [
     title: "甜美國民妹妹的親切試探",
     dialogue: [
       { speaker: "系統", text: "陽光灑在街角，林茉莉笑盈盈地遞來一杯飲料，眼神卻在夏雨澄的項鍊與髮夾上停頓了一下。" },
-      { speaker: "林茉莉", text: "哈囉～我是林茉莉！看你眼熟得很，你小時候是不是常來這附近呀？" }
+      { speaker: "林茉莉", text: "哈囉～我是林茉莉！第一次來公司嗎？這附近的甜點店我超熟的，改天帶你去！" }
     ],
     choices: [
       {
@@ -2749,17 +2636,16 @@ const A_BAO_Y1_EVENTS = [
     location: "archive",
     isIntro: true,
     prereqEvents: [],
-    unlockClue: "clue_01_melody",
-    title: "窗外的相機與舊試鏡名單",
+    title: "窗外的相機與快門聲",
     dialogue: [
       { speaker: "系統", text: "舊資料室窗外晃過一道快門聲，阿寶掛著相機探出頭來。" },
-      { speaker: "阿寶", text: "嘿，新人，你剛哼的那段《未完成的星光》可不是普通老歌。我是阿寶，有空聊聊嗎？" }
+      { speaker: "阿寶", text: "嘿，新人，剛剛那段練習我偷拍到了，放心，沒有要登。我是阿寶，專跑演藝圈的，有空聊聊嗎？" }
     ],
     choices: [
       {
-        label: "開門問他這首歌背後到底發生過什麼",
+        label: "開門問他到底在拍什麼",
         internalEffects: { affection: { aBao: 6 }, fame: 1 },
-        resultText: "阿寶收起一半玩笑：『水很深，但你既然碰到了，我就記你一筆。』"
+        resultText: "阿寶收起一半玩笑：『圈子的水很深，但你既然開門了，我就記你一筆。』"
       },
       {
         label: "先警告他別亂拍，再聽他講重點",
@@ -2818,9 +2704,9 @@ const A_BAO_Y1_EVENTS = [
         resultText: "阿寶比了個讚，替你擋掉不必要的麻煩。"
       },
       {
-        label: "問他這組鏡頭是不是跟舊案有關",
+        label: "問他這組鏡頭是不是衝著新人來的",
         internalEffects: { affection: { aBao: 5 }, fame: 1 },
-        resultText: "他眼神閃了一下，暗示第二年再一起對帳。"
+        resultText: "他眼神閃了一下，說等有確切消息再告訴你。"
       }
     ]
   },
@@ -2883,4 +2769,1528 @@ pickGuY1Event = function () {
   return list[0] || null;
 };
 Object.assign(window, { LIN_MOLI_Y1_EVENTS, A_BAO_Y1_EVENTS });
+// ===== 《星光卡士達》主懸疑《未完成的星光》事件資料庫（E01～E16）=====
+// 規則：UI 不顯示好感數字與加減幅度；CG 一律為獨立檔案，放在 assets/cg/star-project/，缺圖時顯示佔位畫面。
+// 時程：E08 起於第二年第一週（第 53 週），之後每件間隔 3 週，E16 約在第 77 週完成。
+// 事件欄位：id / no / title / bg / minWeek / gap / prereq / needFlags / setFlags / clue / cgs / lines / choices / fx
+//   gap      ＝ 與上一個主懸疑事件至少相隔幾週（避免連續播放）
+//   lines    ＝ [說話者, 台詞, 切換到的 CG id（可省略）]
+//   choices  ＝ [{ text, effects, affection, result, setFlags }]（可省略）
+const STAR_PROJECT_ID = "proj_star_unfinished";
+const STAR_CG_DIR = "assets/cg/star-project/";
+const STAR_CG_RATIO = { scene: "9/16", portrait: "9/16", landscape: "16/9", closeup: "4/3" };
+const STAR_CG_TYPE_LABEL = { scene: "場景", portrait: "人物 CG", landscape: "橫式場景", closeup: "物件特寫" };
+const STAR_H = "{heroName}";
+
+const STAR_EVENTS = [
+  {
+    id: "star_e01_notice", no: "E01", title: "未完成的星光", bg: "home", minWeek: 10, gap: 0, prereq: [], needFlags: [], custom: "notice",
+    setFlags: ["star_notice_seen"], clue: "star_clue_notice",
+    cgs: [
+      { id: "star_e01_project_notice", type: "closeup", desc: "場景1：自動出現的未完成星光通告邀約信件畫面" }
+    ],
+    lines: [
+      [STAR_H, "（晚上回到家，打開電腦，信箱裡多了一封新的工作信件。）", "star_e01_project_notice"],
+      ["通告信", "寄件者：卡士達娛樂｜製作企劃部。主旨：【工作通告】《未完成的星光》音樂企劃試唱邀請。"],
+      ["通告信", "「夏雨澄小姐您好：公司目前正在籌備音樂企劃《未完成的星光》，誠摯邀請您參與本次試唱錄音工作。」"],
+      ["通告信", "「工作內容：歌曲試唱及錄音、依製作人指示調整演唱方式、配合後續錄音安排。錄音地點：卡士達娛樂錄音室。製作人：沈曜。」"],
+      ["通告信", "「詳細錄音時間將於接下通告後另行通知。如有意願，請於系統內回覆確認。」"],
+      [STAR_H, "《未完成的星光》……音樂企劃？製作人是沈曜。"],
+      [STAR_H, "一項重新整理的舊企劃，找人試唱。試一次的話，應該不吃虧吧？"]
+    ],
+    choices: [
+      { text: "回覆接下通告", action: "accept", result: "你回覆了確認信。錄音日程已排進行程表，每週兩次，預計錄音約 30 天。" },
+      { text: "暫時不接", action: "decline", result: "你先把信放著。過幾週，製作企劃部會再來信詢問一次。" }
+    ]
+  },
+  {
+    id: "star_e02_familiar_melody", no: "E02", title: "熟悉的旋律", bg: "training", gap: 0, prereq: ["star_e01_notice"],
+    needFlags: ["star_project_accepted"], custom: "recording_started",
+    setFlags: ["star_project_accepted"], clue: "star_clue_melody",
+    cgs: [
+      { id: "star_e02_recording_studio_bg", type: "scene", desc: "錄音室場景背景" },
+      { id: "star_cg_yucheng_recording", type: "portrait", desc: "雨澄站在麥克風前試唱" },
+      { id: "star_hero_sing_cream", type: "portrait", desc: "雨澄戴耳機在錄音室試唱（個人圖）" },
+      { id: "star_cg_yucheng_listening", type: "portrait", desc: "雨澄聽見熟悉旋律，手按耳機" },
+      { id: "star_cg_shenyao_console", type: "portrait", desc: "沈曜在控制室聽音" }
+    ],
+    lines: [
+      ["沈曜", "從頭開始，先不用管音準，我要聽妳自然唱出來的樣子。", "star_e02_recording_studio_bg"],
+      [STAR_H, "好。", "star_hero_sing_cream"],
+      [STAR_H, "（前奏落下，副歌的旋律進來的那一瞬間，我的呼吸頓了一拍。）", "star_cg_yucheng_listening"],
+      ["沈曜", "（按下暫停）剛剛那一段，妳是不是有點分心？", "star_cg_shenyao_console"],
+      [STAR_H, "沒有，只是覺得這段旋律好像在哪裡聽過。"],
+      ["沈曜", "以前聽過？"],
+      [STAR_H, "不確定。可能是我想太多了。"],
+      ["沈曜", "先不用管。把注意力放回歌曲。"],
+      [STAR_H, "好。", "star_cg_yucheng_recording"]
+    ],
+    fx: { effects: { singing: 1, stress: 2 } }
+  },
+  {
+    id: "star_e02b_recording_done", no: "E02", title: "只是一個階段", bg: "training", gap: 0, prereq: ["star_e02_familiar_melody"],
+    needFlags: [], custom: "recording_finished",
+    setFlags: ["star_project_accepted", "star_recording_completed", "star_project_pending_rights"],
+    cgs: [
+      { id: "star_e02_recording_studio_bg", type: "scene", desc: "錄音室場景背景" },
+      { id: "star_cg_shenyao_console", type: "portrait", desc: "沈曜在控制室聽音" }
+    ],
+    lines: [
+      ["沈曜", "今天的錄音先到這裡。", "star_e02_recording_studio_bg"],
+      [STAR_H, "這樣就算完成了嗎？", "star_cg_shenyao_console"],
+      ["沈曜", "妳的錄音工作，算完成一個階段。"],
+      [STAR_H, "一個階段？"],
+      ["沈曜", "後面還有編曲、混音和母帶處理。這些不是今天就能定案的。"],
+      [STAR_H, "所以還會再找我嗎？"],
+      ["沈曜", "看製作進度。"],
+      ["沈曜", "而且這首歌，有些事情還沒確認。"],
+      [STAR_H, "（他說得很平常，卻沒有看我。）"]
+    ],
+    fx: { effects: { stress: -2 }, affection: { shenYao: 2 } }
+  },
+  {
+    id: "star_e03_harmony", no: "E03", title: "不太對勁的和聲", bg: "training", gap: 2, minDays: 12, prereq: ["star_e02_familiar_melody"],
+    needFlags: ["star_project_accepted"], setFlags: ["star_music_anomaly_found"], clue: "star_clue_harmony",
+    cgs: [
+      { id: "star_cg_shenyao_console", type: "landscape", desc: "沈曜在控制台前聆聽音軌" },
+      { id: "star_cg_melody_anomaly", type: "closeup", desc: "螢幕上的音軌特寫" }
+    ],
+    lines: [
+      ["沈曜", "這裡先停一下。", "star_cg_shenyao_console"],
+      [STAR_H, "怎麼了？"],
+      ["沈曜", "副歌前面這個和聲。", "star_cg_melody_anomaly"],
+      [STAR_H, "有問題嗎？"],
+      ["沈曜", "不是不好聽。只是跟後面的旋律接得有點奇怪。"],
+      [STAR_H, "所以要重錄？"],
+      ["沈曜", "先不用。我想再確認原始資料。"],
+      [STAR_H, "這首歌以前有人唱過嗎？"],
+      ["沈曜", "我現在還不能確定。"],
+      [STAR_H, "好。"],
+      ["沈曜", "妳先不用想太多，工作照進度走。", "star_cg_shenyao_console"]
+    ],
+    fx: { effects: { wisdom: 1 }, affection: { shenYao: 2 } }
+  },
+  {
+    id: "star_e04_bookshelf", no: "E04", title: "書架上的名字", bg: "office", gap: 2, minDays: 20, prereq: ["star_e03_harmony"],
+    needFlags: ["star_music_anomaly_found"], setFlags: ["star_old_record_seen"], clue: "star_clue_old_record",
+    cgs: [
+      { id: "star_e04_old_bookshelf_bg", type: "scene", desc: "公司資料區的舊書架" },
+      { id: "star_e04_old_magazine", type: "closeup", desc: "翻開的舊音樂雜誌內頁" },
+      { id: "star_e04_yucheng_reading", type: "portrait", desc: "雨澄站在書架前閱讀" },
+      { id: "star_hero_reading_magazine", type: "portrait", desc: "雨澄拿著音樂雜誌閱讀（個人圖）" }
+    ],
+    lines: [
+      ["旁白", "公司資料區。雨澄原本只是來找工作相關資料，無意間看見一本舊音樂企劃資料。"],
+      ["旁白", "封面上出現《未完成的星光》幾個字，讓她停下了腳步。", "star_hero_reading_magazine"],
+      [STAR_H, "（咦……？）"],
+      [STAR_H, "（這個名字……）"],
+      [STAR_H, "（《未完成的星光》？）"],
+      [STAR_H, "（不是之前收到的那個音樂企劃嗎？）"],
+      [STAR_H, "（怎麼會出現在這種舊資料裡？）"],
+      [STAR_H, "（……是以前就有過的企劃？）"],
+      [STAR_H, "（我看看。）"],
+      ["旁白", "雨澄翻開資料。"],
+      [STAR_H, "（原定製作計畫……中止？）"],
+      [STAR_H, "（怎麼會突然停掉？）"],
+      [STAR_H, "（而且這個名字……）"],
+      [STAR_H, "（是當時參與企劃的女性創作者嗎？）"],
+      [STAR_H, "（字有點模糊，看不太清楚。）"],
+      [STAR_H, "（奇怪，既然以前就有這個企劃，為什麼現在又重新開始了？）"],
+      [STAR_H, "（算了，這些應該是很久以前的事情了。）"],
+      [STAR_H, "（不過……）"],
+      [STAR_H, "（總覺得這首歌，好像不只是一次普通的音樂企劃。）"],
+      ["旁白", "雨澄將資料輕輕放回書架，視線在那個模糊的女性創作者名字上停留了一瞬，最後還是轉身離開。"]
+    ],
+    choices: [],
+    fx: { effects: { wisdom: 1 } }
+  },
+  {
+    id: "star_e06_old_street", no: "E06", title: "商店街的舊照片", bg: "street", gap: 2, prereq: ["star_e05c_do_you_want_to_know"],
+    needFlags: ["bao_star_chat_1", "bao_star_chat_2", "bao_star_chat_3"], setFlags: ["star_old_photo_obtained", "star_event07_unlocked"],
+    clue: "star_clue_photo",
+    cgs: [
+      { id: "star_e06_old_street_bg", type: "scene", desc: "台中老商店街的街景" },
+      { id: "star_e06_old_record_store", type: "landscape", desc: "老唱片行與老照相館的街角" },
+      { id: "star_e06_old_photo_closeup", type: "closeup", desc: "舊錄音室側拍照片特寫（鋼琴前坐著一位女性）" },
+    ],
+    lines: [
+      ["阿寶", "這邊。", "star_e06_old_street_bg"],
+      [STAR_H, "這條街滿有味道的。", "star_e06_old_record_store"],
+      ["阿寶", "老唱片行、老照相館、巷口那攤傳統小吃。我以前跑新聞，常在這邊蹲點。"],
+      ["阿寶", "（從背包裡拿出一個舊信封）先說好，這張東西，我很少拿給人看。"],
+      ["阿寶", "（抽出一張舊照片）", "star_e06_old_photo_closeup"],
+      [STAR_H, "（那是一張錄音室的側拍。鋼琴前坐著一位女性，低著頭看著譜架，手還放在琴鍵上。）"],
+      [STAR_H, "（照片背面有一行手寫字：「原始錄音留存，試唱結束。」日期，和那個企劃的時間很接近。）"],
+      ["阿寶", "這張照片，是以前一個已經過世的人交給我保管的。"],
+      [STAR_H, "你一直留著這張照片？"],
+      ["阿寶", "嗯。當初有人交代我，先不要隨便公開。"],
+      [STAR_H, "照片裡的人，是當年唱這首歌的人嗎？"],
+      ["阿寶", "我只能說，這張照片跟那個企劃有關。"],
+      [STAR_H, "那她後來呢？"],
+      ["阿寶", "這個我也不敢亂說。年代太久了，很多事情不是一張照片就能講清楚。"],
+      [STAR_H, "你為什麼現在才拿給我看？"],
+      ["阿寶", "因為我想先確定，妳是真的想知道這首歌的事情，而不是看到一點新聞，就想把所有事情拼在一起。"],
+      [STAR_H, "我只是覺得，這首歌好像不應該就這樣沒了。"],
+      ["阿寶", "那就先從這張照片開始吧。我等等把掃描檔傳給妳，原檔我自己留著。"],
+      ["阿寶", "還有一件事。如果有人問起這首歌，妳先不要急著回答。尤其是還不知道完整事情之前。"],
+      [STAR_H, "我知道了。"]
+    ],
+    fx: { effects: { stress: 2 }, affection: { aBao: 4 } }
+  },
+  {
+    id: "star_e07_photo_crossing", no: "E07", title: "照片裡沒有出現的那個人", bg: "training", gap: 2, prereq: ["star_e06_old_street"],
+    needFlags: ["star_event07_unlocked"], needMet: ["shenYao", "guTingYu"],
+    setFlags: ["star_photo_music_checked", "star_photo_archive_matched", "gu_tingyu_old_archive_investigating"],
+    clue: "star_clue_archive",
+    cgs: [
+    ],
+    lines: [
+      ["沈曜", "這張照片哪來的？"],
+      [STAR_H, "阿寶給我的。"],
+      ["沈曜", "妳看這裡。"],
+      [STAR_H, "譜架？"],
+      ["沈曜", "上面有和聲記號，還有編曲註記。這些不是一般試唱會留下的標記。"],
+      [STAR_H, "所以她也有參與編曲？"],
+      ["沈曜", "有可能。但光憑這張照片，還不能下結論。"],
+      [STAR_H, "那要怎麼確認？"],
+      ["沈曜", "找到原始音檔，或當年完整的製作資料。"],
+      [STAR_H, "（那天晚上，我把照片傳給了顧廷宇。沒多久，就收到回覆。）", "phone"],
+      ["顧廷宇", "這張照片是哪裡來的？", "phone"],
+      [STAR_H, "朋友那裡。", "phone"],
+      ["顧廷宇", "是阿寶？", "phone"],
+      [STAR_H, "你知道他？", "phone"],
+      ["顧廷宇", "他以前整理過一些這類型的資料。照片原始檔還在嗎？", "phone"],
+      [STAR_H, "我可以請他留著。", "phone"],
+      ["顧廷宇", "先不要修圖，也不要裁切。原始檔和背面的文字，都保留。", "phone"],
+      [STAR_H, "你認得照片裡的人嗎？", "phone"],
+      ["顧廷宇", "我沒有見過當年的企劃團隊，不能只靠照片確認。但我可以幫妳確認，這張照片是否和舅舅留下的資料有關。", "phone"],
+      [STAR_H, "（過了一陣子，他又傳來訊息。）", "phone"],
+      ["顧廷宇", "清冊裡有一項紀錄：「企劃側拍原始底片，交由外部記者保管。」日期，和妳這張照片相符。", "phone"],
+      [STAR_H, "所以這張照片，和舅舅留下的資料有關？", "phone"],
+      ["顧廷宇", "目前只能確認到這裡。我還不知道照片裡的人是誰，妳也先不要急著下結論。有進一步的消息，我再通知妳。", "phone"],
+      [STAR_H, "好。", "phone"]
+    ],
+    fx: { effects: { wisdom: 1 }, affection: { shenYao: 2, guTingYu: 2 } }
+  },
+  {
+    id: "star_e08_unsent_files", no: "E08", title: "沒有寄出的資料", bg: "office", minWeek: 53, gap: 2, prereq: ["star_e07_photo_crossing"],
+    needFlags: ["gu_tingyu_old_archive_investigating"], needMet: ["guTingYu"], setFlags: ["star_archive_discussed"],
+    cgs: [
+      { id: "star_e08_gu_tingyu_office", type: "portrait", desc: "顧廷宇在辦公室桌前" },
+      { id: "star_e08_old_documents", type: "closeup", desc: "桌上的舊資料盒與文件" }
+    ],
+    lines: [
+      ["顧廷宇", "上次那張照片，我對過清冊了。", "star_e08_gu_tingyu_office"],
+      [STAR_H, "有結果嗎？"],
+      ["顧廷宇", "清冊上確實有一批資料，和當年的音樂企劃有關。", "star_e08_old_documents"],
+      ["顧廷宇", "其中包含那項「企劃側拍原始底片」的紀錄，已經和阿寶那邊對上了。"],
+      [STAR_H, "那其他的資料呢？"],
+      ["顧廷宇", "涉及歷史上的創作與權利問題，不是我想公開，就能公開的。", "star_e08_gu_tingyu_office"],
+      [STAR_H, "我沒有要你全部交給我。"],
+      ["顧廷宇", "我知道。所以我只會在確認合理範圍之後，告訴妳其中可以說的部分。"],
+      [STAR_H, "這樣就夠了。你舅舅……是怎麼樣的人？"],
+      ["顧廷宇", "他以前是唱片公司的企劃製作主管。我小時候，他常帶我進錄音室。"],
+      ["顧廷宇", "他過世之後，這些資料才輪到我整理。"],
+      [STAR_H, "你很敬重他吧？"],
+      ["顧廷宇", "是。所以我更需要看清楚，他留下的到底是什麼。"]
+    ],
+    choices: [
+      { text: "我可以幫忙整理能公開的部分，做成時間表", effects: { wisdom: 2 }, affection: { guTingYu: 3 }, result: "顧廷宇想了一下，點點頭：「好。但原件不能離開這間辦公室。」" },
+      { text: "我會等你確認完，再問你", effects: { stress: -3 }, affection: { guTingYu: 3 }, result: "顧廷宇看了你一眼：「謝謝。這樣我比較好做事。」" }
+    ]
+  },
+  {
+    id: "star_e09_archive_box", no: "E09", title: "保管箱", bg: "office", gap: 2, prereq: ["star_e08_unsent_files"],
+    needFlags: ["star_archive_discussed"], needMet: ["guTingYu"], setFlags: ["star_archive_box_opened"], clue: "star_clue_demo",
+    cgs: [
+      { id: "star_e09_archive_box", type: "landscape", desc: "打開的保管箱，裡面是整齊的資料盒" },
+      { id: "star_e09_original_demo", type: "closeup", desc: "標著日期的原始 Demo 載體特寫" },
+      { id: "star_e09_document_collection", type: "landscape", desc: "攤在桌上的各式資料" }
+    ],
+    lines: [
+      ["顧廷宇", "保管箱開了。", "star_e09_archive_box"],
+      [STAR_H, "裡面有什麼？"],
+      ["顧廷宇", "我先建立了清冊。到目前為止有六類。", "star_e09_document_collection"],
+      ["顧廷宇", "原始 Demo、不同版本的編曲資料、試唱紀錄、原始創作資料、部分手寫筆記，還有企劃側拍的資料紀錄。", "star_e09_original_demo"],
+      [STAR_H, "原始 Demo……所以真的有留下來。"],
+      ["顧廷宇", "還有一捲沒有標籤的錄音。我現在不打算直接播。"],
+      [STAR_H, "為什麼？"],
+      ["顧廷宇", "先確認每一份資料的來源和日期，再決定能不能聽。沒有程序就聽，可能漏掉前後關係。"],
+      [STAR_H, "你很謹慎。"],
+      ["顧廷宇", "這是我舅舅教我的。只是……"],
+      ["顧廷宇", "（看著整齊的資料盒）他留下的，可能不只是普通的工作紀錄。", "star_e09_archive_box"]
+    ],
+    choices: [
+      { text: "我可以陪你一起核對每一份資料的日期", effects: { wisdom: 2 }, affection: { guTingYu: 3 }, result: "顧廷宇把清冊推到你面前：「好。從第一頁開始。」" },
+      { text: "慢慢來，我可以等", effects: { stress: -3 }, affection: { guTingYu: 3 }, result: "顧廷宇輕輕應了一聲，把保管箱的蓋子闔上。" }
+    ]
+  },
+  {
+    id: "star_e10_the_project", no: "E10", title: "當年的企劃", bg: "office", gap: 2, prereq: ["star_e09_archive_box"],
+    needFlags: ["star_archive_box_opened"], needMet: ["guTingYu", "aBao"], setFlags: ["star_history_confirmed"],
+    cgs: [
+      { id: "star_e10_old_news_report", type: "closeup", desc: "舊報導剪報" },
+      { id: "star_e10_original_credit", type: "closeup", desc: "原始試唱版本的署名頁（創作者欄位）" },
+      { id: "star_e10_rearranged_version", type: "closeup", desc: "後來流傳的改編版本署名頁" }
+    ],
+    lines: [
+      ["阿寶", "我把能找的舊報導都翻出來了。", "star_e10_old_news_report"],
+      ["顧廷宇", "這是企劃書影本。《未完成的星光》確實是當年的正式企劃，不是傳聞。"],
+      [STAR_H, "所以真的有這個企劃。"],
+      ["顧廷宇", "接下來是兩份署名頁，請看。", "star_e10_original_credit"],
+      ["顧廷宇", "原始試唱版本的創作者欄位，寫的是「原始創作者」。"],
+      ["顧廷宇", "（換了另一頁）而後來流傳的版本，署名換成了另一位新人。", "star_e10_rearranged_version"],
+      [STAR_H, "編曲也不一樣？"],
+      ["顧廷宇", "試唱版本和後來的改編版，是兩個不同的版本。落差很明顯。"],
+      ["阿寶", "我再補一點。當年那陣子，報紙上也寫過一則私人關係的新聞。", "star_e10_old_news_report"],
+      ["阿寶", "寫的是創作者和一位已婚的音樂監製。"],
+      ["顧廷宇", "我先講清楚。報導裡的那位監製，不是我舅舅，是另一個人。"],
+      [STAR_H, "那你舅舅在這件事裡的位置是？"],
+      ["顧廷宇", "當年的企劃決策主管。"],
+      ["顧廷宇", "還有一件事。檔案裡提到公司曾擬過一份聲明，但是我們手上的版本，簽署頁是空的。", "star_e10_original_credit"]
+    ],
+    choices: [
+      { text: "先把這些整理成時間表，一項一項對", effects: { wisdom: 2 }, affection: { guTingYu: 3 }, result: "顧廷宇點點頭：「好。我來排時間，妳和阿寶補外部資料。」" },
+      { text: "我想先知道，原創者後來怎麼了", effects: { stress: 2 }, affection: { aBao: 3 }, result: "顧廷宇沉默了一下：「目前的資料沒有寫。我們還在查。」" }
+    ]
+  },
+  {
+    id: "star_e11_unsigned_statement", no: "E11", title: "不願意簽下的聲明", bg: "office", gap: 2, prereq: ["star_e10_the_project"],
+    needFlags: ["star_history_confirmed"], needMet: ["guTingYu", "aBao"], setFlags: ["star_statement_known"], clue: "star_clue_statement",
+    cgs: [
+      { id: "star_e11_unsigned_statement", type: "closeup", desc: "尾頁沒有簽名的公司聲明" },
+      { id: "star_e11_mother_handwriting", type: "closeup", desc: "原創者手寫的筆記一角" }
+    ],
+    lines: [
+      ["顧廷宇", "這份是公司當年擬的聲明，一共有三項要求。", "star_e11_unsigned_statement"],
+      ["顧廷宇", "第一，承認自己受到特殊照顧的暗示。第二，自願退出原創及後續宣傳。第三，不再對歌曲版本及署名提出異議。"],
+      [STAR_H, "這樣簽下去，等於把所有事情都認了。"],
+      ["顧廷宇", "所以尾頁是空白的。她沒有簽。"],
+      ["阿寶", "我找到一位當年在錄音室當助理的人。他現在已經不在這一行了，答應跟我談。"],
+      ["錄音助理（受訪）", "她沒簽。公司找了她好幾次，她每次都說一樣的話。"],
+      ["錄音助理（受訪）", "那陣子外面傳得很難聽。她說，如果簽了，那位監製的太太和孩子，也會被拖進一個根本不存在的故事裡。"],
+      ["錄音助理（受訪）", "她說，她可以不要這首歌，但是她不替不屬於她的故事背書。"],
+      [STAR_H, "（顧廷宇翻到最後一頁，裡面夾著一張手寫的便條紙。）", "star_e11_mother_handwriting"],
+      ["手寫便條", "「我可以讓這首歌不發行。但我不想讓別人以為，我的歌是靠誰的照顧才寫出來的。」"],
+      [STAR_H, "（原來她不是在爭名利。她是不想讓自己的歌，被包裝成另一個故事。）"],
+      ["顧廷宇", "舅舅留下這些資料的時候，大概也明白這份聲明的重量。"]
+    ],
+    choices: [
+      { text: "她其實可以簽，換一條容易的路。可是她沒有。", effects: { stress: 3 }, affection: { guTingYu: 3 }, result: "顧廷宇低聲說：「對。所以這件事，才不能再被當成一則舊八卦。」" },
+      { text: "謝謝你們把這些資料讓我看見", effects: { wisdom: 2 }, affection: { aBao: 3 }, result: "阿寶揮揮手：「別客氣，這是我欠這張照片的。」" }
+    ]
+  },
+  {
+    id: "star_e12_uncles_recording", no: "E12", title: "舅舅留下的錄音", bg: "office", minWeek: 0, gap: 2, prereq: ["star_e11_unsigned_statement"],
+    needFlags: ["star_statement_known"], needMet: ["guTingYu"], setFlags: ["star_uncle_recording_heard"], clue: "star_clue_voice",
+    cgs: [
+      { id: "star_e12_gu_tingyu_listening", type: "portrait", desc: "顧廷宇坐在桌前，低頭聽錄音" },
+      { id: "star_e12_old_voice_recording", type: "closeup", desc: "老式錄音機與錄音帶特寫" }
+    ],
+    lines: [
+      ["顧廷宇", "資料都核對完了。這捲沒有標籤的錄音，我決定現在聽。", "star_e12_old_voice_recording"],
+      ["顧廷宇", "我想請妳一起聽。妳是最早把這首歌帶回來的人。"],
+      [STAR_H, "好。"],
+      ["舅舅（錄音）", "我以前一直覺得，做製作的人，就是要替作品找到最好的出路。", "star_e12_gu_tingyu_listening"],
+      ["舅舅（錄音）", "後來我才知道，有些人不是不願意讓作品被聽見。"],
+      ["舅舅（錄音）", "她只是不願意用那種方式，讓自己的歌被留下來。"],
+      ["舅舅（錄音）", "我當年以為，只要把事情處理好，時間久了，大家就會忘記。"],
+      ["舅舅（錄音）", "可是我忘了，對一個寫歌的人來說，那不是一個企劃。"],
+      ["舅舅（錄音）", "那是她花了很多時間，才寫出來的東西。"],
+      ["舅舅（錄音）", "資料我都留給廷宇了。我沒有資格說，這樣就能彌補什麼。"],
+      ["舅舅（錄音）", "如果有一天有人願意把它找回來，請把原本的聲音，還給它。"],
+      [STAR_H, "（錄音停了。辦公室裡很安靜。）"],
+      ["顧廷宇", "他以前教過我一句話：「處理事情，不要只看眼前誰對誰錯。你要知道，每一個決定最後會由誰承擔。」"],
+      ["顧廷宇", "我一直以為，那是在教我怎麼做生意。"],
+      ["顧廷宇", "（很輕地）原來他是在說他自己。"],
+      ["顧廷宇", "我現在知道他為什麼留下這些了。但是，全部的資料，我還要再核對一次。", "star_e12_gu_tingyu_listening"]
+    ],
+    fx: { effects: { stress: 3 }, affection: { guTingYu: 4 } }
+  },
+  {
+    id: "star_e13_demo_restoration", no: "E13", title: "被留下的旋律", bg: "training", minWeek: 0, gap: 2, prereq: ["star_e12_uncles_recording"],
+    needFlags: ["star_uncle_recording_heard"], needMet: ["shenYao"], setFlags: ["star_demo_restored"],
+    cgs: [
+      { id: "star_cg_demo_restoration", type: "landscape", desc: "沈曜的工作室與修復設備" },
+      { id: "star_cg_demo_restoration", type: "closeup", desc: "音軌修復畫面：兩個版本的波形對照" }
+    ],
+    lines: [
+      ["沈曜", "原始 Demo，我修了三個禮拜。", "star_cg_demo_restoration"],
+      [STAR_H, "有什麼發現嗎？"],
+      ["沈曜", "兩個版本放在一起對，妳看。", "star_cg_demo_restoration"],
+      ["沈曜", "發行的編曲，把一條低音線拿掉了。上次我說副歌前的和聲接得奇怪，原因就在這裡。"],
+      [STAR_H, "所以現在流傳的版本，不是完整的？"],
+      ["沈曜", "原始版本和後來的版本，不是同一個人做的編排。至於是誰，要靠顧廷宇那邊的文件，我只能從音樂上判斷。"],
+      [STAR_H, "還有別的嗎？"],
+      ["沈曜", "有。原始 Demo 的尾端，有一段長期沒被使用的清唱。", "star_cg_demo_restoration"],
+      ["沈曜", "我確認過了。底噪、鋼琴的殘響，和前面是同一個空間、同一天錄的。這不是後來加上去的。"],
+      ["沈曜", "最後那段我還沒放給妳聽。等顧廷宇到了，我們一起。"]
+    ],
+    fx: { effects: { singing: 2, wisdom: 1 }, affection: { shenYao: 3 } }
+  },
+  {
+    id: "star_e14_last_vocalise", no: "E14", title: "最後一段清唱", bg: "training", gap: 2, prereq: ["star_e13_demo_restoration"],
+    needFlags: ["star_demo_restored"], needMet: ["shenYao", "guTingYu"], setFlags: ["star_tail_heard"], clue: "star_clue_tail",
+    cgs: [
+      { id: "star_cg_familiar_melody", type: "portrait", desc: "雨澄戴著耳機聆聽 Demo 尾段" },
+      { id: "star_hero_listen_headphones", type: "portrait", desc: "雨澄雙手扶耳機，專注聆聽（個人圖）" },
+      { id: "star_e14_childhood_memory", type: "landscape", desc: "童年夜裡有人坐在床邊哼歌的模糊回憶" }
+    ],
+    lines: [
+      ["沈曜", "準備好了嗎？", "star_hero_listen_headphones"],
+      [STAR_H, "好。"],
+      [STAR_H, "（耳機裡先是鋼琴的殘響，然後是一個很輕、很輕的聲音。沒有歌詞，只有旋律。）"],
+      [STAR_H, "（我的手指停在耳機上。）", "star_e14_childhood_memory"],
+      [STAR_H, "（很小的時候，夜裡。有人坐在床邊，輕輕地哼著這一段。我記得那雙手的溫度，和那段沒有歌詞的哼唱。）"],
+      ["沈曜", "（看著我）妳怎麼了？", "star_cg_familiar_melody"],
+      [STAR_H, "這段旋律……我小時候聽過。"],
+      ["沈曜", "妳確定？"],
+      [STAR_H, "不確定。可是我一直記得，睡著之前，有人這樣哼著。"],
+      ["顧廷宇", "先不要下結論。這捲 Demo 的資料，我們還要再核對。"],
+      [STAR_H, "（我點點頭。可是心裡有個問題，已經停不下來。）"],
+      [STAR_H, "（那個哼歌的人，到底是誰？）"]
+    ],
+    choices: [
+      { text: "請他們給我一點時間，我想先回家一趟", effects: { stress: 3 }, affection: { shenYao: 2 }, result: "沈曜把耳機收好：「去吧。想聽的時候，我隨時在。」" },
+      { text: "再聽一次，把這段旋律記起來", effects: { singing: 2, stress: 4 }, affection: { guTingYu: 2 }, result: "沈曜重新播放。這一次，你把每一個轉音都記在心裡。" }
+    ]
+  },
+  {
+    id: "star_e15_letter_to_future", no: "E15", title: "寫給未來的妳", bg: "home", gap: 2, prereq: ["star_e14_last_vocalise"],
+    needFlags: ["star_tail_heard"], needMet: ["shenYao", "guTingYu"], setFlags: ["star_truth_revealed"], clue: "star_clue_truth",
+    cgs: [
+      { id: "star_e15_mother_piano", type: "portrait", desc: "年輕的母親坐在鋼琴前彈琴（回憶）" },
+      { id: "star_e15_mother_writing_song", type: "portrait", desc: "母親在筆記本上寫歌詞（回憶）" },
+      { id: "star_e15_demo_handwriting", type: "closeup", desc: "Demo 盒內的手寫附註特寫" },
+      { id: "star_e15_mother_and_baby", type: "portrait", desc: "母親抱著嬰兒（回憶）" },
+      { id: "star_e15_yucheng_emotional_scene", type: "portrait", desc: "雨澄聽完之後安靜的情緒畫面" },
+      { id: "star_hero_notebook_calm", type: "portrait", desc: "雨澄抱著媽媽的筆記本（個人圖）" },
+      { id: "star_hero_notebook_tears", type: "portrait", desc: "雨澄抱著筆記本流淚（個人圖）" }
+    ],
+    lines: [
+      [STAR_H, "（我回了一趟家，把媽媽留下來的東西翻出來。有一本小小的筆記本，我一直不敢打開。）", "star_hero_notebook_calm"],
+      [STAR_H, "（裡面是一頁一頁的旋律，旁邊用鉛筆寫著一些零碎的句子。）", "star_e15_mother_writing_song"],
+      ["筆記本", "「第一次正式唱的時候，我想穿一件簡單的白色洋裝。燈光不要太強，我想看清楚台下的人。」"],
+      ["筆記本", "「希望到了副歌，大家可以跟著一起唱。」"],
+      [STAR_H, "（隔天，我把筆記本帶到顧廷宇的辦公室。）", "star_e15_demo_handwriting"],
+      ["顧廷宇", "（把兩份資料並排放在桌上）字跡、用筆習慣，和 Demo 盒內頁的附註是同一個人。"],
+      ["顧廷宇", "Demo 附註的最後一行是：「給還在我肚子裡的小孩。」"],
+      [STAR_H, "（我看著那行字，很久很久，沒有說話。）", "star_hero_notebook_tears"],
+      ["手寫附註", "「寫給還沒見面的妳：這一段沒有歌詞，因為我還不知道，妳會喜歡什麼樣的字。」"],
+      [STAR_H, "（媽媽在鋼琴前坐很久，寫很久，忘了吃飯。這些我從來不知道。）", "star_e15_mother_piano"],
+      [STAR_H, "（她懷著我的時候，把這首歌，當成一封寫給未來的信。）", "star_e15_mother_and_baby"],
+      ["沈曜", "今天不用談工作。", "star_e15_yucheng_emotional_scene"],
+      [STAR_H, "……嗯。"],
+      ["沈曜", "（把一杯溫水放在桌上）想哭就哭，我不看。"],
+      [STAR_H, "（他說到做到，真的轉過身去。）"],
+      ["顧廷宇", "（過了很久才開口）我舅舅聽過這首歌很多遍。他知道這是什麼。"],
+      ["顧廷宇", "他後悔，不代表他沒有責任。理解他為什麼犯錯，也不代表我可以替他免責。"],
+      ["顧廷宇", "他說過，每一個決定，最後會由誰承擔。當年承擔的人，不是他。"],
+      [STAR_H, "（我把筆記本抱在懷裡，點了點頭。）"]
+    ],
+    fx: { effects: { stress: 6, singing: 2, wisdom: 2 }, affection: { shenYao: 3, guTingYu: 3 } }
+  },
+  {
+    id: "star_e16_the_choice", no: "E16", title: "未完成的星光", bg: "training", gap: 2, prereq: ["star_e15_letter_to_future"],
+    needFlags: ["star_truth_revealed"], needMet: ["shenYao", "guTingYu"], setFlags: [],
+    cgs: [
+      { id: "star_e16_final_recording", type: "landscape", desc: "錄音室：雨澄、顧廷宇、沈曜三人" },
+      { id: "star_e16_original_song_cover", type: "portrait", desc: "原始 Demo 的封面" },
+      { id: "star_e16_final_ending", type: "portrait", desc: "最終歌曲封面或正式作品視覺" },
+      { id: "star_hero_sing_open", type: "portrait", desc: "雨澄開口唱歌的個人圖" }
+    ],
+    lines: [
+      ["顧廷宇", "資料都核對完了。現在有兩條路，兩條都合法，也都合理。", "star_e16_final_recording"],
+      ["顧廷宇", "第一條，用原始創作者的身分，把這首歌重新整理、處理權利，讓作品恢復原本的署名。", "star_e16_original_song_cover"],
+      ["顧廷宇", "第二條，先把風險和合規的事情處理好，低調承接作品的後續。原始 Demo 和筆記都保留，不急著對外說。"],
+      [STAR_H, "公開的話，我媽媽的名字——", "star_hero_sing_open"],
+      ["顧廷宇", "不是單純把所有私人資料公開。是在尊重她的意願，也走完合法程序的前提下，讓署名回到它該在的位置。"],
+      ["沈曜", "不管選哪一條，錄音我都會做到最好。這首歌，我不會再讓人改掉。", "star_e16_final_recording"],
+      ["顧廷宇", "這不是對或錯的選擇。妳想怎麼把這首歌留下來，由妳決定。"]
+    ],
+    choices: [
+      { text: "讓原本的聲音被聽見", action: "end_original", effects: { fame: 6, singing: 3, stress: -10 }, affection: { shenYao: 4, guTingYu: 4 },
+        result: "你想起媽媽說過，希望到了副歌，大家可以一起唱。顧廷宇點頭：「那我們就用最慎重的方式，讓這首歌用它原本的名字被聽見。」" },
+      { text: "先把該守住的事情守好", action: "end_steady", effects: { wisdom: 4, charm: 2, stress: -10 }, affection: { shenYao: 4, guTingYu: 4 },
+        result: "你把筆記本輕輕闔上。顧廷宇說：「好。Demo 和筆記我會保管好，等到合適的時候再說。」" }
+    ]
+  }
+];
+
+STAR_EVENTS.forEach((e) => { const u = new Set(); e.cgs = e.cgs.filter((c) => !u.has(c.id) && u.add(c.id)); });
+
+const STAR_ENDINGS = {
+  star_ending_original: {
+    lines: [
+      ["顧廷宇", "（過了幾個月，一份新的署名文件放在你面前）原始創作者的欄位，已經補回去了。"],
+      ["沈曜", "正式版本我保留了原始編排，只動了必要的混音。尾端那段清唱，也留下來了。"],
+      [STAR_H, "（作品發行的那天，我站在舞台上唱到副歌。台下有人，跟著我一起唱了起來。）", "star_e16_final_ending"],
+      [STAR_H, "（媽媽，妳寫的歌，終於被聽見了。）"]
+    ]
+  },
+  star_ending_steady: {
+    lines: [
+      ["顧廷宇", "（把一份封存清單推到你面前）Demo、筆記和權利文件都保管好了。需要的時候，隨時可以打開。"],
+      ["沈曜", "正式錄音我照原始編排做了。先不對外說明來源，但這首歌的每一個音，都是它原本的樣子。"],
+      [STAR_H, "（作品低調地上架了。沒有宣傳，也沒有故事，只有一首歌。）", "star_e16_final_ending"],
+      [STAR_H, "（等我準備好了，我會告訴所有人，這首歌是誰寫的。）"]
+    ]
+  }
+};
+
+const STAR_BAO_CHATS = [
+  {
+    id: "star_bao_chat_1", flag: "bao_star_chat_1", need: null, req: "star_old_record_seen", sets: ["bao_star_chat_1"],
+    topic: "【關於《未完成的星光》】你聽過這首歌嗎？",
+    lines: [
+      ["{heroName}", "阿寶，你有沒有聽過《未完成的星光》？"],
+      ["阿寶", "《未完成的星光》……聽起來有點耳熟。"],
+      ["{heroName}", "公司最近有一項試唱通告，就是這首。"],
+      ["阿寶", "喔，我好像以前看過相關報導。不過年代很久了，細節我記不太清楚。"],
+      ["{heroName}", "是新聞嗎？"],
+      ["阿寶", "應該是娛樂版吧。我回去翻翻舊資料，有發現再跟妳說。"],
+      ["{heroName}", "麻煩你了。"],
+      ["阿寶", "別這麼嚴肅啦，我只是手癢想翻舊報導而已。"]
+    ],
+    affectionGain: 3, stressChange: -1
+  },
+  {
+    id: "star_bao_chat_2", flag: "bao_star_chat_2", need: "bao_star_chat_1", req: "star_old_record_seen", sets: ["bao_star_chat_2"],
+    topic: "【關於《未完成的星光》】以前的音樂企劃",
+    lines: [
+      ["阿寶", "我找了一些零碎的報導。"],
+      ["{heroName}", "有什麼收穫嗎？"],
+      ["阿寶", "當年有個新人創作歌手，參加過一個音樂企劃。後來企劃中途停了，沒有正式發行。"],
+      ["{heroName}", "為什麼停？"],
+      ["阿寶", "報導沒寫得很清楚。那時候還傳過一些私人關係的新聞，不過……"],
+      ["{heroName}", "不過？"],
+      ["阿寶", "那種新聞，十則有九則是亂寫的。我不敢說哪一則是真的。"],
+      ["{heroName}", "所以你覺得，那不是真的？"],
+      ["阿寶", "我只是提醒妳，看到什麼都先別全信。資訊還不完整的時候，最容易自己嚇自己。"]
+    ],
+    affectionGain: 3, stressChange: 0
+  },
+  {
+    id: "star_bao_chat_3", flag: "bao_star_chat_3", need: "bao_star_chat_2", req: "star_old_record_seen", sets: ["bao_star_chat_3", "star_event06_unlocked"],
+    topic: "【關於《未完成的星光》】你真的想知道？",
+    lines: [
+      ["阿寶", "我問妳一個問題。"],
+      ["{heroName}", "什麼問題？"],
+      ["阿寶", "妳是真的對這首歌有興趣，還是對當年那個人有興趣？"],
+      ["{heroName}", "我只是覺得，一首歌既然有人寫出來，應該有它原本的故事。"],
+      ["阿寶", "（沉默了一下）……好吧。"],
+      ["阿寶", "那就找個時間見面吧。有些東西，我不太想只透過訊息講。"],
+      ["{heroName}", "約哪裡？"],
+      ["阿寶", "商店街。那邊有間老唱片行，我們在那邊碰頭。"]
+    ],
+    affectionGain: 4, stressChange: 0
+  }
+];
+
+// E05：阿寶三段訊息聊天，依序自動觸發（E04 → E05-A → E05-B → E05-C → E06），每次相隔 2 週
+(function addStarE05() {
+  const ids = ["star_e05a_heard_the_song", "star_e05b_old_project", "star_e05c_do_you_want_to_know"];
+  const nos = ["E05-A", "E05-B", "E05-C"];
+  const prev = ["star_e04_bookshelf"].concat(ids);
+  const intro = ["雨澄撥了通電話給阿寶。", "雨澄又撥了通電話給阿寶，想問問他後來查到了什麼。", "雨澄撥通電話給阿寶，想知道他手上到底有些什麼。"];
+  const outro = ["雨澄掛上電話，心裡還想著那首歌的名字。", "通話結束，雨澄把阿寶說的話一字一句記在心裡。", "電話掛斷後，雨澄看著手機，她把週末空出來，準備去商店街赴約。"];
+  const evs = STAR_BAO_CHATS.map((c, i) => ({
+    id: ids[i], no: nos[i], title: c.topic.replace(/^【[^】]*】/, ""), bg: "home", gap: 2, prereq: [prev[i]],
+    needFlags: [], setFlags: c.sets.slice(), cgs: [], choices: [],
+    lines: [["旁白", intro[i]]].concat(c.lines, [["旁白", outro[i]]])
+  }));
+  const at = STAR_EVENTS.findIndex((e) => e.id === "star_e06_old_street");
+  STAR_EVENTS.splice(at, 0, ...evs);
+})();
+
+// 工作紀錄用的狀態文字（依旗標推算）
+const STAR_PROJECT_NOTE = "本企劃涉及歷史創作資料及權利歸屬確認，正式後製與發行暫緩。";
+/* =====================================================================
+ * 【整合接線】主線懸疑《未完成的星光》
+ *   - 通告：W10 起固定放在訓練中心「即將通告」，不會過期；接下後才進「已承接」
+ *   - 試唱錄音完成 ≠ 專案結案；企劃權利確認、正式後製與發行是獨立狀態（STAR 狀態紀錄）
+ *   - 事件 E01～E16：每週最多 1 個、依旗標與間隔週數依序觸發；與感情線門檻互相獨立
+ *   - CG：每個事件獨立檔案（assets/cg/star-project/），缺圖時顯示「事件 CG 預留中」佔位
+ *   - 存檔相容：state.star 惰性建立；舊存檔不重置，缺值一律補預設
+ * ===================================================================== */
+const STAR_CG_INDEX = {};
+STAR_EVENTS.forEach((ev) => (ev.cgs || []).forEach((c) => { STAR_CG_INDEX[c.id] = { ...c, eventNo: ev.no, eventTitle: ev.title, ext: ".png" }; }));
+Object.values(STAR_ENDINGS); // 結局共用 E16 的 CG 清單
+
+const STAR_PROJECT = {
+  id: STAR_PROJECT_ID, jobType: "music", location: "training", short: "星光", icon: "🌟", bg: "training", mood: "idle",
+  name: "【音樂企劃】《未完成的星光》試唱與錄音", starred: true, starBadge: "★ 主線懸疑", noGrade: true,   // 企劃尚未公開，不打殺青評價
+  totalDays: 30, daysPerWeek: { min: 1, max: 2, default: 2 },
+  req: {},
+  dayMoney: 500, finalMoney: 8000, dayEffects: { stress: 3 },
+  milestones: [
+    { day: 10, effects: { singing: 2 }, text: "試唱階段完成。沈曜在控制室沒有多說什麼，只是把這一軌存了兩份。" },
+    { day: 20, effects: { singing: 2 }, text: "正式錄音進入後半段，沈曜把進度表重新排了一遍。" }
+  ],
+  completion: { effects: { singing: 4, fame: 3, wisdom: 2 }, affection: {}, masterpiece: "《未完成的星光》試唱與錄音工作（企劃待權利確認）" },
+  desc: "公司音樂企劃《未完成的星光》的試唱與錄音工作，製作人是沈曜。",
+  dayLines: ["{heroName} 戴上耳機，一遍一遍地唱著那段沒有完成的旋律。", "沈曜在控制室記下每一軌的細節，偶爾停下來看著譜。", "錄音室裡很安靜，只剩下鋼琴聲與呼吸聲。", "沈曜隔著玻璃比了個手勢：『換氣，再早半拍。』", "這一遍的副歌，終於有了一點不一樣的味道。", "沈曜只說了一句：『今天先到這裡。』"]
+};
+if (!PROJECTS_DATA.some((p) => p.id === STAR_PROJECT_ID)) PROJECTS_DATA.push(STAR_PROJECT);
+
+/* ---------- 狀態（惰性建立，舊存檔安全） ---------- */
+function starS(s) {
+  const st = s || state;
+  if (!st) return { flags: {}, done: [] };
+  if (!st.star || typeof st.star !== "object") st.star = {};
+  st.star.v = st.star.v || 1;
+  if (!st.star.flags || typeof st.star.flags !== "object") st.star.flags = {};
+  if (!Array.isArray(st.star.done)) st.star.done = [];
+  if (typeof st.star.lastWeek !== "number") st.star.lastWeek = -99;
+  return st.star;
+}
+function starHas(f) { return Boolean(starS().flags[f]); }
+function starSetFlag(f) { if (f) starS().flags[f] = true; }
+function starHasAll(list) { return (list || []).every(starHas); }
+function starProjectDone() { return (state.completedProjects || []).some((c) => c.id === STAR_PROJECT_ID); }
+function starAccepted() { return starHas("star_project_accepted") || Boolean(getActive(STAR_PROJECT_ID)) || starProjectDone(); }
+
+// 舊存檔／新存檔共用：確保 star 欄位、清掉已移除的舊線索 id
+const _starNormalize = window.normalizeProgressState;
+window.normalizeProgressState = function (s) {
+  const r = _starNormalize ? _starNormalize(s) : s;
+  starS(s);
+  if (Array.isArray(s.clues)) { const ok = new Set(CLUES_DATA.map((c) => c.id)); s.clues = s.clues.filter((c) => ok.has(c)); }
+  if (getActive && s === state && (s.activeProjects || []).some((a) => a.id === STAR_PROJECT_ID)) starSetFlag("star_project_accepted");
+  return r;
+};
+
+/* ---------- 通告：固定放在訓練中心「即將通告」 ---------- */
+const _starMonthly = window.monthlyJobsAt;
+window.monthlyJobsAt = function (loc) {
+  return _starMonthly(loc).filter((p) => p.id !== STAR_PROJECT_ID);   // 通告由 E01 信件邀約觸發，不放在訓練中心列表
+};
+
+function starDoAccept() {
+  const p = getProject(STAR_PROJECT_ID);
+  if (getActive(STAR_PROJECT_ID) || starProjectDone()) return { ok: true };
+  // 一定接得下：每週排程不夠時，從天數最多的其他通告挪出天數（不低於各通告的最少天數）
+  const want = p.daysPerWeek.default;
+  let adjusted = false;
+  while (7 - weeklyDaysTotal() < want) {
+    const cand = (state.activeProjects || []).map((a) => ({ a, min: (getProject(a.id) || { daysPerWeek: { min: 1 } }).daysPerWeek.min || 1 }))
+      .filter((x) => x.a.daysPerWeek > x.min).sort((x, y) => y.a.daysPerWeek - x.a.daysPerWeek)[0];
+    if (!cand) break;
+    cand.a.daysPerWeek -= 1; adjusted = true;
+  }
+  const n = Math.max(1, Math.min(want, 7 - weeklyDaysTotal()));
+  state.activeProjects.push({ id: STAR_PROJECT_ID, completedDays: 0, daysPerWeek: n, acceptedWeek: state.week });
+  starSetFlag("star_project_accepted"); starS().acceptedWeek = state.week;
+  autoScheduleProjects(); saveGame(false); renderTopBar();
+  return { ok: true, note: adjusted ? "（行程較滿，其他通告的每週天數已自動調降，讓錄音排得進去。）" : "" };
+}
+const _starAccept = window.acceptProject;
+window.acceptProject = function (id) {
+  _starAccept(id);
+  if (id !== STAR_PROJECT_ID || !getActive(STAR_PROJECT_ID)) return;
+  starSetFlag("star_project_accepted"); starS().acceptedWeek = starS().acceptedWeek || state.week;
+  const q = activeDialogueQueue;
+  if (q && q.lines && q.lines.length) { const l = q.lines[q.lines.length - 1]; l.text = String(l.text).replace(/預估 (\d+) 週殺青/, "預估 $1 週完成試唱與錄音"); }
+  saveGame(false);
+};
+
+/* ---------- 工作紀錄（通告／試唱錄音／Demo 核對／權利／後製／發行分開記） ---------- */
+function starStatus() {
+  const ap = getActive(STAR_PROJECT_ID), done = starProjectDone(), days = ap ? ap.completedDays : (done ? STAR_PROJECT.totalDays : 0);
+  const acc = starAccepted();
+  const orig = starHas("star_ending_original"), steady = starHas("star_ending_steady"), ended = orig || steady;
+  const rows = [
+    ["通告狀態", acc ? "已承接" : "待接通告"],
+    ["試唱錄音", days >= 10 ? "已完成" : acc ? "進行中" : "尚未開始"],
+    ["正式錄音", done ? "已完成" : acc && days >= 10 ? "進行中" : "尚未開始"],
+    ["原始 Demo 核對", starHas("star_demo_restored") ? "已確認" : starHas("star_archive_box_opened") ? "核對中" : "待確認"],
+    ["創作者權利", ended ? (orig ? "已處理（恢復原始署名）" : "已妥善保管") : starHas("star_truth_revealed") ? "待決定" : done ? "處理中" : "待確認"],
+    ["正式後製", ended ? "已完成" : "暫緩"],
+    ["正式發行", orig ? "已發行（原始署名）" : steady ? "低調上架" : "尚未完成"]
+  ];
+  return { rows, note: ended ? "" : STAR_PROJECT_NOTE };
+}
+function starStatusHtml() {
+  const s = starStatus();
+  return `<div class="interact-card"><div class="interact-card-top"><span>🌟 《未完成的星光》工作紀錄</span></div>` +
+    s.rows.map(([k, v]) => `<div class="nb-line"><span>${k}</span><b>${v}</b></div>`).join("") +
+    (s.note ? `<div class="interact-card-desc">${s.note}</div>` : "") + `</div>`;
+}
+const _starCard = window.projCardHtml;
+window.projCardHtml = function (p) {
+  if (!p || p.id !== STAR_PROJECT_ID) return _starCard(p);
+  if (starProjectDone()) return starStatusHtml();
+  if (getActive(p.id)) return _starCard(p) + starStatusHtml();
+  return `<div class="interact-card-desc">📌 待接通告・不會過期，想接的時候隨時可以回來。</div>` + _starCard(p);
+};
+const _starSummary = window.projSummaryHtml;
+window.projSummaryHtml = function () {
+  const html = _starSummary();
+  if (!starAccepted() || !starProjectDone()) return html;
+  return html.replace(/^<div class="interact-card-desc">目前沒有進行中的通告[^<]*<\/div>/, "") + starStatusHtml();
+};
+const _starNb = window.nbPageHtml;
+window.nbPageHtml = function (t) {
+  const h = _starNb(t);
+  return t === "works" && starAccepted() ? starStatusHtml() + h : h;
+};
+
+// 完成錄音只代表「雨澄的工作完成」，不是整個企劃殺青
+const _starFinishWeek = window.finishWeekRunner;
+window.finishWeekRunner = function () {
+  try {
+    const rs = runnerState;
+    rs.wraps = (rs.wraps || []).map((w) => {
+      if (!String(w).includes("未完成的星光")) return w;
+      const pay = String(w).split("\n")[1] || "";
+      return `🌟《未完成的星光》雨澄的試唱與錄音工作已完成！\n${pay}\n（企劃本身仍待權利確認，並未結案）`;
+    });
+    rs.wrapCgs = (rs.wrapCgs || []).filter((c) => !(c.job && c.job.id === STAR_PROJECT_ID));
+    state.unlockedWrapCgs = (state.unlockedWrapCgs || []).filter((c) => c.id !== STAR_PROJECT_ID);
+  } catch (e) { /* 不影響週結算 */ }
+  return _starFinishWeek();
+};
+
+/* ---------- 聊天（阿寶 3 段，依序解鎖） ---------- */
+// 阿寶的三段《未完成的星光》聊天已改為事件 E05-A/B/C 自動觸發，不再出現在聊天選項
+
+/* ---------- 顧廷宇專屬聊天：關於舊案（E04 之後解鎖，非主線必要條件） ---------- */
+(function addGuOldCaseChat() {
+  CHAT_TOPICS_DATA.guTingYu = CHAT_TOPICS_DATA.guTingYu || [];
+  if (CHAT_TOPICS_DATA.guTingYu.some((t) => t.id === "star_gu_chat_oldcase")) return;
+  const H = "{heroName}", G = "顧廷宇", SY = "系統";
+  const lines = [
+    [H, "廷宇，我今天在資料區看到一份舊企劃資料。"],
+    [H, "裡面有個名字，讓我有點在意。你知道那個人嗎？"],
+    [G, "哪一份資料？"],
+    [H, "是幾年前的音樂企劃，裡面有一個人的名字。"],
+    [SY, "顧廷宇思考了一下。"],
+    [G, "如果是那份資料，我可能知道一些。"],
+    [G, "不過那是很久以前的案子了，當時我還沒有接手公司。"],
+    [H, "那個人以前是公司的藝人嗎？"],
+    [G, "不完全算是。"],
+    [G, "我是在整理舅舅留下來的舊資料時，才看過這個名字。詳細情況，我也還在了解。"],
+    [H, "所以你也不知道當年到底發生了什麼事？"],
+    [G, "目前知道的並不完整。"],
+    [G, "如果妳真的對這件事有興趣，我可以找時間把我看過的資料整理給妳。"],
+    [G, "但在確認之前，最好不要只憑一份舊名單就做出判斷。"]
+  ];
+  CHAT_TOPICS_DATA.guTingYu.push({
+    id: "star_gu_chat_oldcase", minAffection: 0, topic: "【關於《未完成的星光》】關於舊案",
+    starReq: "star_old_record_seen", starSet: ["gu_star_oldcase_chat"],
+    lines: lines.map(([speaker, text]) => ({ speaker, text })), affectionGain: 3, stressChange: 0
+  });
+})();
+window.starChatState = function (t) {
+  if (!t || !t.starSet) return "ok";
+  if (t.starSet.every(starHas)) return "done";
+  if (t.starReq && !starHas(t.starReq)) return "hidden";
+  if (t.starNeed && !starHas(t.starNeed)) return "hidden";
+  return "ok";
+};
+window.starChatDone = function (t) { if (t && t.starSet) { t.starSet.forEach(starSetFlag); saveGame(false); } };
+
+/* ---------- CG 顯示：獨立檔案＋缺圖佔位 ---------- */
+function starCgPlaceholderHtml(def) {
+  const r = String(STAR_CG_RATIO[def.type] || "9/16").split("/"), w = Number(r[0]) * 60, h = Number(r[1]) * 60;
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const cx = w / 2, fs = Math.max(9, Math.round(Math.min(w, h) / 18));
+  const maxc = Math.max(8, Math.floor(w / (fs * 1.15)) - 2), cut = (t) => (t.length > maxc ? t.slice(0, maxc - 1) + "…" : t);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="事件 CG 預留中">
+    <defs><linearGradient id="starph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2a22"/><stop offset="1" stop-color="#1b120e"/></linearGradient></defs>
+    <rect width="${w}" height="${h}" fill="url(#starph)"/><rect x="8" y="8" width="${w - 16}" height="${h - 16}" fill="none" stroke="#e8c98a" stroke-width="2" stroke-dasharray="10 8" rx="14"/>
+    <text x="${cx}" y="${h * 0.34}" text-anchor="middle" font-size="${fs * 2.2}" fill="#e8c98a">🌟</text>
+    <text x="${cx}" y="${h * 0.46}" text-anchor="middle" font-size="${fs * 1.5}" fill="#fff4dc" font-weight="bold">事件 CG 預留中</text>
+    <text x="${cx}" y="${h * 0.54}" text-anchor="middle" font-size="${fs * 1.1}" fill="#f1dcb0">${esc(cut(def.eventNo + "｜" + def.eventTitle))}</text>
+    <text x="${cx}" y="${h * 0.61}" text-anchor="middle" font-size="${fs}" fill="#d9c49a">${esc(cut((STAR_CG_TYPE_LABEL[def.type] || "") + "：" + (def.type === "scene" ? "場景背景" : def.desc)))}</text>
+    <text x="${cx}" y="${h * 0.70}" text-anchor="middle" font-size="${fs * 0.85}" fill="#bfa97f">${esc(def.id)}${esc(def.ext)}</text>
+  </svg>`;
+}
+// 收起「全螢幕看圖」時一併離開全螢幕，否則對話框和按鈕都看不到，會卡住
+function starZoomHide() {
+  const z = byId("cg-zoom"); if (z) z.style.display = "none";
+  cgState.full = false; byId("cg-stage").classList.remove("full");
+}
+const starCgMissing = new Set();   // 確認過沒有圖片的 CG，不再重複嘗試下載
+let starImgOn = false;   // 目前是否有 CG 圖片顯示中
+function starCgShow(id, speaker) {
+  const def = STAR_CG_INDEX[id], img = byId("cg-img"), ph = byId("cg-ph");
+  if (!def || !img || !ph) return;
+  if (cgState.starCur === id) return;
+  cgState.starCur = id;
+  const showPh = () => { starImgOn = false; img.style.display = "none"; ph.hidden = true; ph.innerHTML = ""; starZoomHide(); starPortraitFor(speaker); };   // 缺圖：改用說話者立繪
+  ph.hidden = true; ph.innerHTML = "";
+  if (starCgMissing.has(id)) { showPh(); return; }
+  const exts = [".jpg", ".png", ".webp"];
+  let k = 0;
+  const tryNext = () => {
+    if (cgState.starCur !== id) return;
+    if (k >= exts.length) { starCgMissing.add(id); showPh(); return; }
+    const url = STAR_CG_DIR + id + exts[k++];
+    const t = new Image();
+    t.onload = () => { if (cgState.starCur !== id) return; starImgOn = true; starPortraitHide(); ph.hidden = true; img.style.display = ""; const z = byId("cg-zoom"); if (z) z.style.display = ""; img.src = url; img.style.aspectRatio = ""; starRestartFade(img); };
+    t.onerror = tryNext; t.src = url;
+  };
+  tryNext();
+}
+function starRestartFade(el) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
+function starPortraitShow(src, key) {
+  const img = byId("cg-img"), ph = byId("cg-ph"), por = byId("cg-portrait");
+  if (!img || !por || !src) return;
+  cgState.starCur = null; starImgOn = false; img.style.display = "none"; if (ph) ph.hidden = true;
+  if (por.getAttribute("data-key") !== key) { por.src = src; por.setAttribute("data-key", key); }
+  por.onerror = () => { por.hidden = true; };
+  por.hidden = false; starRestartFade(por);
+}
+function starPortraitHide() {
+  const por = byId("cg-portrait"); if (por) por.hidden = true;
+}
+// 依說話者顯示立繪：阿寶／沈曜／顧廷宇／林茉莉用各自立繪，女主角（旁白）用主角立繪，其他角色不顯示
+function starPortraitFor(speaker) {
+  const key = SPEAKER_CHAR[speaker];
+  if (key) return starPortraitShow(ASSETS.characters[key], key);
+  if (speaker === "{heroName}" || speaker === state.heroName) return starPortraitShow(heroPortraitSrc(), "hero");
+  starPortraitHide();
+}
+function starPhoneHide() { const ph = byId("cg-phone"); if (ph) ph.hidden = true; }
+function starPhoneRender(q) {
+  const ph = byId("cg-phone"), img = byId("cg-img"); if (!ph) return;
+  const msgs = [];
+  for (let k = q.index; k >= 0 && q.lines[k] && q.lines[k].cg === "phone"; k--) {
+    const l = q.lines[k]; if (/^[（(]/.test(l.text)) continue;
+    msgs.unshift({ me: l.speaker === "{heroName}" || l.speaker === state.heroName, who: l.speaker, text: l.text });
+  }
+  const other = (msgs.find((m) => !m.me) || {}).who || "訊息";
+  const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  ph.innerHTML = `<div class="ph-head">💬 ${esc(other)}</div><div class="ph-list">` +
+    msgs.slice(-7).map((m) => `<div class="ph-b ${m.me ? "me" : "them"}">${esc(m.text.replace(/\{heroName\}/g, state.heroName || ""))}</div>`).join("") + `</div>`;
+  starPortraitHide(); cgState.starCur = null; starImgOn = false; if (img) img.style.display = "none";
+  starZoomHide();
+  ph.hidden = false;
+}
+const _starRender = window.renderDialogueStep;
+window.renderDialogueStep = function () {
+  try {
+    const q = activeDialogueQueue;
+    if (q && q.starEv && cgState.open && q.lines && q.lines[q.index]) {
+      const line = q.lines[q.index];
+      if (line.cg === "phone") starPhoneRender(q);                   // 手機訊息畫面
+      else if (line.cg) { starPhoneHide(); starPortraitHide(); starCgShow(line.cg, line.speaker); }
+      else if (starImgOn) { starPhoneHide(); starPortraitHide(); }                       // 延續目前顯示中的 CG
+      else { starPhoneHide(); starPortraitFor(line.speaker); }
+    }
+  } catch (e) { /* CG 失敗不影響劇情 */ }
+  return _starRender();
+};
+
+/* ---------- 事件播放與觸發 ---------- */
+function starFinishEvent(ev, done) {
+  const S = starS();
+  (ev.setFlags || []).forEach(starSetFlag);
+  if (ev.clue && !state.clues.includes(ev.clue)) state.clues.push(ev.clue);
+  if (ev.fx) applyEffects(ev.fx.effects || {}, ev.fx.affection || {});
+  S.lastWeek = state.week;
+  starCountIfClosed();
+  if (ev.id === "star_e01_notice" && !starAccepted()) { S.done = S.done.filter((x) => x !== ev.id); S.noticeRetryWeek = state.week + 4; }
+  const end = () => { cgState.starCur = null; { const z = byId("cg-zoom"); if (z) z.style.display = ""; } closeCg(); renderTopBar(); saveGame(false); if (done) done(); };
+  const endKey = starHas("star_ending_original") ? "star_ending_original" : starHas("star_ending_steady") ? "star_ending_steady" : null;
+  if (ev.id === "star_e16_the_choice" && endKey) {
+    showDialogue(STAR_ENDINGS[endKey].lines.map(([speaker, text, cg]) => ({ speaker, text, cg })), null, end, { hideFx: true });
+    activeDialogueQueue.starEv = ev; renderDialogueStep();
+    return;
+  }
+  end();
+}
+function starPlay(ev, done) {
+  const S = starS();
+  if (!S.done.includes(ev.id)) S.done.push(ev.id);
+  state.seenEvents = state.seenEvents || []; state.seenEvents.push(ev.id);
+  cgState.open = true; cgState.full = false; cgState.starCur = null;
+  const bg = ASSETS.backgrounds[ev.bg];
+  const stage = byId("cg-stage");
+  stage.style.backgroundImage = bg ? `url(${bg.src})` : "";
+  stage.classList.remove("full"); byId("cg-img").style.display = "none"; { starZoomHide(); } byId("cg-ph").hidden = true; starPhoneHide(); stage.hidden = false;
+  const lines = ev.lines.map(([speaker, text, cg]) => ({ speaker, text, cg }));
+  const choices = (ev.choices || []).map((c) => ({
+    text: c.text, effects: c.effects || {}, affection: c.affection || {}, resultText: c.result,
+    onPick: () => {
+      if (c.action === "accept") { const r = starDoAccept(); if (!r.ok) return r.msg; if (r.note) return c.result + "\n" + r.note; }
+      if (c.action === "end_original") starSetFlag("star_ending_original");
+      if (c.action === "end_steady") starSetFlag("star_ending_steady");
+      return c.result;
+    }
+  }));
+  showDialogue(lines, choices.length ? choices : null, () => starFinishEvent(ev, done), { hideFx: true });
+  activeDialogueQueue.starEv = ev;
+  renderDialogueStep();
+}
+function starReady(ev) {
+  const S = starS();
+  if (S.done.includes(ev.id)) return false;
+  if (state.week < (ev.minWeek || 0)) return false;
+  if (!(ev.prereq || []).every((id) => S.done.includes(id))) return false;
+  if (!starHasAll(ev.needFlags)) return false;
+  if (S.lastWeek > 0 && state.week - S.lastWeek < Math.max(1, ev.gap || 0)) return false;
+  if ((ev.needMet || []).some((c) => !isMetCharacter(c))) return false;
+  if (ev.id === "star_e01_notice" && starAccepted()) { if (!S.done.includes(ev.id)) S.done.push(ev.id); return false; }   // 舊進度已承接者不再邀約
+  if (ev.custom === "notice" && state.week < (S.noticeRetryWeek || 0)) return false;
+  if (ev.minDays) { const ap = getActive(STAR_PROJECT_ID), d = starProjectDone() ? STAR_PROJECT.totalDays : (ap ? ap.completedDays : 0); if (d < ev.minDays) return false; }
+  if (ev.custom === "recording_started") { const ap = getActive(STAR_PROJECT_ID); if (!(starProjectDone() || (ap && ap.completedDays >= 1))) return false; }
+  if (ev.custom === "recording_finished" && !starProjectDone()) return false;
+  return true;
+}
+function starPick() { return STAR_EVENTS.find(starReady) || null; }
+function starTick(done) {
+  if (state.ended || runnerState.running || activeDialogueQueue) return done();
+  const ev = starPick();
+  if (!ev) return done();
+  starPlay(ev, done);
+}
+/* ---------- 入圍／得獎：結案前不計入 ---------- */
+function starClosed() { return starHas("star_ending_original") || starHas("star_ending_steady"); }
+window.starAwardHold = function (id) { return id === STAR_PROJECT_ID && !starClosed(); };
+const _starOJC = window.onJobCompleted;
+window.onJobCompleted = function (s, job, logs) {
+  if (job && job.id === STAR_PROJECT_ID && !starClosed()) { starS().countPending = true; return; }   // 錄音完成但尚未結案：暫不累計作品數／成就
+  return _starOJC(s, job, logs);
+};
+function starCountIfClosed() {
+  const S = starS();
+  if (S.countPending && starClosed()) {
+    const cp = (state.completedProjects || []).find((c) => c.id === STAR_PROJECT_ID); if (cp) cp.pubWeek = state.week;   // 結案公開那一週才開始算獎項年度
+    S.countPending = false; _starOJC(state, STAR_PROJECT, []); }
+}
+const _starAfterWeek = window.afterWeekSequence;
+window.afterWeekSequence = function (cgs, encs, dates, done) {
+  return _starAfterWeek(cgs, encs, dates, () => starTick(done));
+};
+window.STAR_DEBUG = { play: starPlay, starProjectDone, starStatusHtml, starS, starStatus, starPick, starReady, STAR_EVENTS, STAR_CG_INDEX };
+// ===== 《星光卡士達》沈曜線：事件與對話更新版 =====
+// 範圍：工作與熟識（5）、第 2 年約會（4）、心動曖昧（5，另 1 則併入原心動門檻事件）、告白（沿用原門檻）、交往後專屬（8）
+// 規則：UI 不顯示好感數字；沈曜不涉入《未完成的星光》舊案；與顧廷宇線互不觸發
+const SY_S = "系統", SY_Y = "沈曜", SY_H = "{heroName}";
+const syL = (arr) => arr.map(([speaker, text]) => ({ speaker, text }));
+
+/* ---------- 一、工作與熟識（覆寫原 SHEN_YAO_EVENTS_DATA 對話，好感效果沿用原設定） ---------- */
+const SY_FERRIS_CLOSING = [
+  [SY_S, "摩天輪慢慢接近地面。"],
+  [SY_S, "沈曜看了一眼窗外，又轉向妳。"],
+  [SY_Y, "下次還想玩什麼？"],
+  [SY_H, "你還願意陪我來？"],
+  [SY_Y, "都陪妳坐到這裡了，還差下一次嗎？"],
+  [SY_Y, "不過下次先說好，雲霄飛車讓妳自己選位置，我要坐旁邊看妳叫。"]
+];
+const SY_WORK_REWRITE = {
+  sy_cg_01_honey_tea: {
+    title: "蜂蜜柚子茶",
+    lines: [
+      [SY_S, "第一次錄音。沈曜坐在控制台前，聽完妳剛才錄製的副歌。"],
+      [SY_Y, "先停一下。"],
+      [SY_H, "怎麼了？"],
+      [SY_Y, "妳太急著把情緒唱出來，氣息反而亂了。"],
+      [SY_Y, "再一次，這次不用刻意把聲音推大，先把旋律唱穩。"],
+      [SY_H, "我唱得很差嗎？"],
+      [SY_Y, "如果真的很差，我就不會讓妳一直重錄了。"],
+      [SY_S, "他重新播放剛才的錄音。"],
+      [SY_Y, "妳的聲音有自己的特色，不用急著學別人。先找到適合妳的方式。"],
+      [SY_S, "隔天，錄音室。桌上放著一杯還溫熱的蜂蜜柚子茶。"]
+    ],
+    choices: [
+      { text: "捧著茶偷笑", after: [
+        [SY_H, "這是誰買的？"],
+        [SY_Y, "妳的。"],
+        [SY_H, "你買的？"],
+        [SY_Y, "昨天看妳錄到後面一直清喉嚨。"],
+        [SY_Y, "趁熱喝，等等還要錄音。"],
+        [SY_H, "謝謝你。"],
+        [SY_Y, "不用特別謝。"],
+        [SY_Y, "喝完再來，不要又唱到喉嚨不舒服。"]] },
+      { text: "默默記住他的心意", after: [
+        [SY_S, "妳拿起蜂蜜柚子茶，沒有多說什麼。"],
+        [SY_Y, "今天比較早？"],
+        [SY_H, "嗯，想趁開始錄音前多練一下。"],
+        [SY_Y, "可以，不過別練過頭。"],
+        [SY_Y, "等一下我會過來聽，先照自己的方式唱。"]] }
+    ]
+  },
+  sy_cg_03_rain_piano: {
+    title: "雨天琴房",
+    lines: [
+      [SY_S, "午後突然下起大雨。\n妳站在琴房窗邊，看著外面的雨勢，正煩惱該怎麼回去。\n沈曜拿著一把黑色雨傘走進來。"],
+      [SY_Y, "沒帶傘？"],
+      [SY_H, "出門的時候還沒下雨。"],
+      [SY_Y, "氣象預報沒看？"],
+      [SY_H, "看了，但沒想到會下這麼大。"],
+      [SY_Y, "雨小一點再走吧。"],
+      [SY_S, "他走到鋼琴旁。"],
+      [SY_Y, "剛好有時間，把上次那段旋律練順。"]
+    ],
+    choices: [
+      { text: "如果我一直唱不出你想要的樣子，你會不會失望？", after: [
+        [SY_Y, "當然會。"],
+        [SY_H, "你還真的直接說。"],
+        [SY_Y, "我是製作人，當然希望作品能做好。"],
+        [SY_S, "他停了一下。"],
+        [SY_Y, "但一次唱不好，不代表妳以後都唱不好。"],
+        [SY_Y, "別還沒開始，就先替自己想退路。"]] },
+      { text: "故意彈錯一個音", after: [
+        [SY_S, "妳故意彈錯一個音，接著若無其事地看著他。"],
+        [SY_Y, "剛才那個音是故意的吧？"],
+        [SY_H, "你怎麼知道？"],
+        [SY_Y, "因為妳彈錯之後，笑得太明顯了。"],
+        [SY_S, "他伸手輕敲了一下妳的額頭。"],
+        [SY_Y, "無聊。"],
+        [SY_S, "但他的嘴角也跟著揚起。"],
+        [SY_Y, "來，我示範一次。"]] }
+    ]
+  },
+  sy_cg_04_ktv_duet: {
+    title: "KTV 合唱",
+    lines: [
+      [SY_S, "沈曜順路到 KTV 確認設備，經過包廂時，聽見妳正在唱歌。\n他推開門，站在門口聽了一會兒。"],
+      [SY_Y, "尾音收得太快了。"],
+      [SY_H, "你怎麼到哪裡都在講評？"],
+      [SY_Y, "職業習慣。"],
+      [SY_Y, "再唱一次，最後一句不要急著收。"]
+    ],
+    choices: [
+      { text: "那你唱給我聽啊。", after: [
+        [SY_Y, "我只是來確認設備。"],
+        [SY_H, "你該不會不敢吧？"],
+        [SY_S, "沈曜看了妳一眼。"],
+        [SY_Y, "激將法用得不怎麼高明。"],
+        [SY_S, "他拿起另一支麥克風。"],
+        [SY_Y, "不過，這首我會。"]] },
+      { text: "乖乖重唱一次", after: [
+        [SY_S, "妳重新唱了一次。沈曜聽完後點點頭。"],
+        [SY_Y, "這次好多了。"],
+        [SY_H, "真的？"],
+        [SY_Y, "嗯，至少沒有急著把最後一句丟出去。"],
+        [SY_Y, "照這個方式練，會越來越穩。"]] }
+    ]
+  },
+  sy_cg_05_ferris_wheel: {
+    title: "摩天輪",
+    lines: [
+      [SY_S, "摩天輪緩緩升起，窗外的遊樂園逐漸變小，遠處的城市燈光也一點一點映入眼簾。"],
+      [SY_S, "夏雨澄忍不住靠近窗邊，四處張望。"],
+      [SY_Y, "第一次坐這麼高？"],
+      [SY_H, "不是，只是很久沒坐摩天輪了。"],
+      [SY_Y, "看妳剛才玩得挺開心，還以為妳什麼遊樂設施都敢玩。"],
+      [SY_H, "我本來就很敢玩啊。"],
+      [SY_Y, "是嗎？那剛才是誰在雲霄飛車上叫得最大聲？"],
+      [SY_H, "你明明也有叫！"],
+      [SY_S, "沈曜笑了一聲。"],
+      [SY_Y, "我那是配合氣氛。"]
+    ],
+    choices: [
+      { text: "安靜欣賞夜景", after: [
+        [SY_H, "不過，從這裡看出去真的好漂亮。"],
+        [SY_S, "沈曜順著妳的視線望向窗外。"],
+        [SY_Y, "嗯，還不錯。"],
+        [SY_H, "你平常會來這種地方嗎？"],
+        [SY_Y, "很少。工作之外，通常也沒特別安排什麼行程。"],
+        [SY_H, "那你今天玩得開心嗎？"],
+        [SY_Y, "還不錯。"],
+        [SY_S, "他轉頭看向妳。"],
+        [SY_Y, "尤其有人玩得比我還開心。"],
+        [SY_H, "你是在笑我嗎？"],
+        [SY_Y, "沒有。"],
+        [SY_S, "他嘴角帶著笑意。"],
+        [SY_Y, "只是覺得今天這趟約會安排得不錯。"]].concat(SY_FERRIS_CLOSING) },
+      { text: "問他為什麼願意陪自己來", after: [
+        [SY_H, "我本來以為你會覺得遊樂園很無聊。"],
+        [SY_Y, "為什麼？"],
+        [SY_H, "感覺你平常比較喜歡安靜的地方。"],
+        [SY_Y, "我確實不太喜歡人擠人。"],
+        [SY_H, "那你怎麼還是來了？"],
+        [SY_S, "沈曜看了妳一眼。"],
+        [SY_Y, "因為是妳約的啊。"],
+        [SY_H, "就這樣？"],
+        [SY_Y, "不然還要什麼理由？"],
+        [SY_S, "他笑了笑。"],
+        [SY_Y, "而且，偶爾換個地方也不錯。"]].concat(SY_FERRIS_CLOSING) }
+    ]
+  },
+  sy_cg_06_recording_booth: {
+    title: "監聽玻璃後",
+    lines: [
+      [SY_S, "妳正在錄製新作品。\n沈曜站在監聽玻璃後，戴著耳機仔細聽著每一段錄音。"],
+      [SY_Y, "（透過對講機）準備好了嗎？"],
+      [SY_H, "好了。"],
+      [SY_Y, "上次那個轉音再試一次。"],
+      [SY_Y, "不用急，照平常練習的方式唱。"]
+    ],
+    choices: [
+      { text: "錄完後隔著玻璃比個 OK", after: [
+        [SY_S, "沈曜聽完錄音，按下對講機。"],
+        [SY_Y, "這次可以，先留著。"],
+        [SY_H, "有進步嗎？"],
+        [SY_Y, "有。"],
+        [SY_Y, "至少這次沒有跟自己較勁，唱得自然多了。"]] },
+      { text: "剛才那個轉音，我還是覺得不太順。", after: [
+        [SY_Y, "妳是覺得音準不穩，還是換氣的位置不對？"],
+        [SY_H, "應該是換氣。"],
+        [SY_Y, "那先不要急著練轉音。"],
+        [SY_S, "他走進錄音室，拿起樂譜標記。"],
+        [SY_Y, "我們先把換氣的位置調整好，再試一次。"]] }
+    ]
+  }
+};
+// 角色事件庫裡的同場景短版（無選項）
+const SY_SHORT_REWRITE = {
+  sy_ev_ktv_duet: [[SY_S, "沈曜順路到 KTV 確認設備，經過包廂時，聽見 {heroName} 正在唱歌。"], [SY_Y, "尾音收得太快了。再唱一次，最後一句不要急著收。"], [SY_H, "你怎麼到哪裡都在講評？"]],
+  sy_ev_ferris_wheel: [[SY_S, "摩天輪緩緩升高，城市逐漸出現在腳下。"], [SY_Y, "怕高嗎？……那就別一直往下看。"], [SY_Y, "平常都在室內工作，很少有機會這樣看城市。"]]
+};
+
+/* ---------- 二、第 2 年約會（好感效果沿用原設定） ---------- */
+const SY_Y2_DATES = {
+  shopping_street: {
+    title: "商店街與夜市",
+    lines: [
+      [SY_S, "兩人沿著商店街散步。沈曜看著比去年更熱鬧的街道。"],
+      [SY_Y, "這裡變化還真大。"],
+      [SY_H, "你去年也來過？"],
+      [SY_Y, "陪某個人來過。"],
+      [SY_S, "他轉頭看妳。"],
+      [SY_Y, "妳忘了？"]
+    ],
+    choices: [
+      { label: "送他音符撥片", after: [
+        [SY_H, "這個送你。"],
+        [SY_Y, "撥片？"],
+        [SY_H, "覺得很適合你。"],
+        [SY_S, "沈曜拿起來看了一下。"],
+        [SY_Y, "算妳有眼光。"],
+        [SY_S, "他將撥片收進口袋。"],
+        [SY_Y, "下次錄音可以用。"]] },
+      { label: "請他吃熱湯麵", after: [
+        [SY_H, "我請你吃東西吧。"],
+        [SY_Y, "今天這麼大方？"],
+        [SY_H, "不然你不要？"],
+        [SY_Y, "要啊。"],
+        [SY_S, "他笑了笑。"],
+        [SY_Y, "總算沒白走這一趟。"]] }
+    ],
+    closing: "離開夜市時，人潮逐漸散去。沈曜自然地走到靠近馬路的那一側。"
+  },
+  park: {
+    title: "公園長椅",
+    lines: [
+      [SY_S, "兩人坐在公園的長椅上。沈曜拿出手機，播放一段尚未完成的副歌。"],
+      [SY_Y, "這段還沒想好怎麼收尾。"],
+      [SY_H, "你最近是不是接了很多工作？"],
+      [SY_Y, "還好。"],
+      [SY_Y, "倒是妳，最近的行程看起來比我還滿。"]
+    ],
+    choices: [
+      { label: "哼出自己想到的尾音", after: [
+        [SY_S, "妳聽完旋律，輕輕哼出一段尾音。"],
+        [SY_Y, "等一下。"],
+        [SY_S, "他重新播放了一次。"],
+        [SY_Y, "剛才那個尾音不錯。"],
+        [SY_H, "真的嗎？"],
+        [SY_Y, "嗯，開始有自己的想法了。"],
+        [SY_Y, "這樣很好，不用每次都等我給答案。"]] },
+      { label: "靠著椅背休息", after: [
+        [SY_H, "今天什麼都不想做，只想坐著。"],
+        [SY_Y, "那就坐著。"],
+        [SY_S, "他將飲料遞給妳。"],
+        [SY_Y, "今天又不趕時間。"],
+        [SY_Y, "累了就休息，不用每次都把行程排滿。"]] }
+    ],
+    closing: ""
+  },
+  spa: {
+    title: "SPA 放鬆日",
+    lines: [
+      [SY_S, "難得沒有工作安排，兩人一起來到 SPA 放鬆。\n沈曜坐在休息區，正低頭看著手機。"],
+      [SY_H, "你肩膀是不是很僵？"],
+      [SY_Y, "有這麼明顯？"],
+      [SY_H, "你平常坐在控制台前面那麼久，當然會。"],
+      [SY_Y, "妳自己不也是？"]
+    ],
+    choices: [
+      { label: "提醒他好好放鬆", after: [
+        [SY_H, "今天不准再看工作訊息了。"],
+        [SY_Y, "知道了。"],
+        [SY_S, "他將手機放到一旁。"],
+        [SY_Y, "妳倒是很有管理者的架勢。"],
+        [SY_H, "這是為你好。"],
+        [SY_Y, "好，那我聽妳的。"]] },
+      { label: "遞毛巾給他", after: [
+        [SY_H, "給你。"],
+        [SY_Y, "謝了。"],
+        [SY_S, "他接過毛巾，坐回椅子上。"],
+        [SY_Y, "偶爾這樣休息一下，好像也不錯。"],
+        [SY_H, "你平常都不會安排休息嗎？"],
+        [SY_Y, "有時候忙起來就忘了。"],
+        [SY_Y, "以後可以多安排幾次。"]] }
+    ],
+    closing: ""
+  },
+  cinema: {
+    title: "電影院",
+    lines: [
+      [SY_S, "電影結束後，兩人沒有急著離開。\n沈曜還在想著剛才那段沒有配樂的長鏡頭。"],
+      [SY_Y, "剛才那段處理得不錯。"],
+      [SY_H, "你說主角站在窗邊那一段？"],
+      [SY_Y, "嗯。"],
+      [SY_Y, "沒有配樂，反而讓人更注意角色的表情。"]
+    ],
+    choices: [
+      { label: "討論角色動機", after: [
+        [SY_H, "我覺得他其實早就知道答案，只是不想面對。"],
+        [SY_Y, "我也這麼覺得。"],
+        [SY_Y, "有時候角色沒有說出口的東西，比台詞更重要。"],
+        [SY_S, "他看了妳一眼。"],
+        [SY_Y, "妳看得比我還認真。"]] },
+      { label: "分他爆米花", after: [
+        [SY_H, "你要不要吃？"],
+        [SY_Y, "妳不是剛才說不喜歡這個口味？"],
+        [SY_H, "可是買都買了。"],
+        [SY_S, "沈曜拿了一顆。"],
+        [SY_Y, "今天就不討論電影了。"],
+        [SY_Y, "難得出來看場電影，放鬆一點。"]] }
+    ],
+    closing: ""
+  }
+};
+
+/* ---------- 三、心動與曖昧（第 2 年起、依序觸發；「只有你知道的旋律」併入原心動門檻事件） ---------- */
+const SY_FLIRT_EVENTS = [
+  { id: "sy_y3_01_after_work_invite", title: "下班後的邀約", bg: "training",
+    lines: [
+      [SY_S, "今天的錄音工作比預期提早結束。\n妳收拾好東西，準備離開訓練中心，卻在走廊遇見沈曜。"],
+      [SY_Y, "今天結束了？"],
+      [SY_H, "嗯，難得比預定時間早。"],
+      [SY_Y, "那正好。"],
+      [SY_H, "什麼正好？"],
+      [SY_Y, "附近新開了一家咖啡店，聽說甜點還不錯。"],
+      [SY_Y, "要不要去看看？"]],
+    choices: [
+      { text: "好啊，難得你會主動推薦甜點。", fx: { stress: -5, affection: { shenYao: 5 } }, after: [
+        [SY_Y, "我又不是只會待在錄音室。"],
+        [SY_H, "所以你也喜歡吃甜點？"],
+        [SY_Y, "不行？"],
+        [SY_S, "他笑了一下。"],
+        [SY_Y, "走吧，再晚一點可能就賣完了。"]] },
+      { text: "這算是工作邀約嗎？", fx: { stress: -4, affection: { shenYao: 5 } }, after: [
+        [SY_Y, "妳想得美。"],
+        [SY_S, "他收起車鑰匙。"],
+        [SY_Y, "今天沒有工作，也不談工作。"],
+        [SY_Y, "只是想找個人一起吃東西。"]] }] },
+  { id: "sy_y3_02_midnight_store", title: "深夜便利商店", bg: "street",
+    lines: [
+      [SY_S, "晚上結束工作後，妳到附近便利商店買東西。\n才剛走進店裡，就看見沈曜坐在靠窗的位置。"],
+      [SY_Y, "這麼晚還沒回去？"],
+      [SY_H, "剛結束工作，想買點東西。"],
+      [SY_Y, "先吃飯。"],
+      [SY_H, "你怎麼知道我還沒吃？"],
+      [SY_Y, "看妳現在的樣子就知道。"],
+      [SY_Y, "而且妳上次也是這個時間才吃晚餐。"]],
+    choices: [
+      { text: "那我可以坐這裡嗎？", fx: { stress: -5, affection: { shenYao: 5 } }, after: [
+        [SY_Y, "不然妳打算站著吃？"],
+        [SY_H, "你居然會吃便利商店的微波義大利麵。"],
+        [SY_Y, "怎麼？製作人不能吃？"],
+        [SY_H, "跟我想像的不太一樣。"],
+        [SY_Y, "那妳想像中的我，平常都吃什麼？"],
+        [SY_H, "可能是很精緻的餐廳？"],
+        [SY_Y, "妳對我的誤解還真不少。"]] },
+      { text: "這個給你，我剛好買多了。", fx: { stress: -4, affection: { shenYao: 5 } }, after: [
+        [SY_Y, "妳確定不是故意買的？"],
+        [SY_H, "你不要就算了。"],
+        [SY_Y, "我又沒說不要。"],
+        [SY_S, "他接過食物。"],
+        [SY_Y, "謝了。"]] }] },
+  { id: "sy_y3_03_music_festival", title: "音樂祭", bg: "park",
+    lines: [
+      [SY_S, "沈曜邀請妳一起參加一場戶外音樂祭。\n舞台上正好是他很欣賞的獨立樂團。\n音樂開始後，他的注意力完全被舞台吸引。"],
+      [SY_H, "你很喜歡這個樂團嗎？"],
+      [SY_Y, "嗯，聽他們的歌好幾年了。"],
+      [SY_Y, "現場跟錄音室裡的感覺不一樣。"],
+      [SY_S, "他看著舞台，難得露出很放鬆的笑容。"],
+      [SY_Y, "有些音樂就是要站在這裡聽，才知道為什麼有人願意一直做下去。"]],
+    choices: [
+      { text: "你以前也是因為喜歡音樂，才開始做這一行的嗎？", fx: { singing: 1, affection: { shenYao: 6 } }, after: [
+        [SY_Y, "一開始只是喜歡。"],
+        [SY_Y, "後來才發現，比起站在台上，我更喜歡把一首歌慢慢完成。"],
+        [SY_H, "所以你一直都很享受這份工作？"],
+        [SY_Y, "大部分時候是。"],
+        [SY_S, "他看向妳。"],
+        [SY_Y, "尤其看到原本不確定自己能不能做到的人，最後真的把作品完成。"]] },
+      { text: "走啦，站這麼後面怎麼聽得到？", fx: { stress: -6, affection: { shenYao: 5 } }, after: [
+        [SY_Y, "妳確定要往前擠？"],
+        [SY_H, "難得出來玩嘛！"],
+        [SY_S, "沈曜無奈地笑了一下。"],
+        [SY_Y, "好，妳走前面。"]] }] },
+  { id: "sy_y3_04_subtle_jealousy", title: "那個讓他在意的名字", bg: "training",
+    lines: [
+      [SY_S, "今天的錄音工作結束後，妳和一位合作男演員在走廊聊天。\n對方開玩笑地說，下次有機會想單獨約妳吃飯。\n妳笑著回應幾句，沒注意到不遠處的沈曜已經等了一會兒。"],
+      [SY_Y, "聊完了？"],
+      [SY_H, "嗯，你怎麼還在這裡？"],
+      [SY_Y, "等妳。"],
+      [SY_H, "有工作要討論嗎？"],
+      [SY_Y, "沒有。"],
+      [SY_S, "他看了一眼剛離開的男演員。"],
+      [SY_Y, "剛才那個人，跟妳很熟？"]],
+    choices: [
+      { text: "最近一起拍戲，所以比較常碰面。", fx: { affection: { shenYao: 5 } }, after: [
+        [SY_Y, "喔。"],
+        [SY_S, "他拿起桌上的水。"],
+        [SY_Y, "看起來聊得挺開心的。"],
+        [SY_H, "你是在意嗎？"],
+        [SY_S, "沈曜停頓了一下。"],
+        [SY_Y, "我只是隨口問問。"],
+        [SY_S, "過了一會兒，他又補了一句："],
+        [SY_Y, "不過，如果妳真的要跟他出去，記得安排好自己的時間。"]] },
+      { text: "怎麼了？你今天問題特別多。", fx: { stress: -3, affection: { shenYao: 6 } }, after: [
+        [SY_Y, "有嗎？"],
+        [SY_H, "平常你才不會問我跟誰聊天。"],
+        [SY_S, "沈曜看了妳一會兒。"],
+        [SY_Y, "那妳覺得，我為什麼會問？"],
+        [SY_H, "我怎麼知道？"],
+        [SY_S, "沈曜笑了一下。"],
+        [SY_Y, "算了，妳慢慢想。"]] }] },
+  { id: "sy_y3_06_first_handhold", title: "第一次牽手", bg: "street", needTension: true,
+    lines: [
+      [SY_S, "兩人吃完晚餐後，沿著商店街散步。\n週末人潮比預期多，妳幾次差點被迎面而來的人群撞到。\n沈曜走在妳身旁，伸手握住妳的手腕。接著，他沒有立刻放開。"],
+      [SY_Y, "這裡人太多了。"],
+      [SY_H, "嗯。"],
+      [SY_Y, "跟著我走。"]],
+    choices: [
+      { text: "沒有抽回手", fx: { stress: -5, affection: { shenYao: 7 } }, after: [
+        [SY_S, "妳沒有說話，只是跟著他的步伐。走出人潮後，他才稍微鬆開力道。"],
+        [SY_H, "已經沒什麼人了。"],
+        [SY_S, "沈曜看了看兩人還牽著的手。"],
+        [SY_Y, "……嗯，我知道。"],
+        [SY_S, "但他沒有立刻放開。"]] },
+      { text: "你是不是忘記放手了？", fx: { stress: -4, affection: { shenYao: 7 } }, after: [
+        [SY_S, "沈曜低頭看了一眼。"],
+        [SY_Y, "可能吧。"],
+        [SY_H, "可能？"],
+        [SY_S, "沈曜笑了一下。"],
+        [SY_Y, "如果妳不介意，就先這樣走吧。"]] }] }
+];
+
+/* ---------- 四、交往後專屬（僅 shenYao_locked） ---------- */
+const SY_LOVE_EVENTS = [
+  { id: "sy_love_01_morning_message", title: "正式交往後的第一個早晨", bg: "home", phone: true,
+    lines: [
+      [SY_S, "早上，手機響了一聲。是沈曜傳來的訊息。"],
+      [SY_Y, "醒了嗎？"],
+      [SY_H, "醒了，怎麼了？"],
+      [SY_Y, "沒什麼。"],
+      [SY_Y, "只是想確認一下，昨天不是我自己想太多。"],
+      [SY_H, "你是說我們交往的事？"],
+      [SY_Y, "嗯。"],
+      [SY_Y, "突然多了一個女朋友，還有點不習慣。"],
+      [SY_H, "那你後悔了？"],
+      [SY_Y, "我可沒這麼說。"],
+      [SY_Y, "晚上有空嗎？想見妳。"]] },
+  { id: "sy_love_02_studio_favor", title: "工作中的偏心", bg: "training",
+    lines: [
+      [SY_S, "今天妳到錄音室錄製新作品。\n沈曜仍然像平常一樣認真，對每個細節都不放過。\n錄音結束後，其他工作人員先行離開。"],
+      [SY_Y, "剛才第三段再聽一次。"],
+      [SY_H, "還有問題嗎？"],
+      [SY_Y, "有一個地方可以更好。"],
+      [SY_H, "你對女朋友也這麼嚴格？"],
+      [SY_Y, "工作歸工作。"],
+      [SY_S, "他停頓了一下。"],
+      [SY_Y, "不過，妳今天唱得很好。"],
+      [SY_H, "這句怎麼不早點說？"],
+      [SY_Y, "因為我想先確認妳是真的唱好了，不是只想聽我稱讚。"],
+      [SY_S, "他笑了笑。"],
+      [SY_Y, "現在可以稱讚了。"]] },
+  { id: "sy_love_03_tired_day", title: "累了一天", bg: "training",
+    lines: [
+      [SY_S, "妳結束一天的工作後，來到沈曜的工作室。\n他正在整理編曲檔案，看見妳進門，便先把耳機拿下來。"],
+      [SY_Y, "今天很累？"],
+      [SY_H, "有一點。"],
+      [SY_Y, "過來坐。"],
+      [SY_S, "他把椅子稍微拉近，替妳倒了一杯水。"],
+      [SY_H, "你今天也很忙吧？"],
+      [SY_Y, "還好，剩下的明天再處理。"],
+      [SY_H, "你不用陪我，先忙你的。"],
+      [SY_Y, "我知道。"],
+      [SY_Y, "但現在比較想陪妳。"]] },
+  { id: "sy_love_04_jealousy", title: "男朋友也會吃醋", bg: "office",
+    lines: [
+      [SY_S, "今天拍攝結束後，有位合作演員一直找妳聊天。\n沈曜在公司停車場等了一會兒，直到妳終於走過來。"],
+      [SY_Y, "聊得很開心？"],
+      [SY_H, "還好啊，怎麼了？"],
+      [SY_Y, "沒什麼。"],
+      [SY_H, "你又在說沒什麼了。"],
+      [SY_S, "沈曜笑了一下。"],
+      [SY_Y, "好吧，有一點在意。"],
+      [SY_H, "你也會吃醋？"],
+      [SY_Y, "會。"],
+      [SY_Y, "只是我不想因為這種事限制妳。"],
+      [SY_Y, "但如果妳願意，也可以偶爾讓我知道，我在妳心裡還是有點特別的。"]] },
+  { id: "sy_love_05_day_off", title: "今天只想約會", bg: "park",
+    lines: [
+      [SY_Y, "這個週末有空嗎？"],
+      [SY_H, "怎麼了？"],
+      [SY_Y, "想帶妳出去走走。"],
+      [SY_H, "又找到什麼好吃的店？"],
+      [SY_Y, "這次不是。"],
+      [SY_Y, "只是想跟女朋友約會。"],
+      [SY_H, "你現在倒是很習慣這個稱呼了。"],
+      [SY_Y, "不然呢？"],
+      [SY_S, "他牽起妳的手。"],
+      [SY_Y, "我可是花了一段時間才追到的。"]] },
+  { id: "sy_love_06_goodnight", title: "不想讓妳回家", bg: "home",
+    lines: [
+      [SY_S, "晚餐後，沈曜開車送妳回家。\n車子停妥後，妳解開安全帶，準備下車。"],
+      [SY_Y, "到了？"],
+      [SY_H, "嗯，今天謝謝你。"],
+      [SY_Y, "又來了。"],
+      [SY_H, "什麼？"],
+      [SY_Y, "每次都跟我說謝謝。"],
+      [SY_S, "他看著妳，語氣帶著一點笑意。"],
+      [SY_Y, "我們現在是什麼關係？"],
+      [SY_H, "男朋友和女朋友啊。"],
+      [SY_Y, "知道就好。"],
+      [SY_S, "他伸手替妳整理了一下頭髮。"],
+      [SY_Y, "上去吧，到家跟我說一聲。"],
+      [SY_H, "你不回去嗎？"],
+      [SY_Y, "等妳進去再走。"],
+      [SY_S, "妳下車前，他又叫住妳。"],
+      [SY_Y, "{heroName}。"],
+      [SY_H, "嗯？"],
+      [SY_Y, "今天很開心。"],
+      [SY_Y, "下次再約。"]] },
+  { id: "sy_love_07_hug", title: "戀人之間的擁抱", bg: "training",
+    lines: [
+      [SY_S, "妳來到工作室時，沈曜正好完成一段編曲。\n他摘下耳機，看見妳後伸了個懶腰。"],
+      [SY_Y, "今天怎麼突然過來？"],
+      [SY_H, "想你了，不行嗎？"],
+      [SY_S, "沈曜愣了一下，接著笑出聲。"],
+      [SY_Y, "可以。"],
+      [SY_S, "他站起身，走到妳面前。"],
+      [SY_Y, "那要不要抱一下？"]],
+    choices: [
+      { text: "主動抱住他", fx: { stress: -8, affection: { shenYao: 4 } }, after: [
+        [SY_S, "妳伸手抱住沈曜。他先是愣了一下，隨後輕輕環住妳的肩膀。"],
+        [SY_Y, "今天這麼主動？"],
+        [SY_H, "不喜歡嗎？"],
+        [SY_Y, "喜歡。"],
+        [SY_Y, "可以再抱一下。"]] },
+      { text: "害羞地靠近", fx: { stress: -8, affection: { shenYao: 4 } }, after: [
+        [SY_S, "妳有些不好意思地走近他。沈曜看出妳的猶豫，主動張開雙手。"],
+        [SY_Y, "過來。"],
+        [SY_Y, "不用不好意思。"],
+        [SY_S, "他將妳輕輕抱進懷裡。"],
+        [SY_Y, "我也想妳了。"]] }] },
+  { id: "sy_love_08_first_listener", title: "女朋友的專屬試聽", bg: "training",
+    lines: [
+      [SY_S, "沈曜傳訊息給妳，說有一首新作品完成了。\n妳到錄音室時，他已經準備好播放檔案。"],
+      [SY_Y, "這首還沒正式公開。"],
+      [SY_H, "所以我是第一個聽到的人？"],
+      [SY_Y, "嗯。"],
+      [SY_H, "為什麼？"],
+      [SY_Y, "因為想先讓妳聽。"],
+      [SY_S, "他按下播放鍵。整首曲子結束後，沈曜沒有立刻問妳感想。"],
+      [SY_H, "很好聽。"],
+      [SY_Y, "哪裡好聽？"],
+      [SY_H, "你這樣問，我會有壓力耶。"],
+      [SY_S, "沈曜笑了。"],
+      [SY_Y, "開玩笑的。"],
+      [SY_Y, "我只是想知道，妳聽完有什麼感覺。"]],
+    choices: [
+      { text: "我很喜歡最後那段旋律。", fx: { singing: 1, affection: { shenYao: 4 } }, after: [
+        [SY_Y, "我也很喜歡那裡。"],
+        [SY_Y, "看來我們的喜好還挺接近。"]] },
+      { text: "這首歌是不是有什麼想表達的？", fx: { affection: { shenYao: 4 } }, after: [
+        [SY_Y, "有。"],
+        [SY_S, "他看著妳。"],
+        [SY_Y, "不過，這次先不解釋。"],
+        [SY_Y, "我比較想知道，妳聽見了什麼。"]] }] }
+];
+/* =====================================================================
+ * 沈曜線更新：套用 sy_user.js 的對話，並加上心動曖昧／交往後的專屬事件
+ *   - 工作與熟識、第 2 年約會：沿用原觸發與好感效果，只換對話（選項帶後續對話 after）
+ *   - 心動曖昧 5 則：第 2 年起、已認識、好感達中段後依序觸發，間隔 3 週；任一主角已交往則停止
+ *     「第一次牽手」須在原心動門檻事件之後
+ *   - 交往後 8 則：僅 shenYao_locked，依序觸發，間隔 3 週
+ *   - 不顯示好感數字；不碰《未完成的星光》
+ * ===================================================================== */
+const SY_STORY_GAP = 3, SY_FLIRT_MIN_WEEK = 53, SY_FLIRT_MIN_AFF = 28;
+const syMap = (arr) => syL(arr).map((l) => ({ speaker: l.speaker, text: heroText(l.text) }));
+
+// 1) 工作與熟識
+(function applySyWorkRewrite() {
+  SHEN_YAO_EVENTS_DATA.forEach((e) => {
+    const r = SY_WORK_REWRITE[e.id]; if (!r) return;
+    const old = e.choices || [];
+    e.title = r.title;
+    e.dialogue = syL(r.lines);
+    e.choices = r.choices.map((c, i) => ({ text: c.text, internalEffects: (old[i] || old[0] || {}).internalEffects || {}, resultText: "", after: syL(c.after) }));
+  });
+  CHARACTER_AND_HERO_EVENTS.forEach((e) => { const r = SY_SHORT_REWRITE[e.id]; if (r) e.lines = syL(r); });
+})();
+
+// 2) 第 2 年約會（完整版與簡版都換掉，效果沿用）
+(function applySyY2Dates() {
+  for (const tbl of [YEAR2_DATE_SCRIPTS_COMPLETE, YEAR2_DATE_SCRIPTS]) {
+    const sy = tbl.shenYao; if (!sy) continue;
+    for (const [venue, d] of Object.entries(SY_Y2_DATES)) {
+      const old = sy[venue] || { choices: [] };
+      sy[venue] = { ...old, title: d.title, lines: syL(d.lines), closing: d.closing || "",
+        choices: d.choices.map((c, i) => ({ label: c.label, internalEffects: (old.choices[i] || old.choices[0] || {}).internalEffects || {}, resultText: "", after: syL(c.after) })) };
+    }
+  }
+})();
+// 第 2 年約會的選項帶出後續對話
+const _syBuildY2 = buildAlignedDateSession;
+buildAlignedDateSession = function (s, charId, venueId) {
+  const session = _syBuildY2(s, charId, venueId);
+  if (!session || charId !== "shenYao" || !inYear2(s.week ?? 1)) return session;
+  const d = SY_Y2_DATES[session.venueId]; if (!d) return session;
+  const closing = d.closing ? [{ speaker: SY_S, text: d.closing }] : [];
+  session.choices = session.choices.map((c, i) => ({ ...c, after: d.choices[i] ? syL(d.choices[i].after).concat(closing) : null }));
+  return session;
+};
+
+// 3) 心動曖昧＋4) 交往後
+function syStore() { state.syStory = state.syStory || { lastWeek: -99, lockWeek: null }; return state.syStory; }
+function sySeen(id) { return (state.seenEvents || []).includes(id); }
+function syLocked() { return Boolean(state.romanceFlags && state.romanceFlags.shenYao_locked); }
+function syAnyLocked() { const f = state.romanceFlags || {}; return Object.keys(f).some((k) => /_locked$/.test(k) && f[k]); }
+function syTensionDone() { return (state.triggeredRomanceEvents || []).includes("sy_tension_studio") || sySeen("sy_tension_studio"); }
+function pickSyStory() {
+  if (!canTalkTo("shenYao")) return null;
+  const st = syStore();
+  if (state.week - st.lastWeek < SY_STORY_GAP) return null;
+  // 本週已排了他的心動／告白約會：順延
+  if ((state.scheduledDates || []).some((p) => !p.completed && p.characterId === "shenYao" && p.romanceEventId && p.targetWeek === state.week)) return null;
+  if (syLocked()) {
+    if (st.lockWeek == null) st.lockWeek = state.week;
+    if (state.week - st.lockWeek < 1) return null;
+    return SY_LOVE_EVENTS.find((e) => !sySeen(e.id)) || null;
+  }
+  if (syAnyLocked()) return null;
+  if (state.week < SY_FLIRT_MIN_WEEK || ((state.affection || {}).shenYao || 0) < SY_FLIRT_MIN_AFF) return null;
+  const ev = SY_FLIRT_EVENTS.find((e) => !sySeen(e.id));
+  if (!ev || (ev.needTension && !syTensionDone())) return null;
+  return ev;
+}
+function playSyStory(ev, done) {
+  playStoryEvent({
+    id: ev.id, character: "shenYao", cg: null, bg: ev.bg, unlockClue: null, endFx: ev.choices ? null : { stress: -6, affection: { shenYao: 3 } },
+    lines: syMap(ev.lines),
+    choices: (ev.choices || []).map((c) => { const fx = splitFx(c.fx || {}); return { text: heroText(c.text), effects: fx.effects, affection: fx.affection, resultText: "", after: syMap(c.after) }; })
+  }, ev.bg, () => { syStore().lastWeek = state.week; if (locState.open) locLeave(); renderTopBar(); saveGame(false); done(); });
+}
+const _afterWeekSy = window.afterWeekSequence;
+window.afterWeekSequence = function (cgs, encs, dates, done) {
+  return _afterWeekSy(cgs, encs, dates, () => {
+    if (state.ended || activeDialogueQueue) return done();
+    const ev = pickSyStory();
+    if (!ev) return done();
+    playSyStory(ev, done);
+  });
+};
+window.SY_DEBUG = { pickSyStory, playSyStory, SY_FLIRT_EVENTS, SY_LOVE_EVENTS, syStore };
 })();

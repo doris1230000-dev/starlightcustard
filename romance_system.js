@@ -9,21 +9,40 @@ const ROMANCE_THRESHOLD_EVENTS = [
     character: "shenYao",
     stage: "tension",
     minAffection: 35,
-    cg: "images/cg_sy_rom_y2_ktv.jpg",
+    cg: null,
     dialogue: [
-      { speaker: "系統", text: "練完歌的包廂只剩沈曜還沒走，他看著螢幕上的伴奏發呆，耳機掛在頸間沒戴上。" },
-      { speaker: "沈曜", text: "以前我總覺得，只要離舞台和過去遠一點，就不會再搞砸。……直到你出現，我才發現自己根本躲不掉。" }
+      { speaker: "系統", text: "晚上，沈曜傳訊息給妳，說有一段新寫的旋律想讓妳聽聽。\n妳到錄音室時，發現裡面沒有其他工作人員。" },
+      { speaker: "沈曜", text: "來了？" },
+      { speaker: "沈曜", text: "這段還沒整理完，先聽聽看。" },
+      { speaker: "系統", text: "他彈出一段柔和的旋律。" }
     ],
     choices: [
       {
-        label: "走近一步輕聲問他：那你現在，還想躲嗎？",
+        label: "這首歌有名字嗎？",
         internalEffects: { affection: { shenYao: 10 }, stress: -5 },
-        resultText: "沈曜喉結動了一下，沒有回答，卻伸手替夏雨澄撥開耳邊碎髮。"
+        resultText: "",
+        after: [
+          { speaker: "沈曜", text: "還沒有。" },
+          { speaker: "夏雨澄", text: "那是寫給誰的？" },
+          { speaker: "沈曜", text: "現在還不能告訴妳。" },
+          { speaker: "夏雨澄", text: "這麼神祕？" },
+          { speaker: "沈曜", text: "等完成再說。" },
+          { speaker: "系統", text: "他將樂譜翻到下一頁。" },
+          { speaker: "沈曜", text: "不過，我想讓妳先聽。" }
+        ]
       },
       {
-        label: "笑著遞過水瓶：別想太多，今天先當我的專屬聽眾就好。",
+        label: "我覺得有點像一個人想說什麼，卻一直沒有說出口。",
         internalEffects: { affection: { shenYao: 7 }, stress: -7 },
-        resultText: "沈曜接過水瓶，低聲咕噥了一句『拿你沒辦法』。"
+        resultText: "",
+        after: [
+          { speaker: "系統", text: "沈曜停下手上的動作。" },
+          { speaker: "沈曜", text: "妳聽出來了？" },
+          { speaker: "夏雨澄", text: "是這個意思嗎？" },
+          { speaker: "沈曜", text: "差不多。" },
+          { speaker: "系統", text: "他重新彈了一次最後幾個音。" },
+          { speaker: "沈曜", text: "有時候不說，也不代表沒有。" }
+        ]
       }
     ]
   },
@@ -33,21 +52,67 @@ const ROMANCE_THRESHOLD_EVENTS = [
     stage: "confession",
     minAffection: 65,
     lockFlag: "shenYao_locked",
-    cg: "images/cg_sy_rom_y3_ferris.jpg",
+    cg: null,
     dialogue: [
-      { speaker: "系統", text: "摩天輪停在最高點片刻，晚風與燈火把兩人包圍。" },
-      { speaker: "沈曜", text: "夏雨澄，合約我可以不看、獎座也可以讓給別人，但這一次，我不想再當只會在背後看你發光的人了。" }
+      { speaker: "系統", text: "今天的行程結束後，妳和沈曜一起走在回程的路上。\n一路上，他比平常安靜。\n走到路口時，他忽然停下腳步。" },
+      { speaker: "沈曜", text: "雨澄。" },
+      { speaker: "夏雨澄", text: "嗯？" },
+      { speaker: "沈曜", text: "我有件事想跟妳說。" },
+      { speaker: "系統", text: "他似乎猶豫了一下，最後還是看向妳。" },
+      { speaker: "沈曜", text: "其實，我最近常常在想一件事。" },
+      { speaker: "沈曜", text: "以前找妳，是因為工作上有事情要確認。" },
+      { speaker: "沈曜", text: "後來沒事也會想找妳，看到好吃的東西會想問妳要不要一起去，聽到喜歡的歌，也會想知道妳聽了會有什麼反應。" },
+      { speaker: "系統", text: "他低頭笑了一下。" },
+      { speaker: "沈曜", text: "我原本以為只是習慣了。" },
+      { speaker: "沈曜", text: "但好像不是。" },
+      { speaker: "系統", text: "他重新看向妳。" },
+      { speaker: "沈曜", text: "我喜歡妳，雨澄。" },
+      { speaker: "沈曜", text: "不是因為我們一起工作，也不是因為我覺得妳需要有人照顧。" },
+      { speaker: "沈曜", text: "是我自己想靠近妳。" },
+      { speaker: "沈曜", text: "如果妳也有一樣的想法，我想試著跟妳交往。" },
+      { speaker: "沈曜", text: "這次不是以製作人的身分。" },
+      { speaker: "沈曜", text: "是以一個喜歡妳的男人。" }
     ],
     choices: [
       {
-        label: "牽住他的手：那以後的每一場演出，都要你在台下或身邊。",
+        label: "其實，我也喜歡你。",
         internalEffects: { affection: { shenYao: 15 }, romanceFlag: "shenYao_locked" },
-        resultText: "沈曜緊緊回握住夏雨澄的手，眼神再也沒有一絲猶豫。"
+        resultText: "",
+        after: [
+          { speaker: "系統", text: "沈曜明顯愣了一下。" },
+          { speaker: "沈曜", text: "……真的？" },
+          { speaker: "夏雨澄", text: "不然你以為我為什麼一直答應跟你出來？" },
+          { speaker: "系統", text: "沈曜忍不住笑了。" },
+          { speaker: "沈曜", text: "也是。" },
+          { speaker: "系統", text: "他伸出手，輕輕握住妳的手。" },
+          { speaker: "沈曜", text: "那我們就正式交往吧。" },
+          { speaker: "沈曜", text: "以後有什麼事情，直接跟我說，不要自己悶著。" }
+        ]
       },
       {
-        label: "紅著臉調侃：沈老師終於肯承認自己偏心了？",
-        internalEffects: { affection: { shenYao: 11 }, stress: -6 },
-        resultText: "沈曜低笑出聲，湊近輕聲說『只對你偏心』。"
+        label: "你知道嗎？我其實等你這句話很久了。",
+        internalEffects: { affection: { shenYao: 15 }, romanceFlag: "shenYao_locked" },
+        resultText: "",
+        after: [
+          { speaker: "沈曜", text: "是嗎？" },
+          { speaker: "夏雨澄", text: "你一直都沒有說，我還以為只有我這麼想。" },
+          { speaker: "沈曜", text: "那看來我們兩個都不太坦率。" },
+          { speaker: "系統", text: "他牽起妳的手。" },
+          { speaker: "沈曜", text: "以後不用猜了。" },
+          { speaker: "沈曜", text: "我會直接告訴妳。" }
+        ]
+      },
+      {
+        label: "我很珍惜你，但我想再想清楚一點。",
+        internalEffects: { affection: { shenYao: 8 } },
+        resultText: "",
+        after: [
+          { speaker: "系統", text: "沈曜點點頭。" },
+          { speaker: "沈曜", text: "好，我不想讓妳因為一時的氣氛就答應我。" },
+          { speaker: "沈曜", text: "妳不用急著給我答案。" },
+          { speaker: "系統", text: "他笑了笑。" },
+          { speaker: "沈曜", text: "我們還是可以像平常一樣相處。" }
+        ]
       }
     ]
   },
@@ -60,19 +125,28 @@ const ROMANCE_THRESHOLD_EVENTS = [
     minAffection: 35,
     cg: "images/cg_gt_rom_y2_office.jpg",
     dialogue: [
-      { speaker: "顧廷宇", text: "（把一份修改過的保密條款推到你面前）這份條款對公司最有利，唯獨對我最不划算。夏雨澄，你什麼時候才願意相信，我留你不是為了算計？" },
-      { speaker: "夏雨澄", text: "那你呢？如果有一天我不需要任何保護了，你還會留下嗎？" }
+      { speaker: "系統", text: "夜已經深了，辦公室只剩下幾盞燈還亮著。\n妳原本只是來拿遺忘的東西，卻發現顧廷宇還坐在辦公桌前。\n桌上的文件已經整理完畢，他卻沒有立刻離開。" },
+      { speaker: "夏雨澄", text: "你還沒下班？" },
+      { speaker: "顧廷宇", text: "剛處理完事情。" },
+      { speaker: "系統", text: "他將桌上的文件收好，抬頭看著妳。" },
+      { speaker: "顧廷宇", text: "最近妳好像總是把自己排得很滿。" },
+      { speaker: "夏雨澄", text: "工作嘛，趁現在有機會，當然想多試試看。" },
+      { speaker: "顧廷宇", text: "我知道妳很珍惜每個機會。" },
+      { speaker: "顧廷宇", text: "只是有時候，我會覺得妳好像不太願意讓自己停下來。" },
+      { speaker: "夏雨澄", text: "你是在擔心我嗎？" },
+      { speaker: "系統", text: "顧廷宇沉默了片刻。" },
+      { speaker: "顧廷宇", text: "如果我說是呢？" }
     ],
     choices: [
       {
-        label: "直視他：那我今天就信你一次，但你要把真心也算進去。",
+        label: "那我是不是可以理解成，你已經不只是把我當成公司的藝人了？",
         internalEffects: { affection: { guTingYu: 10 }, stress: -4 },
-        resultText: "顧廷宇神情微動，眼底的克制悄悄鬆開。"
+        resultText: "顧廷宇看著妳，沒有立刻回答。\n過了一會兒，他才輕聲說：\n「妳其實一直都知道，不是嗎？」"
       },
       {
-        label: "輕笑：顧先生很少為別人破例吧？",
+        label: "你對公司的其他藝人，也都這麼關心嗎？",
         internalEffects: { affection: { guTingYu: 7 } },
-        resultText: "他低聲說：『你是第一個。』"
+        resultText: "顧廷宇：「工作上的關心，當然一樣。」\n他停頓了一下。\n「但妳問的，應該不是這個。」\n他看向妳，語氣依舊平靜。\n「妳想聽的答案，我可以找個時間認真告訴妳。」"
       }
     ]
   },
@@ -84,19 +158,28 @@ const ROMANCE_THRESHOLD_EVENTS = [
     lockFlag: "guTingYu_locked",
     cg: "images/cg_gt_rom_y3_park.jpg",
     dialogue: [
-      { speaker: "系統", text: "散場後的燈光漸暗，顧廷宇解下西裝外套披在夏雨澄肩上。" },
-      { speaker: "顧廷宇", text: "我擅長權衡利弊，唯獨面對夏雨澄的時候，連退路都算不出來了。願意給我一個名正言順陪在你身邊的身分嗎？" }
+      { speaker: "系統", text: "傍晚，兩人並肩走在公園裡。\n顧廷宇今天沒有談工作，也沒有帶任何文件。\n走了一段路後，他忽然停下腳步。" },
+      { speaker: "顧廷宇", text: "雨澄，我有件事想跟妳說。" },
+      { speaker: "系統", text: "他看著妳，神情比平時認真一些。" },
+      { speaker: "顧廷宇", text: "認識妳之後，我發現自己開始期待一些原本不會期待的事。" },
+      { speaker: "顧廷宇", text: "像是下班後能不能見到妳，或者妳今天過得好不好。" },
+      { speaker: "系統", text: "他輕輕笑了一下。" },
+      { speaker: "顧廷宇", text: "我想了很久，還是覺得應該親口告訴妳。" },
+      { speaker: "顧廷宇", text: "我喜歡妳。" },
+      { speaker: "顧廷宇", text: "不是因為妳是公司的藝人，也不是因為我習慣照顧妳。" },
+      { speaker: "顧廷宇", text: "只是因為妳是夏雨澄。" },
+      { speaker: "顧廷宇", text: "如果妳願意，我想正式以男朋友的身分陪在妳身邊。" }
     ],
     choices: [
       {
-        label: "微笑答應：好，以後換我來當你最不想失去的那個人。",
+        label: "其實，我也等你說這句話很久了。",
         internalEffects: { affection: { guTingYu: 15 }, romanceFlag: "guTingYu_locked" },
-        resultText: "顧廷宇輕輕撫過夏雨澄的髮頂，承諾會替她守住所有風雨。"
+        resultText: "顧廷宇明顯愣了一下，隨即露出少見的笑容。\n「是嗎？」\n「那看來，我確實應該早一點說。」"
       },
       {
-        label: "先拉住他的衣角：等這場風波落幕，我們再好好算算總帳。",
+        label: "對不起，我現在還沒有辦法給你同樣的答案。",
         internalEffects: { affection: { guTingYu: 11 } },
-        resultText: "顧廷宇低聲應好，眼底滿是寵溺與默契。"
+        resultText: "顧廷宇沉默片刻，點了點頭。\n「沒關係。」\n「我不希望妳因為顧慮我的感受，就勉強自己做決定。」\n「我們先照原本的步調相處就好。」"
       }
     ]
   },
@@ -236,7 +319,7 @@ function resolveRomanceThresholdChoice(state, eventId, choiceIndex) {
   const fx = choice.internalEffects || {};
   for (const [k, v] of Object.entries(fx)) {
     if (k === "affection" || k === "romanceFlag") continue;
-    state.stats[k] = Math.max(0, Math.min(120, (state.stats[k] || 0) + v));
+    state.stats[k] = Math.max(0, Math.min(k === "fame" ? 200 : k === "stress" ? 100 : Infinity, (state.stats[k] || 0) + v));
   }
 
   if (fx.affection) {
@@ -371,7 +454,7 @@ function resolveMainRelationshipEvent(state, eventId, choiceIndex) {
   state.stats = state.stats || {};
   for (const [k, v] of Object.entries(fx)) {
     if (k === "affection" || k === "romanceFlag") continue;
-    state.stats[k] = Math.max(0, Math.min(120, (state.stats[k] || 0) + v));
+    state.stats[k] = Math.max(0, Math.min(k === "fame" ? 200 : k === "stress" ? 100 : Infinity, (state.stats[k] || 0) + v));
   }
 
   if (fx.affection) {
@@ -425,21 +508,10 @@ function evaluateFinalRelationshipAndEnding(state, milestoneSummary = null) {
   }
 
   const bestieEndings = ["linMoLi", "aBao"]
-    .filter((charId) => {
-      const cfg = ROUTE_CONFIG[charId];
-      return Boolean(state.bestieFlags[cfg.lockFlag]) || (state.affection[charId] ?? 0) >= 55;
-    })
+    .filter((charId) => isBestieDeep(state, charId))
     .map((charId) => ({ charId, ...ROUTE_CONFIG[charId] }));
 
-  const careerTier =
-    (milestoneSummary?.earnedAwards?.length || 0) >= 3
-      ? "星光天后傳奇"
-      : (milestoneSummary?.worksSummary?.total || 0) >= 12
-        ? "實力派代表作路線"
-        : "穩健成長路線";
-
   return {
-    careerTier,
     romanceEnding, // null 代表走事業／單身或摯友收尾
     bestieEndings, // 林茉莉、阿寶以摯友身分並列收尾
     worksSummary: milestoneSummary?.worksSummary || null,
@@ -473,10 +545,15 @@ const ENDING_DESCRIPTIONS = {
       title: "未完的餘韻",
       subtitle: "好感已近門檻，尚未寫下最終答案",
       description:
-        "你們之間仍有未說出口的默契與牽掛。獎座與掌聲已然到手，但那份關係還差最後一步確認——留待下一段故事繼續書寫。"
+        "你們之間仍有未說出口的默契與牽掛。三年的舞台走完了，那份關係還差最後一步確認——留待下一段故事繼續書寫。"
     }
   },
   bestie: {
+    dual: {
+      title: "雙生星光與守夜人",
+      subtitle: "林茉莉＆阿寶・摯友結局",
+      description: "鏡頭前有茉莉的笑聲兜底，鏡頭後有阿寶的快門護航，三人守住了不被收編的默契。"
+    },
     linMoLi_bestie_locked: {
       title: "糖霜卸下後的摯友",
       subtitle: "林茉莉・摯友結局",
@@ -485,61 +562,130 @@ const ENDING_DESCRIPTIONS = {
     aBao_bestie_locked: {
       title: "快門背後的翻案搭檔",
       subtitle: "阿寶・摯友結局",
-      description: "舊案塵埃落定，阿寶把相機調成最溫柔的焦段，永遠站在夏雨澄最信任的側邊。"
-    }
-  },
-  career: {
-    legend: {
-      title: "星光天后傳奇",
-      subtitle: "獎項與代表作雙收的巔峰時刻",
-      description:
-        "夏雨澄以作品與實力站上巔峰，四大獎項與代表作寫進產業史。無論身旁是否有伴侶同行，這座舞台都已徹底屬於你。"
-    },
-    acclaimed: {
-      title: "實力派代表作路線",
-      subtitle: "以作品說話的長青之路",
-      description:
-        "你沒有靠炒作登頂，而是靠一場場戲、一首首歌與一次次臨場救場累積出口碑。三年走完，你已成為業界最值得信賴的名字。"
-    },
-    steady: {
-      title: "穩健成長路線",
-      subtitle: "守住初衷的三年里程碑",
-      description:
-        "156 週的練習、通告與抉擇劃下句點，你保住了初衷與呼吸的空間。下一趟旅程才正要開始，未來的每一頁都由你自己決定。"
+      description: "風聲平息之後，阿寶把相機調成最溫柔的焦段，永遠站在夏雨澄最信任的側邊。"
     }
   }
 };
 
-function enrichFinalEndingSummary(endingResult, state = {}) {
-  const romKey = state?.romanceFlags?.shenYao_locked
-    ? "shenYao_locked"
-    : state?.romanceFlags?.guTingYu_locked
-      ? "guTingYu_locked"
-      : endingResult?.romanceEnding
-        ? "undecided"
-        : null;
-  // 戀人結局依好感分兩種文案（75 以上為較深的版本）；判定邏輯不變
-  const romKeyFinal = romKey === "shenYao_locked" && (state?.affection?.shenYao ?? 0) >= 75 ? "shenYao_locked_true"
-    : romKey === "guTingYu_locked" && (state?.affection?.guTingYu ?? 0) >= 75 ? "guTingYu_locked_true"
-      : romKey;
+// ===== 15 種藝能結局（依 priority 由高到低，第一個符合者成立）=====
+// 三年下來能力值幾乎都會練滿，所以主要看「真正殺青的作品、得獎、主要發展領域」；能力值只當基本門檻。
+// ctx.primary：主要發展領域 music／screen（戲劇＋電影）／ad（廣告＋主持），由該領域的得獎與作品數決定
+const CAREER_ENDINGS = [
+  { id: "legend_queen", priority: 100, title: "星光天后傳奇", subtitle: "四大獎項全數到手的巔峰時刻",
+    description: "廣告、音樂、戲劇、年度天后，四座獎盃一起抱在懷裡，沉得差點拿不動。往後的新人談起目標，第一個說出口的名字，就是夏雨澄。",
+    match: (c) => c.distinctAwards >= 4 && c.wins.queen >= 2 && c.totalWins >= 8 && c.fame >= 150 },
+  { id: "triple_threat_goddess", priority: 95, title: "三棲國民女神", subtitle: "歌唱、戲劇、廣告全面開花",
+    description: "早上的廣告是她，通勤時耳機裡的歌是她，晚上追的劇也是她。夏雨澄沒有只選一條路，而是把每一條都走成了自己的樣子。",
+    match: (c) => Math.min(c.singing, c.acting, c.charm) >= 75 && c.works.music >= 3 && c.works.screen >= 3 && c.works.ad >= 3 && c.totalWins >= 3 && c.fame >= 100 },
+  { id: "golden_song_diva", priority: 90, title: "金曲歌后・聲動時代", subtitle: "兩度以上奪下最佳音樂獎",
+    description: "前奏才響起兩拍，全場已經開始合唱。夏雨澄的聲音陪許多人走過了最難熬的那幾年，也成了這個時代的記號。",
+    match: (c) => c.primary === "music" && c.singing >= 85 && c.wins.music >= 2 },
+  { id: "cinema_powerhouse", priority: 89, title: "影后級實力派", subtitle: "兩度以上奪下最佳戲劇／電影獎",
+    description: "導演喊卡之後，現場安靜了好幾秒。夏雨澄演過的那些人，都像真的在某個地方活過；劇本，開始為她而寫。",
+    match: (c) => c.primary === "screen" && c.acting >= 85 && c.wins.screen >= 2 },
+  { id: "red_carpet_muse", priority: 88, title: "時尚謬思・紅毯女王", subtitle: "兩度以上奪下最佳廣告代言獎",
+    description: "只要夏雨澄踏上紅毯，隔天的版面就已經決定了。品牌找她，不只因為她好看，更因為她讓人相信那份喜歡是真的。",
+    match: (c) => c.primary === "ad" && c.charm >= 85 && c.wins.ad >= 2 },
+  { id: "truth_singer", priority: 85, title: "真相歌者・星光歸位", subtitle: "讓那首歌回到原本的名字之下",
+    description: "《未完成的星光》的創作者欄位，終於補上了該有的名字。每次唱到尾段的清唱，夏雨澄都會閉上眼睛——那是兩代人一起完成的歌。",
+    match: (c) => c.primary === "music" && c.creditRestored && c.singing >= 70 && c.works.music >= 3 },
+  { id: "twin_stage_partner", priority: 82, title: "雙生舞台・傳奇搭檔", subtitle: "與林茉莉並肩的歌影雙棲之路",
+    description: "一個人站在台上很耀眼，兩個人站在一起，卻是另一種光。夏雨澄和林茉莉的名字常被寫在同一行，誰也沒有蓋過誰。",
+    match: (c) => c.bestie.linMoLi && c.works.music >= 3 && c.works.screen >= 3 && c.totalWins >= 1 && c.fame >= 100 },
+  { id: "custard_ace", priority: 78, title: "卡士達金牌王牌", subtitle: "公司最可靠的招牌藝人",
+    description: "白板上的行程，有一半寫著夏雨澄的名字。卡士達娛樂從一間小公司走到今天，每個人都知道，最忙的那幾年是誰撐起來的。",
+    match: (c) => c.totalWins >= 3 && c.works.total >= 12 && c.money >= 30000 },
+  { id: "indie_songwriter", priority: 74, title: "獨立唱作人・自由之聲", subtitle: "不追排行榜的音樂之路",
+    description: "場地不大，燈光也不多，但每個人都是為了聽歌而來。夏雨澄寫自己想寫的，唱自己相信的，這樣就很好。",
+    match: (c) => c.primary === "music" && c.focused && c.singing >= 65 && c.works.music >= 2 && c.fame < 150 },
+  { id: "auteur_darling", priority: 72, title: "劇場與藝術電影寵兒", subtitle: "導演指名的那張臉",
+    description: "片子不一定賣座，但影評總會特別提到她。夏雨澄挑劇本的標準很簡單：這個角色，值不值得花三個月去理解。",
+    match: (c) => c.primary === "screen" && c.focused && c.acting >= 70 && c.works.screen >= 3 && c.wins.screen >= 1 && c.fame < 150 },
+  { id: "variety_headline_queen", priority: 70, title: "綜藝與話題女王", subtitle: "螢光幕前的人氣保證",
+    description: "只要她在，節目就不會冷場。獎座或許不多，可是打開電視、滑開手機，總會看見夏雨澄笑著接住下一個梗。",
+    match: (c) => c.primary === "ad" && c.focused && c.charm >= 60 && c.works.ad >= 4 && c.fame >= 80 && c.totalWins <= 1 },
+  { id: "steady_pro", priority: 60, title: "穩健實力派藝人", subtitle: "以作品說話的長青之路",
+    description: "沒有一夜爆紅，也沒有大起大落。夏雨澄靠著一件件作品累積口碑，成了業界提到「找她就放心」時，會想起的那個人。",
+    match: (c) => Math.max(c.singing, c.acting, c.charm) >= 50 && (c.works.total >= 6 || (c.works.total >= 3 && c.totalWins >= 1)) },
+  { id: "behind_the_scenes_producer", priority: 50, title: "幕後製作／企劃推手", subtitle: "從鏡頭前走到鏡頭後",
+    description: "追查舊企劃的那段日子，讓夏雨澄發現自己更喜歡把故事拼湊完整。她把麥克風交給新人，自己坐進了控制室。",
+    match: (c) => c.works.total >= 2 && c.clues >= 5 },
+  { id: "quiet_healing_drifter", priority: 40, title: "低調療癒・生活旅人", subtitle: "把日子過成喜歡的樣子",
+    description: "她沒有把行程塞滿，也不急著證明什麼。咖啡座的老位子、傍晚的公園、一把吉他——夏雨澄過得很好，這就是答案。",
+    match: (c) => c.avgStress <= 35 },
+  { id: "fresh_start", priority: 10, title: "未完待續・重新出發", subtitle: "下一次，會更知道方向",
+    description: "三年很長，也很短。有些事還沒做到，但夏雨澄已經不是當初那個站在白板前發呆的新人了。背起吉他，再走一次吧。",
+    match: () => true }
+].sort((a, b) => b.priority - a.priority);
 
-  const careerKey =
-    endingResult?.careerTier === "星光天后傳奇"
-      ? "legend"
-      : endingResult?.careerTier === "實力派代表作路線"
-        ? "acclaimed"
-        : "steady";
+// 壓力過高、未滿三年就停下腳步
+const BURNOUT_ENDING = { id: "burnout", title: "過度燃燒・暫別舞台", subtitle: "先把自己照顧好",
+  description: "身體比她更早喊了停。夏雨澄放下行程表，回到有陽光的房間，吉他還靠在床邊——舞台會等她準備好。" };
 
-  const bestieCards = (endingResult?.bestieEndings || [])
-    .map((b) => ENDING_DESCRIPTIONS.bestie[b.lockFlag])
-    .filter(Boolean);
+// 已有圖片的藝能結局；沒列在這裡的只顯示文字
+const ENDING_CG = {
+  legend_queen: "assets/cg_end_legend_queen.jpg",
+  triple_threat_goddess: "assets/cg_end_triple_threat_goddess.jpg"
+};
 
+const NO_ROMANCE_ENDING = { title: "獨自發光的星軌", subtitle: "單身／專注自我・感情結局",
+  description: "沒有依附任何人的名字，夏雨澄以最完整的自己，走到了三年的終點。" };
+
+const STAR_AFTERWORD = {
+  original: { title: "那首歌的後來", subtitle: "《未完成的星光》・恢復署名", description: "唱片內頁的創作者欄位，寫著一個遲了很多年的名字。那首歌，終於被好好地唱完了。" },
+  steady: { title: "那首歌的後來", subtitle: "《未完成的星光》・妥善保管", description: "Demo、筆記和文件都收在安全的地方。等到想說的那一天，夏雨澄會親口告訴大家，這首歌是誰寫的。" }
+};
+
+// 摯友情誼是否夠深：摯友事件已鎖定，或相處夠久（年終卡片與最終結局共用同一標準）
+function isBestieDeep(state, charId) {
+  const flags = state?.bestieFlags || {};
+  return Boolean(flags[charId + "_bestie_locked"]) || (state?.affection?.[charId] ?? 0) >= 60;
+}
+
+function buildEndingContext(state = {}) {
+  const st = state.stats || {}, w = { music: 0, screen: 0, ad: 0, total: 0 };
+  for (const c of state.completedProjects || []) {
+    const p = typeof getProject === "function" ? getProject(c.id) : null;
+    if (!p || p.repeatable || c.renew) continue;               // 街頭試唱、廣告續約不算新作品
+    const k = p.jobType === "drama" || p.jobType === "movie" ? "screen" : p.jobType;
+    if (!(k in w)) continue;
+    w[k] += 1; w.total += 1;
+  }
+  const counts = state.awardWinCounts || {}, earned = state.earnedAwards || [];
+  const win = (id) => Math.max(counts[id] || 0, earned.includes(id) ? 1 : 0);
+  const wins = { ad: win("award_best_ad"), music: win("award_best_music"), screen: win("award_best_acting"), queen: win("award_starlight_queen") };
+  const all = Object.values(wins), score = (k) => wins[k] * 10 + w[k];
+  const top = ["music", "screen", "ad"].reduce((a, b) => (score(b) > score(a) ? b : a));
+  const flags = (state.star && state.star.flags) || {}, tr = state.stressTrack;
   return {
-    ...endingResult,
-    careerDetail: ENDING_DESCRIPTIONS.career[careerKey],
-    romanceDetail: romKeyFinal ? ENDING_DESCRIPTIONS.romance[romKeyFinal] : null,
-    bestieDetails: bestieCards
+    singing: st.singing || 0, acting: st.acting || 0, charm: st.charm || 0, fame: st.fame || 0,
+    money: state.money || 0, clues: (state.clues || []).length,
+    avgStress: tr && tr.n ? tr.sum / tr.n : st.stress || 0,    // 舊存檔沒有紀錄時用目前壓力
+    works: w, wins, totalWins: all.reduce((a, b) => a + b, 0), distinctAwards: all.filter((n) => n > 0).length,
+    primary: w[top] > 0 ? top : null,
+    focused: w[top] > 0 && w[top] * 2 > w.total,               // 該領域作品過半，才算專攻
+    truth: Boolean(flags.star_truth_revealed), creditRestored: Boolean(flags.star_ending_original), storyKept: Boolean(flags.star_ending_steady),
+    bestie: { linMoLi: isBestieDeep(state, "linMoLi"), aBao: isBestieDeep(state, "aBao") },
+    early: (state.week || 1) <= (state.maxWeeks || 156)
   };
+}
+function resolveCareerEnding(ctx) {
+  return ctx.early ? BURNOUT_ENDING : CAREER_ENDINGS.find((e) => e.match(ctx));
+}
+
+function enrichFinalEndingSummary(endingResult, state = {}) {
+  const ctx = buildEndingContext(state), D = ENDING_DESCRIPTIONS, f = state.romanceFlags || {}, aff = state.affection || {};
+  let romanceDetail = null;
+  // 沈曜的深度結局連著《未完成的星光》，真相揭開後才成立
+  if (f.shenYao_locked) romanceDetail = (aff.shenYao ?? 0) >= 75 && ctx.truth ? D.romance.shenYao_locked_true : D.romance.shenYao_locked;
+  else if (f.guTingYu_locked) romanceDetail = (aff.guTingYu ?? 0) >= 75 ? D.romance.guTingYu_locked_true : D.romance.guTingYu_locked;
+  else if (!ctx.early) romanceDetail = endingResult?.romanceEnding ? D.romance.undecided : NO_ROMANCE_ENDING;   // 提早結束時不替感情下定論
+  const b = ctx.bestie;
+  const bestieDetails = b.linMoLi && b.aBao ? [D.bestie.dual] : b.linMoLi ? [D.bestie.linMoLi_bestie_locked] : b.aBao ? [D.bestie.aBao_bestie_locked] : [];
+  const career = resolveCareerEnding(ctx);
+  // 「真相歌者」本身已經寫到這首歌，不再重複
+  const starDetail = career.id === "truth_singer" ? null : ctx.creditRestored ? STAR_AFTERWORD.original : ctx.storyKept ? STAR_AFTERWORD.steady : null;
+  return { ...endingResult, careerId: career.id, careerDetail: career, romanceDetail, bestieDetails, starDetail };
 }
 
 /* =====================================================================
@@ -553,8 +699,8 @@ function enrichFinalEndingSummary(endingResult, state = {}) {
  *   - UI 不顯示好感數字
  * ===================================================================== */
 const ROMANCE_EVENT_BG = {
-  sy_tension_studio: "ktv", sy_confession_ferris: "amusement_park",
-  gt_tension_office: "cinema", gt_confession_park: "park",
+  sy_tension_studio: "training", sy_confession_ferris: "street",
+  gt_tension_office: "office", gt_confession_park: "park",
   lml_tension_dressing: "stage", ab_tension_photo: "street"
 };
 const LEADS = ["shenYao", "guTingYu"];
@@ -566,11 +712,6 @@ const heroText2 = (t) => String(t || "").replace(/夏雨澄/g, "{heroName}").rep
     ab.dialogue[1].text = "我拍過很多人最狼狽的樣子，只有你，讓我每次按下快門前都先想想：這張會不會讓你受傷。";
     ab.choices[0].resultText = "阿寶咧嘴一笑，把底片塞進她手心：『只給你看，算是搭檔福利。』";
   }
-})();
-// 顧廷宇心動事件改在電影院：開場敘述配合場景
-(function () {
-  const gt = ROMANCE_THRESHOLD_EVENTS.find((e) => e.id === "gt_tension_office");
-  if (gt) gt.dialogue[0].text = "散場後的影廳只剩片尾字幕還在跑，顧廷宇從外套內袋拿出一份修改過的保密條款，輕輕放到夏雨澄手邊。";
 })();
 const lockedLead = () => LEADS.find((c) => state.romanceFlags && state.romanceFlags[c + "_locked"]) || null;
 
@@ -587,7 +728,7 @@ function syncRelationshipStatus() {
 
 // 時間＋互動門檻：好感夠了還要相處夠久、約會夠多，才會進入心動／告白
 const ROMANCE_GATES = {
-  lead:   { tension: { minWeek: 40, minDates: 3 }, confession: { minWeek: 105, minDates: 8, weeksAfterTension: 16 } },
+  lead:   { tension: { minWeek: 40, minDates: 3 }, confession: { minWeek: 70, minDates: 8, weeksAfterTension: 16 } },
   bestie: { tension: { minWeek: 26, minDates: 2 }, confession: { minWeek: 999, minDates: 99 } }
 };
 function leadDateCount(ch) { return (state.dateCounts && state.dateCounts[ch]) || 0; }
@@ -644,6 +785,7 @@ function playRomanceThresholdEvent(ev, done) {
     id: ev.id, character: ch, title: ev.id, cg, bg, mood: "happy", endFx: null, unlockClue: null,
     lines: ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) })),
     choices: ev.choices.map((c, i) => ({ text: heroText2(c.label), effects: {}, affection: {},
+      after: c.after ? c.after.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) })) : null,
       onPick: () => { const r = resolveMainRelationshipEvent(state, ev.id, i); afterRomanceResolve(); return heroText2(r.resultText); } }))
   };
   playStoryEvent(story, bg, () => { if (locState.open) locLeave(); done(); });
@@ -652,14 +794,14 @@ function playRomanceThresholdEvent(ev, done) {
 // 取代舊的 romanceTick：每週最多播一個門檻事件
 // 感情門檻事件（心動＋告白）：好感達門檻後，由角色「主動邀約」排入約會，赴約當天才播
 const ROMANCE_INVITE_LINES = {
-  sy_tension_studio: ["……這週有空嗎？KTV 包廂我訂好了。", "就當作是練歌。別想太多。"],
-  sy_confession_ferris: ["這週空一天給我。……遊樂園的票，我已經買好了。", "別問為什麼。來就是了。"],
-  gt_tension_office: ["這週找個晚上，陪我看場電影吧。", "片子你挑。散場後，有件事想跟你聊。"],
+  sy_tension_studio: ["今晚有空嗎？", "有一段新寫的旋律，想讓妳先聽聽。"],
+  sy_confession_ferris: ["這週工作結束後，一起走一段路吧。", "有件事，我想當面跟妳說。"],
+  gt_tension_office: ["這週找個晚上，來辦公室一趟吧。", "等工作都收尾了，我有些話想跟妳說。"],
   gt_confession_park: ["這週找一天，陪我去公園走走吧。", "有些話，我想在不是工作的地方，好好跟你說。"],
   lml_tension_dressing: ["這週來後台找我！", "我有東西要給你看，不准說不喔。"],
   ab_tension_photo: ["這週陪我去街上拍一輪？", "搭檔專屬外拍，不收錢。"]
 };
-const ROMANCE_VENUE_LABEL = { ktv: "KTV 包廂", amusement_park: "有摩天輪的遊樂園", park: "公園", cinema: "電影院", office: "公司辦公室", stage: "後台化妝間", street: "街角" };
+const ROMANCE_VENUE_LABEL = { training: "錄音室", ktv: "KTV 包廂", amusement_park: "有摩天輪的遊樂園", park: "公園", cinema: "電影院", office: "公司辦公室", stage: "後台化妝間", street: "街角" };
 const pendingConfessionPlan = (id) => (state.scheduledDates || []).find((p) => !p.completed && p.romanceEventId === id);
 const hasRomancePlan = (ch) => (state.scheduledDates || []).some((p) => !p.completed && p.romanceEventId && p.characterId === ch);
 window.hasRomanceInvitePending = hasRomancePlan;
@@ -697,6 +839,7 @@ window.confessionEvent = function (ch, plan) {
     bg: plan.venueBg, mood: "happy", endFx: null, unlockClue: null,
     lines: ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) })),
     choices: ev.choices.map((c, i) => ({ text: heroText2(c.label), effects: {}, affection: {},
+      after: c.after ? c.after.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) })) : null,
       onPick: () => { state.romanceEventWeek = state.romanceEventWeek || {}; state.romanceEventWeek[ev.id] = state.week;
         const r = withAffectionSource("romance", () => resolveMainRelationshipEvent(state, ev.id, i)); afterRomanceResolve(); return heroText2(r.resultText); } }))
   };
@@ -723,26 +866,46 @@ window.resolveConfession = function (s, ch, accepted) {
   return r;
 };
 
-// 結局對話：職涯結局＋感情／摯友結局（文字取自 ENDING_DESCRIPTIONS，不顯示好感數字）
-const NO_ROMANCE = { title: "獨自發光的星軌", subtitle: "單身／專注自我・感情結局", description: "沒有依附任何人的名字，夏雨澄以最完整的自己站上第 156 週的終點。" };
-function finalEndingDetail(summary) {
-  return enrichFinalEndingSummary(evaluateFinalRelationshipAndEnding(state, summary), state);
+// 結局對話：藝能結局＋感情／摯友結局＋《未完成的星光》後記（不顯示好感數字）
+function finalEndingDetail() {
+  return enrichFinalEndingSummary(evaluateFinalRelationshipAndEnding(state), state);
 }
 function relationshipEndingLines() {
-  let summary = null;
-  try { summary = typeof buildMilestoneSummary === "function" ? buildMilestoneSummary(state, Math.max(state.maxWeeks, state.week - 1)) : null; } catch (e) { summary = null; }
-  const res = finalEndingDetail(summary);
+  const res = finalEndingDetail();
   const card = (icon, d) => ({ speaker: `${icon} ${d.title}`, text: heroText2(`【${d.subtitle}】\n${d.description}`) });
-  const lines = [card("🌟", res.careerDetail), card("💞", res.romanceDetail || NO_ROMANCE), ...res.bestieDetails.map((d) => card("🤝", d))];
+  const lines = [{ ...card("🌟", res.careerDetail), endCg: ENDING_CG[res.careerId] || null }];
+  if (res.starDetail) lines.push(card("🎼", res.starDetail));
+  if (res.romanceDetail) lines.push(card("💞", res.romanceDetail));
+  lines.push(...res.bestieDetails.map((d) => card("🤝", d)));
   return { lines, res };
 }
+// 結局 CG：唸到藝能結局那一句時展開，下一句收起
+let endingCgOpen = false;
+const _renderStepEnding = window.renderDialogueStep;
+window.renderDialogueStep = function () {
+  const q = activeDialogueQueue, cg = (q && q.lines[q.index] && q.lines[q.index].endCg) || null;
+  if (cg && !endingCgOpen) {
+    endingCgOpen = true;
+    openCg({ cg, bg: "stage" });
+    const img = byId("cg-img"); img.onerror = () => { img.style.display = "none"; };
+  } else if (!cg && endingCgOpen) { endingCgOpen = false; closeCg(); }
+  return _renderStepEnding.apply(this, arguments);
+};
+// 結局後重新開啟遊戲：再播一次結局，不重新結算
+window.replayEnding = function () {
+  const o = state.week > state.maxWeeks ? ENDING_OPENING.final : ENDING_OPENING.early;
+  showDialogue([{ speaker: o.title, text: fmtText(o.text) }, ...relationshipEndingLines().lines, { speaker: "系統", text: ENDING_AFTER_TEXT }]);
+};
 const _checkEnding = window.checkEndingOrContinue;
 window.checkEndingOrContinue = function () {
   const wasEnded = state.ended;
+  // 每週記一次壓力，結局用三年平均判斷「過得從不從容」
+  const tr = state.stressTrack || (state.stressTrack = { week: 0, sum: 0, n: 0 });
+  if (tr.week !== state.week) { tr.week = state.week; tr.sum += state.stats.stress || 0; tr.n += 1; }
   _checkEnding();
   if (!wasEnded && state.ended && activeDialogueQueue) {
     const { lines, res } = relationshipEndingLines();
-    state.finalRelationshipResult = { careerTier: res.careerTier, romance: res.romanceEnding ? res.romanceEnding.charId : null, besties: res.bestieEndings.map((b) => b.charId) };
+    state.finalRelationshipResult = { career: res.careerId, romance: res.romanceEnding ? res.romanceEnding.charId : null, besties: res.bestieEndings.map((b) => b.charId) };
     activeDialogueQueue.lines.splice(1, 0, ...lines.map((l) => ({ ...l, text: fmtText(l.text) })));
     renderDialogueStep();
     saveGame(false);
@@ -752,6 +915,6 @@ window.checkEndingOrContinue = function () {
 Object.assign(window, {
   ROMANCE_THRESHOLD_EVENTS, ROUTE_CONFIG, getEligibleRomanceEvents, resolveRomanceThresholdChoice, getEligibleMainEvents,
   buildAlignedDateSession, resolveMainRelationshipEvent, ENDING_DESCRIPTIONS, enrichFinalEndingSummary, finalEndingDetail, evaluateFinalRelationshipAndEnding, ensureMainRelationshipState,
-  eligibleRomanceEventsNow, relationshipEndingLines
+  eligibleRomanceEventsNow, relationshipEndingLines, isBestieDeep, buildEndingContext, resolveCareerEnding, CAREER_ENDINGS
 });
 })();

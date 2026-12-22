@@ -805,7 +805,7 @@ const COMBINED_JOBS_CATALOG = [
   // ================= 錄音 (music, 8) =================
   {
     id: "job_music_unfinished_star",
-    name: "《未完成的星光》重唱版",
+    name: "《晴空以後》重唱版",
     jobType: "music",
     category: "jobs",
     starred: true,
@@ -978,6 +978,85 @@ const COMBINED_JOBS_CATALOG = [
         }
       ]
     }
+  },
+  // 第 2、3 年才開放的音樂通告（fromWeek：從第幾週開始出現）
+  {
+    id: "job_music_morning_theme",
+    name: "《早安，這座城市》晨間節目主題曲",
+    jobType: "music",
+    category: "jobs",
+    starred: false,
+    durationDays: 2,
+    rewardMoney: 7400,
+    req: { singing: 40, fame: 30 },
+    fromWeek: 53,
+    effects: { singing: 5, charm: 3, fame: 5, stress: 4 },
+    desc: "一早就要讓人想跟著哼的旋律，唱得太用力反而不對。"
+  },
+  {
+    id: "job_music_winter_single",
+    name: "《初雪的那通電話》冬季單曲",
+    jobType: "music",
+    category: "jobs",
+    starred: false,
+    durationDays: 2,
+    rewardMoney: 7800,
+    req: { singing: 45, fame: 35 },
+    fromWeek: 53,
+    effects: { singing: 5, acting: 2, fame: 5, stress: 5 },
+    desc: "整首歌像一通捨不得掛斷的電話，情緒要收得很輕。"
+  },
+  {
+    id: "job_music_game_theme",
+    name: "《銀河信使》遊戲主題曲",
+    jobType: "music",
+    category: "jobs",
+    starred: false,
+    durationDays: 2,
+    rewardMoney: 8200,
+    req: { singing: 50, fame: 40 },
+    fromWeek: 53,
+    effects: { singing: 6, fame: 6, stress: 7 },
+    desc: "副歌連著三段高音，錄音前得先把體力留好。"
+  },
+  {
+    id: "job_music_film_theme",
+    name: "《退潮之後》電影主題曲",
+    jobType: "music",
+    category: "jobs",
+    starred: false,
+    durationDays: 2,
+    rewardMoney: 9000,
+    req: { singing: 60, fame: 60 },
+    fromWeek: 105,
+    effects: { singing: 7, acting: 2, fame: 6, stress: 8 },
+    desc: "導演先放了一遍片尾，希望歌聲能跟著畫面的呼吸走。"
+  },
+  {
+    id: "job_music_unplugged_live",
+    name: "《星光不插電》現場錄音專輯",
+    jobType: "music",
+    category: "jobs",
+    starred: false,
+    durationDays: 2,
+    rewardMoney: 9200,
+    req: { singing: 65, fame: 70 },
+    fromWeek: 105,
+    effects: { singing: 7, charm: 3, fame: 6, stress: 9 },
+    desc: "沒有修音，也沒有重來，台下的呼吸聲都會一起錄進去。"
+  },
+  {
+    id: "job_music_first_album",
+    name: "《未寄出的明信片》首張個人專輯",
+    jobType: "music",
+    category: "jobs",
+    starred: false,
+    durationDays: 3,
+    rewardMoney: 12000,
+    req: { singing: 70, fame: 80 },
+    fromWeek: 105,
+    effects: { singing: 9, charm: 3, fame: 8, stress: 10 },
+    desc: "從選曲到曲序都自己決定。十首歌，是十張一直沒寄出去的明信片。"
   }
 ];
 
@@ -1049,9 +1128,9 @@ function resolveJobSpecialEvent(state, eventId, choiceId) {
   function catalogToProject(j) {
     const location = j.roleTag === "host" ? HOST_LOCATION : JOB_LOCATION[j.jobType] || "ad";
     const p = jobToProject({ id: j.id, location, jobType: j.jobType, name: j.name, totalDays: j.durationDays,
-      weeklyDaysHint: Math.min(2, j.durationDays), req: deriveReq(j), rewardMoney: j.rewardMoney, effects: j.effects || {}, affection: {}, desc: j.desc });
+      weeklyDaysHint: Math.min(2, j.durationDays), req: j.req || deriveReq(j), rewardMoney: j.rewardMoney, effects: j.effects || {}, affection: {}, desc: j.desc });
     p.daysPerWeek = { min: 1, max: Math.max(1, Math.min(j.durationDays, 5)), default: Math.min(2, j.durationDays) };
-    p.combined = true; p.starred = Boolean(j.starred); p.starBadge = j.starBadge || ""; p.roleTag = j.roleTag || null;
+    p.combined = true; p.fromWeek = j.fromWeek || 0; p.starred = Boolean(j.starred); p.starBadge = j.starBadge || ""; p.roleTag = j.roleTag || null;
     if (j.roleTag === "host") { p.icon = "🎙️"; p.short = "主持"; }
     p.completion.masterpiece = j.name;
     return p;
@@ -1106,13 +1185,18 @@ function resolveJobSpecialEvent(state, eventId, choiceId) {
   window.monthlyJobsAt = function (loc) {
     const seed = hashMonthSeed(getCurrentMonthIndex(state.week)), li = MONTHLY_LOCATIONS.indexOf(loc);
     const done = new Set((state.completedProjects || []).map((c) => c.id));
-    const all = PROJECTS_DATA.filter((p) => p.location === loc && !p.retired && (p.repeatable || !done.has(p.id)));
+    const all = PROJECTS_DATA.filter((p) => p.location === loc && !p.retired && !(p.fromWeek > state.week) && (p.repeatable || !done.has(p.id)));
     const pool = [];
     if (li >= 0 && all.length) {
       const n = all.length >= 4 ? 2 : all.length, off = (seed + li * 7) % all.length;
       for (let i = 0; i < n; i++) pool.push(all[(off + i) % all.length]);
     }
     PROJECTS_DATA.filter((p) => p.location === loc && getActive(p.id) && !pool.includes(p)).forEach((p) => pool.unshift(p));
+    // 這裡的新廣告（含主持）都接完了，才開放續約：每個地點每月一支
+    if (!all.some((p) => p.jobType === "ad" && !getActive(p.id)) && renewSlotFree(loc)) {
+      const again = PROJECTS_DATA.filter((p) => p.location === loc && !pool.includes(p) && renewTimes(p));
+      if (again.length) pool.push(again[seed % again.length]);
+    }
     return pool;
   };
 

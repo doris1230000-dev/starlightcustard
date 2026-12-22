@@ -138,6 +138,8 @@
       background: #2d1e12;
     }
 
+    #stage-bg { position: absolute; inset: 0; }
+
     #stage img.bg-img {
       width: 100%;
       height: 100%;
@@ -417,8 +419,12 @@
       background: var(--danger);
     }
 
+    .bar b.over {      /* 能力沒有上限：超過 100 後長條維持全滿並換色，數字繼續增加 */
+      background: linear-gradient(90deg, var(--gold), #ff9fb8 55%, #b58cff);
+    }
+
     .bar span.val {
-      width: 34px;
+      min-width: 34px;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
@@ -452,7 +458,7 @@
       border-radius: 14px;
       padding: 12px 14px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      max-height: 165px;
+      max-height: max(165px, 36dvh);
       overflow-y: auto;
       z-index: 8;
     }
@@ -493,7 +499,11 @@
     }
 
     .dlg-footer {
-      margin-top: 8px;
+      position: sticky;      /* 文字很長時按鈕固定在底部，不用捲到最下面 */
+      bottom: -12px;
+      margin: 8px -14px -12px;
+      padding: 6px 14px 12px;
+      background: linear-gradient(rgba(255,250,240,0), #fffaf0 30%);
       display: flex;
       justify-content: flex-end;
       gap: 8px;
@@ -896,7 +906,12 @@
     .loc-title { background: rgba(255,250,240,.95); border: 2px solid var(--br); border-radius: 12px; padding: 5px 12px; font-weight: 800; display: flex; flex-direction: column; line-height: 1.25; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
     .loc-title small { font-size: 11px; font-weight: 700; color: var(--muted); }
     .loc-chips { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; min-width: 0; font-size: 12px; font-weight: 800; }
-    .loc-chips span { background: rgba(255,250,240,.9); border: 1.5px solid var(--br); border-radius: 999px; padding: 3px 9px; }
+    .loc-chips span { background: rgba(255,250,240,.9); border: 1.5px solid var(--br); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+    #loc-close { flex: none; }
+    @media (max-width: 430px) {      /* 窄螢幕：週數與資金移到第二列，不再折成好幾行 */
+      .loc-chips { order: 3; flex: 1 0 100%; }
+      #loc-close { margin-left: auto; }
+    }
     #loc-close { background: rgba(255,250,240,.96); box-shadow: 0 2px 8px rgba(0,0,0,.3); white-space: nowrap; }
     /* 人物立繪區：位於標題列與底部面板之間，整張立繪 contain，頭臉不會被對話框或標題裁切 */
     #loc-main { position: relative; z-index: 2; flex: 1; min-height: 0; pointer-events: none; }
@@ -924,6 +939,15 @@
     .wrap-card { background: var(--card); border: 3px solid var(--br); border-radius: 16px; padding: 10px; max-width: 420px; width: 100%; max-height: 100%; overflow-y: auto; text-align: center; }
     #wrap-img img { max-width: 100%; max-height: 52dvh; border-radius: 10px; border: 2px solid var(--br); }
     .wrap-ph { height: 40dvh; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 28px; font-weight: 800; border-radius: 10px; border: 2px dashed var(--br); background: linear-gradient(135deg,#ffe9b8,#ffd1dc); }
+    #wrap-img { position: relative; }
+    .grade-stamp { position: absolute; right: 8px; bottom: 12px; width: 74px; height: 74px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 34px; font-weight: 900; line-height: 1; color: #fff; border: 4px double #fff; box-shadow: 0 4px 12px rgba(0,0,0,.4); transform: rotate(-9deg); }
+    .grade-stamp small { font-size: 11px; font-weight: 800; letter-spacing: 2px; margin-bottom: 2px; }
+    .g-S { background: linear-gradient(135deg, #e0a62f, #f07f9c 60%, #a97bea); }
+    .g-A { background: #d9902f; }
+    .g-B { background: #8f7a60; }
+    .grade-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12.5px; line-height: 1.5; }
+    .grade-chip { display: inline-block; flex: none; padding: 1px 8px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .star-badge.renew { background: #5f8f7a; color: #fff; }
     #wrap-title { font-size: 18px; font-weight: 800; margin-top: 8px; }
     #wrap-job { font-size: 13px; font-weight: 700; color: var(--muted); }
     #wrap-cap { font-size: 14px; margin: 6px 0; line-height: 1.5; }
@@ -938,6 +962,19 @@
     #cg-stage::before { content: ""; position: absolute; inset: 0; background: rgba(10,5,3,.82); }
     #cg-view { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; padding: calc(8px + env(safe-area-inset-top)) 8px 6px; }
     #cg-img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.6); animation: cgfade .9s ease both; }
+    #cg-portrait { position: absolute; bottom: 0; left: 0; right: 0; margin: 0 auto; height: 92%; width: auto; max-width: 92%; object-fit: contain; pointer-events: none; animation: cgfade .6s ease both; }
+    #cg-portrait[hidden] { display: none; }
+    #cg-phone { position: absolute; top: 5%; bottom: 36%; left: 0; right: 0; margin: 0 auto; width: min(86%, 340px); background: #101418; border: 6px solid #2b3138; border-radius: 28px; box-shadow: 0 8px 30px rgba(0,0,0,.6); padding: 14px 10px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; animation: cgfade .5s ease both; }
+    #cg-phone[hidden] { display: none; }
+    #cg-phone .ph-head { text-align: center; color: #cfd6de; font-size: 13px; border-bottom: 1px solid #2b3138; padding-bottom: 6px; flex: none; }
+    #cg-phone .ph-list { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; overflow: hidden; }
+    #cg-phone .ph-b { max-width: 82%; padding: 7px 11px; border-radius: 14px; font-size: 14px; line-height: 1.45; word-break: break-all; }
+    #cg-phone .ph-b.them { align-self: flex-start; background: #2d343c; color: #f1f4f7; border-bottom-left-radius: 4px; }
+    #cg-phone .ph-b.me { align-self: flex-end; background: #f0c24b; color: #2b2208; border-bottom-right-radius: 4px; }
+    #cg-ph { display: flex; justify-content: center; align-items: center; max-height: 100%; max-width: 100%; height: 100%; animation: cgfade .9s ease both; }
+    #cg-ph[hidden] { display: none; }
+    #cg-ph svg { max-height: 100%; max-width: 100%; height: 100%; width: auto; border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
+    #cg-stage.full #cg-ph svg { border-radius: 0; }
     @keyframes cgfade { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
     #cg-zoom { position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 10px; z-index: 4; background: rgba(255,250,240,.95); font-size: 12px; padding: 4px 10px; }
     #cg-dlg { position: relative; z-index: 3; margin: 0 12px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,250,240,.98); border: 3px solid var(--br); border-radius: 14px; padding: 12px 14px; max-height: 36dvh; overflow-y: auto; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
@@ -951,10 +988,16 @@
     /* ===== 行程表（手帳風） ===== */
     #planner-sheet .sheet-bar{background:transparent}
     #planner-sheet{background:#efe2c8 url("assets/bg_office.jpg") center/cover;}
+    @media (min-aspect-ratio: 4/5) {      /* 寬螢幕：地點、行程表與主畫面同樣置中成直式欄位，場景才不會只剩地板 */
+      #loc-screen, .sheet { left: calc(50% - min(50vw, 31.25dvh)); right: auto; width: min(100vw, 62.5dvh); }
+      #loc-screen { box-shadow: 0 0 0 100vmax #1c1410; }
+      #cg-dlg { width: min(100% - 24px, 720px); margin-left: auto; margin-right: auto; }
+    }
     .nb-top{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:2px 2px 8px}
     .pill{white-space:nowrap;background:linear-gradient(#fffaf0,#f3e3c3);border:2px solid #a8794a;border-radius:14px;padding:8px 14px;font-weight:800;color:var(--tx);box-shadow:0 3px 0 rgba(122,82,48,.25)}
     .nb-tabs{display:flex;gap:4px;padding:0 8px;position:relative;z-index:1}
     .nb-tabs button{flex:1;min-width:0;white-space:nowrap;font-size:12.5px;border:2px solid #b88a5a;border-bottom:0;border-radius:12px 12px 0 0;background:#ead7b3;font-weight:800;padding:8px 2px;color:var(--tx);box-shadow:none}
+    @media (max-width:380px){.nb-tabs{gap:2px;padding:0 4px}.nb-tabs button{font-size:11px;letter-spacing:-.4px}#wk-title{font-size:15px;white-space:nowrap}}
     .nb-tabs button.on{background:#fffaf0;transform:translateY(2px)}
     .planner-card.notebook{background:#fffaf0;border:3px solid #8a5a32;border-radius:16px;padding:14px 12px 14px 30px;position:relative;
       background-image:radial-gradient(circle at 12px 30px,#7a5230 0 5px,transparent 6px);background-size:100% 54px;background-repeat:repeat-y}
@@ -1189,7 +1232,7 @@
         <button class="ghost" onclick="openCluesModal()">🔍 線索筆記</button>
         <button class="ghost" onclick="saveGame(true)">💾 存檔</button>
         <button class="ghost" onclick="loadGame(true)">📂 讀檔</button>
-        <button class="ghost" onclick="resetGame()">↺ 重來</button>
+        <button class="ghost" onclick="askRestart(resetGame)">↺ 重來</button>
       </div>
     
       </div>
@@ -1223,7 +1266,19 @@
       <div id="zodiac-preview" class="clue-item"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
         <button class="ghost" onclick="closeSetupModal()">取消</button>
-        <button onclick="startNewGame()">🌟 開始三年星途</button>
+        <button onclick="askRestart(startNewGame)">🌟 開始三年星途</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重新開始確認（不用瀏覽器內建 confirm：部分內嵌環境會擋掉） -->
+  <div class="modal-backdrop" id="restart-modal" hidden>
+    <div class="modal-box" style="max-width:360px;">
+      <h3>↺ 要重新開始嗎？</h3>
+      <div id="restart-text" style="line-height:1.7;"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+        <button class="ghost" id="restart-no">先不要</button>
+        <button id="restart-yes">重新開始</button>
       </div>
     </div>
   </div>
@@ -1233,14 +1288,14 @@
     <div class="modal-box">
       <h3>🔍 謎團線索筆記</h3>
       <div id="clues-list"></div>
-      <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+      <div style="display:flex;justify-content:flex-end;position:sticky;bottom:-18px;margin:10px -18px -18px;padding:10px 18px 14px;background:var(--card);border-top:1px solid var(--br);">
         <button onclick="closeCluesModal()">關閉</button>
       </div>
     </div>
   </div>
 
   <div id="cg-stage" hidden>
-    <div id="cg-view"><img id="cg-img" alt=""></div>
+    <div id="cg-view"><img id="cg-img" alt=""><img id="cg-portrait" alt="" hidden><div id="cg-phone" hidden></div><div id="cg-ph" hidden></div></div>
     <button id="cg-zoom" onclick="toggleCgFull()">🔍 全螢幕看圖／回到對話</button>
     <div id="cg-dlg" hidden>
       <div class="dlg-speaker" id="cg-dlg-speaker">系統</div>
@@ -1512,20 +1567,6 @@
       stressChange: -2
     },
     {
-      id: "sy_chat_2",
-      minAffection: 15,
-      topic: "【懸疑試探】試探「未完成的星光」旋律",
-      reqClue: "clue_01_melody",
-      lines: [
-        { speaker: "{heroName}", text: "沈老師……那段旋律，真的是寫給某個很重要的人的嗎？" },
-        { speaker: "沈曜", text: "（沉默片刻，指尖輕敲琴鍵）別再問下去了。有些事知道得越晚，對你越是保護。" },
-        { speaker: "{heroName}", text: "可是我總覺得，好像有什麼東西在等我想起來……" },
-        { speaker: "沈曜", text: "（眼神深沉地看著我）……如果真的想起來了，記得先來找我，別一個人硬扛。" }
-      ],
-      affectionGain: 7,
-      stressChange: 4
-    },
-    {
       id: "sy_chat_3",
       minAffection: 25,
       topic: "【甜虐心事】深夜錄音室的真心話",
@@ -1564,18 +1605,6 @@
       affectionGain: 6,
       stressChange: -4
     },
-    {
-      id: "lml_chat_3",
-      minAffection: 20,
-      topic: "【懸疑試探】問起她眼底藏著的猶豫",
-      reqClue: "clue_03_moli_secret",
-      lines: [
-        { speaker: "{heroName}", text: "茉莉，你是不是有什麼事一直瞞著我？有時候你笑得很甜，眼神卻像在害怕什麼。" },
-        { speaker: "林茉莉", text: "（笑容微微一頓，輕聲道）{heroName}，有些位置一旦坐上去了，就很難說放就放……我不想跟你變成真正的敵人，真的。" }
-      ],
-      affectionGain: 7,
-      stressChange: 3
-    }
   ],
 
   guTingYu: [
@@ -1603,18 +1632,6 @@
       affectionGain: 6,
       stressChange: -4
     },
-    {
-      id: "gty_chat_3",
-      minAffection: 22,
-      topic: "【甜虐心事】追問合約背後的真正用意",
-      reqClue: "clue_02_contract",
-      lines: [
-        { speaker: "{heroName}", text: "顧先生，你幫了我們這麼多，有時候我會想……這份幫助是不是附帶了什麼代價？" },
-        { speaker: "顧廷宇", text: "（神色溫和卻透著一絲銳利）聰明的問題。只是 {heroName}，當真相比代價更沉重時，你確定自己準備好承受了嗎？" }
-      ],
-      affectionGain: 7,
-      stressChange: 3
-    }
   ],
 
   aBao: [
@@ -1629,18 +1646,6 @@
       ],
       affectionGain: 5,
       stressChange: -3
-    },
-    {
-      id: "ab_chat_2",
-      minAffection: 14,
-      topic: "【懸疑試探】交換舊案線索與跟拍觀察",
-      reqClue: "clue_01_melody",
-      lines: [
-        { speaker: "{heroName}", text: "阿寶，你之前說那首旋律跟舊試鏡名單有關，到底還藏著什麼？" },
-        { speaker: "阿寶", text: "（壓低聲音晃了晃手裡的筆記本）我只能說，當年那場風波裡，有人刻意把名字抹掉了。你越往上爬，就越容易踩到當年的地雷。" }
-      ],
-      affectionGain: 7,
-      stressChange: 2
     },
     {
       id: "ab_chat_3",
@@ -1805,11 +1810,11 @@
     mood: "idle",
     dialogue: [
       { speaker: "系統", text: "夕陽把街景染成暖金色，顧廷宇站在路旁等我結束行程。" },
-      { speaker: "顧廷宇", text: "如果有一天，真相會讓你站在風口浪尖，{heroName}，你會選擇退一步，還是迎上去？" }
+      { speaker: "顧廷宇", text: "如果有一天，你站上了風口浪尖，{heroName}，你會選擇退一步，還是迎上去？" }
     ],
     choices: [
       {
-        text: "堅定回答：就算害怕，我也想親手揭開屬於自己的答案。",
+        text: "堅定回答：就算害怕，我也想親手走到屬於自己的答案。",
         effects: { acting: 4, fame: 3, stress: 3 },
         affection: { guTingYu: 10 },
         resultText: "顧廷宇看著我眼中的倔強，神情難得流露出一絲讚賞與複雜。"
@@ -1850,53 +1855,20 @@
       }
     ]
   },
-  {
-    id: "date_archive_abao",
-    character: "aBao",
-    title: "舊照片與未完的約定",
-    location: "home",
-    minAffection: 22,
-    mood: "idle",
-    dialogue: [
-      { speaker: "系統", text: "阿寶拿出一張邊角磨損的舊照片，眼神少見地沒有嬉皮笑臉。" },
-      { speaker: "阿寶", text: "我當狗仔不是為了賺八卦錢，而是想弄清楚當年到底發生了什麼事……{heroName}，你願意跟我一起看下去嗎？" }
-    ],
-    choices: [
-      {
-        text: "點頭答應與他互通情報，一起拼湊真相。",
-        effects: { fame: 4, acting: 2, stress: 2 },
-        affection: { aBao: 10 },
-        resultText: "阿寶露出放心的笑容，拍拍胸口說以後有風聲一定第一個通知我。"
-      },
-      {
-        text: "拍拍他的肩，提醒他注意安全、別太拼命。",
-        effects: { charm: 2, stress: -5 },
-        affection: { aBao: 8 },
-        resultText: "阿寶愣了一下，隨即咧嘴笑開，說這句話比任何獎金都還管用。"
-      }
-    ]
-  }
 ];
 
     const CLUES_DATA = [
-      {
-        id: "clue_01_melody",
-        title: "神祕旋律與舊試鏡名單",
-        hint: "第 3 個月（第 11 週前後）",
-        summary: "我隨口哼出的旋律，竟讓向來冷靜毒舌的沈曜瞬間變了臉色；同時，一份舊試鏡名單似乎牽扯出我未曾記得的過去。"
-      },
-      {
-        id: "clue_02_contract",
-        title: "卡士達娛樂的奇怪合約條款",
-        hint: "第 2～3 年陸續揭曉",
-        summary: "顧廷宇看似溫和地出手相助，但公司帳目與部分舊合約條款，似乎正把某個人悄悄留在視線範圍內。"
-      },
-      {
-        id: "clue_03_moli_secret",
-        title: "林茉莉微笑背後的失眠日記",
-        hint: "第 2～3 年陸續揭曉",
-        summary: "甜美國民妹妹林茉莉對我格外熱情，卻又似乎害怕我靠近某段塵封的往事。"
-      }
+      { id: "star_clue_notice", title: "待確認的試唱企劃", hint: "第 10 週起", summary: "訓練中心貼出一項重新整理舊企劃的試唱通告：《未完成的星光》。" },
+      { id: "star_clue_melody", title: "熟悉的旋律", hint: "第一次錄音", summary: "副歌的旋律讓我停頓了一下，好像在哪裡聽過，卻想不起來。" },
+      { id: "star_clue_harmony", title: "不太對勁的和聲", hint: "錄音之後", summary: "沈曜發現歌曲的和聲銜接不自然，現在的製作資料可能不是完整版本。" },
+      { id: "star_clue_old_record", title: "被中止的舊企劃", hint: "公司資料區", summary: "舊資料裡記著這個企劃曾經中止，還有一個模糊的女性創作者名字。" },
+      { id: "star_clue_photo", title: "錄音室舊照片", hint: "商店街", summary: "阿寶保管的舊側拍：鋼琴前坐著一位女性，背面寫著「原始錄音留存，試唱結束」。" },
+      { id: "star_clue_archive", title: "資料清冊上的對應紀錄", hint: "第 1 年", summary: "顧廷宇在舅舅留下的清冊裡，找到「企劃側拍原始底片，交由外部記者保管」的紀錄。" },
+      { id: "star_clue_demo", title: "保管箱與原始 Demo", hint: "第 2 年", summary: "保管箱裡有完整 Demo、不同版本的編曲、試唱紀錄和手寫筆記。" },
+      { id: "star_clue_statement", title: "不願意簽下的聲明", hint: "第 2 年", summary: "當年公司要求原創者簽下一份聲明，她拒絕了。" },
+      { id: "star_clue_voice", title: "舅舅留下的錄音", hint: "第 2 年後期", summary: "顧廷宇的舅舅晚年錄下了對當年決定的後悔。" },
+      { id: "star_clue_tail", title: "最後一段清唱", hint: "第 3 年", summary: "修復後的 Demo 尾端，有一段從來沒有被使用的無詞清唱。" },
+      { id: "star_clue_truth", title: "寫給未來的妳", hint: "第 3 年後期", summary: "Demo 尾段與手寫附註確認：這首歌是母親寫給還在她肚子裡的我的訊息。" }
     ];
 
     const EVENTS_DATA = [
@@ -2062,67 +2034,18 @@
         text: "反問林茉莉為什麼突然問起小時候的事。",
         effects: { acting: 2, stress: 3 },
         affection: { linMoLi: 4 },
-        resultText: "林茉莉笑容頓了半秒，很快又恢復甜美：「只是覺得你很眼熟而已呀，別想太多～」"
+        resultText: "林茉莉笑容頓了半秒，很快又恢復甜美：「只是想多了解你一點而已呀，別想太多～」"
       }
     ]
   },
-  {
-    id: "y1_m3_w11_climax_melody",
-    title: "【第一波爆點】被剪掉的試鏡帶與熟悉的旋律",
-    exactWeek: 11,
-    bg: "training",
-    mood: "tired",
-    tone: "懸疑推理＋甜虐爆點",
-    unlockClue: "clue_01_melody",
-    dialogue: [
-      { speaker: "系統", text: "整理舊資料室的紙箱時，我翻出一份泛黃的舊試鏡名單，隨口哼出一段腦海裡突然浮現的旋律。" },
-      { speaker: "沈曜", text: "（推開門的腳步猛然停住，臉色罕見地凝重）……你剛才哼的那段副歌，是誰教你的？" },
-      { speaker: "{heroName}", text: "咦？我也不知道，我只是覺得很熟……沈老師，你怎麼了？你的臉色好難看。" },
-      { speaker: "阿寶", text: "（不知何時出現在窗外晃著相機）喔喔～原來這首『未完成的星光』還有人記得啊？這下可有趣了……" }
-    ],
-    choices: [
-      {
-        text: "直視沈曜：如果這段旋律很重要，我想知道背後的故事。",
-        effects: { acting: 3, singing: 3, stress: 8 },
-        affection: { shenYao: 10, aBao: 4 },
-        resultText: "沈曜沉默了很久，低聲說了一句「有些真相太早碰觸會傷到你」，眼神卻藏著壓抑已久的心疼。我獲得了第一條線索！"
-      },
-      {
-        text: "先穩住自己的情緒，並向阿寶打聽舊試鏡名單的來歷。",
-        effects: { fame: 3, stress: 5 },
-        affection: { aBao: 7, shenYao: 5 },
-        resultText: "阿寶收起玩笑神情，低聲透露當年那份名單與一場風波有關。我獲得了第一條線索，心中的謎團正式展開！"
-      }
-    ]
-  }
 ];
 
-    const ENDINGS_DATA = [
-      {
-        id: "ending_superstar",
-        title: "大結局：星光卡士達・璀璨巨星",
-        check: (s) => s.stats.fame >= 80 && [s.stats.acting, s.stats.singing, s.stats.charm].filter(v => v >= 65).length >= 2,
-        summary: "歷經三年（156 週）的汗水、笑聲與風雨，我終於站上最耀眼的舞台，成為獨一無二的星光。"
-      },
-      {
-        id: "ending_truth_indie",
-        title: "大結局：拼圖完整・自由之聲",
-        check: (s) => s.clues.includes("clue_01_melody") && s.stats.fame >= 45,
-        summary: "三年過去，我拼湊出過去的真相，選擇用自己的歌聲與故事療癒人心，走出最真實的路。"
-      },
-      {
-        id: "ending_overwork",
-        title: "大結局：過度燃燒・暫別舞台",
-        check: (s) => s.stats.stress >= 90,
-        summary: "三年的高壓與奔波讓我暫時停下了腳步，回到溫暖日常的我依然握著吉他，等待下一次出發。"
-      },
-      {
-        id: "ending_sweet_rookie",
-        title: "大結局：微光不滅・新的起點",
-        check: () => true,
-        summary: "三年（156 週）的時光悄然走完，我在演藝圈留下屬於自己的溫度與故事，新的旅程正要開始。"
-      }
-    ];
+    // 結局開場白；實際結局（15 種藝能結局＋感情／摯友）由 romance_system.js 判定
+    const ENDING_AFTER_TEXT = "這段星途走完了。想試試不同的選擇，可以從左上角選單的「✨ 新局設定」重新開始。";
+    const ENDING_OPENING = {
+      final: { title: "大結局・三年之後", text: "三年（156 週）的時光走到了終點。白板上的行程一格一格擦掉，{heroName} 回頭看，才發現自己已經走了這麼遠。" },
+      early: { title: "大結局・提早落幕", text: "連日累積的壓力超過了極限，{heroName} 在後台忽然站不穩。醫生只說了一句話：現在，必須停下來。" }
+    };
 
     function calcZodiac(month, day) {
       const m = Number(month), d = Number(day);
@@ -2158,7 +2081,7 @@
         triggeredEvents: [],
         bg: "office",
         mood: "happy",
-        weekPlan: Array(7).fill("train_vocal"),
+        weekPlan: ["train_vocal", "train_acting", "rest_home", "train_charm", "train_vocal", "rest_home", "rest_home"],   // 預設就有休息日，照預設走不會過勞
         selectedDay: 0,
         selectedCategory: "training",
         selectedChar: "shenYao",
@@ -2197,13 +2120,15 @@
     function formatUiStatusText(tagKey, extra = "") { const zh = getStatLabelZh(tagKey, ""); return zh ? (extra ? `${zh}・${extra}` : zh) : extra; }
     function zhLabelMap(keys) { const o = {}; keys.forEach(k => Object.defineProperty(o, k, { enumerable: true, get: () => getStatLabelZh(k) })); return o; }
 
-    function formatEffectsText(effects = {}, moneyDelta = 0, affection = {}) {
+    // 知名度顯示「實際會增加的量」（越紅越難再往上爬）；rawFame：直接加原始數字的獎勵（成就）
+    function formatEffectsText(effects = {}, moneyDelta = 0, affection = {}, rawFame = false) {
 
       const charMap = { shenYao: "沈曜", linMoLi: "林茉莉", guTingYu: "顧廷宇", aBao: "阿寶" };
       const parts = [];
       if (moneyDelta > 0) parts.push(`資金+$${moneyDelta}`);
       if (moneyDelta < 0) parts.push(`資金-$${Math.abs(moneyDelta)}`);
-      for (const [k, v] of Object.entries(effects)) {
+      for (const [k, v0] of Object.entries(effects)) {
+        const v = k === "fame" && v0 > 0 && !rawFame ? fameGain(v0) : v0;
         if (typeof v === "number" && v !== 0) parts.push(`${getStatLabelZh(k, k)}${v > 0 ? "+" : ""}${v}`);
       }
       return parts.length ? parts.join("、") : "無變化";
@@ -2331,13 +2256,13 @@
       const clampPct = (v) => Math.max(0, Math.min(100, v));
       document.getElementById("drawer-hero-title").textContent = `🎀 ${state.heroName} 數值`;
       document.getElementById("stats-bars").innerHTML = `
-        <div class="bar"><span class="lbl">${getStatLabelZh("acting")}</span><i><b style="width:${clampPct(s.acting)}%"></b></i><span class="val">${s.acting}</span></div>
-        <div class="bar"><span class="lbl">${getStatLabelZh("singing")}</span><i><b style="width:${clampPct(s.singing)}%"></b></i><span class="val">${s.singing}</span></div>
-        <div class="bar"><span class="lbl">${getStatLabelZh("charm")}</span><i><b style="width:${clampPct(s.charm)}%"></b></i><span class="val">${s.charm}</span></div>
-        <div class="bar"><span class="lbl">${getStatLabelZh("etiquette")}</span><i><b style="width:${clampPct(s.etiquette || 0)}%"></b></i><span class="val">${s.etiquette || 0}</span></div>
-        <div class="bar"><span class="lbl">${getStatLabelZh("eloquence")}</span><i><b style="width:${clampPct(s.eloquence || 0)}%"></b></i><span class="val">${s.eloquence || 0}</span></div>
-        <div class="bar"><span class="lbl">${getStatLabelZh("wisdom")}</span><i><b style="width:${clampPct(s.wisdom || 0)}%"></b></i><span class="val">${s.wisdom || 0}</span></div>
-        <div class="bar"><span class="lbl">${getStatLabelZh("fame")}</span><i><b style="width:${clampPct(s.fame)}%"></b></i><span class="val">${s.fame}</span></div>
+        <div class="bar"><span class="lbl">${getStatLabelZh("acting")}</span><i><b class="${s.acting >= 100 ? "over" : ""}" style="width:${clampPct(s.acting)}%"></b></i><span class="val">${s.acting}</span></div>
+        <div class="bar"><span class="lbl">${getStatLabelZh("singing")}</span><i><b class="${s.singing >= 100 ? "over" : ""}" style="width:${clampPct(s.singing)}%"></b></i><span class="val">${s.singing}</span></div>
+        <div class="bar"><span class="lbl">${getStatLabelZh("charm")}</span><i><b class="${s.charm >= 100 ? "over" : ""}" style="width:${clampPct(s.charm)}%"></b></i><span class="val">${s.charm}</span></div>
+        <div class="bar"><span class="lbl">${getStatLabelZh("etiquette")}</span><i><b class="${s.etiquette >= 100 ? "over" : ""}" style="width:${clampPct(s.etiquette || 0)}%"></b></i><span class="val">${s.etiquette || 0}</span></div>
+        <div class="bar"><span class="lbl">${getStatLabelZh("eloquence")}</span><i><b class="${s.eloquence >= 100 ? "over" : ""}" style="width:${clampPct(s.eloquence || 0)}%"></b></i><span class="val">${s.eloquence || 0}</span></div>
+        <div class="bar"><span class="lbl">${getStatLabelZh("wisdom")}</span><i><b class="${s.wisdom >= 100 ? "over" : ""}" style="width:${clampPct(s.wisdom || 0)}%"></b></i><span class="val">${s.wisdom || 0}</span></div>
+        <div class="bar"><span class="lbl">${getStatLabelZh("fame")}</span><i><b style="width:${clampPct(s.fame / 2)}%"></b></i><span class="val">${s.fame}</span></div>
         <div class="bar s"><span class="lbl">${getStatLabelZh("stress")}</span><i><b style="width:${clampPct(s.stress)}%"></b></i><span class="val">${s.stress}</span></div>
       `;
 
@@ -2485,7 +2410,7 @@
           h += `<div class="loc-sec">${label}（${items.length}）</div>` + items.map(c => {
             const ti = getTimeInfo(c.week || 1);
             const title = c.masterpiece || c.name || "";
-            return `<div class="nb-line"><span>${title}</span><span>第 ${ti.year} 年 ${ti.month} 月・第 ${c.week} 週</span></div>`;
+            return `<div class="nb-line"><span>${title}${c.renew ? "（續約）" : ""}${c.grade ? ` <b class="grade-chip g-${c.grade}">${c.grade}</b>` : ""}</span><span>第 ${ti.year} 年 ${ti.month} 月・第 ${c.week} 週</span></div>`;
           }).join("");
         }
         return h;
@@ -2533,18 +2458,30 @@
       blockedCategories: ["training", "jobs", "big_jobs", "schedule_encounter_auto"],
       blockedScheduleIds: ["train_vocal", "job_street_busking", "big_job_recording_starlight", "big_job_movie_lead"]
     };
-    const LEAD_WEEKLY_AFFECTION_CAP = 6;   // 沈曜／顧廷宇每週最多累積的好感（好感 60 以上減半）
+    const LEAD_WEEKLY_AFFECTION_CAP = 4;     // 沈曜／顧廷宇每週最多累積的好感（好感 60 以上減半）
+    const BESTIE_WEEKLY_AFFECTION_CAP = 5;   // 林茉莉／阿寶每週最多累積的好感（好感 60 以上減半）
+    const LEISURE_FAME_CAP = 30;             // 休閒／打工最多把知名度帶到這裡
+    const AFFECTION_GAIN_RATE = 0.6;         // 一般互動的好感增加幅度（感情門檻事件不受影響）
+    const SPECIAL_AFFECTION_RATE = { gift: 1.0, date: 1.2 };   // 送禮、約會的好感加成較高
+    const SPECIAL_WEEKLY_AFFECTION_CAP = 10;  // 送禮＋約會另計的每週上限（好感 60 以上減半）
+    let dateAffActive = false;                // 約會進行中（選項好感以約會計）
     let affectionSource = "event";   // 目前結算中的好感來源
     function withAffectionSource(src, fn) { const prev = affectionSource; affectionSource = src; try { return fn(); } finally { affectionSource = prev; } }
     function applySafeAffectionDelta(s, charId, delta, sourceType = "event") {
       if (!s.affection) s.affection = {};
       if (charId === "shenYao" && AFFECTION_LOCK_POLICY.blockedCategories.includes(sourceType)) return;
+      if (delta > 0 && (sourceType === "jobs" || sourceType === "big_jobs")) return;   // 通告不加好感
       // 雙男主好感每週上限：避免短時間互動就衝到曖昧／告白（感情門檻事件本身的選項不受限）
-      if (delta > 0 && (charId === "shenYao" || charId === "guTingYu") && sourceType !== "romance") {
+      if (sourceType === "event" && dateAffActive) sourceType = "date";
+      if (delta > 0 && ["shenYao", "guTingYu", "linMoLi", "aBao"].includes(charId) && sourceType !== "romance") {
+        const special = SPECIAL_AFFECTION_RATE[sourceType];
+        delta = Math.max(1, Math.round(delta * (special || AFFECTION_GAIN_RATE)));
         const g = s.affWeekGain && s.affWeekGain.week === s.week ? s.affWeekGain : (s.affWeekGain = { week: s.week });
-        const cap = (s.affection[charId] || 0) >= 60 ? Math.ceil(LEAD_WEEKLY_AFFECTION_CAP / 2) : LEAD_WEEKLY_AFFECTION_CAP;
-        const room = Math.max(0, cap - (g[charId] || 0));
-        delta = Math.min(delta, room); g[charId] = (g[charId] || 0) + delta;
+        const base = special ? SPECIAL_WEEKLY_AFFECTION_CAP : (charId === "shenYao" || charId === "guTingYu") ? LEAD_WEEKLY_AFFECTION_CAP : BESTIE_WEEKLY_AFFECTION_CAP;
+        const key = special ? charId + "_sp" : charId;
+        const cap = (s.affection[charId] || 0) >= 60 ? Math.ceil(base / 2) : base;
+        const room = Math.max(0, cap - (g[key] || 0));
+        delta = Math.min(delta, room); g[key] = (g[key] || 0) + delta;
         if (!delta) return;
       }
       s.affection[charId] = (s.affection[charId] || 0) + delta;
@@ -2559,6 +2496,10 @@
       lists.forEach(l => Array.isArray(l) && l.forEach(clean));
     }
 
+    function fameGain(v) {   // 知名度實際增加量；畫面顯示與結算共用
+      const f = state.stats.fame || 0, rate = f < 100 ? 0.5 : f < 150 ? 0.35 : 0.25;
+      return Math.max(1, Math.round(v * rate));
+    }
     function applyEffects(effects = {}, affection = {}) {
       for (const [k, v] of Object.entries(effects)) {
         if (k === "stress") {
@@ -2568,6 +2509,8 @@
         } else if (HIDDEN_KEYS.includes(k)) {
           state.hidden = state.hidden || { fatigue: 0, beauty: 0, stamina: 0 };
           state.hidden[k] = Math.max(0, Math.min(100, (state.hidden[k] || 0) + v));
+        } else if (k === "fame" && v > 0) {   // 知名度越高越難再往上爬（背景調整，不顯示）
+          state.stats.fame = (state.stats.fame || 0) + fameGain(v);
         } else if (k in state.stats) {
           state.stats[k] = Math.max(0, (state.stats[k] || 0) + v);
         }
@@ -2597,7 +2540,8 @@
 
     function openMenu() { document.getElementById("menu-modal").hidden = false; renderTopBar(); }
     function closeMenu() { document.getElementById("menu-modal").hidden = true; }
-    function openPlanner() { if (runnerState.running) return; renderPlanner(); switchNbTab("plan"); document.getElementById("planner-sheet").hidden = false; }
+    function stageToOffice() { if (runnerState.running || activeDialogueQueue) return; if (state.bg !== "office") { state.bg = "office"; renderStage(); } }   // 排行程／回到主畫面時，場景固定在經紀公司
+    function openPlanner() { if (runnerState.running) return; stageToOffice(); renderPlanner(); switchNbTab("plan"); document.getElementById("planner-sheet").hidden = false; }
     function closePlanner() { stashPlan(); saveGame(false); renderStage(); closePlannerBase(); }
     function closePlannerBase() { document.getElementById("planner-sheet").hidden = true; }
 
@@ -2607,6 +2551,7 @@
       if (!byId("wrap-cg").hidden) return;
       if (state.week > state.maxWeeks) { checkEndingOrContinue(); return; }
       closePlanner();
+      saveGame(false);   // 這週途中若關掉遊戲，下次從本週開始前接續
 
       clearRunnerTimer();
       runnerState = {
@@ -2652,6 +2597,7 @@
 
     function toggleRunnerPause() {
       if (!runnerState.running) return;
+      if (runnerState.pendingDates) return;   // 約會即將開演：此時切換暫停會讓約會與行程同時進行而卡住
       runnerState.paused = !runnerState.paused;
       const btn = document.getElementById("runner-pause-btn");
       if (runnerState.paused) {
@@ -2884,16 +2830,31 @@
     }
 
     function checkEndingOrContinue() {
+      // 第一次撐到極限：強制送醫休養並提醒；之後再犯才會提早落幕
+      if (state.stats.stress >= 90 && state.week <= state.maxWeeks && !state.burnoutWeek) {
+        state.burnoutWeek = state.week;
+        const cost = Math.min(Math.max(0, state.money), 1500);
+        state.money -= cost; state.stats.stress = 45;
+        state.weekPlan = state.weekPlan.map(t => /^(proj|date|cer)/.test(String(t)) ? t : "rest_home");
+        showDialogue([
+          { speaker: "系統", text: fmtText("練習到一半，{heroName} 眼前忽然一黑。再睜開眼睛時，已經躺在醫院的病床上。") },
+          { speaker: "醫生", text: "妳這是過勞。這次休息幾天就能恢復，但身體已經在警告妳了——再有下一次，就不是休息幾天能解決的。" },
+          { speaker: "結果", text: `在醫院休養後，壓力緩和了不少${cost ? `，醫藥費 $${cost.toLocaleString()}` : ""}。下週的空檔已經改成在家休息。` }
+        ], null, () => { renderTopBar(); renderStage(); renderPlanner(); saveGame(false); });
+        renderTopBar(); renderPlanner();
+        return;
+      }
       if (state.stats.stress >= 90 || state.week > state.maxWeeks) {
         state.ended = true;
-        const ending = ENDINGS_DATA.find(en => en.check(state)) || ENDINGS_DATA[ENDINGS_DATA.length - 1];
+        const ending = state.week > state.maxWeeks ? ENDING_OPENING.final : ENDING_OPENING.early;
         const s = state.stats;
         showDialogue([
-          { speaker: ending.title, text: fmtText(ending.summary) },
+          { speaker: ending.title, text: fmtText(ending.text) },
           {
             speaker: "最終結算",
             text: `${state.heroName} 最終數值｜${["acting", "singing", "charm", "fame", "stress"].map(k => `${getStatLabelZh(k)} ${s[k]}`).join("・")}・資金 $${state.money}`
-          }
+          },
+          { speaker: "系統", text: ENDING_AFTER_TEXT }
         ]);
         renderPlanner();
       }
@@ -2918,6 +2879,16 @@
       const statMap = zhLabelMap(["acting", "singing", "charm", "fame"]);
       document.getElementById("zodiac-preview").innerHTML =
         `✨ 星座判定：<strong>${z.name}</strong>（開局 ${statMap[z.stat]} +${z.bonus}）`;
+    }
+
+    // 已有進度時先確認，避免誤觸把存檔洗掉
+    function askRestart(fn) {
+      const go = () => { byId("restart-modal").hidden = true; closeSetupModal(); closeMenu(); fn(); };
+      if (state.week <= 1 && !(state.completedProjects || []).length) return go();
+      byId("restart-text").textContent = `目前是 ${state.heroName} 的第 ${Math.min(state.week, state.maxWeeks)} 週。重新開始後，自動存檔會被新的一局覆蓋（「製作人備忘」的三個存檔槽位不受影響）。`;
+      byId("restart-yes").onclick = go;
+      byId("restart-no").onclick = () => { byId("restart-modal").hidden = true; };
+      byId("restart-modal").hidden = false;
     }
 
     function startNewGame() {
@@ -3012,7 +2983,7 @@
     /* ---------- 6-1 通告專案資料 ----------
      * totalDays        總需求天數
      * daysPerWeek      每週可排天數：{min, max, default}（接洽時玩家可在範圍內調整）
-     * dayMoney         每執行 1 天的日薪
+     * dayMoney         每執行 1 天的日薪（續約時由 jobTerms() 另算）
      * finalMoney       殺青尾款
      * dayEffects       每執行 1 天的固定數值變動
      * milestones       累積到第 N 天時觸發的里程碑（數值＋劇情文字）
@@ -3030,7 +3001,7 @@
           { day: 20, effects: { acting: 2, charm: 1 }, text: "拍完最難的雨中大戲，全劇組起立鼓掌。" },
           { day: 30, effects: { acting: 2, fame: 2 }, text: "殺青倒數，花絮片段先在網路上流出，討論度暴增。" }
         ],
-        completion: { effects: { acting: 4, fame: 15 }, affection: { guTingYu: 4 }, masterpiece: "院線電影《未完成的星光》" },
+        completion: { effects: { acting: 4, fame: 15 }, affection: { guTingYu: 4 }, masterpiece: "院線電影《星河盡頭》" },
         desc: "顧廷宇替 {heroName} 簽下合約：「這部戲的片酬，足夠把你的名字放上院線海報。」",
         dayLines: ["{heroName} 在片場反覆演練同一場戲，直到導演點頭。", "凌晨收工，{heroName} 靠在保母車上背隔天的台詞。", "鏡頭推近，{heroName} 把一滴淚恰好留在眼眶。"] },
 
@@ -3048,12 +3019,12 @@
         dayLines: ["攝影棚燈光全開，{heroName} 對著 3 號機露出練了無數次的微笑。", "彩排、走位、重錄，{heroName} 一整天沒坐下過。"] },
 
       { id: "proj_record", jobType: "music", location: "training", short: "錄音", icon: "🎙️", bg: "training", mood: "idle",
-        name: "【音樂錄音】《未完成的星光》單曲錄音",
+        name: "【音樂錄音】《晴空以後》單曲錄音",
         totalDays: 10, daysPerWeek: { min: 1, max: 3, default: 2 },
         req: { singing: 25, wisdom: 14 },
         dayMoney: 300, finalMoney: 5000, dayEffects: { stress: 4 },
         milestones: [{ day: 5, effects: { singing: 2 }, text: "副歌終於一次過，沈曜在控制室沒說話，只是把音量調大了。" }],
-        completion: { effects: { singing: 5, fame: 4, wisdom: 2 }, affection: { shenYao: 3 }, masterpiece: "單曲《未完成的星光》" },
+        completion: { effects: { singing: 5, fame: 4, wisdom: 2 }, affection: { shenYao: 3 }, masterpiece: "單曲《晴空以後》" },
         desc: "沈曜在錄音室戴上耳機：「再來一次，這次別走音。」",
         dayLines: ["{heroName} 戴著耳機重錄第十四遍，嗓子有點沙。", "沈曜隔著玻璃比了個手勢：『換氣，再早半拍。』"] },
 
@@ -3167,10 +3138,11 @@
       ad: { image: "assets/cg_wrap_ad.jpg", title: "廣告拍攝順利殺青！", caption: "最後一個特寫鏡頭完美收工，全場響起熱烈掌聲！" },
       music: { image: "assets/cg_wrap_music.jpg", title: "錄音工作圓滿完成！", caption: "摘下監聽耳機的那一刻，屬於 {heroName} 的聲音正式被記錄下來。" },
       drama: { image: "assets/cg_wrap_drama.jpg", title: "戲劇／節目正式殺青！", caption: "導演喊出「殺青！」的那秒，連日來的疲憊都化成了滿滿成就感。" },
+      host: { image: "assets/cg_wrap_host_mic.jpg", title: "主持工作圓滿殺青！", caption: "對著鏡頭比出勝利手勢，今天的主持也順利收工，{heroName} 笑得比聚光燈還亮。" },
       movie: { image: "assets/cg_wrap_movie.jpg", title: "電影鉅作隆重殺青！", caption: "接過劇組遞來的殺青花束，大銀幕上的 {heroName} 已經閃閃發光。" }
     };
     function getJobWrapCg(job, heroName) {
-      const type = job.jobType || "ad", pre = WRAP_CG_BY_JOB_TYPE[type] || WRAP_CG_BY_JOB_TYPE.ad;
+      const type = job.jobType || "ad", pre = (job.roleTag === "host" && WRAP_CG_BY_JOB_TYPE.host) || WRAP_CG_BY_JOB_TYPE[type] || WRAP_CG_BY_JOB_TYPE.ad;
       return { image: job.wrapCg || pre.image, title: job.wrapCgTitle || pre.title,
         caption: (job.wrapCgCaption || pre.caption).replaceAll("{heroName}", heroName), jobName: job.name, jobType: type };
     }
@@ -3182,16 +3154,20 @@
       const it = wrapQueue.shift();
       if (!it) { byId("wrap-cg").hidden = true; const d = wrapDone; wrapDone = null; if (d) d(); return; }
       const cg = getJobWrapCg(it.job, state.heroName);
-      byId("wrap-img").innerHTML = `<img src="${cg.image}" alt="" onerror="this.parentNode.innerHTML='<div class=wrap-ph>${JOB_ICON[cg.jobType]}<br>殺青紀念</div>'">`;
+      byId("wrap-img").innerHTML = `<img src="${cg.image}" alt="" onerror="this.parentNode.innerHTML='<div class=wrap-ph>${JOB_ICON[cg.jobType]}<br>殺青紀念</div>'">${it.grade ? `<span class="grade-stamp g-${it.grade.key}"><small>評價</small>${it.grade.key}</span>` : ""}`;
       byId("wrap-title").textContent = cg.title;
       byId("wrap-job").textContent = cg.jobName;
-      byId("wrap-cap").textContent = cg.caption;
-      byId("wrap-rw").textContent = it.album ? `第 ${it.week} 週殺青` : `💰 尾款 $${it.final.toLocaleString()}｜${formatEffectsText(it.fx, 0, it.aff)}`;
+      byId("wrap-cap").textContent = it.grade && it.grade.line ? it.grade.line : cg.caption;
+      byId("wrap-rw").textContent = it.rwText || (it.album ? `第 ${it.week} 週殺青` : `💰 尾款 $${it.final.toLocaleString()}｜${it.fxText || formatEffectsText(it.fx, 0, it.aff)}`);
       byId("wrap-btn").textContent = wrapQueue.length ? "下一張 ▶" : (it.album ? "關閉" : "收下紀念照");
       byId("wrap-cg").hidden = false;
     }
+    function bestGrade(id) {   // 同一支通告續約過就取最好的評價；舊存檔沒有評價紀錄
+      const got = (state.completedProjects || []).filter(c => c.id === id && c.grade).map(c => c.grade).sort((a, b) => "SAB".indexOf(a) - "SAB".indexOf(b))[0];
+      return got ? { key: got } : null;
+    }
     function showWrapAlbum() {
-      const list = (state.unlockedWrapCgs || []).map(c => ({ job: getProject(c.id) || { jobType: c.type, name: c.name }, album: true, week: c.week }));
+      const list = (state.unlockedWrapCgs || []).map(c => ({ job: getProject(c.id) || { jobType: c.type, name: c.name }, album: true, week: c.week, grade: bestGrade(c.id) }));
       if (!list.length) { locClearNpc(); showDialogue([{ speaker: "CG 相簿", text: "還沒有殺青 CG。完成一個通告專案就會解鎖。" }]); return; }
       showWrapCgQueue(list);
     }
@@ -3272,24 +3248,25 @@
 
     // 換裝：pay = 依通告類型的日薪／尾款加成；stressDay = 每個通告日額外壓力變動
     const OUTFITS_DATA = [
-      { id: "outfit_casual", name: "舒適連帽 T 套裝", icon: "👕", price: 800, stressDay: -1, desc: "穿起來很放鬆，通告日壓力 −1。" },
-      { id: "outfit_cute", name: "可愛蛋糕連身裙", icon: "👗", price: 1500, pay: { ad: 0.2 }, desc: "廣告通告酬勞 +20%。" },
-      { id: "outfit_stage", name: "舞台亮片外套", icon: "🧥", price: 1800, pay: { music: 0.2 }, desc: "音樂／錄音通告酬勞 +20%。" },
-      { id: "outfit_gown", name: "優雅星光晚禮服", icon: "🥻", price: 2500, pay: { movie: 0.2, drama: 0.1 }, desc: "電影酬勞 +20%、戲劇／電視 +10%。" },
-      { id: "outfit_trench", name: "經典米色風衣", icon: "🧥", price: 2200, img: "assets/hero_outfit_trench.png", pay: { drama: 0.15 }, desc: "戲劇／電視酬勞 +15%。" },
-      { id: "outfit_denim", name: "牛仔吊帶背心裙", icon: "👖", price: 1200, img: "assets/hero_outfit_denim.png", stressDay: -1, pay: { ad: 0.1 }, desc: "廣告酬勞 +10%，通告日壓力 −1。" },
-      { id: "outfit_lace", name: "珍珠蕾絲洋裝", icon: "👚", price: 2800, img: "assets/hero_outfit_lace.png", pay: { music: 0.2 }, desc: "音樂／錄音酬勞 +20%。" },
-      { id: "outfit_tweed", name: "粗花呢名媛套裝", icon: "🧶", price: 2000, img: "assets/hero_outfit_tweed.png", pay: { ad: 0.1, drama: 0.1 }, desc: "廣告與戲劇／電視酬勞各 +10%。" },
-      { id: "outfit_bomber", name: "活力黃白外套", icon: "🧢", price: 1000, img: "assets/hero_outfit_bomber.png", stressDay: -1, desc: "通告日壓力 −1，青春元氣的街頭穿搭。" },
-      { id: "outfit_blue_gown", name: "星砂藍紗禮服", icon: "💎", price: 3000, img: "assets/hero_outfit_blue_idle.png", portraits: { idle: "assets/hero_outfit_blue_idle.png", shy: "assets/hero_outfit_blue_shy.png", happy: "assets/hero_outfit_blue_happy.png" }, pay: { movie: 0.15, music: 0.15 }, desc: "電影與音樂酬勞各 +15%。" },
-      { id: "outfit_black_gown", name: "黑絲絨露肩晚禮服", icon: "🖤", price: 3200, img: "assets/hero_outfit_black.png", portraits: { happy: "assets/hero_outfit_black.png" }, pay: { drama: 0.2 }, desc: "戲劇／電視酬勞 +20%。" },
-      { id: "outfit_leather", name: "機車皮衣套裝", icon: "🏍️", price: 1600, img: "assets/hero_outfit_leather_idle.png", portraits: { idle: "assets/hero_outfit_leather_idle.png", happy: "assets/hero_outfit_leather_happy.png" }, stressDay: -1, pay: { music: 0.15 }, desc: "音樂／錄音酬勞 +15%，通告日壓力 −1。" },
-      { id: "outfit_red_gown", name: "緋紅蕾絲晚禮服", icon: "❤️", price: 3500, img: "assets/hero_outfit_red.png", portraits: { happy: "assets/hero_outfit_red.png" }, pay: { movie: 0.15, ad: 0.15 }, desc: "電影與廣告酬勞各 +15%。" },
-      { id: "outfit_camellia_tux", name: "山茶珍珠黑禮帽禮服", icon: "🎩", price: 5200, img: "assets/hero_outfit_tux_idle.png", portraits: { idle: "assets/hero_outfit_tux_idle.png", shy: "assets/hero_outfit_tux_shy.png", happy: "assets/hero_outfit_tux_happy.png" }, pay: { movie: 0.2, music: 0.15 }, desc: "電影酬勞 +20%、音樂／錄音 +15%。" },
-      { id: "outfit_wedding", name: "星紗蕾絲長袖婚紗", icon: "👰", price: 6800, img: "assets/hero_outfit_wedding_idle.png", portraits: { idle: "assets/hero_outfit_wedding_idle.png", shy: "assets/hero_outfit_wedding_idle.png", happy: "assets/hero_outfit_wedding_happy.png", tired: "assets/hero_outfit_wedding_tired.png" }, pay: { movie: 0.25, drama: 0.15 }, desc: "電影酬勞 +25%、戲劇／電視 +15%。" },
-      { id: "outfit_longcoat", name: "黑色雙排釦長大衣", icon: "🧥", price: 2800, img: "assets/hero_outfit_coat_idle.png", portraits: { idle: "assets/hero_outfit_coat_idle.png", shy: "assets/hero_outfit_coat_shy.png", happy: "assets/hero_outfit_coat_happy.png", tired: "assets/hero_outfit_coat_tired.png" }, stressDay: -1, pay: { drama: 0.15 }, desc: "戲劇／電視酬勞 +15%，通告日壓力 −1。" },
-      { id: "outfit_cream_suit", name: "米白三件式西裝套裝", icon: "🤍", price: 3800, img: "assets/hero_outfit_suit_idle.png", portraits: { idle: "assets/hero_outfit_suit_idle.png", shy: "assets/hero_outfit_suit_idle.png", happy: "assets/hero_outfit_suit_happy.png" }, pay: { ad: 0.2, drama: 0.1 }, desc: "廣告酬勞 +20%、戲劇／電視 +10%。" },
-      { id: "outfit_knit_cardigan", name: "粉杏針織層次開襟", icon: "🧶", price: 3200, img: "assets/hero_outfit_cardigan_idle.png", stressDay: -1, pay: { ad: 0.15, music: 0.1 }, desc: "廣告酬勞 +15%、音樂／錄音 +10%，通告日壓力 −1。" }
+      { id: "outfit_casual", name: "舒適連帽 T 套裝", icon: "👕", price: 3000, stressDay: -1, desc: "穿起來很放鬆，通告日壓力 −1。" },
+      { id: "outfit_cute", name: "可愛蛋糕連身裙", icon: "👗", price: 8000, pay: { ad: 0.2 }, desc: "廣告通告酬勞 +20%。" },
+      { id: "outfit_stage", name: "舞台亮片外套", icon: "🧥", price: 12000, pay: { music: 0.2 }, desc: "音樂／錄音通告酬勞 +20%。" },
+      { id: "outfit_gown", name: "優雅星光晚禮服", icon: "🥻", price: 28000, pay: { movie: 0.2, drama: 0.1 }, desc: "電影酬勞 +20%、戲劇／電視 +10%。" },
+      { id: "outfit_trench", name: "經典米色風衣", icon: "🧥", price: 16000, img: "assets/hero_outfit_trench.png", pay: { drama: 0.15 }, desc: "戲劇／電視酬勞 +15%。" },
+      { id: "outfit_denim", name: "牛仔吊帶背心裙", icon: "👖", price: 6000, img: "assets/hero_outfit_denim.png", stressDay: -1, pay: { ad: 0.1 }, desc: "廣告酬勞 +10%，通告日壓力 −1。" },
+      { id: "outfit_lace", name: "珍珠蕾絲洋裝", icon: "👚", price: 30000, img: "assets/hero_outfit_lace.png", pay: { music: 0.2 }, desc: "音樂／錄音酬勞 +20%。" },
+      { id: "outfit_tweed", name: "粗花呢名媛套裝", icon: "🧶", price: 15000, img: "assets/hero_outfit_tweed.png", pay: { ad: 0.1, drama: 0.1 }, desc: "廣告與戲劇／電視酬勞各 +10%。" },
+      { id: "outfit_bomber", name: "活力黃白外套", icon: "🧢", price: 4500, img: "assets/hero_outfit_bomber.png", stressDay: -1, desc: "通告日壓力 −1，青春元氣的街頭穿搭。" },
+      { id: "outfit_blue_gown", name: "星砂藍紗禮服", icon: "💎", price: 42000, img: "assets/hero_outfit_blue_idle.png", portraits: { idle: "assets/hero_outfit_blue_idle.png", shy: "assets/hero_outfit_blue_shy.png", happy: "assets/hero_outfit_blue_happy.png" }, pay: { movie: 0.15, music: 0.15 }, desc: "電影與音樂酬勞各 +15%。" },
+      { id: "outfit_black_gown", name: "黑絲絨露肩晚禮服", icon: "🖤", price: 46000, img: "assets/hero_outfit_black.png", portraits: { happy: "assets/hero_outfit_black.png" }, pay: { drama: 0.2 }, desc: "戲劇／電視酬勞 +20%。" },
+      { id: "outfit_leather", name: "機車皮衣套裝", icon: "🏍️", price: 12000, img: "assets/hero_outfit_leather_idle.png", portraits: { idle: "assets/hero_outfit_leather_idle.png", happy: "assets/hero_outfit_leather_happy.png" }, stressDay: -1, pay: { music: 0.15 }, desc: "音樂／錄音酬勞 +15%，通告日壓力 −1。" },
+      { id: "outfit_red_gown", name: "緋紅蕾絲晚禮服", icon: "❤️", price: 55000, img: "assets/hero_outfit_red.png", portraits: { happy: "assets/hero_outfit_red.png" }, pay: { movie: 0.15, ad: 0.15 }, desc: "電影與廣告酬勞各 +15%。" },
+      { id: "outfit_camellia_tux", name: "山茶珍珠黑禮帽禮服", icon: "🎩", price: 78000, img: "assets/hero_outfit_tux_idle.png", portraits: { idle: "assets/hero_outfit_tux_idle.png", shy: "assets/hero_outfit_tux_shy.png", happy: "assets/hero_outfit_tux_happy.png" }, pay: { movie: 0.2, music: 0.15 }, desc: "電影酬勞 +20%、音樂／錄音 +15%。" },
+      { id: "outfit_wedding", name: "星紗蕾絲長袖婚紗", icon: "👰", price: 128000, img: "assets/hero_outfit_wedding_idle.png", portraits: { idle: "assets/hero_outfit_wedding_idle.png", shy: "assets/hero_outfit_wedding_idle.png", happy: "assets/hero_outfit_wedding_happy.png", tired: "assets/hero_outfit_wedding_tired.png" }, pay: { movie: 0.25, drama: 0.15 }, desc: "電影酬勞 +25%、戲劇／電視 +15%。" },
+      { id: "outfit_longcoat", name: "黑色雙排釦長大衣", icon: "🧥", price: 34000, img: "assets/hero_outfit_coat_idle.png", portraits: { idle: "assets/hero_outfit_coat_idle.png", shy: "assets/hero_outfit_coat_shy.png", happy: "assets/hero_outfit_coat_happy.png", tired: "assets/hero_outfit_coat_tired.png" }, stressDay: -1, pay: { drama: 0.15 }, desc: "戲劇／電視酬勞 +15%，通告日壓力 −1。" },
+      { id: "outfit_cream_suit", name: "米白三件式西裝套裝", icon: "🤍", price: 48000, img: "assets/hero_outfit_suit_idle.png", portraits: { idle: "assets/hero_outfit_suit_idle.png", shy: "assets/hero_outfit_suit_idle.png", happy: "assets/hero_outfit_suit_happy.png" }, pay: { ad: 0.2, drama: 0.1 }, desc: "廣告酬勞 +20%、戲劇／電視 +10%。" },
+      { id: "outfit_purple_gown", name: "紫晶星砂蕾絲晚禮服", icon: "💜", price: 60000, img: "assets/hero_outfit_purple_idle.png", portraits: { idle: "assets/hero_outfit_purple_idle.png", happy: "assets/hero_outfit_purple_happy.png" }, pay: { music: 0.15, movie: 0.1 }, desc: "音樂／錄音酬勞 +15%、電影 +10%。" },
+      { id: "outfit_knit_cardigan", name: "粉杏針織層次開襟", icon: "🧶", price: 38000, img: "assets/hero_outfit_cardigan_idle.png", stressDay: -1, pay: { ad: 0.15, music: 0.1 }, desc: "廣告酬勞 +15%、音樂／錄音 +10%，通告日壓力 −1。" }
     ];
 
     const ITEMS_DATA = [
@@ -3337,7 +3314,7 @@
     }
 
     function onJobCompleted(s, job, logs) {
-      for (const a of recordCompletedJob(s, job.jobType || "ad")) logs.push(`🏅 解鎖成就【${a.name}】！${a.desc}\n${formatEffectsText(a.reward, 0).replace(/資金\+/, "資金+")}`);
+      for (const a of recordCompletedJob(s, job.jobType || "ad")) logs.push(`🏅 解鎖成就【${a.name}】！${a.desc}\n${formatEffectsText(a.reward, 0, {}, true).replace(/資金\+/, "資金+")}`);
     }
 
     // （已由 awards_save_and_pipeline.js 取代：每年 4 場典禮，年終為第 52、104、156 週）
@@ -3351,13 +3328,70 @@
       return { pay: (o && o.pay && o.pay[p.jobType]) || 0, stress: (o && o.stressDay) || 0 };
     }
 
+    /* ---------- 殺青評價 S／A／B ----------
+     * A 看主要能力；S 還要搭配能力也達標。標準依「接下通告那一年」計算，拍到一半跨年也不會變。
+     * 評價只會加分：S 尾款 +20%、知名度多約四分之一；A 尾款 +10%、知名度多一點；B 照原本酬勞。 */
+    const GRADE_STATS = { movie: ["acting", "wisdom"], drama: ["acting", "wisdom"], music: ["singing", "charm"], ad: ["charm", "etiquette"], host: ["charm", "eloquence"] };
+    const GRADE_YEAR = [1, 2, 3.2];              // 出道越久，外界的期待越高
+    const GRADE_BASE = { ad: 45, host: 45 };     // 魅力最容易累積，廣告與主持的標準高一些；其他為 30
+    const GRADE_BONUS = { S: { pay: 0.2, fame: 0.25, min: 2 }, A: { pay: 0.1, fame: 0.1, min: 1 }, B: { pay: 0, fame: 0, min: 0 } };
+    const GRADE_LINES = {
+      screen: { S: "導演盯著監視器一直沒有喊卡，等全場安靜下來，才帶頭鼓掌。", A: "導演點點頭，說這場戲的情緒接得很穩。", B: "工作順利完成，導演說有幾場戲還能再放開一點。" },
+      music: { S: "最後一軌播完，控制室沒有人說話，製作人只是把音量又推高了一點。", A: "製作人圈起幾個樂句，說這一版可以直接用。", B: "錄音順利完成，製作人說有幾句的情緒還能再濃一點。" },
+      ad: { S: "客戶當場把主視覺換成這一張，還問下一季的檔期。", A: "客戶很滿意，說成品比腳本寫的還有感覺。", B: "拍攝順利完成，客戶說下次表情可以再多一點變化。" },
+      host: { S: "腳本臨時少了一段，卻被接成全場最好笑的一刻，製作人在台下比了個大拇指。", A: "節奏抓得很穩，來賓下台前還特地過來道謝。", B: "節目順利錄完，製作人說串場可以再俐落一點。" }
+    };
+    const gradeKind = (p) => (p.roleTag === "host" ? "host" : p.jobType);
+    function gradeTargets(p, week) {
+      const st = GRADE_STATS[gradeKind(p)];
+      if (!st || p.repeatable || p.noGrade) return null;
+      const r = p.req || {}, base = Math.max(r.acting || 0, r.singing || 0, r.charm || 0);
+      const y = Math.max(0, Math.min(GRADE_YEAR.length - 1, Math.ceil((week || state.week || 1) / 52) - 1));
+      const r5 = (n) => Math.round(n / 5) * 5, A = r5(((GRADE_BASE[gradeKind(p)] || 30) + base) * GRADE_YEAR[y]), S = r5(A * 2);
+      return { main: st[0], sup: st[1], A, S, supS: r5(S * 0.4) };
+    }
+    function gradeJob(p, week) {
+      const t = gradeTargets(p, week); if (!t) return null;
+      const m = state.stats[t.main] || 0, s = state.stats[t.sup] || 0;
+      const key = m >= t.S && s >= t.supS ? "S" : m >= t.A ? "A" : "B";
+      const lack = key === "S" ? [] : key === "A" ? [m < t.S && t.main, s < t.supS && t.sup].filter(Boolean) : [t.main];
+      const k = gradeKind(p), lines = GRADE_LINES[k === "movie" || k === "drama" ? "screen" : k];
+      return { key, t, line: lines[key], hint: lack.length ? `下次再加強${lack.map(getStatLabelZh).join("和")}，就有機會拿到 ${key === "A" ? "S" : "A"}。` : "" };
+    }
+    function gradeHtml(p, ap) {
+      const week = (ap && ap.acceptedWeek) || state.week, g = gradeJob(p, week); if (!g) return "";
+      const L = getStatLabelZh, t = g.t;
+      return `<div class="grade-row"><b class="grade-chip g-${g.key}">目前約 ${g.key}</b><span>評價目標　A：${L(t.main)} ${t.A}　S：${L(t.main)} ${t.S}＋${L(t.sup)} ${t.supS}</span></div>`;
+    }
+
+    /* ---------- 廣告（含主持）續約：殺青滿半年可以再簽，最多續兩次；酬勞、成長與知名度都減半。
+     * 該地點的新廣告接完後才會出現，每個地點每月最多續一支，讓後兩年一直有事做 ---------- */
+    const RENEW_RULE = { weeks: 26, max: 2, pay: 0.5, fx: 0.5 };
+    function renewTimes(p) {   // 可續約時回傳這是第幾次續約，不能續約回傳 0
+      if (!p || p.jobType !== "ad" || p.repeatable || p.retired) return 0;
+      const list = (state.completedProjects || []).filter(c => c.id === p.id);
+      if (!list.length || list.length > RENEW_RULE.max) return 0;
+      return state.week - Math.max(...list.map(c => c.week || 0)) >= RENEW_RULE.weeks ? list.length : 0;
+    }
+    function renewSlotFree(loc) {   // 這個地點本月還能不能續約
+      const here = (id) => (getProject(id) || {}).location === loc, m = getCurrentMonthIndex(state.week);
+      return !(state.activeProjects || []).some(a => a.renew && here(a.id)) && !(state.completedProjects || []).some(c => c.renew && here(c.id) && getCurrentMonthIndex(c.week || 1) === m);
+    }
+    function jobTerms(p, ap) {
+      const n = ap ? ap.renew || 0 : renewTimes(p), fx = (p.completion && p.completion.effects) || {};
+      if (!n) return { renew: 0, day: p.dayMoney, final: p.finalMoney, fx };
+      const cut = {};
+      for (const [k, v] of Object.entries(fx)) cut[k] = v > 0 ? Math.max(1, Math.round(v * RENEW_RULE.fx)) : v;
+      return { renew: n, day: Math.round(p.dayMoney * RENEW_RULE.pay / 10) * 10, final: Math.round(p.finalMoney * RENEW_RULE.pay / 10) * 10, fx: cut };
+    }
+
     /* 購物中心：換裝與道具 */
     function shopHtml() {
       normalizeProgressState(state);
       const outfits = OUTFITS_DATA.map(o => {
         const own = state.ownedOutfits.includes(o.id), on = state.equippedOutfit === o.id;
         const btn = own ? `<button onclick="toggleOutfit('${o.id}')">${on ? "脫下" : "穿上"}</button>`
-          : `<button ${state.money >= o.price ? "" : "disabled"} onclick="buyOutfit('${o.id}')">購買 $${o.price}</button>`;
+          : `<button ${state.money >= o.price ? "" : "disabled"} onclick="buyOutfit('${o.id}')">購買 $${o.price.toLocaleString()}</button>`;
         return `<div class="interact-card"><div class="interact-card-top"><span>${o.icon} ${o.name}${on ? "（穿著中）" : ""}</span>${btn}</div><div class="interact-card-desc">${o.desc}</div></div>`;
       }).join("");
       const items = ITEMS_DATA.map(i => `<div class="interact-card"><div class="interact-card-top"><span>${i.icon} ${i.name}（持有 ${state.inventory[i.id] || 0}）</span>
@@ -3411,7 +3445,7 @@
       return {
         id: "proj:" + id, projectId: id, isProject: true, category: "proj", jobType: p.jobType,
         name: `${p.short}（${ap.completedDays}/${p.totalDays}）`, icon: p.icon, thumb: JOB_THUMBS[p.jobType] || null,
-        bg: p.bg, mood: p.mood, rewardMoney: p.dayMoney, effects: p.dayEffects, affection: {},
+        bg: p.bg, mood: p.mood, rewardMoney: jobTerms(p, ap).day, effects: p.dayEffects, affection: {},
         desc: p.desc
       };
     }
@@ -3443,7 +3477,7 @@
       byId("map-modal").hidden = false;
       renderMapModal();
     }
-    function closeMapModal() { byId("map-modal").hidden = true; }
+    function closeMapModal() { byId("map-modal").hidden = true; stageToOffice(); }
     function selectMapLocation(key) { openLocation(key); }
 
     function renderMapModal() {
@@ -3511,10 +3545,11 @@
 
     function projCardHtml(p) {
       const ap = getActive(p.id);
-      const done = !p.repeatable && (state.completedProjects || []).some(c => c.id === p.id);
+      const T = jobTerms(p, ap);
+      const done = !p.repeatable && !T.renew && (state.completedProjects || []).some(c => c.id === p.id);
       const st = checkGigRequirement(p);
-      const rules = `總需求 ${p.totalDays} 天・每週 ${p.daysPerWeek.min}~${p.daysPerWeek.max} 天・日薪 $${p.dayMoney}＋尾款 $${p.finalMoney.toLocaleString()}`;
-      const head = `<div class="interact-card-top"><span>${p.icon} ${p.name}${p.starred ? ` <span class="star-badge">${p.starBadge || "★ 特別事件"}</span>` : ""}</span></div><div class="interact-card-desc">${rules}<br>門檻：${reqText(p)}</div>`;
+      const rules = `總需求 ${p.totalDays} 天・每週 ${p.daysPerWeek.min}~${p.daysPerWeek.max} 天・日薪 $${T.day.toLocaleString()}＋尾款 $${T.final.toLocaleString()}`;
+      const head = `<div class="interact-card-top"><span>${p.icon} ${p.name}${T.renew ? ` <span class="star-badge renew">🔁 續約</span>` : p.starred ? ` <span class="star-badge">${p.starBadge || "★ 特別事件"}</span>` : ""}</span></div><div class="interact-card-desc">${rules}<br>門檻：${reqText(p)}</div>${done ? "" : gradeHtml(p, ap)}`;
       if (ap) {
         const left = p.totalDays - ap.completedDays;
         return `<div class="interact-card">${head}
@@ -3528,7 +3563,7 @@
       const n = locState.pick[p.id] ?? p.daysPerWeek.default;
       return `<div class="interact-card">${head}
         <div class="proj-step"><button onclick="locAdjust('${p.id}',-1)">−</button><span>每週 ${n} 天（約 ${Math.ceil(p.totalDays / n)} 週）</span><button onclick="locAdjust('${p.id}',1)">＋</button>
-        <button onclick="acceptProject('${p.id}')">接洽通告</button></div></div>`;
+        <button onclick="acceptProject('${p.id}')">${T.renew ? "簽下續約" : "接洽通告"}</button></div></div>`;
     }
 
     function locInteract(mode) {
@@ -3546,7 +3581,7 @@
     function showMasterpieces() {
       locClearNpc();
       const list = state.completedProjects || [];
-      showDialogue([{ speaker: "代表作紀錄", text: list.length ? list.map(c => `🏆 ${c.masterpiece}（第 ${c.week} 週殺青）`).join("\n") : "還沒有代表作。完成一個通告專案就會記錄在這裡。" }]);
+      showDialogue([{ speaker: "代表作紀錄", text: list.some(c => !c.renew) ? list.filter(c => !c.renew).map(c => `🏆 ${c.masterpiece}（第 ${c.week} 週殺青${c.grade ? `・評價 ${c.grade}` : ""}）`).join("\n") : "還沒有代表作。完成一個通告專案就會記錄在這裡。" }]);
     }
     function doHospital() {
       if (runnerState.running || activeDialogueQueue || state.ended) return;
@@ -3635,10 +3670,10 @@
       const el = byId("proj-hint"); if (!el) return;
       const c = weekProjectCounts();
       const rows = (state.activeProjects || []).map(ap => {
-        const p = getProject(ap.id), k = c[ap.id] || 0;
+        const p = getProject(ap.id), k = c[ap.id] || 0; if (!p) return "";
         return `${p.icon} ${p.short} ${ap.completedDays}/${p.totalDays} 天・契約每週 ${ap.daysPerWeek} 天・本週已排 ${k} 天${k !== ap.daysPerWeek ? " ⚠" : ""}`;
       });
-      el.innerHTML = (rows.length ? rows.join("<br>") : "尚無進行中通告。到大地圖進入對應區域即可接洽。")
+      el.innerHTML = (rows.some(Boolean) ? rows.filter(Boolean).join("<br>") : "尚無進行中通告。到大地圖進入對應區域即可接洽。")
         + (plannerMsg ? `<br><b style="color:var(--danger)">${plannerMsg}</b>` : "");
     }
 
@@ -3688,23 +3723,26 @@
           money = 0; effects = { stress: -10 }; aff = {}; desc = `壓力太高（≥${NG_STRESS}），${state.heroName} 在現場狀況不佳，今天的拍攝全部 NG，進度不計。`;
         } else {
           ap.completedDays += 1;
-          const ob = outfitBonus(p);
+          const ob = outfitBonus(p), T = jobTerms(p, ap);
           const HD = state.hidden || {};   // 內部隱藏數值：體力減壓、疲勞加壓、美容加成廣告酬勞
           effects = mergeFx(effects, { stress: Math.floor((HD.fatigue || 0) / 25) - Math.min(3, Math.floor((HD.stamina || 0) / 10)) });
-          if (p.jobType === "ad") money += Math.round(p.dayMoney * Math.min(0.2, (HD.beauty || 0) * 0.004));
-          money += Math.round(p.dayMoney * ob.pay); effects = mergeFx(effects, { stress: ob.stress });
+          if (p.jobType === "ad") money += Math.round(T.day * Math.min(0.2, (HD.beauty || 0) * 0.004));
+          money += Math.round(T.day * ob.pay); effects = mergeFx(effects, { stress: ob.stress });
           desc = fmtText(p.dayLines[(ap.completedDays - 1) % p.dayLines.length]) + `（進度 ${ap.completedDays}/${p.totalDays}）`;
           shown = { ...task, name: `${p.short}（${ap.completedDays}/${p.totalDays}）` };
           for (const m of p.milestones) if (m.day === ap.completedDays) { effects = mergeFx(effects, m.effects); desc += `\n🎯 ${fmtText(m.text)}`; }
           if (ap.completedDays >= p.totalDays) {                         // 殺青！
-            money += p.finalMoney + Math.round(p.finalMoney * ob.pay);
-            effects = mergeFx(effects, p.completion.effects); aff = mergeFx(aff, p.completion.affection);
+            const g = gradeJob(p, ap.acceptedWeek || runnerState.completedWeek), gb = GRADE_BONUS[g ? g.key : "B"];
+            const finalPay = T.final + Math.round(T.final * ob.pay) + Math.round(T.final * gb.pay);
+            const wrapFx = gb.fame && T.fx.fame > 0 ? mergeFx(T.fx, { fame: Math.max(gb.min, Math.round(T.fx.fame * gb.fame)) }) : T.fx;
+            money += finalPay;
+            effects = mergeFx(effects, wrapFx); aff = mergeFx(aff, p.completion.affection);
             state.activeProjects = state.activeProjects.filter(a => a.id !== p.id);
-            state.completedProjects.push({ id: p.id, name: p.name, week: runnerState.completedWeek, masterpiece: p.completion.masterpiece });
-            runnerState.wraps.push(`${p.icon}《${p.name.replace(/^【.*?】/, "").replace(/^《|》$/g, "")}》殺青完成！\n尾款 $${p.finalMoney.toLocaleString()}｜${formatEffectsText(p.completion.effects, 0, p.completion.affection)}\n🏆 代表作紀錄：${p.completion.masterpiece}`);
+            state.completedProjects.push({ id: p.id, name: p.name, week: runnerState.completedWeek, masterpiece: p.completion.masterpiece, ...(g ? { grade: g.key } : {}), ...(T.renew ? { renew: T.renew } : {}) });
+            runnerState.wraps.push(`${p.icon}《${p.name.replace(/^【.*?】/, "").replace(/^《|》$/g, "")}》${T.renew ? "續約拍攝" : "殺青"}完成！\n尾款 $${finalPay.toLocaleString()}｜${formatEffectsText(wrapFx, 0, p.completion.affection)}${g ? `\n🎯 殺青評價 ${g.key}：${g.line}${g.hint ? "\n💡 " + g.hint : ""}` : ""}${T.renew ? "" : `\n🏆 代表作紀錄：${p.completion.masterpiece}`}`);
             onJobCompleted(state, p, runnerState.wraps);
             runnerState.wrapCgs = runnerState.wrapCgs || [];
-            runnerState.wrapCgs.push({ job: p, final: p.finalMoney + Math.round(p.finalMoney * ob.pay), fx: p.completion.effects, aff: p.completion.affection });
+            runnerState.wrapCgs.push({ job: p, final: finalPay, fx: wrapFx, fxText: formatEffectsText(wrapFx, 0, p.completion.affection), aff: p.completion.affection, grade: g });
             if (!state.unlockedWrapCgs.some(c => c.id === p.id)) state.unlockedWrapCgs.push({ id: p.id, type: p.jobType, name: p.name, week: runnerState.completedWeek });
             desc += "\n🎉 殺青！";
           }
@@ -3713,8 +3751,10 @@
       if (money) state.money += money;
       const affSrc = task.category === "training" ? "training" : (task.category === "proj" || task.category === "jobs" || String(task.id || "").startsWith("proj:")) ? "jobs"
         : AFFECTION_LOCK_POLICY.blockedScheduleIds.includes(task.id) ? "training" : "event";
+      // 打工、喝咖啡只會讓附近的人認得你；知名度到一定程度後，要靠作品與獎項才會再成長
+      if (effects.fame > 0 && !task.isProject && SCHEDULES_DATA.rest.some(r => r.id === task.id) && (state.stats.fame || 0) >= LEISURE_FAME_CAP) { effects = { ...effects }; delete effects.fame; }
+      const deltaStr = formatEffectsText(effects, money, aff);   // 先算好文字再套用，知名度才會和實際增加量一致
       withAffectionSource(affSrc, () => applyEffects(effects, aff));
-      const deltaStr = formatEffectsText(effects, money, aff);
       runnerState.logs.push(`${dayName}【${shown.name}】${desc}（${deltaStr}）`);
       state.bg = shown.bg || state.bg;
       state.mood = state.stats.stress >= 75 ? "tired" : (shown.mood || "idle");
@@ -3805,15 +3845,15 @@
       state.week += 1;
       if (state.futurePlans && state.futurePlans[state.week]) { state.weekPlan = [...state.futurePlans[state.week]]; delete state.futurePlans[state.week]; }
       autoScheduleProjects();               // 下一週依契約自動排好通告
-      saveGame(false); renderTopBar(); renderStage(); renderPlanner();
+      // 這裡先不存檔：後面還有殺青、巧遇、約會要演，中途離開就從本週開始前接續，不會漏掉劇情
+      renderTopBar(); renderStage(); renderPlanner();
       const lines = [
-        { speaker: "本週行程結算", text: `第 ${completedWeek} 週七天行程已完成！目前資金 $${state.money.toLocaleString()}，壓力 ${state.stats.stress}。` },
-        { speaker: "每日紀錄", text: logs.join("\n") },
+        { speaker: "本週行程結算", text: `第 ${completedWeek} 週七天行程已完成！目前資金 $${state.money.toLocaleString()}，壓力 ${state.stats.stress}。${state.stats.stress >= 70 ? "\n⚠ 壓力偏高了。下週記得多排休息，或到醫院看診，再硬撐身體會受不了。" : ""}` },
         ...wraps.map(w => ({ speaker: w.startsWith("🏅") ? "🏅 成就解鎖" : "🎬 殺青通知", text: String(w).replace(/《《/g, "《").replace(/》》/g, "》") })),
         ...awardLogs.map(w => ({ speaker: "🏆 頒獎典禮", text: w })),
         ...(getCurrentMonthIndex(state.week) > getCurrentMonthIndex(completedWeek) ? [{ speaker: "📅 通告更新", text: `第 ${getCurrentMonthIndex(state.week)} 月通告已更新！各區域出現新的通告陣容，進行中的通告會保留。` }] : [])
       ];
-      showDialogue(lines, null, () => afterWeekSequence(cgs.map(c => ({ ...c })), encs.map(e => e), dates.map(d => d), () => { if (!checkAndTriggerEvent()) checkEndingOrContinue(); }));
+      showDialogue(lines, null, () => afterWeekSequence(cgs.map(c => ({ ...c })), encs.map(e => e), dates.map(d => d), () => { if (!checkAndTriggerEvent()) checkEndingOrContinue(); if (!activeDialogueQueue) saveGame(false); }));
     }
 
     /* =====================================================================
@@ -3985,14 +4025,6 @@
         choices: [
           { text: "捧著溫熱的茶杯偷偷笑出來，心裡覺得這人其實刀子嘴豆腐心。", internalEffects: { stress: -6, singing: 2, affection: { shenYao: 6 } }, resultText: "{heroName} 喝了一口暖呼呼的茶，感覺剛才被罵的委屈少了大半。" },
           { text: "把這份心意記在心裡，決定今天練唱要比昨天更拚。", internalEffects: { singing: 3, fatigue: 4, affection: { shenYao: 5 } }, resultText: "{heroName} 握緊樂譜走進練習室，眼神比剛才堅定了許多。" }] },
-      { id: "sy_cg_02_old_demo", character: "shenYao", title: "被剪掉的試鏡帶與熟悉的旋律", location: "office", cg: "assets/cg_shenyao_02_old_demo.jpg", bg: "office", mood: "idle", unlockClue: "clue_01_melody", internalMinAffection: 5,
-        dialogue: [
-          { speaker: "系統", text: "{heroName} 在舊資料夾裡翻到一份泛黃的試鏡名單，忍不住輕聲哼出《未完成的星光》副歌。" },
-          { speaker: "沈曜", text: "（推開門腳步驟停，目光緊盯 {heroName}）……停下。這段旋律，是誰教你的？" },
-          { speaker: "{heroName}", text: "沈老師？我、我只是覺得這段曲子好像在哪裡聽過……" }],
-        choices: [
-          { text: "老實把手上的舊試鏡名單拿給沈曜看。", internalEffects: { affection: { shenYao: 8 } }, resultText: "沈曜接過名單的手指微微收緊，眼神裡閃過複雜又壓抑的情緒。" },
-          { text: "小心翼翼地問他這首歌背後是不是有什麼故事。", internalEffects: { affection: { shenYao: 7 } }, resultText: "沈曜沉默了片刻，低聲說有些事等時機到了再告訴 {heroName}。" }] },
       { id: "sy_cg_03_rain_piano", character: "shenYao", title: "午後驟雨與琴房裡的半首曲子", location: "training", cg: "assets/cg_shenyao_03_rain_piano.jpg", bg: "training", mood: "idle", internalMinAffection: 12,
         dialogue: [
           { speaker: "系統", text: "窗外突然下起傾盆大雨，{heroName} 沒帶傘困在琴房，沈曜卻拿著黑傘走了進來。" },
@@ -4035,7 +4067,7 @@
       const lines = e.lines || e.dialogue || [];
       const choices = (e.choices || []).map(c => {
         const s = splitFx(c.internalEffects || c.effects || {});
-        return { text: c.text, effects: s.effects, affection: { ...s.affection, ...(c.affection || {}) }, resultText: c.resultText, onPick: c.onPick };
+        return { text: c.text, effects: s.effects, affection: { ...s.affection, ...(c.affection || {}) }, resultText: c.resultText, onPick: c.onPick, after: c.after };
       });
       return { id: e.id, character: e.character || e.target, title: e.title, lines, choices, cg: e.cg || null,
         bg: e.bg || e.location || null, mood: e.mood || "idle", venue: e.venue || null, location: e.location || null,
@@ -4075,6 +4107,7 @@
       Object.assign(locState, { open: false, npc: null, mode: "normal", sub: null, onLeave: null, bgKey: null });
       byId("loc-screen").hidden = true;
       if (wasNormal) renderMapModal();
+      if (!cb) stageToOffice();
       if (cb) cb();
     }
     function closeLocation() {
@@ -4222,7 +4255,10 @@
             renderTopBar(); renderStage();
             const { onClose, npc, hideFx } = activeDialogueQueue;
             const tail = hideFx ? "" : `\n（${formatEffectsText(ch.effects, 0, ch.affection)}）`;
-            activeDialogueQueue = { lines: [{ speaker: "結果", text: fmtText(picked || ch.resultText || "選擇已生效。") + tail }], index: 0, choices: null, onClose, unlockClue: null, npc, hideFx };
+            // 選項可帶一段後續對話（after：[{speaker,text}]），沒有時才用「結果」一句帶過
+            const after = Array.isArray(ch.after) && ch.after.length ? ch.after.map(l => ({ speaker: l.speaker, text: l.text })) : null;
+            if (after && tail) after[after.length - 1] = { ...after[after.length - 1], text: after[after.length - 1].text + tail };
+            activeDialogueQueue = { lines: after || [{ speaker: "結果", text: fmtText(picked || ch.resultText || "選擇已生效。") + tail }], index: 0, choices: null, onClose, unlockClue: null, npc, hideFx };
             renderDialogueStep();
           };
           E.ch.appendChild(btn);
@@ -4244,13 +4280,14 @@
     /* ---------- 直式 CG 事件 ---------- */
     function openCg(ev) {
       cgState.open = true; cgState.full = false;
+      { const po = byId("cg-portrait"); if (po) po.hidden = true; const ph = byId("cg-phone"); if (ph) ph.hidden = true; }   // 清掉《未完成的星光》事件殘留的立繪，避免蓋住一般事件 CG
       const img = byId("cg-img"); img.style.display = ""; img.onerror = () => { img.onerror = () => { img.style.display = "none"; }; img.src = ASSETS.characters[ev.character] || ""; }; img.src = ev.cg;
       const bg = ASSETS.backgrounds[ev.bg];
       byId("cg-stage").style.backgroundImage = bg ? `url(${bg.src})` : "";
       byId("cg-stage").classList.remove("full");
       byId("cg-stage").hidden = false;
     }
-    function closeCg() { cgState.open = false; byId("cg-stage").hidden = true; byId("cg-dlg").hidden = true; }
+    function closeCg() { { const po = byId("cg-portrait"); if (po) po.hidden = true; const ph = byId("cg-phone"); if (ph) ph.hidden = true; } cgState.open = false; byId("cg-stage").hidden = true; byId("cg-dlg").hidden = true; }
     function toggleCgFull() { cgState.full = !cgState.full; byId("cg-stage").classList.toggle("full", cgState.full); }
 
     // 播放一個劇情事件：有 cg → 直式 CG 版面；沒有 → 沿用滿版場景＋單人立繪。事件結束後呼叫 done
@@ -4311,7 +4348,9 @@
       const ss = getSession(ch); closeInteractModal();
       if (!canChatInSession(ss)) { showDialogue([{ speaker: "系統", text: "這次見面已經聊過了，下次再遇到時再聊吧。" }], null, null, { hideFx: true }); return; }
       ss.hasChatted = true; locSetNpc(ch); state.mood = "happy"; renderStage();
+      if (window.starChatState && window.starChatState(topic) !== "ok" && topic.starSet) return;   // 尚未解鎖或已聊過
       showDialogue(topic.lines, null, () => {
+        if (window.starChatDone) window.starChatDone(topic);
         applyEffects({ stress: topic.stressChange || 0 }, { [ch]: topic.affectionGain || 0 });
         saveGame(false); renderTopBar(); renderStage();
         showDialogue([{ speaker: "互動結算", text: `與 ${CHARACTERS_META[ch].name} 聊得很愉快！` }], null, null, { npc: ch, hideFx: true });
@@ -4607,9 +4646,11 @@
         <button ${used ? "disabled" : ""} onclick="startStageChat('${ch}')">開始聊天</button></div><div class="interact-card-desc">和 ${meta.name} 閒聊幾句</div></div>` : "";
       box.innerHTML = (used ? `<div class="interact-card-desc">這次見面已經聊過了，下次再遇到時再聊吧。</div>` : "") + stageCard +
         (CHAT_TOPICS_DATA[ch] || []).map(t => {
-          const ok = aff >= (t.minAffection || 0) && (!t.reqClue || state.clues.includes(t.reqClue));
+          const sv = window.starChatState ? window.starChatState(t) : "ok";   // 《未完成的星光》專屬話題：依旗標依序解鎖
+          if (sv === "hidden") return "";
+          const ok = sv !== "done" && aff >= (t.minAffection || 0) && (!t.reqClue || state.clues.includes(t.reqClue));
           return `<div class="interact-card"><div class="interact-card-top"><span>${t.topic}</span>
-            <button ${ok && !used ? "" : "disabled"} onclick="startChat('${ch}','${t.id}')">${ok ? "開始聊天" : "還不夠熟悉"}</button></div>
+            <button ${ok && !used ? "" : "disabled"} onclick="startChat('${ch}','${t.id}')">${sv === "done" ? "已聊過" : ok ? "開始聊天" : "還不夠熟悉"}</button></div>
             <div class="interact-card-desc">與 ${meta.name} 交流</div></div>`;
         }).join("");
     }
@@ -4652,52 +4693,52 @@
     /* ---------- 送禮偏好與踩雷（用台詞與語氣暗示，不顯示數值） ---------- */
     /* ---------- 《星光卡士達》10 款禮物（好感度在背景判定，UI 不顯示數值） ---------- */
     const GIFT_CATALOG = {
-      honey_tea: { id: "honey_tea", name: "溫熱蜂蜜柚子茶", price: 600, icon: "🫖", category: "care", desc: "暖胃護嗓的小物，練唱或奔波後送出很貼心。", reactions: {
+      honey_tea: { id: "honey_tea", name: "溫熱蜂蜜柚子茶", price: 1800, icon: "🫖", category: "care", desc: "暖胃護嗓的小物，練唱或奔波後送出很貼心。", reactions: {
         shenYao: { tier: "favorite", mood: "happy", affection: 8, line: "……算你識相，喉嚨剛好有點乾。下次記得挑無糖的。" },
         guTingYu: { tier: "neutral", mood: "idle", affection: 3, line: "很貼心的準備，謝謝你。" },
         linMoLi: { tier: "like", mood: "happy", affection: 5, line: "哇！喝起來甜甜的，謝謝 {heroName}！" },
         aBao: { tier: "like", mood: "happy", affection: 4, line: "有得喝就給讚！跑新聞最需要這個了。" } } },
-      contract_pen: { id: "contract_pen", name: "質感鋼筆", price: 1400, icon: "✒️", category: "office", desc: "作工細緻的書寫工具，適合簽約或整理企劃。", reactions: {
+      contract_pen: { id: "contract_pen", name: "質感鋼筆", price: 4200, icon: "✒️", category: "office", desc: "作工細緻的書寫工具，適合簽約或整理企劃。", reactions: {
         shenYao: { tier: "dislike", mood: "tired", affection: -3, line: "我平常只用紅筆改譜，送這個是要我改行當會計嗎？" },
         guTingYu: { tier: "favorite", mood: "happy", affection: 8, line: "這支筆的手感很合我意……看來你比我想像中更懂我。" },
         linMoLi: { tier: "neutral", mood: "idle", affection: 2, line: "好高級喔！我拿來簽名練習應該很帥？" },
         aBao: { tier: "dislike", mood: "tired", affection: -2, line: "呃……這拿去寫採訪筆記會不會太正經了啊？" } } },
-      camera_strap: { id: "camera_strap", name: "限量相機背帶", price: 1100, icon: "📷", category: "gear", desc: "外拍與蹲點都很實用的背帶，配色低調有型。", reactions: {
+      camera_strap: { id: "camera_strap", name: "限量相機背帶", price: 3300, icon: "📷", category: "gear", desc: "外拍與蹲點都很實用的背帶，配色低調有型。", reactions: {
         shenYao: { tier: "neutral", mood: "idle", affection: 2, line: "還行，至少不會亂晃。" },
         guTingYu: { tier: "neutral", mood: "idle", affection: 2, line: "挺實用的小物，替你轉交給他應該會很開心。" },
         linMoLi: { tier: "like", mood: "happy", affection: 4, line: "好可愛的配色！拍照一定很上鏡。" },
         aBao: { tier: "favorite", mood: "happy", affection: 8, line: "我的天！這條限量款你去哪挖出來的？以後拍你一定給特寫！" } } },
-      custard_box: { id: "custard_box", name: "手作卡士達禮盒", price: 850, icon: "🍮", category: "food", desc: "帶著奶香的精緻點心，呼應星光卡士達的招牌風味。", reactions: {
+      custard_box: { id: "custard_box", name: "手作卡士達禮盒", price: 2500, icon: "🍮", category: "food", desc: "帶著奶香的精緻點心，呼應星光卡士達的招牌風味。", reactions: {
         shenYao: { tier: "neutral", mood: "idle", affection: 3, line: "甜度還算克制，放桌上吧，等下休息再吃。" },
         guTingYu: { tier: "like", mood: "happy", affection: 5, line: "午後茶點剛好缺這個，你很有心。" },
         linMoLi: { tier: "favorite", mood: "happy", affection: 8, line: "卡士達！這個我超愛的，{heroName} 怎麼知道我今天想吃？" },
         aBao: { tier: "like", mood: "happy", affection: 5, line: "哇靠，這盒比便當香多了！謝啦！" } } },
-      vinyl_record: { id: "vinyl_record", name: "黑膠唱片精選", price: 1800, icon: "💿", category: "music", desc: "收錄經典編曲的復古黑膠，適合安靜聆聽。", reactions: {
+      vinyl_record: { id: "vinyl_record", name: "黑膠唱片精選", price: 5400, icon: "💿", category: "music", desc: "收錄經典編曲的復古黑膠，適合安靜聆聽。", reactions: {
         shenYao: { tier: "favorite", mood: "happy", affection: 9, line: "……你居然找得到這張。今晚回去我會聽完的。" },
         guTingYu: { tier: "like", mood: "idle", affection: 5, line: "很有味道的收藏，週末倒杯酒聽正好。" },
         linMoLi: { tier: "neutral", mood: "idle", affection: 2, line: "封面好有復古感，我雖然沒有唱盤但覺得很酷！" },
         aBao: { tier: "neutral", mood: "idle", affection: 2, line: "這張拿去當道具拍 MV 應該很有 fu。" } } },
-      espresso_beans: { id: "espresso_beans", name: "手沖精品豆", price: 1250, icon: "☕", category: "food", desc: "烘焙香氣濃郁的咖啡豆，熬夜與開會良伴。", reactions: {
+      espresso_beans: { id: "espresso_beans", name: "手沖精品豆", price: 3800, icon: "☕", category: "food", desc: "烘焙香氣濃郁的咖啡豆，熬夜與開會良伴。", reactions: {
         shenYao: { tier: "like", mood: "idle", affection: 5, line: "算你有眼光，至少不是即溶咖啡。" },
         guTingYu: { tier: "favorite", mood: "happy", affection: 8, line: "香氣很乾淨，看來你很清楚我熬夜時的習慣。" },
         linMoLi: { tier: "neutral", mood: "idle", affection: 2, line: "聞起來好香喔～不過我喝太多會睡不著啦。" },
         aBao: { tier: "like", mood: "happy", affection: 4, line: "救命恩豆！熬夜修圖就靠它了。" } } },
-      silk_scarf: { id: "silk_scarf", name: "絲質香氛絲巾", price: 1650, icon: "🧣", category: "fashion", desc: "垂墜感極佳的絲巾，附帶淡淡花果香。", reactions: {
+      silk_scarf: { id: "silk_scarf", name: "絲質香氛絲巾", price: 5000, icon: "🧣", category: "fashion", desc: "垂墜感極佳的絲巾，附帶淡淡花果香。", reactions: {
         shenYao: { tier: "dislike", mood: "tired", affection: -2, line: "這種東西放我工作室只會沾到灰塵，你自己留著吧。" },
         guTingYu: { tier: "like", mood: "idle", affection: 4, line: "眼光不錯，送給重視儀態的人很合適。" },
         linMoLi: { tier: "favorite", mood: "happy", affection: 8, line: "天啊！這個香味也太好聞了吧，我下次出席活動就戴它！" },
         aBao: { tier: "neutral", mood: "idle", affection: 2, line: "哇，摸起來好滑，我可不敢亂碰怕弄髒。" } } },
-      notebook_leather: { id: "notebook_leather", name: "真皮隨身筆記", price: 950, icon: "📓", category: "office", desc: "厚實內頁與柔軟皮套，適合寫靈感或行程紀錄。", reactions: {
+      notebook_leather: { id: "notebook_leather", name: "真皮隨身筆記", price: 2800, icon: "📓", category: "office", desc: "厚實內頁與柔軟皮套，適合寫靈感或行程紀錄。", reactions: {
         shenYao: { tier: "neutral", mood: "idle", affection: 3, line: "紙質還行，拿來記編曲想法算堪用。" },
         guTingYu: { tier: "favorite", mood: "happy", affection: 7, line: "很實用的禮物，我會把重要的約定都記在第一頁。" },
         linMoLi: { tier: "neutral", mood: "idle", affection: 3, line: "我也可以在上面畫貼紙嗎？" },
         aBao: { tier: "like", mood: "happy", affection: 5, line: "這本超耐操！蹲點記線索剛剛好。" } } },
-      bath_bomb_set: { id: "bath_bomb_set", name: "香氛泡澡球組", price: 1050, icon: "🛁", category: "care", desc: "舒緩肌肉與情緒的沐浴組，搭配 SPA 效果更佳。", reactions: {
+      bath_bomb_set: { id: "bath_bomb_set", name: "香氛泡澡球組", price: 3200, icon: "🛁", category: "care", desc: "舒緩肌肉與情緒的沐浴組，搭配 SPA 效果更佳。", reactions: {
         shenYao: { tier: "neutral", mood: "idle", affection: 2, line: "……行吧，收下了。你忙完自己也記得泡。" },
         guTingYu: { tier: "neutral", mood: "idle", affection: 3, line: "放鬆身心的好物，謝謝你的體貼。" },
         linMoLi: { tier: "favorite", mood: "happy", affection: 8, line: "好療癒喔！今晚就來辦個迷你 SPA 之夜～" },
         aBao: { tier: "dislike", mood: "tired", affection: -2, line: "呃……我平常都用戰鬥澡解決，這個對我太夢幻了。" } } },
-      vintage_watch_oil: { id: "vintage_watch_oil", name: "腕錶保養組", price: 1950, icon: "⌚", category: "gear", desc: "專為機械錶與皮革錶帶設計的清潔護理組。", reactions: {
+      vintage_watch_oil: { id: "vintage_watch_oil", name: "腕錶保養組", price: 5800, icon: "⌚", category: "gear", desc: "專為機械錶與皮革錶帶設計的清潔護理組。", reactions: {
         shenYao: { tier: "dislike", mood: "tired", affection: -2, line: "我戴電子錶居多，這種講究留給西裝男吧。" },
         guTingYu: { tier: "favorite", mood: "happy", affection: 9, line: "你連這種細節都注意到了？看來今晚得好好謝謝你。" },
         linMoLi: { tier: "neutral", mood: "idle", affection: 2, line: "聽起來好專業，感覺像精品店裡的職人。" },
@@ -4730,7 +4771,7 @@
     let shopTab = "gift", shopMode = "mall", bagSel = null;
     const SHOP_TABS = { mall: [["gift", "🎁 禮品店"], ["outfit", "👗 服飾店"], ["bag", "🎒 背包"]], home: [["bag", "🎒 背包"], ["wardrobe", "👗 衣櫃"]] };
     const GIFT_USE = { care: "保養類", office: "文具類", gear: "器材類", food: "點心類", music: "音樂類", fashion: "時尚類" };
-    const OUTFIT_TAGS = { outfit_blue_gown: "夢幻・星砂純淨", outfit_black_gown: "成熟・高貴優雅", outfit_leather: "酷颯・叛逆帥氣", outfit_red_gown: "熱情・璀璨奪目", outfit_camellia_tux: "紳雅・山茶珍珠", outfit_wedding: "純白・夢幻誓言", outfit_longcoat: "沉靜・知性冬日", outfit_cream_suit: "俐落・奶油職場", outfit_knit_cardigan: "溫柔・粉杏針織", outfit_trench: "成熟・俐落知性", outfit_denim: "活潑・清爽甜心", outfit_lace: "夢幻・甜美典雅", outfit_tweed: "名媛・精緻優雅", outfit_bomber: "青春・元氣街頭", outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
+    const OUTFIT_TAGS = { outfit_purple_gown: "夢幻・紫晶星砂", outfit_blue_gown: "夢幻・星砂純淨", outfit_black_gown: "成熟・高貴優雅", outfit_leather: "酷颯・叛逆帥氣", outfit_red_gown: "熱情・璀璨奪目", outfit_camellia_tux: "紳雅・山茶珍珠", outfit_wedding: "純白・夢幻誓言", outfit_longcoat: "沉靜・知性冬日", outfit_cream_suit: "俐落・奶油職場", outfit_knit_cardigan: "溫柔・粉杏針織", outfit_trench: "成熟・俐落知性", outfit_denim: "活潑・清爽甜心", outfit_lace: "夢幻・甜美典雅", outfit_tweed: "名媛・精緻優雅", outfit_bomber: "青春・元氣街頭", outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
     function openShop(tab = "gift", mode = "mall") { if (activeDialogueQueue) return; shopTab = tab; shopMode = mode; bagSel = null; byId("shop-toast").textContent = ""; byId("shop-modal").hidden = false; renderShop(); }
     function closeShop() { byId("shop-modal").hidden = true; if (typeof locRender === "function") locRender(); renderTopBar(); }
     function switchShopTab(t) { shopTab = t; bagSel = null; byId("shop-toast").textContent = ""; renderShop(); }
@@ -4815,7 +4856,7 @@
       if (!canGiftInSession(session)) return { allowed: false, line: "這次見面已經送過東西囉，下次再聊吧。" };
       const rx = gift.reactions[ch] || { tier: "neutral", mood: "idle", affection: 2, line: "謝謝你，我很喜歡。" };
       session.hasGifted = true;
-      applyInternalEffects(s, { stress: rx.stress || 0, affection: { [ch]: rx.affection || 0 } });
+      withAffectionSource("gift", () => applyInternalEffects(s, { stress: rx.stress || 0, affection: { [ch]: rx.affection || 0 } }));
       s.giftHistory = s.giftHistory || []; s.giftHistory.push({ week: s.week || 1, characterId: ch, giftId: gift.id, tier: rx.tier || "neutral" });
       return { allowed: true, tier: rx.tier || "neutral", mood: rx.mood || "idle", line: rx.line,
         bonusWhisper: rx.tier === "favorite" ? "（對方湊近低聲補了一句：其實你送什麼，我都會好好留著。）" : null };
@@ -4913,7 +4954,7 @@
     }
 
     function playDates(list, done) {
-      const plan = list.shift(); if (!plan) { done(); return; }
+      const plan = list.shift(); if (!plan) { dateAffActive = false; done(); return; }
       const ch = plan.characterId, name = CHARACTERS_META[ch].name;
       startEncounter(ch, plan.venueId);
       const rv = checkRivalryAndReconciliation(state, ch);
@@ -4936,7 +4977,9 @@
         }
         if (plan.hasWorkConflictNag) ev = { ...ev, lines: [{ speaker: name, text: (state.dateNagFlags && state.dateNagFlags[plan.id]) || "你那天不是有工作嗎？差點以為你放我鴿子了。" }, ...ev.lines] };
         enterScene(plan.venueBg, ch, "scene", null);
+        dateAffActive = !plan.isConfession;
         playStoryEvent(ev, plan.venueBg, () => {
+          dateAffActive = false;
           const next = () => { if (locState.open) locLeave(); playDates(list, done); };
           if (rv.type === "rivalry_paparazzi") {
             if (!locState.open) enterScene(plan.venueBg, "aBao", "scene", null);
@@ -4955,23 +4998,48 @@
     }
 
 
-    /* ---------- 啟動：有存檔就自動讀檔；離開頁面／定時自動存檔 ---------- */
-    (function boot() {
-      let hasSave = false;
-      try { hasSave = Boolean(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
-      if (hasSave) { loadGame(false); checkAndTriggerEvent(); } else { renderAll(); checkAndTriggerEvent(); }
-      const autosave = () => { if (!runnerState.running && state && !state.ended) saveGame(false); };
-      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") autosave(); });
-      window.addEventListener("pagehide", autosave);
-      setInterval(() => { if (!activeDialogueQueue) autosave(); }, 15000);
-    })();
   
     // 清除訓練／通告資料裡附帶的沈曜好感
     stripShenYaoAffectionFromWorkAndTraining(SCHEDULES_DATA.training, SCHEDULES_DATA.jobs, PROJECTS_DATA, EXTRA_20_JOBS_DATA);
+    // 通告（含殺青結算）不再增加任何角色好感
+    [SCHEDULES_DATA.jobs, PROJECTS_DATA, EXTRA_20_JOBS_DATA].forEach(l => Array.isArray(l) && l.forEach(it => {
+      if (!it) return;
+      if (it.affection) it.affection = {};
+      if (it.completion) it.completion.affection = {};
+      if (it.internalEffects && it.internalEffects.affection) it.internalEffects.affection = {};
+    }));
 </script>
   <script src="jobs_combined_pack.js"></script>
   <script src="dating_system_exclusive.js"></script>
   <script src="romance_system.js"></script>
   <script src="awards_save_and_pipeline.js"></script>
+  <script>
+    /* ---------- 啟動（必須在所有模組載入後執行，否則存檔裡的通告找不到資料）：有存檔就自動讀檔；離開頁面／定時自動存檔 ---------- */
+    (function boot() {
+      let hasSave = false;
+      try { hasSave = Boolean(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
+      if (hasSave) { loadGame(false); if (!state.ended) checkAndTriggerEvent(); else if (typeof replayEnding === "function") replayEnding(); } else { renderAll(); checkAndTriggerEvent(); }
+      // 對話或週末事件演到一半時不存檔，否則重開後那段劇情會直接消失
+      const autosave = () => { if (!runnerState.running && !activeDialogueQueue && state && !state.ended) saveGame(false); };
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") autosave(); });
+      window.addEventListener("pagehide", autosave);
+      setInterval(autosave, 15000);
+      // 保險：劇情場景開著卻沒有任何對話或按鈕時，自動離開場景，避免卡死
+      let stuck = 0;
+      setInterval(() => {
+        const idle = locState.open && locState.mode === "scene" && !activeDialogueQueue && !runnerState.running && !cgState.open
+          && byId("wrap-cg").hidden && !(byId("award-modal") && !byId("award-modal").hidden);
+        stuck = idle ? stuck + 1 : 0;
+        if (stuck >= 3) { stuck = 0; locLeave(); renderAll(); }
+      }, 1000);
+      // 先在背景載入女主角目前服裝的各種表情與大地圖，切換時不會閃一下空白
+      setTimeout(() => {
+        const o = OUTFITS_DATA.find(x => x.id === state.equippedOutfit);
+        const pics = o ? (o.portraits ? Object.values(o.portraits) : [o.img]) : [ASSETS.hero.idle, ASSETS.hero.happy, ASSETS.hero.tired];
+        const map = document.querySelector(".map-canvas > img, .map-stage > img");
+        [...new Set([...pics, map && map.src])].filter(Boolean).forEach(u => { new Image().src = u; });
+      }, 1200);
+    })();
+  </script>
 </body>
 </html>
