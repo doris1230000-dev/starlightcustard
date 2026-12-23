@@ -632,7 +632,7 @@ function rollProactiveInvite(state, rng = Math.random) {
   if (!candidates.length || rng() > DATE_RULES.proactiveChancePerWeek) return null;
 
   const charId = candidates[Math.floor(rng() * candidates.length)];
-  const venueIds = ALLOWED_DATE_VENUE_WHITELIST.map((v) => v.id);
+  const venueIds = ALLOWED_DATE_VENUE_WHITELIST.map((v) => v.id).concat(addedVenues(charId).map((v) => v.id));
   const venueId = venueIds[Math.floor(rng() * venueIds.length)];
   const venue = DATE_VENUES[venueId];
   const hero = state.heroName || "夏雨澄";
@@ -1099,7 +1099,17 @@ window.allCharEvents = function () { return filterEncounterEventsForKnownCharact
 // 8) 數值與狀態中文化：提供給主程式與其他模組使用
 window.getStatLabelZh = getStatLabelZh;
 window.formatUiStatusText = formatUiStatusText;
-window.DatingExclusive = { DATE_CG_READY, RANDOM_ENCOUNTER_CONFIG, ALLOWED_DATE_VENUE_WHITELIST, canTriggerRandomCharacterAppearance, filterEncounterEventsForKnownCharacters, executeInviteAndDateFlow, renderDateVenueSelect, setCgThrottleConfig, resolveCgThrottleConfig, checkCgThrottle, pickExclusiveCG, canInviteCharacter, rollProactiveInvite, getConfig: () => ({ ...CG_THROTTLE_CONFIG }) };
+// 其他檔案加入角色專屬的外出地點（ready：目前是否開放）
+const ADDED_VENUES = {};
+function addVenue(ch, id, name, bg, ready) {
+  DATE_VENUES[id] = { id, name, stressDelta: 0 }; EXCLUSIVE_VENUE_BG[id] = bg; EXCLUSIVE_VENUE_LABEL[id] = name;
+  EXCLUSIVE_DATE_SCRIPTS[ch][id] = { preferred: false, cg: null, lines: [], choices: [], closing: "" };
+  (ADDED_VENUES[ch] = ADDED_VENUES[ch] || []).push({ id, name, bg, ready });
+}
+const addedVenues = (ch) => (ADDED_VENUES[ch] || []).filter((v) => v.ready());
+const _venuesFor = window.dateVenuesFor;
+window.dateVenuesFor = function (ch) { return _venuesFor(ch).concat(addedVenues(ch).map((v) => ({ id: v.id, label: v.name, bg: v.bg, exclusive: true }))); };
+window.DatingExclusive = { addVenue, DATE_CG_READY, RANDOM_ENCOUNTER_CONFIG, ALLOWED_DATE_VENUE_WHITELIST, canTriggerRandomCharacterAppearance, filterEncounterEventsForKnownCharacters, executeInviteAndDateFlow, renderDateVenueSelect, setCgThrottleConfig, resolveCgThrottleConfig, checkCgThrottle, pickExclusiveCG, canInviteCharacter, rollProactiveInvite, getConfig: () => ({ ...CG_THROTTLE_CONFIG }) };
 // ===== 《星光卡士達》四位角色「初見＋自我介紹」解鎖門檻模組 =====
 // 規則：四位角色開局皆為未認識，觸發各自初見事件並自我介紹後，才開放角色互動與約會
 // 註：好感度與內部數值皆在背景判定，UI 不顯示具體好感數字與加減幅度
