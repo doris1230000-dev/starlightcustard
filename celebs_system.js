@@ -1426,7 +1426,7 @@ css.textContent = `.mode-tabs button{white-space:nowrap;font-size:14px;padding-l
 #celeb-box{max-width:440px;display:flex;flex-direction:column;gap:8px}#celeb-box h3{margin:0}
 .cb-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fffaf0;color:var(--tx);border:2px solid #e3cfa8;border-radius:14px;padding:8px 10px}.cb-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.cb-mid small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;color:#7b6552}.cb-end{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:11px;font-weight:400;color:#7b6552;white-space:nowrap}
 .cb-face{width:48px;height:48px;border-radius:50%;overflow:hidden;flex:none;background:#f0dfc2;position:relative}.cb-face img{position:absolute;width:150px;left:50%;top:-19px;transform:translateX(-50%)}
-.cb-face img.f-shenYao{width:183px;max-width:none;left:-109px;top:-22px;transform:none}.cb-prof>img.f-shenYao{height:210px;object-fit:cover;object-position:100% 0}.cb-face img.f-guTingYu{width:268px;max-width:none;left:-109px;top:-5px;transform:none}.cb-prof>img.f-guTingYu{height:210px;object-fit:cover;object-position:49% 0}.cb-face img.f-linMoLi{width:218px;max-width:none;left:-87px;top:-21px;transform:none}.cb-prof>img.f-linMoLi{height:210px;object-fit:cover;object-position:52% 0}.cb-face img.f-aBao{width:207px;max-width:none;left:-84px;top:-5px;transform:none}.cb-prof>img.f-aBao{height:210px;object-fit:cover;object-position:56% 0}.cb-b summary{list-style:none}.cb-b summary::-webkit-details-marker{display:none}.cb-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}.cb-top b{text-align:center}
+.cb-face img.f-luChengQian{width:125px;max-width:none;left:-32px;top:-2px;transform:none}.cb-face img.f-shenYao{width:183px;max-width:none;left:-109px;top:-22px;transform:none}.cb-prof>img.f-shenYao{height:210px;object-fit:cover;object-position:100% 0}.cb-face img.f-guTingYu{width:268px;max-width:none;left:-109px;top:-5px;transform:none}.cb-prof>img.f-guTingYu{height:210px;object-fit:cover;object-position:49% 0}.cb-face img.f-linMoLi{width:218px;max-width:none;left:-87px;top:-21px;transform:none}.cb-prof>img.f-linMoLi{height:210px;object-fit:cover;object-position:52% 0}.cb-face img.f-aBao{width:207px;max-width:none;left:-84px;top:-5px;transform:none}.cb-prof>img.f-aBao{height:210px;object-fit:cover;object-position:56% 0}.cb-b summary{list-style:none}.cb-b summary::-webkit-details-marker{display:none}.cb-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}.cb-top b{text-align:center}
 .cb-log{height:min(36dvh,380px);overflow-y:auto;background:#efe4d2;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}.cb-sep{align-self:center;font-size:11px;color:#7b6552}
 .cb-b{max-width:82%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.55;color:#3c2b1e;background:#fff;align-self:flex-start;border-bottom-left-radius:4px;white-space:pre-line}.cb-b.me{align-self:flex-end;background:#f5d27a;border-radius:14px 14px 4px 14px}.cb-b summary{cursor:pointer;font-weight:700}.cb-photo{border:2px dashed #cdb48c;border-radius:10px;padding:12px;text-align:center}
 .cb-acts{display:flex;flex-wrap:wrap;gap:6px}.cb-acts button{flex:1 1 auto}.cb-acts .cb-topic{flex:1 1 100%;text-align:left;background:#fff3d1;color:var(--tx);font-size:14px}@keyframes cbin{from{opacity:0;transform:translateY(8px)}}.cb-foot{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
@@ -1443,11 +1443,23 @@ Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply,
 /* =====================================================================
  * 對話表情與半身立繪
  *   EXPR：角色 → 表情圖；之後其他角色有表情圖時，照樣加一行即可
- *   happy／frown／shy／worry：依台詞片段指定表情，「=」開頭表示整句完全相同；沒列到的用原本表情
+ *   happy／frown／shy／worry／shock：依台詞片段指定表情，「=」開頭表示整句完全相同；沒列到的用原本表情
  * ===================================================================== */
 const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png", shy: "assets/shen_yao_shy.png", worry: "assets/shen_yao_worry.png" },
-  guTingYu: { happy: "assets/gu_tingyu_happy.png" } };
-const EXPR_LINES = { shenYao: {
+  guTingYu: { happy: "assets/gu_tingyu_happy.png", frown: "assets/gu_tingyu_frown.png", worry: "assets/gu_tingyu_worry.png" },
+  linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
+  luChengQian: { happy: "assets/lu_chengqian_happy.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png" } };
+const EXPR_LINES = {
+  linMoLi: {   // frown 是鼓臉生氣，只用在撒嬌式的抗議
+    worry: ["明明知道會哭還是要看", "我衛生紙快用完了", "如果有一天我唱不動了", "每次難過的時候你都在", "越怕大家只喜歡看板上的我", "就越怕失去原本的自己", "其實也會怕", "有一點啦，最近工作比較多", "有時候連笑都要算角度", "嗚，妳這樣我會沒有鬥志", "突然好想見一個不用一直笑的人", "我可以暫時不可愛一下下嗎"],
+    shock: ["啊！那現在變成", "妳怎麼知道我現在需要草莓", "咦？這就是我的呀", "噓——別說出來", "我戴著帽子都能被認出來", "=嗯？怎麼突然這樣問？"],
+    frown: ["才不是容易！", "妳想得美！", "輸的人不可以賴皮喔", "不可以臨時放我鴿子", "不行！要吃掉才會成真", "不要只會提醒別人", "只能選一種太為難人了"] },
+  luChengQian: {   // 平常：溫和微笑；開心是帶點壞的笑，用在打趣和得意的時候
+    shy: ["妳現在倒是越來越直接了", "……會看看手機，有沒有妳的訊息", "=沒有偷偷。", "我剛剛還在想，會不會遇到妳", "妳不是已經知道答案了嗎", "只是偶爾會注意妳", "大概是因為，妳在旁邊", "尤其是跟妳有關的", "妳是第一個，我帶來這裡的人", "……直到我看妳試鏡", "發現一句台詞都用不上", "我更在意妳真正怎麼想", "……手這麼冰",
+      "這句是我自己的", "有妳在的日子，我不用演", "對著妳，我不想用別人寫的", "明年的今天，也留給我", "我想要的，已經有了", "妳挑的時候，是在想我嗎", "……下次，也坐這桌"],
+    frown: ["所有人都勸我換一條路", "我平常總在躲鏡頭", "恐怕不太適合我", "=外面太熱鬧了。", "=妳數這個做什麼。", "這是我最後一次上綜藝", "……照片，刪掉", "……妳那個表情，是想說什麼"],
+    happy: ["我會。只是沒有人說過好看", "他上次遲到二十分鐘", "=有什麼不敢的？", "那妳今天就重新認識我吧", "妳笑得這麼開心，倒也值得", "=以前拍過槍戰片。", "拿著。它坐副駕", "妳覺得呢？（淡淡一笑）", "妳怎麼知道我喜歡這個", "這部我一直想看", "那就當一輩子的對手戲演員", "妳的觀影心得更有趣", "跟經理借了三分鐘", "=因為知道妳會來。", "=在你手上。", "那我得再拍一部像樣的", "分毫不差", "我訂了位子，四個人"] },
+  shenYao: {
   shy: ["店員包的。", "=明知故問。", "以後每一年，我都寫一首", "那本月曆話太多", "……今年寫得比較好", "=少分析我。", "那段，我想寫兩個人的", "別過頭輕咳", "不是專程等你", "別一直盯著我看", "順路而已，別囉嗦上車", "只是看它材質合不合手", "這首 Demo 我留了很久", "=我有件事想跟妳說。", "我最近常常在想一件事", "=但好像不是。", "我喜歡妳，", "是我自己想靠近妳", "是以一個喜歡妳的男人", "這個問題有必要追問到底嗎", "以後只准在我面前露出這種表情"],
   worry: ["妳怎麼了？", "=妳確定？", "想哭就哭，我不看", "硬撐只會讓狀態掉得更快", "別因為拍戲太累就把嗓子操壞了", "現在怕的是你太逞強", "上次那句話……算我太急了"],
   happy: ["這才是妳的聲音。生日快樂", "就等妳這句", "妳走了多遠。生日快樂", "謝謝妳記得我的生日", "走音我會留著", "聽起來比以前穩多了", "但你沒再躲在帽子後面", "偶爾也該輪到別人替你撐著", "這首歌的每一個音，都是它原本的樣子", "尾端那段清唱，也留下來了", "不過，我想讓妳先聽", "=妳聽出來了？", "有時候不說，也不代表沒有",
@@ -1456,19 +1468,21 @@ const EXPR_LINES = { shenYao: {
   frown: ["坐在這發什麼呆", "雨這麼大還想淋成落湯雞", "眉頭緊鎖", "皺了皺眉", "你跑來電視中心晃什麼", "別讓我聽見敷衍的聲音", "你挑這地方是想考驗我的耐心", "精油味道太重了", "你是打算當晚餐吃", "妳是不是有點分心", "只是跟後面的旋律接得有點奇怪",
     "這張照片哪來的", "還是斷得莫名其妙", "工作已經夠花時間了", "我有那麼可怕", "你那副黑眼圈", "拍子又飄了", "你剛剛跟別人笑得太開心了"] },
   guTingYu: {   // 閉眼大笑，和平時的沉穩落差大，只用在真的開心的句子；一般微笑用原本立繪
+    frown: ["這張照片是哪裡來的", "不是我舅舅，是另一個人", "這份是公司當年擬的聲明", "第一，承認自己受到特殊照顧的暗示", "他後悔，不代表他沒有責任", "當年承擔的人，不是他", "落差很明顯", "而後來流傳的版本，署名換成了另一位新人", "外面開始有人拿新人的行程做文章", "外頭有幾則關於新人行程的耳語", "沒有程序就聽，可能漏掉前後關係", "妳也先不要急著下結論", "只確認你的合約權責與底線"],
+    worry: ["今天累壞了吧", "對了，最近是不是很忙", "最近妳好像總是把自己排得很滿", "不太願意讓自己停下來", "你最近眉頭鎖得太緊了", "以後別再一個人硬撐了", "最近有沒有哪一天特別累", "卻唯獨不想失去你", "我不希望妳因為顧慮我的感受", "也不希望妳因為那件事感到有壓力", "原來他是在說他自己", "這是我舅舅教我的。只是……", "他知道這是什麼", "所以尾頁是空白的。她沒有簽", "我現在知道他為什麼留下這些了", "給還在我肚子裡的小孩"],
     happy: ["是我失禮了。壽星先請", "妳點。我相信妳的眼光", "那這個，我會吃完", "總算有一件我想做的事", "把兩隻不同顏色的襪子穿出門", "怎麼把爛牌打成好牌", "今天的收穫很不錯", "節奏比我想像中還要自然", "放心，我今天只是聽眾", "那今天，完全照你的喜好來", "這叫把最好的視線留給你", "今年的工作總算告一段落了", "還要適應得快", "還真是出乎意料", "最近幾個工作表現得不錯", "這個範圍可不小", "隨即露出少見的笑容", "=是嗎？", "我確實應該早一點說"] } };
 // 旁白句也要顯示立繪的台詞：片段 → 角色
 const NARR_FACE = { "隨即露出少見的笑容": "guTingYu" };
 function exprOf(ch, text) {
   const E = EXPR_LINES[ch]; if (!E || !text) return null;
-  for (const k of ["shy", "worry", "frown", "happy"]) if (E[k] && E[k].some((x) => x[0] === "=" ? text === x.slice(1) : text.includes(x))) return k;
+  for (const k of ["shy", "worry", "shock", "frown", "happy"]) if (E[k] && E[k].some((x) => x[0] === "=" ? text === x.slice(1) : text.includes(x))) return k;
   for (const g of GIFTS_DATA) { const r = g.reactions[ch]; if (r && text.includes(r.line)) { const k = r.tier === "dislike" ? "frown" : r.tier === "favorite" || (r.tier === "like" && ch !== "guTingYu") ? "happy" : null; return k && EXPR[ch][k] ? k : null; } }   // 收禮反應依喜好
   return null;
 }
 const BASE_IMG = Object.fromEntries(Object.keys(EXPR).map((k) => [k, ASSETS.characters[k]]));
 for (const m of Object.values(EXPR)) for (const src of Object.values(m)) { const i = new Image(); i.src = src; }   // 預先載入，切換時不閃
 // 說話時半身（頭到大腿）：[頭頂, 腳底, 水平中心]，皆為圖內比例；依此算出縮放與位置，讓每個角色都切在大腿
-const BUST = { shenYao: [.053, .996, .738], guTingYu: [.007, .981, .496], linMoLi: [.060, .976, .529], aBao: [.004, .972, .521], luChengQian: [.008, .996, .497], jiangYiChen: [.003, .997, .510], yeZhiXia: [.001, .996, .499] };
+const BUST = { shenYao: [.053, .996, .738], guTingYu: [.007, .981, .496], linMoLi: [.060, .976, .529], aBao: [.004, .972, .521], luChengQian: [.001, .998, .475], jiangYiChen: [.003, .997, .510], yeZhiXia: [.001, .996, .499] };
 const BUST_PART = 0.6;   // 顯示身高的比例：頭頂到大腿
 function bustPlace(el, ch) {
   const par = el.offsetParent, box = byId({ "loc-portrait": "loc-dlg", "dlg-portrait": "dlg", "cg-portrait": "cg-dlg" }[el.id]); if (!par || !box) return;

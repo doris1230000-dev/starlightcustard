@@ -146,7 +146,7 @@ const chartWeek = () => Math.max(1, Math.min(S().lastWeek || state.week - 1, sta
 let chartTab = "music";
 window.showbizTab = (t) => { chartTab = t; const el = byId("nb-other"); if (el) el.innerHTML = nbPageHtml("chart"); };
 // 頭像裁切：[頭頂, 腳底, 水平中心, 臉佔身高]
-const FACE = { linMoLi: [.06, .976, .529, .27], luChengQian: [.008, .996, .497, .17], jiangYiChen: [.003, .997, .51, .18], yeZhiXia: [.001, .996, .499, .19], hero: [.02, .99, .5, .25] };
+const FACE = { linMoLi: [.06, .976, .529, .27], luChengQian: [.001, .998, .45, .165], jiangYiChen: [.003, .997, .51, .18], yeZhiXia: [.001, .996, .499, .19], hero: [.02, .99, .5, .25] };
 const faceCss = (k) => { const [t, b, cx, f] = FACE[k] || FACE.hero, h = 36 / (f * (b - t)); return `height:${h.toFixed(1)}px;top:${(2 - t * h).toFixed(1)}px;left:50%;transform:translateX(${(-cx * 100).toFixed(1)}%)`; };
 const face = (key, name, hero) => { const a = ACTS[key] || {}, src = hero ? (typeof heroPortraitSrc === "function" ? heroPortraitSrc() : ASSETS.hero && ASSETS.hero.idle) : a.img && ASSETS.characters[a.img]; return src ? `<span class="sb-face"><img src="${esc(src)}" alt="" style="${faceCss(hero ? "hero" : key)}"></span>` : `<span class="sb-face sb-ini">${esc(String(name).slice(0, 1))}</span>`; };
 const chip = (key, hero) => { const a = ACTS[key] || {}; return hero ? '<b class="sb-chip me">我</b>' : a.rival ? '<b class="sb-chip rv">對手</b>' : a.friend ? '<b class="sb-chip fr">好友</b>' : ""; };
