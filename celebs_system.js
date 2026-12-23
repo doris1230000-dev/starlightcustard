@@ -1441,4 +1441,64 @@ byId("interact-modal").after(modal);
 
 Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply, celebOpen, celebTopicMsg,
   Celebs: { CELEBS, FRIENDS, CHATS, chatTopics, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
+/* =====================================================================
+ * 對話表情與半身立繪
+ *   EXPR：角色 → 表情圖；之後其他角色有表情圖時，照樣加一行即可
+ *   HAPPY／FROWN：依台詞片段指定表情，「=」開頭表示整句完全相同；沒列到的用原本表情
+ * ===================================================================== */
+const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png" } };
+const EXPR_LINES = { shenYao: {
+  happy: ["這首 Demo 我留了很久", "聽起來比以前穩多了", "但你沒再躲在帽子後面", "偶爾也該輪到別人替你撐著", "這首歌的每一個音，都是它原本的樣子", "尾端那段清唱，也留下來了", "不過，我想讓妳先聽", "=妳聽出來了？", "有時候不說，也不代表沒有",
+    "看到好吃的東西會想問妳", "=……真的？", "=也是。", "那我們就正式交往吧", "那看來我們兩個都不太坦率", "以後不用猜了", "=我會直接告訴妳。", "把每一句話都穩穩說完就夠了",
+    "那你下次玩給我看", "看到好笑的東西，笑一下很奇怪", "先說好，難吃的話我會直接講", "過來坐好，今天收工了", "以後只准在我面前露出這種表情"],
+  frown: ["坐在這發什麼呆", "雨這麼大還想淋成落湯雞", "眉頭緊鎖", "皺了皺眉", "你跑來電視中心晃什麼", "別讓我聽見敷衍的聲音", "硬撐只會讓狀態掉得更快", "你挑這地方是想考驗我的耐心", "精油味道太重了", "你是打算當晚餐吃", "妳是不是有點分心", "只是跟後面的旋律接得有點奇怪",
+    "這張照片哪來的", "還是斷得莫名其妙", "工作已經夠花時間了", "我有那麼可怕", "這個問題有必要追問到底嗎", "你那副黑眼圈", "拍子又飄了", "你剛剛跟別人笑得太開心了"] } };
+function exprOf(ch, text) {
+  const E = EXPR_LINES[ch]; if (!E || !text) return null;
+  for (const k of ["frown", "happy"]) if (E[k].some((x) => x[0] === "=" ? text === x.slice(1) : text.includes(x))) return k;
+  for (const g of GIFTS_DATA) { const r = g.reactions[ch]; if (r && text.includes(r.line)) return r.tier === "dislike" ? "frown" : r.tier === "neutral" ? null : "happy"; }   // 收禮反應依喜好
+  return null;
+}
+const BASE_IMG = Object.fromEntries(Object.keys(EXPR).map((k) => [k, ASSETS.characters[k]]));
+for (const m of Object.values(EXPR)) for (const src of Object.values(m)) { const i = new Image(); i.src = src; }   // 預先載入，切換時不閃
+// 說話時半身（頭到大腿）：[頭頂, 腳底, 水平中心]，皆為圖內比例；依此算出縮放與位置，讓每個角色都切在大腿
+const BUST = { shenYao: [.053, .996, .738], guTingYu: [.007, .981, .496], linMoLi: [.060, .976, .529], aBao: [.004, .972, .521], luChengQian: [.008, .996, .497], jiangYiChen: [.003, .997, .510], yeZhiXia: [.001, .996, .499] };
+const BUST_PART = 0.6;   // 顯示身高的比例：頭頂到大腿
+function bustPlace(el, ch) {
+  const par = el.offsetParent, box = byId({ "loc-portrait": "loc-dlg", "dlg-portrait": "dlg", "cg-portrait": "cg-dlg" }[el.id]); if (!par || !box) return;
+  const pr = par.getBoundingClientRect(), end = box.getBoundingClientRect().top - pr.top + 6, full = window.innerHeight;
+  const start = el.id === "dlg-portrait" ? Math.max(0, full * .16 - pr.top) : el.id === "cg-portrait" ? full * .06 : full * .02;
+  const [t, b, cx] = BUST[ch], key = `${el.id}|${ch}|${window.innerWidth}x${full}`;
+  if (!bustSpan[key]) bustSpan[key] = Math.max(full * .5, end - start);   // 同一段對話固定大小，不隨文字長短縮放
+  const h = bustSpan[key] / (BUST_PART * (b - t));
+  Object.assign(el.style, { height: `${h}px`, top: `${start - t * h}px`, transform: `translateX(${-cx * 100}%)`, clipPath: `inset(0 0 ${Math.max(0, 100 - (end - start + t * h) / h * 100)}% 0)` });
+}
+function bustClear(el) { el.classList.remove("bust"); for (const k of ["height", "top", "transform", "clipPath"]) el.style[k] = ""; }
+let bustNow = null, bustSpan = {};
+function bustApply(ch) {
+  bustNow = ch; if (!activeDialogueQueue) bustSpan = {};
+  for (const id of ["loc-portrait", "dlg-portrait", "cg-portrait"]) {
+    const el = byId(id); if (!el) continue;
+    if (!ch || !BUST[ch] || el.hidden || (id === "cg-portrait" && cgState.full)) { bustClear(el); continue; }
+    if (EXPR[ch] && el.getAttribute("src") !== ASSETS.characters[ch]) el.src = ASSETS.characters[ch];
+    el.classList.add("bust"); bustPlace(el, ch);
+  }
+}
+window.addEventListener("resize", () => { if (bustNow) bustApply(bustNow); });
+// 立繪較晚才出現（例如 CG 缺圖改用立繪）或切換全螢幕時，重新套用
+{ const ob = new MutationObserver(() => bustApply(bustNow)), stg = byId("cg-stage");
+  for (const id of ["loc-portrait", "dlg-portrait", "cg-portrait"]) if (byId(id)) ob.observe(byId(id), { attributes: true, attributeFilter: ["hidden"] });
+  if (stg) ob.observe(stg, { attributes: true, attributeFilter: ["class"] }); }
+const _exprStep = window.renderDialogueStep;
+window.renderDialogueStep = function () {
+  const q = activeDialogueQueue, line = q && q.lines && q.lines[q.index], ch = line ? SPEAKER_CHAR[line.speaker] : null;
+  for (const k of Object.keys(EXPR)) { const e = k === ch ? exprOf(k, line.text || "") : null; ASSETS.characters[k] = e ? EXPR[k][e] : BASE_IMG[k]; }
+  const r = _exprStep.apply(this, arguments);
+  bustApply(ch);
+  return r;
+};
+{ const st = document.createElement("style");
+  st.textContent = "#loc-portrait.bust,#dlg-portrait.bust,#cg-portrait.bust{left:50%;right:auto;bottom:auto;margin:0;max-width:none;max-height:none;width:auto;object-fit:fill;animation:none}";
+  document.head.appendChild(st); }
+Object.assign(window, { exprOf });
 })();
