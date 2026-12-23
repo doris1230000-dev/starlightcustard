@@ -174,12 +174,23 @@ const ROMANCE_THRESHOLD_EVENTS = [
       {
         label: "其實，我也等你說這句話很久了。",
         internalEffects: { affection: { guTingYu: 15 }, romanceFlag: "guTingYu_locked" },
-        resultText: "顧廷宇明顯愣了一下，隨即露出少見的笑容。\n「是嗎？」\n「那看來，我確實應該早一點說。」"
+        resultText: "顧廷宇明顯愣了一下，隨即露出少見的笑容。\n「是嗎？」\n「那看來，我確實應該早一點說。」",
+        after: [
+          { speaker: "系統", text: "顧廷宇明顯愣了一下，隨即露出少見的笑容。" },
+          { speaker: "顧廷宇", text: "是嗎？" },
+          { speaker: "顧廷宇", text: "那看來，我確實應該早一點說。" }
+        ]
       },
       {
         label: "對不起，我現在還沒有辦法給你同樣的答案。",
         internalEffects: { affection: { guTingYu: 11 } },
-        resultText: "顧廷宇沉默片刻，點了點頭。\n「沒關係。」\n「我不希望妳因為顧慮我的感受，就勉強自己做決定。」\n「我們先照原本的步調相處就好。」"
+        resultText: "顧廷宇沉默片刻，點了點頭。\n「沒關係。」\n「我不希望妳因為顧慮我的感受，就勉強自己做決定。」\n「我們先照原本的步調相處就好。」",
+        after: [
+          { speaker: "系統", text: "顧廷宇沉默片刻，點了點頭。" },
+          { speaker: "顧廷宇", text: "沒關係。" },
+          { speaker: "顧廷宇", text: "我不希望妳因為顧慮我的感受，就勉強自己做決定。" },
+          { speaker: "顧廷宇", text: "我們先照原本的步調相處就好。" }
+        ]
       }
     ]
   },

@@ -1444,19 +1444,26 @@ Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply,
 /* =====================================================================
  * 對話表情與半身立繪
  *   EXPR：角色 → 表情圖；之後其他角色有表情圖時，照樣加一行即可
- *   HAPPY／FROWN：依台詞片段指定表情，「=」開頭表示整句完全相同；沒列到的用原本表情
+ *   happy／frown／shy／worry：依台詞片段指定表情，「=」開頭表示整句完全相同；沒列到的用原本表情
  * ===================================================================== */
-const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png" } };
+const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png", shy: "assets/shen_yao_shy.png", worry: "assets/shen_yao_worry.png" },
+  guTingYu: { happy: "assets/gu_tingyu_happy.png" } };
 const EXPR_LINES = { shenYao: {
-  happy: ["這首 Demo 我留了很久", "聽起來比以前穩多了", "但你沒再躲在帽子後面", "偶爾也該輪到別人替你撐著", "這首歌的每一個音，都是它原本的樣子", "尾端那段清唱，也留下來了", "不過，我想讓妳先聽", "=妳聽出來了？", "有時候不說，也不代表沒有",
+  shy: ["別過頭輕咳", "不是專程等你", "別一直盯著我看", "順路而已，別囉嗦上車", "只是看它材質合不合手", "這首 Demo 我留了很久", "=我有件事想跟妳說。", "我最近常常在想一件事", "=但好像不是。", "我喜歡妳，", "是我自己想靠近妳", "是以一個喜歡妳的男人", "這個問題有必要追問到底嗎", "以後只准在我面前露出這種表情"],
+  worry: ["妳怎麼了？", "=妳確定？", "想哭就哭，我不看", "硬撐只會讓狀態掉得更快", "別因為拍戲太累就把嗓子操壞了", "現在怕的是你太逞強", "上次那句話……算我太急了"],
+  happy: ["聽起來比以前穩多了", "但你沒再躲在帽子後面", "偶爾也該輪到別人替你撐著", "這首歌的每一個音，都是它原本的樣子", "尾端那段清唱，也留下來了", "不過，我想讓妳先聽", "=妳聽出來了？", "有時候不說，也不代表沒有",
     "看到好吃的東西會想問妳", "=……真的？", "=也是。", "那我們就正式交往吧", "那看來我們兩個都不太坦率", "以後不用猜了", "=我會直接告訴妳。", "把每一句話都穩穩說完就夠了",
-    "那你下次玩給我看", "看到好笑的東西，笑一下很奇怪", "先說好，難吃的話我會直接講", "過來坐好，今天收工了", "以後只准在我面前露出這種表情"],
-  frown: ["坐在這發什麼呆", "雨這麼大還想淋成落湯雞", "眉頭緊鎖", "皺了皺眉", "你跑來電視中心晃什麼", "別讓我聽見敷衍的聲音", "硬撐只會讓狀態掉得更快", "你挑這地方是想考驗我的耐心", "精油味道太重了", "你是打算當晚餐吃", "妳是不是有點分心", "只是跟後面的旋律接得有點奇怪",
-    "這張照片哪來的", "還是斷得莫名其妙", "工作已經夠花時間了", "我有那麼可怕", "這個問題有必要追問到底嗎", "你那副黑眼圈", "拍子又飄了", "你剛剛跟別人笑得太開心了"] } };
+    "那你下次玩給我看", "看到好笑的東西，笑一下很奇怪", "先說好，難吃的話我會直接講", "過來坐好，今天收工了"],
+  frown: ["坐在這發什麼呆", "雨這麼大還想淋成落湯雞", "眉頭緊鎖", "皺了皺眉", "你跑來電視中心晃什麼", "別讓我聽見敷衍的聲音", "你挑這地方是想考驗我的耐心", "精油味道太重了", "你是打算當晚餐吃", "妳是不是有點分心", "只是跟後面的旋律接得有點奇怪",
+    "這張照片哪來的", "還是斷得莫名其妙", "工作已經夠花時間了", "我有那麼可怕", "你那副黑眼圈", "拍子又飄了", "你剛剛跟別人笑得太開心了"] },
+  guTingYu: {   // 閉眼大笑，和平時的沉穩落差大，只用在真的開心的句子；一般微笑用原本立繪
+    happy: ["把兩隻不同顏色的襪子穿出門", "怎麼把爛牌打成好牌", "今天的收穫很不錯", "節奏比我想像中還要自然", "放心，我今天只是聽眾", "那今天，完全照你的喜好來", "這叫把最好的視線留給你", "今年的工作總算告一段落了", "還要適應得快", "還真是出乎意料", "最近幾個工作表現得不錯", "這個範圍可不小", "隨即露出少見的笑容", "=是嗎？", "我確實應該早一點說"] } };
+// 旁白句也要顯示立繪的台詞：片段 → 角色
+const NARR_FACE = { "隨即露出少見的笑容": "guTingYu" };
 function exprOf(ch, text) {
   const E = EXPR_LINES[ch]; if (!E || !text) return null;
-  for (const k of ["frown", "happy"]) if (E[k].some((x) => x[0] === "=" ? text === x.slice(1) : text.includes(x))) return k;
-  for (const g of GIFTS_DATA) { const r = g.reactions[ch]; if (r && text.includes(r.line)) return r.tier === "dislike" ? "frown" : r.tier === "neutral" ? null : "happy"; }   // 收禮反應依喜好
+  for (const k of ["shy", "worry", "frown", "happy"]) if (E[k] && E[k].some((x) => x[0] === "=" ? text === x.slice(1) : text.includes(x))) return k;
+  for (const g of GIFTS_DATA) { const r = g.reactions[ch]; if (r && text.includes(r.line)) { const k = r.tier === "dislike" ? "frown" : r.tier === "favorite" || (r.tier === "like" && ch !== "guTingYu") ? "happy" : null; return k && EXPR[ch][k] ? k : null; } }   // 收禮反應依喜好
   return null;
 }
 const BASE_IMG = Object.fromEntries(Object.keys(EXPR).map((k) => [k, ASSETS.characters[k]]));
@@ -1491,9 +1498,11 @@ window.addEventListener("resize", () => { if (bustNow) bustApply(bustNow); });
   if (stg) ob.observe(stg, { attributes: true, attributeFilter: ["class"] }); }
 const _exprStep = window.renderDialogueStep;
 window.renderDialogueStep = function () {
-  const q = activeDialogueQueue, line = q && q.lines && q.lines[q.index], ch = line ? SPEAKER_CHAR[line.speaker] : null;
+  const q = activeDialogueQueue, line = q && q.lines && q.lines[q.index], narr = line && line.speaker === "系統" ? Object.keys(NARR_FACE).find((x) => (line.text || "").includes(x)) : null;
+  const ch = narr ? NARR_FACE[narr] : line ? SPEAKER_CHAR[line.speaker] : null;
   for (const k of Object.keys(EXPR)) { const e = k === ch ? exprOf(k, line.text || "") : null; ASSETS.characters[k] = e ? EXPR[k][e] : BASE_IMG[k]; }
   const r = _exprStep.apply(this, arguments);
+  if (narr && locState.open && !cgState.open) locSetPortrait(ch);
   bustApply(ch);
   return r;
 };
@@ -1501,4 +1510,11 @@ window.renderDialogueStep = function () {
   st.textContent = "#loc-portrait.bust,#dlg-portrait.bust,#cg-portrait.bust{left:50%;right:auto;bottom:auto;margin:0;max-width:none;max-height:none;width:auto;object-fit:fill;animation:none}";
   document.head.appendChild(st); }
 Object.assign(window, { exprOf });
+// 還沒有 CG 的事件：不把立繪當成 CG 放在暗色畫面，改用一般場景＋半身立繪，表情才會跟著台詞變化
+const CG_PENDING = ["assets/cg_gt_rom_jacket.jpg", "assets/cg_sy_rom_midnight_earphone.jpg"];   // 補圖後從這裡移除
+const _exprStory = window.playStoryEvent;
+window.playStoryEvent = function (ev, bgKey, done) {
+  const faces = new Set([...Object.values(ASSETS.characters), ...Object.values(BASE_IMG)]);
+  return _exprStory.call(this, ev && ev.cg && (faces.has(ev.cg) || CG_PENDING.includes(ev.cg)) ? { ...ev, cg: null } : ev, bgKey, done);
+};
 })();
