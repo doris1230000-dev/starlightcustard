@@ -27,9 +27,9 @@ const yearOf = (w) => Math.max(1, Math.min(3, Math.ceil(w / 52)));
 /* ---------- 其他藝人 ---------- */
 // power：第 1～3 年實力；every／at：每幾週推出一件、從第幾週開始
 const ACTS = {
-  suWanQing: { name: "蘇晚晴", rival: true, tag: "創作歌手", pop: [50, 66, 82],
+  suWanQing: { name: "蘇晚晴", rival: true, tag: "創作歌手", img: "suWanQing", pop: [50, 66, 82],
     music: { power: [58, 71, 84], every: 16, at: 5, titles: ["雨季鋼琴", "沒有署名的信", "半格月光", "失眠的人", "晴天備忘錄", "慢板", "第十三樓", "冬眠練習", "留白", "再見之後"] } },
-  heYuTong: { name: "何語彤", rival: true, tag: "學院派演員", pop: [54, 68, 82],
+  heYuTong: { name: "何語彤", rival: true, tag: "學院派演員", img: "heYuTong", pop: [54, 68, 82],
     movie: { power: [56, 70, 83], every: 21, at: 9, titles: ["長夜微光", "無人月台", "她的證詞", "白晝來信", "最後一場雨", "對岸", "無聲合約", "盛夏之前"] },
     drama: { power: [57, 69, 81], every: 27, at: 18, titles: ["雨後的告白", "第七名證人", "夜班律師", "繁花巷", "離線戀人", "暗房"] } },
   linMoLi: { name: "林茉莉", friend: true, tag: "甜心歌手", pop: [42, 56, 68], img: "linMoLi",
@@ -146,7 +146,7 @@ const chartWeek = () => Math.max(1, Math.min(S().lastWeek || state.week - 1, sta
 let chartTab = "music";
 window.showbizTab = (t) => { chartTab = t; const el = byId("nb-other"); if (el) el.innerHTML = nbPageHtml("chart"); };
 // 頭像裁切：[頭頂, 腳底, 水平中心, 臉佔身高]
-const FACE = { linMoLi: [.06, .976, .529, .27], luChengQian: [.001, .998, .45, .165], jiangYiChen: [.003, .997, .51, .18], yeZhiXia: [.001, .996, .499, .19], hero: [.02, .99, .5, .25] };
+const FACE = { linMoLi: [.06, .976, .529, .27], luChengQian: [.001, .998, .45, .165], jiangYiChen: [.003, .997, .51, .18], yeZhiXia: [.001, .996, .499, .19], suWanQing: [.010, .993, .500, .165], heYuTong: [.010, .994, .500, .165], hero: [.02, .99, .5, .25] };
 const faceCss = (k) => { const [t, b, cx, f] = FACE[k] || FACE.hero, h = 36 / (f * (b - t)); return `height:${h.toFixed(1)}px;top:${(2 - t * h).toFixed(1)}px;left:50%;transform:translateX(${(-cx * 100).toFixed(1)}%)`; };
 const face = (key, name, hero) => { const a = ACTS[key] || {}, src = hero ? (typeof heroPortraitSrc === "function" ? heroPortraitSrc() : ASSETS.hero && ASSETS.hero.idle) : a.img && ASSETS.characters[a.img]; return src ? `<span class="sb-face"><img src="${esc(src)}" alt="" style="${faceCss(hero ? "hero" : key)}"></span>` : `<span class="sb-face sb-ini">${esc(String(name).slice(0, 1))}</span>`; };
 const chip = (key, hero) => { const a = ACTS[key] || {}; return hero ? '<b class="sb-chip me">我</b>' : a.rival ? '<b class="sb-chip rv">對手</b>' : a.friend ? '<b class="sb-chip fr">好友</b>' : ""; };
@@ -187,7 +187,7 @@ window.showbizWorkTag = (cp) => { const r = !cp.renew && S().rel[cp.id]; return 
 @media (max-width:420px){.nb-tabs button{font-size:11px;letter-spacing:-.5px;padding:8px 0}}`; document.head.appendChild(st); }
 /* ---------- 競爭對手劇情 ----------
  * 蘇晚晴：創作歌手，話少、標準高，對作品誠實；何語彤：學院派演員，禮貌好勝；林茉莉：好友兼良性競爭
- * 每段只演一次，兩段之間至少隔 3 週；沒有立繪的對手只顯示名字 */
+ * 每段只演一次，兩段之間至少隔 3 週；立繪與表情登記在 celebs_expr.js */
 const RIVAL_GAP = 3;
 const mineOf = (kind) => Object.values(S().rel).filter((r) => r.kind === kind && !r.old && r.wk > 0);
 const topOf = (kind, w, key) => { const e = chart(kind, w).find((x) => x.key === key); return e ? e.rank : 99; };
@@ -201,7 +201,7 @@ const RIVAL_EVENTS = [
     lines: [[N, "錄音室外的走廊上，一個抱著譜夾的女生擋在門口，正低頭改和弦。"], ["蘇晚晴", "……抱歉，我只剩一小節。"], [N, "她寫完最後一個音才抬頭，看了看你手上的歌詞。"], ["蘇晚晴", "你就是{heroName}？我聽過你那首歌了。"], [H, "真的嗎？妳覺得怎麼樣？"], ["蘇晚晴", "副歌好聽，第二段主歌在偷懶。"], [N, "她說完就走，走了幾步又停下來。"], ["蘇晚晴", "我叫蘇晚晴。下次榜上見。"]],
     pick: [["那我下次把第二段寫到妳挑不出毛病。", { singing: 2 }, [["蘇晚晴", "……好。我會認真挑。"]]], ["謝謝妳認真聽完。", { eloquence: 2 }, [["蘇晚晴", "不用謝。不好聽的，我不會聽到第二段。"]]]] },
   { id: "he_meet", bg: "cinema", when: () => mineOf("movie").length + mineOf("drama").length > 0,
-    lines: [[N, "試片會散場，一位妝容俐落的女演員朝你走來，先伸出了手。"], ["何語彤", "你好，我是何語彤。剛才那場哭戲，是一次過的嗎？"], [H, "其實拍了四次。"], ["何語彤", "四次還留得住情緒，不容易。"], [N, "她笑得很得體，握手的力道卻比想像中重。"], ["何語彤", "先跟你說一聲，下一部戲的角色，我也投了試鏡。"]],
+    lines: [[N, "試片會散場，一位粉色長髮的女演員朝你走來，一手拿著劇本，先伸出了另一隻手。"], ["何語彤", "你好，我是何語彤。剛才那場哭戲，是一次過的嗎？"], [H, "其實拍了四次。"], ["何語彤", "四次還留得住情緒，不容易。"], [N, "她笑得很得體，握手的力道卻比想像中重。"], ["何語彤", "先跟你說一聲，下一部戲的角色，我也投了試鏡。"]],
     pick: [["那就各憑本事。", { acting: 2 }, [["何語彤", "我喜歡這個回答。試鏡那天，別遲到。"]]], ["能跟前輩爭同一個角色，我很榮幸。", { etiquette: 2 }, [["何語彤", "嘴真甜。不過我不會因為這樣就讓你。"]]]] },
   { id: "mo_bet", bg: "street", when: (w) => myTop("music", w) <= 10 && topOf("music", w, "linMoLi") <= 10 && (state.metCharacters || []).includes("linMoLi"),
     lines: [["林茉莉", "{heroName}！妳看妳看，我們兩個同時在榜上耶！"], [N, "她把手機舉到你面前，螢幕亮度開到最大。"], ["林茉莉", "來打賭！這週名次比較後面的人，請吃草莓蛋糕！"]],
@@ -848,7 +848,8 @@ const SIGHT_CM = ["在路上遇到 {me} 跟{n}，兩個人在搶最後一塊餅�
   }
   /* 畫面 */
   let writing = false; const openCm = new Set();
-  const face = (k) => (k ? `<img src="${esc((ASSETS.characters || {})[k] || "")}" alt="" onerror="this.remove()">` : "");
+  const TALL = ["luChengQian", "jiangYiChen", "yeZhiXia", "suWanQing", "heYuTong"];   // 細長立繪：頭像從最上方裁
+  const face = (k) => (k ? `<img ${TALL.includes(k) ? 'class="tall" ' : ""}src="${esc((ASSETS.characters || {})[k] || "")}" alt="" onerror="this.remove()">` : "");
   function card(p) {
     const s = _s(), mine = p.kind !== "npc" && p.kind !== "news" && p.kind !== "sight", name = p.kind === "news" ? "星週刊" : p.kind === "sight" ? "路人甲的相機" : p.kind === "npc" ? cn(p.who) : state.heroName, open = openCm.has(p.id), cm = open ? p.cm : p.cm.slice(0, 2), ago = state.week - p.w;
     return `<article><div class="so-top"><span class="so-av">${mine ? `<img src="${esc(heroPortraitSrc())}" alt="">` : p.kind === "npc" && (ASSETS.characters || {})[p.who] ? face(p.who) : `<b>${p.kind === "news" ? "📰" : p.kind === "sight" ? "📷" : esc(name[0])}</b>`}</span><div><b>${esc(name)}</b><small>${ago <= 0 ? "本週" : ago + " 週前"}</small></div></div>
@@ -880,7 +881,7 @@ const SIGHT_CM = ["在路上遇到 {me} 跟{n}，兩個人在搶最後一塊餅�
 #so-modal{z-index:45;padding:14px}#so-body{position:relative;background:#fffaf3;border:3px solid #f3c6c9;border-radius:28px;width:100%;max-width:400px;height:86dvh;overflow-y:auto;padding:18px 14px 20px;color:#6b4a3a;box-shadow:0 12px 30px rgba(90,50,40,.35)}
 #so-body button{background:none;border:0;box-shadow:none;color:inherit;margin:0;transform:none;min-height:0;font-family:inherit}#so-body .x{position:absolute;top:14px;right:14px;width:34px;height:34px;padding:0;border-radius:50%;background:#fde8e8;font-size:14px}
 #so-body header{display:flex;align-items:center;gap:12px;margin-bottom:12px}#so-body h2{margin:0;font-size:20px;line-height:1.3}#so-body header p{margin:0;font-size:14px}#so-body header p b{font-size:19px;color:#d0656f}
-.so-av{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#fdeedd;display:grid;place-items:center;border:2px solid #f3c6c9}.so-av.big{width:60px;height:60px}.so-av img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(2.3);transform-origin:50% 12%}
+.so-av{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#fdeedd;display:grid;place-items:center;border:2px solid #f3c6c9}.so-av.big{width:60px;height:60px}.so-av img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(2.3);transform-origin:50% 12%}.so-av img.tall{transform:scale(2.1);transform-origin:50% 0}
 #so-body .so-new{width:100%;padding:12px;border-radius:16px;background:#ee8f98;color:#fff;font-size:15px;font-weight:800;margin-bottom:12px}#so-body .so-new:disabled{background:#f3e3d6;color:#94705d;opacity:1}
 .so-write{background:#fff;border-radius:18px;padding:12px;margin-bottom:12px}.so-write h3{margin:0 0 8px;font-size:15px;color:#d0656f}#so-body .so-write button:not(.so-more){display:block;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:#fdeedd;margin-bottom:6px}#so-body .so-write button:disabled{opacity:.5}.so-write b{display:block;font-size:14.5px}.so-write small{font-size:12.5px;color:#94705d}
 #so-body article{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:10px}.so-top{display:flex;align-items:center;gap:10px}.so-top b{font-size:14.5px}.so-top small{display:block;font-size:12px;color:#94705d}#so-body article>p{margin:8px 0;font-size:15px;line-height:1.6;overflow-wrap:anywhere}

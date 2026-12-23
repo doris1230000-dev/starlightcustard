@@ -886,8 +886,8 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   // 陪榜（競爭對手）：portrait 填圖片路徑即可換成立繪；沒有圖時顯示名字首字
   const RIVALS = {
     linMoLi: { name: "林茉莉", age: 18, zoom: 2.6, portrait: () => (ASSETS.characters || {}).linMoLi || null },
-    suWanQing: { name: "蘇晚晴", age: 20, portrait: null },
-    heYuTong: { name: "何語彤", age: 23, portrait: null }
+    suWanQing: { name: "蘇晚晴", age: 20, zoom: 2.3, portrait: () => (ASSETS.characters || {}).suWanQing || null },
+    heYuTong: { name: "何語彤", age: 23, zoom: 2.3, portrait: () => (ASSETS.characters || {}).heYuTong || null }
   };
   const RIVAL_LINEUP = {
     award_best_ad: [["linMoLi", "《蜜糖氣泡飲》"], ["suWanQing", "《晨光保養系列》"]],

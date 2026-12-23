@@ -1608,14 +1608,20 @@ Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply,
  *   EXPR：角色 → 表情圖；之後其他角色有表情圖時，照樣加一行即可
  *   happy／frown／shy／worry／shock：依台詞片段指定表情，「=」開頭表示整句完全相同；沒列到的用原本表情
  * ===================================================================== */
+// 競爭對手的立繪：說話時會出現，社群頭像、排行榜、得獎報紙共用
+for (const [k, name, src] of [["suWanQing", "蘇晚晴", "assets/su_wanqing_idle.png"], ["heYuTong", "何語彤", "assets/he_yutong_idle.png"]]) { ASSETS.characters[k] = src; SPEAKER_CHAR[name] = k; new Image().src = src; }
 const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png", shy: "assets/shen_yao_shy.png", worry: "assets/shen_yao_worry.png" },
   guTingYu: { happy: "assets/gu_tingyu_happy.png", frown: "assets/gu_tingyu_frown.png", worry: "assets/gu_tingyu_worry.png" },
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
   luChengQian: { happy: "assets/lu_chengqian_happy.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png" },
   jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png" },
   aBao: { serious: "assets/abao_serious.png", worry: "assets/abao_worry.png", shock: "assets/abao_shock.png" },
-  yeZhiXia: { happy: "assets/ye_zhixia_happy.png", worry: "assets/ye_zhixia_worry.png", serious: "assets/ye_zhixia_serious.png" } };   // 亞特的 frown 是臉紅吃醋；阿寶原本立繪就是大笑
+  yeZhiXia: { happy: "assets/ye_zhixia_happy.png", worry: "assets/ye_zhixia_worry.png", serious: "assets/ye_zhixia_serious.png" },
+  heYuTong: { happy: "assets/he_yutong_happy.png", serious: "assets/he_yutong_serious.png" } };   // 亞特的 frown 是臉紅吃醋；阿寶原本立繪就是大笑
 const EXPR_LINES = {
+  heYuTong: {   // 平常是得體的笑；認真用在談試鏡、認輸；開心是卸下心防的柔和笑，用在被打動的時候
+    serious: ["下一部戲的角色，我也投了試鏡", "導演說只留一個名額", "你剛才那個停頓", "……我輸了", "差一點點。再磨一陣子", "你先把劇本挑好", "最怕跟誰競爭", "怕啊。不過有你在"],
+    happy: ["……你這樣我很難討厭你", "哈，這句話我會記著", "所以，謝謝你沒有放棄", "那就說好了，誰都不准先停下來", "可以，但我要演比較聰明的那個"] },
   yeZhiXia: {   // 平常是淺淺微笑；開心是卸下包袱的大笑，只用在真的開心的句子；認真看起來偏嚴肅，只用在談演戲和專注的時候
     worry: ["那時候我連哭都不敢哭得太醜", "……想笑就笑", "我會忘記要怎麼當葉知夏", "看來，還是不能太放鬆呢", "等一下可能會有人拍到", "……可以嗎？那這次", "……它們今天才剛開呢", "怕別人說我冷", "……不知道呢。我剛剛在想的", "……它反了", "我臉上有麵粉", "=不太好看。", "衣櫃滿了，卻沒有一件是自己喜歡的", "我差點念錯名字", "……我只是在看牠的縫線", "把這個問題忘掉一個下午", "=怎麼？不可以嗎？"],
     serious: ["角度算好了。左邊兩公分", "九年來，所有人都告訴我", "站著沒有哭的那三秒", "別這樣比。她為了那場戲", "肩膀打開", "=我只轉一次。"],
@@ -1662,7 +1668,7 @@ function exprOf(ch, text) {
 const BASE_IMG = Object.fromEntries(Object.keys(EXPR).map((k) => [k, ASSETS.characters[k]]));
 for (const m of Object.values(EXPR)) for (const src of Object.values(m)) { const i = new Image(); i.src = src; }   // 預先載入，切換時不閃
 // 說話時半身（頭到大腿）：[頭頂, 腳底, 水平中心]，皆為圖內比例；依此算出縮放與位置，讓每個角色都切在大腿
-const BUST = { shenYao: [.053, .996, .738], guTingYu: [.007, .981, .496], linMoLi: [.060, .976, .529], aBao: [.004, .972, .521], luChengQian: [.001, .998, .475], jiangYiChen: [.017, .997, .447], yeZhiXia: [.001, .996, .499] };
+const BUST = { shenYao: [.053, .996, .738], guTingYu: [.007, .981, .496], linMoLi: [.060, .976, .529], aBao: [.004, .972, .521], luChengQian: [.001, .998, .475], jiangYiChen: [.017, .997, .447], yeZhiXia: [.001, .996, .499], suWanQing: [.010, .993, .500], heYuTong: [.010, .994, .500] };
 const BUST_PART = 0.6;   // 顯示身高的比例：頭頂到大腿
 function bustPlace(el, ch) {
   const par = el.offsetParent, box = byId({ "loc-portrait": "loc-dlg", "dlg-portrait": "dlg", "cg-portrait": "cg-dlg" }[el.id]); if (!par || !box) return;
