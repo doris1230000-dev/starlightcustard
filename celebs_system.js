@@ -1611,8 +1611,14 @@ const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/she
   guTingYu: { happy: "assets/gu_tingyu_happy.png", frown: "assets/gu_tingyu_frown.png", worry: "assets/gu_tingyu_worry.png" },
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
   luChengQian: { happy: "assets/lu_chengqian_happy.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png" },
-  jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png" } };   // frown 是臉紅吃醋
+  jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png" },
+  aBao: { serious: "assets/abao_serious.png", worry: "assets/abao_worry.png", shock: "assets/abao_shock.png" } };   // 亞特的 frown 是臉紅吃醋；阿寶原本立繪就是大笑
 const EXPR_LINES = {
+  aBao: {   // 平常就是笑臉；驚慌用在搞笑出糗和突發消息，認真用在查證、守住原則，難過用在真心話
+    worry: ["……沒有。但是相機有耶", "好啦，腳有點痠", "好吧，那我就奢侈這一次", "……還沒有。", "……我的鏡頭", "這個問題有點現實", "……我報名了", "=……沒有。", "只有你，讓我每次按下快門前都先猶豫", "以前一個已經過世的人交給我保管", "（沉默了一下）……好吧", "……我小時候拍到一張很好笑的照片", "只好說心裡話", "……謝啦。真的", "跑新聞跑久了，看誰都像在演"],
+    shock: ["不好了不好了！", "又來了！《星週刊》", "等等！妳怎麼突然超過我了", "那是機器有問題", "手指擋到鏡頭了", "全部，都沒有存檔", "這張叫做『夜景』", "飲料沒事！我有事", "那是我剛剛吃冰棒的籤", "可惡，難怪連松鼠都在看我", "……對耶。那我不就輸贏都一樣", "……對喔。", "被保全請出來", "可惡，說出來了", "怕一不小心弄髒就糟蹋了", "我蹲點最怕有味道", "總覺得下一秒要被叫起來交稿", "送我花？你確定", "妳要這個？上面還有膠帶", "別緊張別緊張，我不是壞人"],
+    serious: ["照片裡是妳跟", "先說好，這張東西，我很少拿給人看", "當初有人交代我，先不要隨便公開", "我只能說，這張照片跟那個企劃有關", "這個我也不敢亂說", "我想先確定，妳是真的想知道", "那就先從這張照片開始吧", "妳先不要急著回答", "我把能找的舊報導都翻出來了", "當年那陣子，報紙上也寫過", "寫的是創作者和一位已婚", "在錄音室當助理的人", "聽起來有點耳熟", "我好像以前看過相關報導", "我找了一些零碎的報導", "當年有個新人創作歌手", "報導沒寫得很清楚", "十則有九則是亂寫的", "看到什麼都先別全信", "=我問妳一個問題。", "還是對當年那個人有興趣", "不太想只透過訊息講",
+      "今天外圍有陌生鏡頭在晃", "等第二年線索湊齊", "今天後門有人在拍", "有人出高價跟我買你的照片", "……有人要亂寫你", "朋友的照片，不是新聞素材", "妳沒點頭的，我一張都不會留", "今天誰敢亂寫妳", "這張有人出價，我沒賣", "這種照片，只能給本人", "讓我當你真正能靠的那個人", "沒人敢亂寫你", "這種時候，當然要講鬼故事", "他回家打開相機"] },
   linMoLi: {   // frown 是鼓臉生氣，只用在撒嬌式的抗議
     worry: ["明明知道會哭還是要看", "我衛生紙快用完了", "如果有一天我唱不動了", "每次難過的時候你都在", "越怕大家只喜歡看板上的我", "就越怕失去原本的自己", "其實也會怕", "有一點啦，最近工作比較多", "有時候連笑都要算角度", "嗚，妳這樣我會沒有鬥志", "突然好想見一個不用一直笑的人", "我可以暫時不可愛一下下嗎"],
     shock: ["啊！那現在變成", "妳怎麼知道我現在需要草莓", "咦？這就是我的呀", "噓——別說出來", "我戴著帽子都能被認出來", "=嗯？怎麼突然這樣問？"],
