@@ -1111,6 +1111,7 @@ for (const k of IDS) {
   const d = CELEBS[k];
   ASSETS.characters[k] = d.img; CHARACTERS_META[k] = { name: d.name, role: d.role, icon: d.icon }; SPEAKER_CHAR[d.name] = k; FAREWELLS[k] = d.farewell;
 }
+SPEAKER_CHAR["帽子男生"] = "jiangYiChen";   // 亞特初次見面還沒報名字，立繪一樣要出現
 // 美容院（購物中心新設施）；目前沿用 SPA 館場景圖，日後可換成專屬背景
 ASSETS.backgrounds.salon = { label: "星漾美容院", src: "assets/scene_spa.jpg" };
 MALL_SUB_SCENES.salon = { id: "salon", parentLocation: "mall", name: "星漾美容院", icon: "💇", action: "護髮造型", price: 700, isDateVenue: false,
@@ -1612,8 +1613,13 @@ const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/she
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
   luChengQian: { happy: "assets/lu_chengqian_happy.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png" },
   jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png" },
-  aBao: { serious: "assets/abao_serious.png", worry: "assets/abao_worry.png", shock: "assets/abao_shock.png" } };   // 亞特的 frown 是臉紅吃醋；阿寶原本立繪就是大笑
+  aBao: { serious: "assets/abao_serious.png", worry: "assets/abao_worry.png", shock: "assets/abao_shock.png" },
+  yeZhiXia: { happy: "assets/ye_zhixia_happy.png", worry: "assets/ye_zhixia_worry.png", serious: "assets/ye_zhixia_serious.png" } };   // 亞特的 frown 是臉紅吃醋；阿寶原本立繪就是大笑
 const EXPR_LINES = {
+  yeZhiXia: {   // 平常是淺淺微笑；開心是卸下包袱的大笑，只用在真的開心的句子；認真看起來偏嚴肅，只用在談演戲和專注的時候
+    worry: ["那時候我連哭都不敢哭得太醜", "……想笑就笑", "我會忘記要怎麼當葉知夏", "看來，還是不能太放鬆呢", "等一下可能會有人拍到", "……可以嗎？那這次", "……它們今天才剛開呢", "怕別人說我冷", "……不知道呢。我剛剛在想的", "……它反了", "我臉上有麵粉", "=不太好看。", "衣櫃滿了，卻沒有一件是自己喜歡的", "我差點念錯名字", "……我只是在看牠的縫線", "把這個問題忘掉一個下午", "=怎麼？不可以嗎？"],
+    serious: ["角度算好了。左邊兩公分", "九年來，所有人都告訴我", "站著沒有哭的那三秒", "別這樣比。她為了那場戲", "肩膀打開", "=我只轉一次。"],
+    happy: ["（笑了出來）", "……妳剛剛有錄影嗎", "這樣就算是……成對的", "好啊，今天就當個普通女孩", "我好像……比較喜歡她了", "以後不管哪一個紅毯，我旁邊的位子", "主任說牠沒有意見", "看吧，有眼光的人", "上面的棉花糖，可以都給我嗎", "這樣，就誰都不用讓誰了", "這樣以後的人看到畫", "……牠戴著貝雷帽", "下禮拜，我們可以做餅乾嗎", "很好的野心。我喜歡", "妳也鎖？", "最便宜的那款", "所以在這裡，我是葉老師", "牠的爪子是白色的"] },
   aBao: {   // 平常就是笑臉；驚慌用在搞笑出糗和突發消息，認真用在查證、守住原則，難過用在真心話
     worry: ["……沒有。但是相機有耶", "好啦，腳有點痠", "好吧，那我就奢侈這一次", "……還沒有。", "……我的鏡頭", "這個問題有點現實", "……我報名了", "=……沒有。", "只有你，讓我每次按下快門前都先猶豫", "以前一個已經過世的人交給我保管", "（沉默了一下）……好吧", "……我小時候拍到一張很好笑的照片", "只好說心裡話", "……謝啦。真的", "跑新聞跑久了，看誰都像在演"],
     shock: ["不好了不好了！", "又來了！《星週刊》", "等等！妳怎麼突然超過我了", "那是機器有問題", "手指擋到鏡頭了", "全部，都沒有存檔", "這張叫做『夜景』", "飲料沒事！我有事", "那是我剛剛吃冰棒的籤", "可惡，難怪連松鼠都在看我", "……對耶。那我不就輸贏都一樣", "……對喔。", "被保全請出來", "可惡，說出來了", "怕一不小心弄髒就糟蹋了", "我蹲點最怕有味道", "總覺得下一秒要被叫起來交稿", "送我花？你確定", "妳要這個？上面還有膠帶", "別緊張別緊張，我不是壞人"],
@@ -1650,7 +1656,7 @@ const NARR_FACE = { "隨即露出少見的笑容": "guTingYu" };
 function exprOf(ch, text) {
   const E = EXPR_LINES[ch]; if (!E || !text) return null;
   for (const k of ["shy", "worry", "shock", "frown", "serious", "happy"]) if (E[k] && E[k].some((x) => x[0] === "=" ? text === x.slice(1) : text.includes(x))) return k;
-  for (const g of GIFTS_DATA) { const r = g.reactions[ch]; if (r && text.includes(r.line)) { const k = r.tier === "dislike" ? "frown" : r.tier === "favorite" || (r.tier === "like" && ch !== "guTingYu") ? "happy" : null; return k && EXPR[ch][k] ? k : null; } }   // 收禮反應依喜好
+  for (const g of GIFTS_DATA) { const r = g.reactions[ch]; if (r && text.includes(r.line)) { const k = r.tier === "dislike" ? "frown" : r.tier === "favorite" || (r.tier === "like" && ch !== "guTingYu" && ch !== "yeZhiXia") ? "happy" : null; return k && EXPR[ch][k] ? k : null; } }   // 收禮反應依喜好
   return null;
 }
 const BASE_IMG = Object.fromEntries(Object.keys(EXPR).map((k) => [k, ASSETS.characters[k]]));

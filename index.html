@@ -852,8 +852,12 @@
     .map-pin.locked { opacity: .9; }
 
     /* ===== 全螢幕版面（明星志願風） ===== */
-    html, body { height: 100%; }
-    body { overflow: hidden; }
+    html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+    body { min-height: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    /* 連續快按按鈕時，手機瀏覽器不當成「點兩下放大」；仍可用兩指縮放與滑動 */
+    *, *::before, *::after { touch-action: manipulation; }
+    /* iPhone 點到小於 16px 的輸入框會自動放大畫面 */
+    @media (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }
     #app { max-width: none; padding: 0; gap: 0; height: 100vh; height: 100dvh; display: block; }
     .stage-wrapper { position: fixed; inset: 0; border: 0; border-radius: 0; padding: 0; box-shadow: none; background: #000; z-index: 1; }
     #stage { height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
@@ -864,7 +868,7 @@
       body .hud-left { left: calc(50% - min(50vw, 31.25dvh) + 10px); }
     }
 
-    .hud-left { position: absolute; top: 10px; left: 10px; z-index: 6; display: flex; gap: 6px; }
+    .hud-left { position: fixed; top: 10px; left: 10px; z-index: 6; display: flex; gap: 6px; }
     .hud-icon { width: 42px; height: 42px; padding: 0; border-radius: 50%; font-size: 18px; line-height: 1; background: rgba(255,250,240,.95); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
     .scene-badge { top: 60px; left: 10px; }
     .stage-top-right { top: 10px; right: 10px; }
@@ -3248,6 +3252,9 @@
       { id: "outfit_longcoat", name: "黑色雙排釦長大衣", icon: "🧥", price: 34000, img: "assets/hero_outfit_coat_idle.png", portraits: { idle: "assets/hero_outfit_coat_idle.png", shy: "assets/hero_outfit_coat_shy.png", happy: "assets/hero_outfit_coat_happy.png", tired: "assets/hero_outfit_coat_tired.png" }, stressDay: -1, pay: { drama: 0.15 }, desc: "戲劇／電視酬勞 +15%，通告日壓力 −1。" },
       { id: "outfit_cream_suit", name: "米白三件式西裝套裝", icon: "🤍", price: 48000, img: "assets/hero_outfit_suit_idle.png", portraits: { idle: "assets/hero_outfit_suit_idle.png", shy: "assets/hero_outfit_suit_idle.png", happy: "assets/hero_outfit_suit_happy.png" }, pay: { ad: 0.2, drama: 0.1 }, desc: "廣告酬勞 +20%、戲劇／電視 +10%。" },
       { id: "outfit_purple_gown", name: "紫晶星砂蕾絲晚禮服", icon: "💜", price: 60000, img: "assets/hero_outfit_purple_idle.png", portraits: { idle: "assets/hero_outfit_purple_idle.png", happy: "assets/hero_outfit_purple_happy.png" }, pay: { music: 0.15, movie: 0.1 }, desc: "音樂／錄音酬勞 +15%、電影 +10%。" },
+      { id: "outfit_galaxy_gown", name: "星河銀月薄紗晚禮服", icon: "🌌", price: 68000, img: "assets/hero_outfit_galaxy_idle.png", portraits: { idle: "assets/hero_outfit_galaxy_idle.png", shy: "assets/hero_outfit_galaxy_shy.png", happy: "assets/hero_outfit_galaxy_happy.png", tired: "assets/hero_outfit_galaxy_tired.png" }, pay: { music: 0.2, drama: 0.1 }, desc: "音樂／錄音酬勞 +20%、戲劇／電視 +10%。" },
+      { id: "outfit_gold_gown", name: "金葉流光刺繡禮服", icon: "🌟", price: 72000, img: "assets/hero_outfit_gold_idle.png", portraits: { idle: "assets/hero_outfit_gold_idle.png", shy: "assets/hero_outfit_gold_shy.png", happy: "assets/hero_outfit_gold_happy.png", tired: "assets/hero_outfit_gold_shy.png" }, pay: { movie: 0.2, ad: 0.1 }, desc: "電影酬勞 +20%、廣告 +10%。" },
+      { id: "outfit_racing", name: "復古賽車皮衣牛仔套裝", icon: "🏁", price: 24000, img: "assets/hero_outfit_racing_idle.png", portraits: { idle: "assets/hero_outfit_racing_idle.png", happy: "assets/hero_outfit_racing_happy.png" }, stressDay: -1, pay: { ad: 0.15 }, desc: "廣告酬勞 +15%，通告日壓力 −1。" },
       { id: "outfit_knit_cardigan", name: "粉杏針織層次開襟", icon: "🧶", price: 38000, img: "assets/hero_outfit_cardigan_idle.png", stressDay: -1, pay: { ad: 0.15, music: 0.1 }, desc: "廣告酬勞 +15%、音樂／錄音 +10%，通告日壓力 −1。" }
     ];
 
@@ -3783,6 +3790,17 @@
       runnerState.timerId = setTimeout(stepDailyRunner, 950);
     }
 
+    // 防卡死：行程執行中，若超過 5 秒沒有前進（計時被中斷），自動接續
+    let runnerWatch = { key: "", n: 0 };
+    setInterval(() => {
+      const r = runnerState;
+      if (!r.running || r.paused || r.skipping || activeDialogueQueue || document.hidden || cgState.open || locState.open) { runnerWatch = { key: "", n: 0 }; return; }
+      const key = r.completedWeek + ":" + r.dayIndex;
+      if (runnerWatch.key !== key) { runnerWatch = { key, n: 0 }; return; }
+      if (++runnerWatch.n < 5) return;
+      runnerWatch = { key: "", n: 0 }; clearRunnerTimer(); stepDailyRunner();
+    }, 1000);
+
     function skipRunnerToSummary() {
       if (!runnerState.running) return;
       clearRunnerTimer();
@@ -4209,6 +4227,7 @@
       ["dlg", "loc-dlg", "cg-dlg"].forEach(id => { if (id !== ids[0]) byId(id).hidden = true; });
       if (!activeDialogueQueue) {
         E.box.hidden = true;
+        byId("dlg-portrait").hidden = true; byId("hero-overlay").style.display = "";   // 對話結束：收走角色立繪，主角回到畫面
         if (mode === "loc") locRender(); else if (mode === "main") renderPlanner();
         return;
       }
@@ -4753,7 +4772,7 @@
     let shopTab = "gift", shopMode = "mall", bagSel = null;
     const SHOP_TABS = { mall: [["gift", "🎁 禮品店"], ["outfit", "👗 服飾店"], ["bag", "🎒 背包"]], home: [["bag", "🎒 背包"], ["wardrobe", "👗 衣櫃"]] };
     const GIFT_USE = { care: "保養類", office: "文具類", gear: "器材類", food: "點心類", music: "音樂類", fashion: "時尚類" };
-    const OUTFIT_TAGS = { outfit_purple_gown: "夢幻・紫晶星砂", outfit_blue_gown: "夢幻・星砂純淨", outfit_mermaid_gown: "優雅・冰藍流光", outfit_black_gown: "成熟・高貴優雅", outfit_leather: "酷颯・叛逆帥氣", outfit_red_gown: "熱情・璀璨奪目", outfit_camellia_tux: "紳雅・山茶珍珠", outfit_wedding: "純白・夢幻誓言", outfit_longcoat: "沉靜・知性冬日", outfit_cream_suit: "俐落・奶油職場", outfit_knit_cardigan: "溫柔・粉杏針織", outfit_trench: "成熟・俐落知性", outfit_denim: "活潑・清爽甜心", outfit_lace: "夢幻・甜美典雅", outfit_tweed: "名媛・精緻優雅", outfit_bomber: "青春・元氣街頭", outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
+    const OUTFIT_TAGS = { outfit_gold_gown: "華麗・金葉女神", outfit_racing: "帥氣・賽道街頭", outfit_galaxy_gown: "璀璨・星河銀月", outfit_purple_gown: "夢幻・紫晶星砂", outfit_blue_gown: "夢幻・星砂純淨", outfit_mermaid_gown: "優雅・冰藍流光", outfit_black_gown: "成熟・高貴優雅", outfit_leather: "酷颯・叛逆帥氣", outfit_red_gown: "熱情・璀璨奪目", outfit_camellia_tux: "紳雅・山茶珍珠", outfit_wedding: "純白・夢幻誓言", outfit_longcoat: "沉靜・知性冬日", outfit_cream_suit: "俐落・奶油職場", outfit_knit_cardigan: "溫柔・粉杏針織", outfit_trench: "成熟・俐落知性", outfit_denim: "活潑・清爽甜心", outfit_lace: "夢幻・甜美典雅", outfit_tweed: "名媛・精緻優雅", outfit_bomber: "青春・元氣街頭", outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
     function openShop(tab = "gift", mode = "mall") { if (activeDialogueQueue) return; shopTab = tab; shopMode = mode; bagSel = null; byId("shop-toast").textContent = ""; byId("shop-modal").hidden = false; renderShop(); }
     function closeShop() { byId("shop-modal").hidden = true; if (typeof locRender === "function") locRender(); renderTopBar(); }
     function switchShopTab(t) { shopTab = t; bagSel = null; byId("shop-toast").textContent = ""; renderShop(); }
@@ -5025,5 +5044,10 @@
       }, 1200);
     })();
   </script>
+<script>
+/* 手機網址列縮放或鍵盤收起後，頁面可能被推離原位；本遊戲頁面本身不捲動，直接歸位 */
+(() => { const fix = () => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; if (window.scrollY || window.scrollX) window.scrollTo(0, 0); };
+  window.addEventListener("scroll", fix, { passive: true }); window.addEventListener("resize", fix); document.addEventListener("focusout", () => setTimeout(fix, 60)); window.addEventListener("pageshow", fix); })();
+</script>
 </body>
 </html>
