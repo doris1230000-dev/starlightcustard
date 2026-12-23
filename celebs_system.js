@@ -216,11 +216,11 @@ const CELEBS = {
     afterFx: { charm: 1 },
     afterMsg: ["P|今天的合照，她在 {heroName} 旁邊笑得很放鬆", [["妳笑起來真好看", "這張不會給媒體。只給妳。下次再一起出去。"], ["這張可以設桌布嗎？", "可以。……我已經設了。"]]],
     exclusive: { bg: "home", t: "二十七隻布偶", fx: { charm: 8 }, keep: "她出道時戴的珍珠胸針", a: [["S", "那天之後，葉知夏第一次邀請 {heroName} 到她家。推開房門，床上整整齊齊坐著二十七隻布偶。"], ["N", "……想笑就笑。"], ["H", "牠們都有名字嗎？"], ["N", "……有。這隻叫主任，因為牠看起來很會開會。"], ["S", "她抱著那隻兔子坐在地毯上，頭髮鬆鬆地散下來。"], ["N", "九年來，所有人都告訴我，國民女神應該是什麼樣子。"], ["N", "我做得很好。好到有時候回到家，我會忘記要怎麼當葉知夏。"], ["H", "我比較喜歡會幫兔子取名字的那個。"], ["S", "她別過臉很久，才從抽屜裡拿出一枚舊舊的珍珠胸針，別在 {heroName} 的衣領上。"], ["N", "出道那天我戴的。那時候什麼都沒有，只有它。現在，給妳。"]] },
-    bond: { bg: "award_backstage", a: [["S", "紅毯結束後的後台，葉知夏把高跟鞋踢到一邊，赤腳坐在化妝台上，手裡還握著剛拿到的獎盃。"], ["N", "剛剛致詞的時候，我差點念錯名字。"], ["H", "念成誰？"], ["N", "妳。"], ["N", "他們要我感謝最重要的人。我腦子裡，只有一個答案。"], ["N", "在鏡頭前，我可以是任何人。但我希望有人喜歡真正的我。……妳願意嗎？"]],
-      yes: ["「我喜歡的，一直都是真正的妳。」", [["S", "她放下獎盃，像是終於可以卸下什麼很重的東西，把額頭輕輕靠在 {heroName} 的肩上。"], ["N", "……讓我靠一下。就一下。"], ["N", "以後我的第二十八隻，就不用是布偶了。"]]],
-      no: ["「妳是我最想成為，也最想守護的朋友。」", [["S", "她看著 {heroName}，慢慢笑了，伸手把妳的瀏海撥到耳後。"], ["N", "很好的答案。那妳就是我唯一的家人了。"], ["N", "以後不管哪一個紅毯，我旁邊的位子，都是妳的。"]]],
+    friendOnly: true,   // 只走摯友線，不會交往
+    bond: { bg: "award_backstage", a: [["S", "紅毯結束後的後台，葉知夏把高跟鞋踢到一邊，赤腳坐在化妝台上，手裡還握著剛拿到的獎盃。"], ["N", "剛剛致詞的時候，我差點念錯名字。"], ["H", "念成誰？"], ["N", "妳。"], ["N", "他們要我感謝一路陪著我的人。我第一個想到的，是妳。"], ["N", "這個圈子裡，自稱是我朋友的人很多。可是看過我沒化妝、對著兔子說話，還留下來的，只有妳。"], ["N", "所以我想正式問一次。……以後，要不要當我的家人？"]],
+      picks: [["「我以為早就是了。」", [["S", "她愣了一下，笑得連眼角的亮片都掉了下來。"], ["N", "那就說好了。以後不管哪一個紅毯，我旁邊的位子，都是妳的。"]]],
+        ["「那二十七隻兔子，要叫我阿姨嗎？」", [["S", "她笑到得扶著化妝台才站得穩，伸手把 {heroName} 的瀏海撥到耳後。"], ["N", "主任說牠沒有意見。"], ["N", "累的時候來找我。我家的門，妳不用按電鈴。"]]]],
       friend: [["S", "後台安靜下來後，葉知夏替 {heroName} 拆下頭上的髮夾，一根一根放好。"], ["N", "妳最近眼睛裡有光。看得出來，有人好好對妳。"], ["N", "那就好。不過記得，妳先是妳自己。"], ["N", "累的時候來找我。我家的兔子，借妳抱。"]] },
-    endPartner: "葉知夏在下一季的精品大秀後宣布休假半年。雜誌刊出她罕見的素顏照：她抱著一隻兔子布偶，對著鏡頭外的人笑。照片的攝影師欄位，寫的是 {heroName}。",
     endFriend: "每一年的紅毯，葉知夏和 {heroName} 都會並肩走完最後一段。有人問她們怎麼能一直這麼合拍，葉知夏說：「因為她見過我二十七個祕密。」",
     msgs: [
       [20, "今天有空嗎？想找妳喝下午茶。", [["有空，去哪裡？", "老地方旁邊那家。別告訴別人，他們的蛋糕上有小兔子。"], ["今天有工作，改天？", "好。工作優先，這點我欣賞妳。"]]],
@@ -325,7 +325,7 @@ const FRIENDS = {
 };
 /* =====================================================================
  * 女主主動傳訊息的對話：[關係門檻, 女主, 對方, 女主, 對方 …]（一來一往；「‖」代表連傳兩則）
- *   門檻：數字＝背景好感；"flirt" 曖昧、"dating" 交往（沈曜／顧廷宇）、"partner" 戀人（三位藝人）
+ *   門檻：數字＝背景好感；"flirt" 曖昧、"dating" 交往（沈曜／顧廷宇）、"partner" 戀人（陸承謙／江以辰；葉知夏只走摯友線）
  * ===================================================================== */
 const CHATS = {
   shenYao: [
@@ -434,9 +434,7 @@ const CHATS = {
     [60, "妳今天是不是哭過？", "……妝很完整，妳怎麼看出來的？", "因為妳笑得比平常久。", "以後在妳面前，我大概不能演戲了。‖來陪我喝杯熱牛奶吧。"],
     [80, "妳的兔子們今天好嗎？", "主任感冒了，正在休養。", "兔子也會感冒？", "棉花跑出來了，我剛剛縫好。‖這種事，我只會跟妳報告。"],
     [80, "如果不當演員，妳想做什麼？", "開一間花店。小小的，不用看時間。", "我可以去打工嗎？", "不行。‖要當，就當另一個老闆。招牌我連位置都留好了。"],
-    [80, "今天看見妳就覺得很安心。", "這句話，應該是我說的。", "妳也會不安嗎？", "每一次走紅毯都會。‖但只要知道妳在，我就會走得比較慢，也比較穩。"],
-    ["partner", "妳什麼時候開始喜歡我的？", "妳說兔子可愛的那天。", "那不是第一次見面嗎？", "所以我把它轉到背面。‖不是怕妳看見兔子，是怕妳看見我臉紅。"],
-    ["partner", "早安，妳醒了嗎？", "醒了。在看妳昨天的照片。", "不准看！我沒化妝！", "我知道。‖所以才看了三遍。"]
+    [80, "今天看見妳就覺得很安心。", "這句話，應該是我說的。", "妳也會不安嗎？", "每一次走紅毯都會。‖但只要知道妳在，我就會走得比較慢，也比較穩。"]
   ]
 };
 /* 日常聊天（使用者提供的文本，逐字）：放在原本「聊天」分頁；不新增好感門檻、不加好感 */
@@ -949,11 +947,11 @@ function C() {
   const c = state.celebs = state.celebs && typeof state.celebs === "object" ? state.celebs : {};
   for (const k of ["aff", "msgs", "lastEnc", "chat", "greet", "giftWeek", "giftLog", "topicSeen", "talked", "openDay", "msgWeek", "msgGain", "dateSeen", "dateWeek", "gain"]) if (!c[k] || typeof c[k] !== "object") c[k] = {};
   for (const k of ["met", "contact", "seen"]) if (!Array.isArray(c[k])) c[k] = [];
-  if (c.partner === undefined) c.partner = null;
+  if (c.partner === undefined || (c.partner && CELEBS[c.partner].friendOnly)) c.partner = null;   // 舊存檔若已和摯友線角色交往，改回摯友
   return c;
 }
 const aff = (ch) => C().aff[ch] || 0, met = (ch) => C().met.includes(ch), hasContact = (ch) => C().contact.includes(ch);
-const word = (ch) => C().partner === ch ? "戀人" : aff(ch) >= 80 ? "特別的人" : aff(ch) >= 60 ? "信賴" : aff(ch) >= 40 ? "親近" : aff(ch) >= 20 ? "熟識" : "初識";
+const word = (ch) => C().partner === ch ? "戀人" : aff(ch) >= 80 ? (CELEBS[ch] && CELEBS[ch].friendOnly ? "摯友" : "特別的人") : aff(ch) >= 60 ? "信賴" : aff(ch) >= 40 ? "親近" : aff(ch) >= 20 ? "熟識" : "初識";
 const leadDating = () => ["shenYao", "guTingYu"].some((k) => { const r = state.relationships && state.relationships[k]; return (r && r.status === "dating") || (state.romanceFlags && state.romanceFlags[k + "_locked"]); });
 const leadPending = () => ["shenYao", "guTingYu"].some((k) => window.hasRomanceInvitePending && window.hasRomanceInvitePending(k));
 
@@ -1319,7 +1317,7 @@ function celebGift(ch, id) {
   giftStock()[id] -= 1; c.giftWeek[ch] = state.week; log[id] = state.week;
   gain(ch, again ? Math.min(1, v) : v, "special");
   state.giftHistory = state.giftHistory || []; state.giftHistory.push({ week: state.week, characterId: ch, giftId: id, tier });
-  const text = again ? d.again : line, inPerson = isHere(ch); refresh();
+  const text = (again ? d.again : line) + (window.birthdayGiftLine ? window.birthdayGiftLine(ch) : ""), inPerson = isHere(ch); refresh();
   closeInteractModal();
   if (!inPerson) { pushMsg(ch, "me", `（送出了「${g.name}」）`); pushMsg(ch, "them", text); refresh(); celebPanel("thread", ch); return; }
   say([{ speaker: "系統", text: `{heroName} 送出了「${g.name}」給 ${d.name}。` }, { speaker: d.name, text: (again ? "" : MOOD_PREFIX[mood] || "") + text }], null, () => locRender());
@@ -1388,6 +1386,7 @@ function playBond(ch, done) {
   const c = C(), b = CELEBS[ch].bond, taken = Boolean(c.partner) || leadDating(); c.seen.push(ch + "_bond");
   enterScene(b.bg, ch, "scene", null); const end = () => { locLeave(); refresh(); done(); };
   if (taken) { say(L(ch, b.friend), null, end); return; }
+  if (b.picks) { say(L(ch, b.a), b.picks.map(([t, r]) => ({ text: t, effects: {}, affection: {}, after: L(ch, r) })), end); return; }
   say(L(ch, b.a), [[b.yes, () => { c.partner = ch; c.partnerWeek = state.week; }], [b.no, () => {}]].map(([[t, r], f]) => ({ text: t, effects: {}, affection: {}, after: L(ch, r), onPick: () => { f(); return ""; } })), end);
 }
 const _afterWeek = window.afterWeekSequence;
@@ -1449,15 +1448,15 @@ Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply,
 const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png", shy: "assets/shen_yao_shy.png", worry: "assets/shen_yao_worry.png" },
   guTingYu: { happy: "assets/gu_tingyu_happy.png" } };
 const EXPR_LINES = { shenYao: {
-  shy: ["別過頭輕咳", "不是專程等你", "別一直盯著我看", "順路而已，別囉嗦上車", "只是看它材質合不合手", "這首 Demo 我留了很久", "=我有件事想跟妳說。", "我最近常常在想一件事", "=但好像不是。", "我喜歡妳，", "是我自己想靠近妳", "是以一個喜歡妳的男人", "這個問題有必要追問到底嗎", "以後只准在我面前露出這種表情"],
+  shy: ["店員包的。", "=明知故問。", "以後每一年，我都寫一首", "那本月曆話太多", "……今年寫得比較好", "=少分析我。", "那段，我想寫兩個人的", "別過頭輕咳", "不是專程等你", "別一直盯著我看", "順路而已，別囉嗦上車", "只是看它材質合不合手", "這首 Demo 我留了很久", "=我有件事想跟妳說。", "我最近常常在想一件事", "=但好像不是。", "我喜歡妳，", "是我自己想靠近妳", "是以一個喜歡妳的男人", "這個問題有必要追問到底嗎", "以後只准在我面前露出這種表情"],
   worry: ["妳怎麼了？", "=妳確定？", "想哭就哭，我不看", "硬撐只會讓狀態掉得更快", "別因為拍戲太累就把嗓子操壞了", "現在怕的是你太逞強", "上次那句話……算我太急了"],
-  happy: ["聽起來比以前穩多了", "但你沒再躲在帽子後面", "偶爾也該輪到別人替你撐著", "這首歌的每一個音，都是它原本的樣子", "尾端那段清唱，也留下來了", "不過，我想讓妳先聽", "=妳聽出來了？", "有時候不說，也不代表沒有",
+  happy: ["這才是妳的聲音。生日快樂", "就等妳這句", "妳走了多遠。生日快樂", "謝謝妳記得我的生日", "走音我會留著", "聽起來比以前穩多了", "但你沒再躲在帽子後面", "偶爾也該輪到別人替你撐著", "這首歌的每一個音，都是它原本的樣子", "尾端那段清唱，也留下來了", "不過，我想讓妳先聽", "=妳聽出來了？", "有時候不說，也不代表沒有",
     "看到好吃的東西會想問妳", "=……真的？", "=也是。", "那我們就正式交往吧", "那看來我們兩個都不太坦率", "以後不用猜了", "=我會直接告訴妳。", "把每一句話都穩穩說完就夠了",
     "那你下次玩給我看", "看到好笑的東西，笑一下很奇怪", "先說好，難吃的話我會直接講", "過來坐好，今天收工了"],
   frown: ["坐在這發什麼呆", "雨這麼大還想淋成落湯雞", "眉頭緊鎖", "皺了皺眉", "你跑來電視中心晃什麼", "別讓我聽見敷衍的聲音", "你挑這地方是想考驗我的耐心", "精油味道太重了", "你是打算當晚餐吃", "妳是不是有點分心", "只是跟後面的旋律接得有點奇怪",
     "這張照片哪來的", "還是斷得莫名其妙", "工作已經夠花時間了", "我有那麼可怕", "你那副黑眼圈", "拍子又飄了", "你剛剛跟別人笑得太開心了"] },
   guTingYu: {   // 閉眼大笑，和平時的沉穩落差大，只用在真的開心的句子；一般微笑用原本立繪
-    happy: ["把兩隻不同顏色的襪子穿出門", "怎麼把爛牌打成好牌", "今天的收穫很不錯", "節奏比我想像中還要自然", "放心，我今天只是聽眾", "那今天，完全照你的喜好來", "這叫把最好的視線留給你", "今年的工作總算告一段落了", "還要適應得快", "還真是出乎意料", "最近幾個工作表現得不錯", "這個範圍可不小", "隨即露出少見的笑容", "=是嗎？", "我確實應該早一點說"] } };
+    happy: ["是我失禮了。壽星先請", "妳點。我相信妳的眼光", "那這個，我會吃完", "總算有一件我想做的事", "把兩隻不同顏色的襪子穿出門", "怎麼把爛牌打成好牌", "今天的收穫很不錯", "節奏比我想像中還要自然", "放心，我今天只是聽眾", "那今天，完全照你的喜好來", "這叫把最好的視線留給你", "今年的工作總算告一段落了", "還要適應得快", "還真是出乎意料", "最近幾個工作表現得不錯", "這個範圍可不小", "隨即露出少見的笑容", "=是嗎？", "我確實應該早一點說"] } };
 // 旁白句也要顯示立繪的台詞：片段 → 角色
 const NARR_FACE = { "隨即露出少見的笑容": "guTingYu" };
 function exprOf(ch, text) {

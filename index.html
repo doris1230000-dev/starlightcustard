@@ -1082,7 +1082,8 @@
   <div id="app">
     <div class="hud-left">
       <button class="hud-icon" onclick="openMenu()" title="選單">☰</button>
-      <button class="hud-icon" onclick="openPlanner()" title="每週行程">📅</button>
+      <button class="hud-icon" onclick="openPlanner()" title="每週行程">📋</button>
+      <button class="hud-icon" id="cal-btn" onclick="openCalendar()" title="月曆"></button>
     </div>
 
     <section class="stage-wrapper">
@@ -1141,11 +1142,10 @@
       <div class="sheet-bar"><span class="pill" id="nb-cal">📅 第 1 週</span><button class="pill" onclick="closePlanner()">✕ 關閉</button></div>
       <div class="nb-top"><button class="pill" onclick="closePlanner();openMapModal()">🗺️ 大地圖</button></div>
       <div class="nb-tabs">
-        <button id="nbt-plan" class="on" onclick="switchNbTab('plan')">📅 行程表</button>
-        <button id="nbt-cal" onclick="switchNbTab('cal')">🗓️ 月曆</button>
-        <button id="nbt-book" onclick="switchNbTab('book')">🪙 帳簿</button>
+        <button id="nbt-plan" class="on" onclick="switchNbTab('plan')">📋 行程表</button>
         <button id="nbt-note" onclick="switchNbTab('note')">📔 記事本</button>
         <button id="nbt-works" onclick="switchNbTab('works')">🎬 作品集</button>
+        <button id="nbt-chart" onclick="switchNbTab('chart')">📈 排行榜</button>
       </div>
       <section class="planner-card notebook">
       <div id="nb-plan">
@@ -1233,6 +1233,7 @@
         <button class="ghost" onclick="saveGame(true)">💾 存檔</button>
         <button class="ghost" onclick="loadGame(true)">📂 讀檔</button>
         <button class="ghost" onclick="askRestart(resetGame)">↺ 重來</button>
+        <button class="ghost" id="sfx-btn" onclick="toggleSfx()">🔊 音效：開</button>
       </div>
     
       </div>
@@ -2373,31 +2374,11 @@
     function toggleQuickRow() { byId("quick-row").hidden = !byId("quick-row").hidden; }
     function switchNbTab(t) {
       nbTab = t;
-      ["plan", "cal", "book", "note", "works"].forEach(x => byId("nbt-" + x).classList.toggle("on", x === t));
+      ["plan", "note", "works", "chart"].forEach(x => byId("nbt-" + x).classList.toggle("on", x === t));
       byId("nb-plan").hidden = t !== "plan"; byId("nb-other").hidden = t === "plan";
       if (t !== "plan") byId("nb-other").innerHTML = nbPageHtml(t);
     }
     function nbPageHtml(t) {
-      if (t === "cal") {
-        const ti = getTimeInfo(state.week), sameMonth = (w) => { const x = getTimeInfo(w); return x.year === ti.year && x.month === ti.month; };
-        let w0 = state.week; while (w0 > 1 && sameMonth(w0 - 1)) w0--;
-        let w1 = state.week; while (w1 < state.maxWeeks && sameMonth(w1 + 1)) w1++;
-        let h = `<div class="wk-head"><div class="wk-ribbon">第 ${ti.year} 年 ${ti.month} 月</div></div>`;
-        for (let w = w0; w <= w1; w++) {
-          const dates = (state.scheduledDates || []).filter(d => !d.completed && d.targetWeek === w);
-          h += `<div class="nb-line"><b>${w === state.week ? "▶ " : ""}第 ${w} 週（${weekDateRange(w)}）</b><span>${dates.length ? dates.map(d => `💞 ${DAYS[d.targetDayIndex]} ${CHARACTERS_META[d.characterId].name}・${d.venueName}`).join("<br>") : "—"}</span></div>`;
-        }
-        return h;
-      }
-      if (t === "book") {
-        let inc = 0, out = 0;
-        const rows = DAYS.map((d, i) => { const k = findTaskById(state.weekPlan[i]); inc += k.rewardMoney || 0; out += k.costMoney || 0;
-          return `<div class="nb-line"><span>${d}・${k.name}</span><span>${k.rewardMoney ? "+$" + k.rewardMoney : k.costMoney ? "-$" + k.costMoney : "$0"}</span></div>`; }).join("");
-        return `<div class="wk-head"><div class="wk-ribbon">本週帳簿</div></div>${rows}
-          <div class="nb-line"><b>預計收入</b><b style="color:var(--ok)">+$${inc.toLocaleString()}</b></div>
-          <div class="nb-line"><b>預計支出</b><b style="color:var(--danger)">-$${out.toLocaleString()}</b></div>
-          <div class="nb-line"><b>目前資金</b><b>$${state.money.toLocaleString()}</b></div>`;
-      }
       if (t === "works") {
         const CATS = [["movie", "🎞️ 電影"], ["drama", "📺 戲劇／電視"], ["music", "🎙️ 音樂／錄音"], ["ad", "🍮 廣告"]];
         const list = state.completedProjects || [];
@@ -2410,7 +2391,7 @@
           h += `<div class="loc-sec">${label}（${items.length}）</div>` + items.map(c => {
             const ti = getTimeInfo(c.week || 1);
             const title = c.masterpiece || c.name || "";
-            return `<div class="nb-line"><span>${title}${c.renew ? "（續約）" : ""}${c.grade ? ` <b class="grade-chip g-${c.grade}">${c.grade}</b>` : ""}</span><span>第 ${ti.year} 年 ${ti.month} 月・第 ${c.week} 週</span></div>`;
+            return `<div class="nb-line"><span>${title}${c.renew ? "（續約）" : ""}${c.grade ? ` <b class="grade-chip g-${c.grade}">${c.grade}</b>` : ""}${window.showbizWorkTag ? window.showbizWorkTag(c) : ""}</span><span>第 ${ti.year} 年 ${ti.month} 月・第 ${c.week} 週</span></div>`;
           }).join("");
         }
         return h;
@@ -5014,6 +4995,7 @@
   <script src="romance_system.js"></script>
   <script src="awards_save_and_pipeline.js"></script>
   <script src="celebs_system.js"></script>
+  <script src="showbiz_system.js"></script>
   <script>
     /* ---------- 啟動（必須在所有模組載入後執行，否則存檔裡的通告找不到資料）：有存檔就自動讀檔；離開頁面／定時自動存檔 ---------- */
     (function boot() {

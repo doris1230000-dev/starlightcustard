@@ -926,6 +926,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     }
     return out;
   }
+  window.ceremonyInstances = ceremonyInstances;   // 月曆要用
   const instById = (s, id) => ceremonyInstances(s).find((x) => x.instanceId === id);
 
   // ---------- 3. 存檔欄位 ----------
