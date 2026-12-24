@@ -1234,8 +1234,8 @@
       <div class="top-actions">
         <button class="ghost" onclick="openSetupModal()">✨ 新局設定</button>
         <button class="ghost" onclick="openCluesModal()">🔍 線索筆記</button>
-        <button class="ghost" onclick="saveGame(true)">💾 存檔</button>
-        <button class="ghost" onclick="loadGame(true)">📂 讀檔</button>
+        <button class="ghost" onclick="openSaves('save')">💾 存檔</button>
+        <button class="ghost" onclick="openSaves('load')">📂 讀檔</button>
         <button class="ghost" onclick="askRestart(resetGame)">↺ 重來</button>
         <button class="ghost" id="sfx-btn" onclick="toggleSfx()">🔊 音效：開</button>
       </div>
@@ -2870,7 +2870,7 @@
     function askRestart(fn) {
       const go = () => { byId("restart-modal").hidden = true; closeSetupModal(); closeMenu(); fn(); };
       if (state.week <= 1 && !(state.completedProjects || []).length) return go();
-      byId("restart-text").textContent = `目前是 ${state.heroName} 的第 ${Math.min(state.week, state.maxWeeks)} 週。重新開始後，自動存檔會被新的一局覆蓋（「製作人備忘」的三個存檔槽位不受影響）。`;
+      byId("restart-text").textContent = `目前是 ${state.heroName} 的第 ${Math.min(state.week, state.maxWeeks)} 週。重新開始後，自動存檔會被新的一局覆蓋（自己存的 6 個存檔點不受影響）。`;
       byId("restart-yes").onclick = go;
       byId("restart-no").onclick = () => { byId("restart-modal").hidden = true; };
       byId("restart-modal").hidden = false;
@@ -3327,12 +3327,30 @@
     const GRADE_YEAR = [1, 2, 3.2];              // 出道越久，外界的期待越高
     const GRADE_BASE = { ad: 45, host: 45 };     // 魅力最容易累積，廣告與主持的標準高一些；其他為 30
     const GRADE_BONUS = { S: { pay: 0.2, fame: 0.25, min: 2 }, A: { pay: 0.1, fame: 0.1, min: 1 }, B: { pay: 0, fame: 0, min: 0 } };
-    const GRADE_LINES = {
-      screen: { S: "導演盯著監視器一直沒有喊卡，等全場安靜下來，才帶頭鼓掌。", A: "導演點點頭，說這場戲的情緒接得很穩。", B: "工作順利完成，導演說有幾場戲還能再放開一點。" },
-      music: { S: "最後一軌播完，控制室沒有人說話，製作人只是把音量又推高了一點。", A: "製作人圈起幾個樂句，說這一版可以直接用。", B: "錄音順利完成，製作人說有幾句的情緒還能再濃一點。" },
-      ad: { S: "客戶當場把主視覺換成這一張，還問下一季的檔期。", A: "客戶很滿意，說成品比腳本寫的還有感覺。", B: "拍攝順利完成，客戶說下次表情可以再多一點變化。" },
-      host: { S: "腳本臨時少了一段，卻被接成全場最好笑的一刻，製作人在台下比了個大拇指。", A: "節奏抓得很穩，來賓下台前還特地過來道謝。", B: "節目順利錄完，製作人說串場可以再俐落一點。" }
+    const GRADE_LINES = {   // 每種 5 句輪流說，不連續重複
+      screen: {
+        S: ["導演盯著監視器一直沒有喊卡，等全場安靜下來，才帶頭鼓掌。", "最後一場戲只拍了一次。場記闔上本子時，眼眶還是紅的。", "編劇把妳臨場加的那句台詞，寫進了正式劇本。", "對手演員下戲後走過來，說剛才那一場，他真的忘了自己在演戲。", "導演把這一段剪進了預告片，說不用配樂，光是妳的表情就夠了。"],
+        A: ["導演點點頭，說這場戲的情緒接得很穩。", "副導收起備用方案，說今天一個都沒有用到。", "攝影師說妳的走位很準，今天提早收工了。", "殺青時，導演拍了拍妳的肩膀：「下次還想找妳。」", "前輩把妳的劇本借去翻了翻，看著滿滿的筆記，笑了。"],
+        B: ["工作順利完成，導演說有幾場戲還能再放開一點。", "台詞一句都沒有錯，導演希望下次能聽到更多角色自己的聲音。", "拍攝照進度結束了，副導說妳越到後面，越進入狀況。", "導演保留了兩個版本，說剪接時再挑最好的那一個。", "收工後，妳在回程的車上又把最後一場戲唸了一遍。總覺得，還可以更好。"] },
+      music: {
+        S: ["最後一軌播完，控制室沒有人說話，製作人只是把音量又推高了一點。", "錄音師摘下耳機，說這一軌，他什麼都不想修。", "樂手們在玻璃的另一邊，跟著副歌一起唱了起來。", "製作人說，原本準備了十個版本，結果第一個就是最好的。", "整棟樓的人都不知道為什麼，今天經過錄音室時，都放慢了腳步。"],
+        A: ["製作人圈起幾個樂句，說這一版可以直接用。", "高音收得很乾淨，製作人在譜上打了一個大大的勾。", "和聲疊上去的瞬間，大家同時點了點頭。", "錄音比預定早了一小時結束，製作人請大家喝了飲料。", "錄音師說，妳今天的氣息，比上次更穩了。"],
+        B: ["錄音順利完成，製作人說有幾句的情緒還能再濃一點。", "音都準了，製作人說下次可以唱得更像在說話。", "剪接後的成品很完整，只有妳自己知道，第二段換了好幾次氣。", "製作人留下了妳的試唱，說裡面有些東西，之後可以慢慢找回來。", "離開錄音室時，妳還在小聲哼著那句一直沒有唱到滿意的副歌。"] },
+      ad: {
+        S: ["客戶當場把主視覺換成這一張，還問下一季的檔期。", "原本預定拍一整天，結果第三張照片出來，全場就說「就是這個」。", "攝影師說，他已經很久沒有拍到讓自己捨不得刪的照片了。", "成品送到總公司，對方只回了四個字：「就是她了。」", "監視器前圍了一圈人，連隔壁棚的工作人員都跑過來看。"],
+        A: ["客戶很滿意，說成品比腳本寫的還有感覺。", "攝影師翻著照片，說能用的太多，反而不知道該怎麼選。", "客戶把妳臨時想的動作，留在了最後的成品裡。", "拍攝比預定還順利，客戶笑著說，下次的案子也想先問妳。", "造型師說，妳很會讓衣服自己說話。"],
+        B: ["拍攝順利完成，客戶說下次表情可以再多一點變化。", "成品乾淨俐落，攝影師建議下次可以再大膽一點。", "拍了兩輪之後，客戶選了最自然的那一張。", "客戶說整體很符合品牌形象，希望下次能看到更有妳個人特色的樣子。", "攝影師教了妳一個找光的小訣竅，說下次一定用得上。"] },
+      host: {
+        S: ["腳本臨時少了一段，卻被接成全場最好笑的一刻，製作人在台下比了個大拇指。", "節目錄完，觀眾還捨不得離開座位。", "最難聊的來賓，下台前主動說了一個從來沒有公開過的故事。", "現場斷電三分鐘，妳帶著全場一起唱歌。那三分鐘，後來成了節目的最高潮。", "製作人把流程表折起來，說下次的腳本，直接留白給妳就好。"],
+        A: ["節奏抓得很穩，來賓下台前還特地過來道謝。", "時間控制得剛剛好，導播說今天的剪接會很輕鬆。", "妳接住了每一個梗，連冷場都變成了笑點。", "來賓緊張得忘了詞，妳一句話就把他帶了回來。", "製作人說，有妳在台上，他可以安心坐著看。"],
+        B: ["節目順利錄完，製作人說串場可以再俐落一點。", "流程一項都沒有漏，製作人建議下次可以少看一點小抄。", "開場有一點緊張，但後半段的節奏越來越好。", "來賓都聊得很開心，只是節目超過了五分鐘。", "收工後，妳把今天沒接好的那個梗，記在了手機裡。"] }
     };
+    function freshGradeLine(p, key) {   // 同類同評價的五句輪完才重來
+      const k = gradeKind(p), id = (k === "movie" || k === "drama" ? "screen" : k) + "_" + key, all = GRADE_LINES[id.split("_")[0]][key], g = state.gradeSaid = state.gradeSaid || {};
+      let used = g[id] || []; let pool = all.map((_, i) => i).filter((i) => !used.includes(i));
+      if (!pool.length) { const last = used[used.length - 1]; used = []; pool = all.map((_, i) => i).filter((i) => i !== last); }
+      const i = pool[Math.floor(Math.random() * pool.length)]; g[id] = [...used, i]; return all[i];
+    }
     const gradeKind = (p) => (p.roleTag === "host" ? "host" : p.jobType);
     function gradeTargets(p, week) {
       const st = GRADE_STATS[gradeKind(p)];
@@ -3348,7 +3366,7 @@
       const key = m >= t.S && s >= t.supS ? "S" : m >= t.A ? "A" : "B";
       const lack = key === "S" ? [] : key === "A" ? [m < t.S && t.main, s < t.supS && t.sup].filter(Boolean) : [t.main];
       const k = gradeKind(p), lines = GRADE_LINES[k === "movie" || k === "drama" ? "screen" : k];
-      return { key, t, line: lines[key], hint: lack.length ? `下次再加強${lack.map(getStatLabelZh).join("和")}，就有機會拿到 ${key === "A" ? "S" : "A"}。` : "" };
+      return { key, t, line: lines[key][0], hint: lack.length ? `下次再加強${lack.map(getStatLabelZh).join("和")}，就有機會拿到 ${key === "A" ? "S" : "A"}。` : "" };
     }
     function gradeHtml(p, ap) {
       const week = (ap && ap.acceptedWeek) || state.week, g = gradeJob(p, week); if (!g) return "";
@@ -3725,6 +3743,7 @@
           for (const m of p.milestones) if (m.day === ap.completedDays) { effects = mergeFx(effects, m.effects); desc += `\n🎯 ${fmtText(m.text)}`; }
           if (ap.completedDays >= p.totalDays) {                         // 殺青！
             const g = gradeJob(p, ap.acceptedWeek || runnerState.completedWeek), gb = GRADE_BONUS[g ? g.key : "B"];
+            if (g) g.line = freshGradeLine(p, g.key);
             const finalPay = T.final + Math.round(T.final * ob.pay) + Math.round(T.final * gb.pay);
             const wrapFx = gb.fame && T.fx.fame > 0 ? mergeFx(T.fx, { fame: Math.max(gb.min, Math.round(T.fx.fame * gb.fame)) }) : T.fx;
             money += finalPay;
@@ -4188,7 +4207,7 @@
         const m = CHARACTERS_META[locState.npc], lab = (ASSETS.backgrounds[locState.bgKey || locState.key] || {}).label || "";
         title = `<span>${m.icon} 與 ${m.name} 相遇</span><small>${lab}</small>`;
       } else {
-        const loc = MAP_LOCATIONS.find(l => l.key === locState.key);
+        const loc = MAP_LOCATIONS.find(l => l.key === locState.key) || { icon: "📍", label: (ASSETS.backgrounds[locState.key] || {}).label || "", hint: "" };
         title = sc ? `<span>${sc.icon} ${sc.name}</span><small>購物中心</small>` : `<span>${loc.icon} ${loc.label}</span><small>${loc.hint}</small>`;
       }
       byId("loc-title").innerHTML = title;
@@ -4260,7 +4279,7 @@
             const { onClose, npc, hideFx } = activeDialogueQueue;
             const tail = hideFx ? "" : `\n（${formatEffectsText(ch.effects, 0, ch.affection)}）`;
             // 選項可帶一段後續對話（after：[{speaker,text}]），沒有時才用「結果」一句帶過
-            const after = Array.isArray(ch.after) && ch.after.length ? ch.after.map(l => ({ speaker: l.speaker, text: l.text })) : null;
+            const after = Array.isArray(ch.after) && ch.after.length ? ch.after.map(l => ({ ...l })) : null;
             if (after && tail) after[after.length - 1] = { ...after[after.length - 1], text: after[after.length - 1].text + tail };
             activeDialogueQueue = { lines: after || [{ speaker: "結果", text: fmtText(picked || ch.resultText || "選擇已生效。") + tail }], index: 0, choices: null, onClose, unlockClue: null, npc, hideFx };
             renderDialogueStep();
@@ -5024,7 +5043,9 @@
     (function boot() {
       let hasSave = false;
       try { hasSave = Boolean(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
-      if (hasSave) { loadGame(false); if (!state.ended) checkAndTriggerEvent(); else if (typeof replayEnding === "function") replayEnding(); } else { renderAll(); checkAndTriggerEvent(); }
+      // 重開遊戲與讀取存檔點共用
+      window.resumeSave = () => { loadGame(false); if (!state.ended) checkAndTriggerEvent(); else if (typeof replayEnding === "function") replayEnding(); };
+      if (hasSave) resumeSave(); else { renderAll(); checkAndTriggerEvent(); }
       // 對話或週末事件演到一半時不存檔，否則重開後那段劇情會直接消失
       const autosave = () => { if (!runnerState.running && !activeDialogueQueue && state && !state.ended) saveGame(false); };
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") autosave(); });

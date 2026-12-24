@@ -578,8 +578,6 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     .memo-year{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px}
     .memo-year input{width:100%;box-sizing:border-box;font-size:16px;letter-spacing:-.5px;padding:6px 2px;border:2px solid #d8bd8f;border-radius:8px;text-align:center}
     .memo-head{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr));gap:6px;font-size:11px;color:var(--muted);text-align:center}
-    .slot-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-    .slot-row span{font-size:13px;color:var(--muted)}
     #memo-json{width:100%;min-height:110px;font-size:12px;font-family:monospace;border:2px solid #d8bd8f;border-radius:8px;padding:6px}
     .memo-msg{font-size:13px;color:var(--ok);min-height:1em;text-align:center}`;
   document.head.appendChild(css);
@@ -675,23 +673,14 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     pushPopup(milestoneHtml(buildMilestoneSummary(state, week, configForWeek(state, week))));
   }
 
-  /* ---------- 製作人備忘：典禮週次、3 槽位存檔、JSON 匯出入 ---------- */
-  function slotInfo(n) {
-    try { const raw = localStorage.getItem(`${SAVE_SLOT_PREFIX}${n}`); if (!raw) return null; const s = JSON.parse(raw); return `${s.heroName || "?"}・第 ${s.week || 1} 週・$${(s.money || 0).toLocaleString()}`; }
-    catch (e) { return null; }
-  }
+  /* ---------- 製作人備忘：典禮週次、JSON 匯出入（存檔點在 saveslots.js） ---------- */
   function renderMemo(msg = "") {
     const head = `<div class="memo-head"><span></span>${CFG.yearSlots.map((x) => `<span>${esc(x.label)}</span>`).join("")}</div>`;
     const years = [1, 2, 3].map((y) => `<div class="memo-year"><b>第 ${y} 年</b>${slotWeeksFor(state, y).map((v, i) =>
       `<input type="number" min="1" max="${CFG.weeksPerYear}" id="cs-${y}-${i}" value="${v}" aria-label="第 ${y} 年 ${esc(CFG.yearSlots[i].label)} 週次">`).join("")}</div>`).join("");
-    const slots = [1, 2, 3].map((n) => { const info = slotInfo(n);
-      return `<div class="aw-card slot-row"><b>槽位 ${n}</b><span>${info ? esc(info) : "（空）"}</span><span style="display:flex;gap:6px">
-        <button onclick="memoSaveSlot(${n})">💾 存入</button><button ${info ? "" : "disabled"} onclick="memoLoadSlot(${n})">📂 讀取</button>
-        <button class="ghost" ${info ? "" : "disabled"} onclick="memoClearSlot(${n})">✕</button></span></div>`; }).join("");
-    byId("memo-box").innerHTML = `<h3>📝 製作人備忘</h3><div class="aw-sub">設定・頒獎典禮週次・存檔工具</div><div class="memo-msg" id="memo-msg">${esc(msg)}</div>
+    byId("memo-box").innerHTML = `<h3>📝 製作人備忘</h3><div class="aw-sub">設定・頒獎典禮週次・備份工具</div><div class="memo-msg" id="memo-msg">${esc(msg)}</div>
       <div class="aw-sec">🏆 每年 4 場頒獎典禮（年內第幾週，1–${CFG.weeksPerYear}）</div>${head}${years}
       <div class="aw-actions"><button class="ghost" onclick="memoResetSlots()">恢復預設</button><button onclick="memoSaveCeremony()">儲存典禮週次</button></div>
-      <div class="aw-sec">🗂️ 3 槽位存檔</div>${slots}
       <div class="aw-sec">📤 JSON 匯出／匯入（測試用）</div>
       <textarea id="memo-json" placeholder="按「匯出」產生目前進度的 JSON；或貼上 JSON 後按「匯入」。"></textarea>
       <div class="aw-actions"><button class="ghost" onclick="memoExport()">匯出</button><button class="ghost" onclick="memoCopy()">複製</button>
@@ -713,9 +702,6 @@ function sanitizeShenYaoAffectionSources(collections = []) {
       saveGame(false); renderMemo("已儲存典禮週次。已舉辦過的典禮不會重辦。");
     },
     memoResetSlots() { state.ceremonySlots = {}; saveGame(false); renderMemo("已恢復預設週次。"); },
-    memoSaveSlot(n) { try { saveToSlot(n, state); renderMemo(`已存入槽位 ${n}。`); } catch (e) { memoMsg("存檔失敗：瀏覽器不允許寫入本機儲存空間。"); } },
-    memoLoadSlot(n) { let s = null; try { s = loadFromSlot(n); } catch (e) {} if (s) applyLoadedState(s, `讀取槽位 ${n}`); else memoMsg("槽位資料損毀，無法讀取。"); },
-    memoClearSlot(n) { try { localStorage.removeItem(`${SAVE_SLOT_PREFIX}${n}`); } catch (e) {} renderMemo(`已清除槽位 ${n}。`); },
     memoExport() { byId("memo-json").value = exportSaveJSON(state); memoMsg("已匯出目前進度。"); },
     async memoCopy() {
       if (!byId("memo-json").value) memoExport();
@@ -1269,15 +1255,10 @@ function sanitizeShenYaoAffectionSources(collections = []) {
       `<input type="text" inputmode="numeric" id="cs-${y}-${i}" value="${esc(v)}" placeholder="${esc(AWARDS_V2[i].date)}" aria-label="第 ${y} 年 ${esc(AWARDS_V2[i].ceremony)} 日期">`).join("")}</div>`).join("");
     const upcoming = ceremonyInstances(state).filter((i) => i.week >= state.week).slice(0, 4)
       .map((i) => `<div class="aw-works">🏆 第 ${i.year} 年 ${esc(i.dateLabel)}（第 ${i.week} 週${DAYS[i.day]}）${esc(i.ceremony)}・${esc(i.name)}</div>`).join("");
-    const slots = [1, 2, 3].map((n) => { const info = slotInfo(n);
-      return `<div class="aw-card slot-row"><b>槽位 ${n}</b><span>${info ? esc(info) : "（空）"}</span><span style="display:flex;gap:6px">
-        <button onclick="memoSaveSlot(${n})">💾 存入</button><button ${info ? "" : "disabled"} onclick="memoLoadSlot(${n})">📂 讀取</button>
-        <button class="ghost" ${info ? "" : "disabled"} onclick="memoClearSlot(${n})">✕</button></span></div>`; }).join("");
-    byId("memo-box").innerHTML = `<h3>📝 製作人備忘</h3><div class="aw-sub">設定・頒獎典禮日期・存檔工具</div><div class="memo-msg" id="memo-msg">${esc(msg)}</div>
+    byId("memo-box").innerHTML = `<h3>📝 製作人備忘</h3><div class="aw-sub">設定・頒獎典禮日期・備份工具</div><div class="memo-msg" id="memo-msg">${esc(msg)}</div>
       <div class="aw-sec">🏆 每年 4 場頒獎典禮日期（月/日，例如 3/14）</div>${head}${years}
       <div class="aw-card">${upcoming || '<div class="aw-works">之後沒有典禮了。</div>'}<div class="aw-works">入圍名單會在典禮前 3 週公布，入圍後典禮日自動排入行程。</div></div>
       <div class="aw-actions"><button class="ghost" onclick="memoResetSlots()">恢復預設</button><button onclick="memoSaveCeremony()">儲存典禮日期</button></div>
-      <div class="aw-sec">🗂️ 3 槽位存檔</div>${slots}
       <div class="aw-sec">📤 JSON 匯出／匯入（測試用）</div>
       <textarea id="memo-json" placeholder="按「匯出」產生目前進度的 JSON；或貼上 JSON 後按「匯入」。"></textarea>
       <div class="aw-actions"><button class="ghost" onclick="memoExport()">匯出</button><button class="ghost" onclick="memoCopy()">複製</button>

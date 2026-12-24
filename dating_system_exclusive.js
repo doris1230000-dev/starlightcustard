@@ -2514,6 +2514,60 @@ playGuY1Event = function (done) {
   playGuExtra(extra, done);
 };
 Object.assign(window, { GU_EXTRA_EVENTS, GU_DROPOFF_EVENT });
+/* =====================================================================
+ * 顧廷宇交往後的獨立事件（使用者文本）：只看既有的交往狀態，不加好感、不設門檻
+ *   gap＝與上一段戀愛事件至少隔幾週；紀念日依交往週數（一週年，時間不夠則半年或百日）
+ * ===================================================================== */
+const GU_G = "顧廷宇", GU_H = "夏雨澄", GU_N = "系統";
+const GU_LOVE_EVENTS = [
+  { id: "gty_love_01_cooking", title: "一起準備晚餐", bg: "home", gap: 2, l: [
+    [GU_H, "你平常真的會自己煮飯？"], [GU_G, "偶爾。今天想試著做幾道簡單的菜。"], [GU_H, "需要我幫忙嗎？"], [GU_G, "如果妳願意，可以幫我洗菜。"], [GU_N, "妳站在流理台旁，兩人一邊準備食材，一邊聊天。"],
+    [GU_H, "感覺這樣還滿有生活感的。"], [GU_G, "我也這麼覺得。"], [GU_H, "平常好像很少有機會這樣慢慢做一件事。"], [GU_G, "所以今天不必急。"], [GU_N, "他把洗好的蔬菜放到妳面前。"], [GU_G, "慢慢來就好。"]] },
+  { id: "gty_love_02_sick_care", title: "身體不舒服", bg: "home", gap: 7, l: [
+    [GU_G, "今天沒有去工作？"], [GU_H, "有點不舒服，所以請假了。"], [GU_G, "有去看醫生嗎？"], [GU_H, "還沒有，想先休息看看。"], [GU_G, "我替妳準備了一點清淡的食物，放在桌上了。"], [GU_H, "你怎麼知道我今天不舒服？"],
+    [GU_G, "早上傳訊息時，妳的語氣和平常不太一樣。"], [GU_H, "這樣也聽得出來？"], [GU_G, "相處久了，自然會注意。"], [GU_N, "他把溫水放在妳手邊。"], [GU_G, "今天先照顧好自己，其他事情明天再說。"]] },
+  { id: "gty_love_03_work_balance", title: "工作與陪伴", bg: "office", gap: 7, l: [
+    [GU_H, "你最近是不是特別忙？"], [GU_G, "有幾件事情需要處理。"], [GU_H, "那我們是不是很久沒有好好見面了？"], [GU_G, "確實有一段時間了。"], [GU_H, "我不是要抱怨，只是有點想你。"], [GU_N, "顧廷宇看著妳，語氣放柔。"], [GU_G, "我明白。"],
+    [GU_H, "你不會覺得我很任性吧？"], [GU_G, "不會。想念一個人並不是任性。"], [GU_N, "他停頓片刻。"], [GU_G, "我也應該替我們留出時間，而不是總讓妳配合我的行程。"]] },
+  { id: "gty_love_04_missed_date", title: "一次不愉快的約定", bg: "street", gap: 7, l: [
+    [GU_N, "餐廳門口的燈亮了又暗，顧廷宇才匆匆趕到。"], [GU_H, "我等了你很久。"], [GU_G, "抱歉，臨時有事情需要處理，沒有及時通知妳。"], [GU_H, "我知道你工作忙，但至少可以先告訴我。"], [GU_G, "妳說得對。"], [GU_H, "我不希望每次都只能等你有空。"],
+    [GU_N, "顧廷宇沉默了一會兒。"], [GU_G, "這次是我沒有安排妥當。"], [GU_N, "他看著妳。"], [GU_G, "我不希望妳覺得自己只能排在工作之後。"]] },
+  { id: "gty_love_05_make_up_date", title: "補上的約會", bg: "v_dinner", gap: 1, l: [
+    [GU_N, "幾天後，河岸邊的餐廳。"], [GU_G, "今天的時間，我特別留了下來。"], [GU_H, "你不用特地補償我。"], [GU_G, "不是補償。"], [GU_N, "他替妳拉開椅子。"], [GU_G, "只是想好好和妳吃一頓飯。"], [GU_H, "那今天不談工作？"], [GU_G, "可以。"],
+    [GU_H, "也不接電話？"], [GU_G, "重要的事情除外。"], [GU_H, "你還是很理性。"], [GU_N, "顧廷宇笑了笑。"], [GU_G, "這一點恐怕很難改變。"]] },
+  { id: "gty_love_06_anniversary", title: "紀念日的約定", bg: "v_dinner", day: true, l: [
+    [GU_G, "我想送妳一份禮物。"], [GU_H, "今天是什麼特別的日子嗎？"], [GU_G, "我們在一起的日子。"], [GU_H, "你竟然記得這麼清楚。"], [GU_G, "我記得。"], [GU_N, "他拿出一個包裝簡潔的禮物。"], [GU_H, "謝謝你。"], [GU_G, "我不太擅長安排驚喜。"], [GU_H, "但我很喜歡。"], [GU_G, "那就好。"],
+    [GU_N, "他看著妳。"], [GU_G, "我希望未來每一年，都能和妳一起記得這一天。"]] }
+];
+function guLoveStart() {
+  const g = state.guExtra = state.guExtra || {}, r = (state.relationships || {}).guTingYu || {};
+  if (g.loveStart == null) g.loveStart = r.partnerSinceWeek || state.week;
+  return g.loveStart;
+}
+function pickGuLove() {
+  if (!guIsDevoted() || !canTalkTo("guTingYu")) return null;
+  const s = guLoveStart(), seen = state.seenEvents || [], end = state.maxWeeks || 156, last = state.guExtra.loveWeek == null ? s : state.guExtra.loveWeek;
+  if ((state.scheduledDates || []).some((p) => !p.completed && p.characterId === "guTingYu" && p.romanceEventId && p.targetWeek === state.week)) return null;
+  const day = GU_LOVE_EVENTS.find((e) => e.day && !seen.includes(e.id)), at = [52, 26, 14].find((d) => s + d <= end - 4);
+  if (day && at && state.week >= s + at) return day;
+  const ev = GU_LOVE_EVENTS.find((e) => !e.day && !seen.includes(e.id));
+  if (!ev || state.week - last < ev.gap || (ev.gap > 1 && state.week - guLastWeek() < GU_EXTRA_GAP)) return null;
+  return ev;
+}
+function playGuLove(ev, done) {
+  playStoryEvent({ id: ev.id, character: "guTingYu", cg: null, bg: ev.bg, unlockClue: null, endFx: { stress: -6 }, choices: [],
+    lines: ev.l.map(([s, t]) => ({ speaker: s === GU_H ? "{heroName}" : s, text: heroText(t) })) }, ev.bg, () => {
+    guMark(ev.id); if (!ev.day) state.guExtra.loveWeek = state.week;
+    if (locState.open) locLeave(); renderTopBar(); saveGame(false); done();
+  });
+}
+const _playGuLoveBase = playGuY1Event;
+playGuY1Event = function (done) {
+  const ev = state.ended ? null : pickGuLove();
+  if (ev) { playGuLove(ev, done); return; }
+  return _playGuLoveBase(done);
+};
+Object.assign(window, { GU_LOVE_EVENTS, pickGuLove, playGuLove });
 
 // ===== 《星光卡士達》林茉莉 & 阿寶 第 1 年（第 1～52 週）完整事件腳本 =====
 // 路線：皆為摯友線（不寫入戀愛鎖定、不進告白池）
@@ -2779,6 +2833,158 @@ pickGuY1Event = function () {
   return list[0] || null;
 };
 Object.assign(window, { LIN_MOLI_Y1_EVENTS, A_BAO_Y1_EVENTS });
+/* =====================================================================
+ * 林茉莉／阿寶 第 2～3 年個人故事（摯友線）：各三段，接在第 1 年事件之後
+ *   林茉莉：不想只當「妹妹」→ 演反派播出 → 自己談的合約；阿寶：不賣的照片 → 籌備攝影展 → 開幕
+ *   同一位至少隔 10 週、不同人至少隔 2 週；不碰《未完成的星光》舊案
+ * ===================================================================== */
+const BL_M = "林茉莉", BL_B = "阿寶", BL_H = "{heroName}", BL_S = "系統", BL_D = "老先生";
+const BL_RAIN = [[BL_S, "傍晚，雨停了。照片裡的人一個接一個來了，歌手、女演員、麵店老闆，把小小的展間擠得滿滿的。"], [BL_B, "欸，簽名簿不夠寫了！第一頁我留給妳，快來簽！"], [BL_H, "第一個觀眾，不是你爸爸嗎？"], [BL_B, "他是第二個啦。"], [BL_B, "妳從一開始就在了。", "serious"]];
+const BESTIE_LATER_EVENTS = [
+  { id: "lml_y2_villain_audition", ch: "linMoLi", week: 62, prereq: "lml_y1_w48_neon_guard", bg: "training", title: "不演妹妹的角色", l: [
+    [BL_S, "排練室的燈只開了一半。林茉莉抱著劇本坐在地板上，難得沒有笑。"], [BL_M, "我接到一個試鏡。不是妹妹，也不是鄰家女孩。"], [BL_H, "那是什麼角色？"], [BL_M, "壞人。會笑著騙走別人全部積蓄的那種。"],
+    [BL_M, "他們說，觀眾不會想看這樣的我。可是拿到劇本那天，我整個晚上都睡不著。", "worry"], [BL_H, "因為害怕嗎？"], [BL_M, "因為太想演了。"]],
+    p: [["現在就來對戲。我當被妳騙的人。", { acting: 2, stress: -5, affection: { linMoLi: 3 } }, [[BL_S, "第一遍，她在最狠的那句台詞笑場了。第二遍，也是。"], [BL_S, "第三遍，她的笑容停在嘴角，眼睛裡卻一點溫度也沒有。"], [BL_H, "……我剛剛真的想把存摺拿給妳。"], [BL_M, "真的嗎？！", "shock"], [BL_M, "妳被嚇到的表情，是我今年收到最棒的禮物！"]]],
+      ["妳自己呢？想讓大家看到什麼？", { stress: -6, affection: { linMoLi: 3 } }, [[BL_M, "想讓他們看到，我不是只有一種樣子。"], [BL_M, "會撒嬌的是我，會生氣的是我，想演壞人的也是我。", "frown"], [BL_M, "就算試鏡沒上，我也想先告訴一個人。"], [BL_M, "那個人就是妳。"]]]] },
+  { id: "lml_y2_premiere_night", ch: "linMoLi", week: 90, prereq: "lml_y2_villain_audition", bg: "home", title: "播出那天晚上", l: [
+    [BL_S, "林茉莉選上了。第一集播出的晚上，她抱著兩盒布丁出現在門口。"], [BL_M, "我不敢一個人看。妳幫我看，我躲在抱枕後面。", "worry"], [BL_S, "螢幕上的她笑得很甜，然後親手替主角關上了最後一扇門。"], [BL_H, "妳好可怕。"], [BL_M, "……是好的那種可怕嗎？", "worry"],
+    [BL_S, "手機震個不停。有人說認不出她，有人說，把以前那個妹妹還來。"], [BL_M, "妳看，真的有人生氣了。", "worry"]],
+    p: [["陪她一則一則往下看", { stress: -6, affection: { linMoLi: 3 } }, [[BL_S, "第三十七則寫著：「我女兒看完說，原來可愛的人，也可以很厲害。」"], [BL_S, "林茉莉把這句話唸了兩遍。第二遍沒有唸完。"], [BL_M, "我可以哭嗎？布丁會變鹹耶。", "worry"], [BL_H, "兩盒都變鹹也沒關係。"]]],
+      ["把手機蓋起來，先看完第一集", { stress: -6, affection: { linMoLi: 3 } }, [[BL_S, "妳把兩支手機疊在一起，塞進抱枕底下。"], [BL_M, "可是我想知道大家怎麼說……", "worry"], [BL_H, "先問妳自己。喜歡今天的自己嗎？"], [BL_S, "她看著片尾名單上自己的名字，看了很久。"], [BL_M, "喜歡。超級喜歡。"]]]] },
+  { id: "lml_y3_own_contract", ch: "linMoLi", week: 122, prereq: "lml_y2_premiere_night", bg: "street", title: "備註欄裡的那一天", l: [
+    [BL_S, "紅豆餅店的老闆娘照例多給了一個。林茉莉沒有馬上掰開，而是從包包裡拿出一份新合約。"], [BL_M, "我自己談的喔！舊的那份寫著「維持甜美形象」，我請他們刪掉了。"], [BL_H, "他們答應了？"], [BL_M, "談了四次！第三次，我還躲在廁所偷哭。", "worry"], [BL_M, "可是第四次，我沒有笑，也沒有撒嬌，就好好地把話講完了。"],
+    [BL_M, "然後他們問我，要不要加什麼新條件。"], [BL_H, "妳加了什麼？"], [BL_M, "每個月放一天假。備註欄寫：跟最好的朋友吃紅豆餅。"]],
+    p: [["那我也要去改我的合約。", { stress: -8, affection: { linMoLi: 3 } }, [[BL_M, "真的嗎？妳老闆會不會昏倒！", "shock"], [BL_S, "那天的紅豆餅，一人一半。多出來的那個，也是一人一半。"], [BL_M, "如果有一天，沒有人記得我們的名字了，我們還是來這裡，好不好？"], [BL_H, "老闆娘會記得吧。"], [BL_M, "對耶！那就夠了！"]]],
+      ["第四次談合約的妳，我好想看看。", { stress: -8, affection: { linMoLi: 3 } }, [[BL_S, "林茉莉坐直身子，收起笑容，安靜地看著妳。"], [BL_S, "沒有鏡頭，也沒有觀眾。可是那個眼神，不會再有人叫她妹妹。"], [BL_H, "……很帥。"], [BL_M, "嘿嘿。那我現在可以吃紅豆餅了嗎？我憋好久了！"], [BL_M, "下個月的今天，也要來喔。說好了！"]]]] },
+  { id: "ab_y2_food_section", ch: "aBao", week: 68, prereq: "ab_y1_w50_year_end_pact", bg: "street", title: "被調去美食版的狗仔", l: [
+    [BL_S, "攤販的蒸氣後面，阿寶正對著一碗牛肉麵拍個不停，神情比跑獨家還嚴肅。"], [BL_H, "你改行了？"], [BL_B, "調職啦。美食版，一個月。主編說我最近產量不足。"], [BL_H, "產量不足？"], [BL_B, "他要一張照片，我說沒拍到。他說，有人看見我按了快門。", "worry"],
+    [BL_S, "他把鏡頭蓋拿在手上，轉了好幾圈。"], [BL_B, "是妳那天在後台蹲著哭的照片。", "serious"], [BL_H, "……你跟他說沒拍到？"], [BL_B, "本來就沒拍到新聞啊。只拍到一個累壞的朋友。", "serious"]],
+    p: [["那張照片，現在在哪裡？", { stress: -5, affection: { aBao: 3 } }, [[BL_S, "阿寶從相機包最裡面，拿出一個信封放到妳手上。"], [BL_B, "只洗了一張，底片也在裡面。要丟掉、要留著，都隨妳。", "serious"], [BL_S, "照片裡的妳蹲在布景後面，旁邊的地上，放著一瓶還沒開的水。"], [BL_H, "這瓶水……是你放的？"], [BL_B, "……記者要保護消息來源。", "worry"]]],
+      ["為了我被罰，值得嗎？", { stress: -5, affection: { aBao: 3 } }, [[BL_B, "拜託，美食版耶！餐費可以報帳！"], [BL_B, "而且妳知道嗎，麵店老闆看我拍照，笑得超開心。拍了這麼多年，第一次有人謝謝我拍他。"], [BL_S, "他低頭看著相機裡那張笑臉，看了好一會兒。"], [BL_B, "……原來被拍的人，也會笑啊。", "worry"]]]] },
+  { id: "ab_y2_outside_the_lens", ch: "aBao", week: 96, prereq: "ab_y2_food_section", bg: "bl_show", title: "鏡頭外面", l: [
+    [BL_S, "小小的展間裡，牆上還空著，照片鋪了滿地。阿寶坐在正中間，頭髮上黏著一張便利貼。"], [BL_B, "攝影展！場地我租好了，錢也付了，反悔來不及了！"], [BL_S, "照片裡沒有緋聞，也沒有獨家。有在車上睡著的歌手，有把高跟鞋提在手裡的女演員，還有一隻很胖的橘貓。"], [BL_H, "這些，你都沒有登過？"],
+    [BL_B, "登了就變成新聞了。不登，才是他們自己。", "serious"], [BL_B, "每一張我都問過本人。二十六張，有二十五張說好。"], [BL_H, "剩下那一張呢？"], [BL_B, "貓不接電話。"], [BL_S, "他把最後一張照片翻過來。是妳在後台打呵欠，嘴巴張得大大的那一張。"], [BL_B, "這張，要問妳。"]],
+    p: [["可以掛。但是要掛小張一點。", { stress: -6, affection: { aBao: 3 } }, [[BL_B, "收到！我印了最大張！"], [BL_H, "阿寶！"], [BL_B, "開玩笑的啦！……好吧，已經送印了。", "worry"], [BL_S, "後來妳才知道，那張照片掛在入口的第一面牆。標題只有兩個字：「朋友」。"]]],
+      ["可以。不過，怎麼沒有你自己的照片？", { stress: -6, affection: { aBao: 3 } }, [[BL_S, "阿寶愣了一下，好像從來沒想過這個問題。"], [BL_B, "……對耶。我一直都在鏡頭後面。", "shock"], [BL_S, "妳拿過他的相機，往後退了兩步。他手忙腳亂地撥頭髮，便利貼掉到了鼻子上。"], [BL_S, "快門聲響起。那是整個展覽裡，唯一一張不是阿寶拍的照片。"]]]] },
+  { id: "ab_y3_first_visitor", ch: "aBao", week: 128, prereq: "ab_y2_outside_the_lens", bg: "bl_show", title: "第二個觀眾", l: [
+    [BL_S, "攝影展開幕那天，下著大雨。簽名簿翻在第一頁，一個名字也沒有。"], [BL_B, "沒關係啦！下雨天本來就沒有人要出門！我買了三個便當，我們兩個分！"], [BL_S, "他說得很大聲，卻一直看著門口。"], [BL_S, "下午三點，門被推開了。一位老先生收起傘，在每一張照片前面都停了很久。"],
+    [BL_S, "最後一張拍得歪歪的，還有手指擋住了鏡頭。老先生看著看著，忽然笑了，笑到肩膀都在抖。"], [BL_B, "……爸？", "shock"], [BL_D, "這張，你還留著啊。"], [BL_B, "你那天笑了一整天，我怎麼可能丟掉。", "worry"]],
+    p: [["悄悄退到旁邊，替他們拍一張", { stress: -8, affection: { aBao: 3 } }, [[BL_S, "觀景窗裡，兩個人笑起來的樣子一模一樣。妳按下快門，才發現自己的手指也擋到了一角。"], ...BL_RAIN]],
+      ["替老先生倒一杯熱茶", { stress: -8, affection: { aBao: 3 } }, [[BL_D, "妳就是照片裡，那個打呵欠的小姐吧？"], [BL_H, "……對，就是我。"], [BL_D, "他每次打電話回家，都在講妳。說終於有個朋友，看到他的相機不會躲。"], [BL_B, "爸！！那是獨家！不可以講！", "shock"], ...BL_RAIN]]] }
+];
+ASSETS.backgrounds.bl_show = { label: "阿寶的攝影展", src: "assets/scene_gallery.jpg" };
+const blLine = ([s, t, f]) => ({ speaker: s, text: t, ...(f ? { face: f } : {}) });
+const blStore = () => (state.bestieLater = state.bestieLater || { last: -99, by: {} });
+function pickBestieLater() {
+  const S = blStore(), seen = state.seenEvents || [];
+  if (state.ended || state.week > state.maxWeeks || state.week - S.last < 2 || (state.fameStory || {}).last === state.week) return null;
+  return BESTIE_LATER_EVENTS.filter((e) => state.week > e.week && !seen.includes(e.id) && seen.includes(e.prereq) && canTalkTo(e.ch) && state.week - (S.by[e.ch] || -99) >= 10).sort((a, b) => a.week - b.week)[0] || null;
+}
+function playBestieLater(ev, done) {
+  playStoryEvent({ id: ev.id, character: ev.ch, cg: null, bg: ev.bg, unlockClue: null, lines: ev.l.map(blLine),
+    choices: ev.p.map(([text, e, after]) => { const fx = splitFx(e); return { text, effects: fx.effects, affection: fx.affection, resultText: "", after: after.map(blLine) }; })
+  }, ev.bg, () => { const S = blStore(); S.last = S.by[ev.ch] = state.week; if (locState.open) locLeave(); renderTopBar(); saveGame(false); done(); });
+}
+const _playBeforeBL = playGuY1Event;
+playGuY1Event = function (done) {   // 每週結算後最多一段：原本的事件優先
+  const ev = state.ended || pickGuLove() || pickGuY1Event() ? null : pickBestieLater();
+  if (ev) { playBestieLater(ev, done); return; }
+  return _playBeforeBL(done);
+};
+Object.assign(window, { BESTIE_LATER_EVENTS, pickBestieLater, playBestieLater });
+/* =====================================================================
+ * 第 2～3 年主線：開始被看見（使用者文本，配合女主角本身就是藝人調整）
+ *   主軸：大家開始認識舞台之外的她——被拍到 → 被採訪 → 被認出 → 站上舞台 → 品牌合作 → 媒體討論 → 業界社交 → 私生活受到關注
+ *   依序觸發、每段至少隔幾週；不需要任何角色的好感，不加數值；看過的記在 seenEvents
+ *   [說話者, 台詞, 換場景]：H 女主角、S 旁白、F 朋友（林茉莉或阿寶）；tail＝三個選項共用的結尾
+ * ===================================================================== */
+const FS_BG = { fm_backstage: ["活動後台", "bg_award_backstage"], fm_lounge: ["公司休息區", "bg_office"], fm_studio: ["形象拍攝現場", "bg_ad"], fm_corner: ["街角", "bg_street"], fm_banquet: ["飯店宴會廳", "scene_dinner"], fm_cafe: ["假日咖啡廳", "bg_street"] };
+for (const [k, [label, src]] of Object.entries(FS_BG)) ASSETS.backgrounds[k] = { label, src: `assets/${src}.jpg` };
+const FAME_STORY = [
+  { id: "y2_fame_01_backstage_photo", week: 56, title: "意外成為焦點", bg: "fm_backstage", l: [
+    ["S", "公司的大型公開活動，{heroName} 是其中一位演出嘉賓。開場前半小時，負責現場流程的人臨時趕不過來。"], ["S", "後台亂成一團。她放下麥克風，拿起流程表，一個一個確認順序、聯絡來賓，活動總算準時開始。"], ["S", "活動結束後，她還在後台幫忙整理資料。"],
+    ["工作人員", "{heroName}，剛才真的多虧妳了，不然現場可能會亂成一團。"], ["H", "還好大家都有配合，最後才沒有耽誤活動。"], ["工作人員", "妳剛剛在台側協調的畫面，好像被攝影記者拍到了。"], ["H", "拍到了？"], ["工作人員", "嗯，剛才有記者問，妳是不是公司的企劃人員。"], ["H", "我今天明明是來演出的……"],
+    ["S", "話還沒說完，一名記者便走了過來。"], ["記者", "不好意思，剛才現場臨時出現狀況，是妳協助處理的嗎？"], ["H", "只是配合大家一起處理而已，今天所有人都很辛苦。"], ["記者", "妳很謙虛。我們想在活動報導裡介紹幕後團隊，也想寫寫這件事，方便嗎？"], ["H", "可以，請一定要寫到大家。謝謝。"],
+    ["S", "幾天後，公司同事傳來一篇活動報導。除了舞台上的照片，還有一張她在後台拿著流程表的側臉。", "office"], ["同事", "{heroName}，妳上新聞了！"], ["H", "只是活動照片而已吧？"], ["同事", "可是下面的留言，都在討論後台這一張耶。"]],
+    p: [["沒想到連這種工作畫面都會被拍下來。", [["同事", "而且拍得很好！妳看，連皺眉頭都很專心。"], ["H", "……下次拿流程表，我要注意表情了。"]]],
+      ["希望大家也能看見幕後團隊的努力。", [["同事", "有喔。燈光組的大哥，剛剛把這篇報導傳給他女兒了。"], ["H", "那這一篇，我要好好留著。"]]],
+      ["有點不好意思，不過也算是特別的經驗。", [["同事", "先習慣一下吧。我有預感，以後還會有。"], ["H", "別嚇我啦。"]]]],
+    tail: [["S", "這是第一次，大家討論的不是她的作品，而是舞台之外的她。"]] },
+  { id: "y2_fame_02_first_interview", week: 77, title: "第一次接受專訪", bg: "office", l: [
+    ["S", "那篇報導之後，公司邀 {heroName} 一起參與特別企劃《燈亮之前》，介紹舞台背後的工作人員。播出後，反應比大家預期的還要好。"], ["主管", "{heroName}，有件事情想問妳。"], ["H", "怎麼了？"], ["主管", "有媒體想採訪《燈亮之前》的企劃團隊，他們特別指定，希望能訪問妳。"], ["H", "我嗎？"], ["主管", "對方看過妳之前的活動報導，也對妳提的想法有興趣。這次不談新作品，就談企劃。"],
+    ["H", "平常受訪都是為了宣傳，這種訪問我還沒有遇過，可能需要先準備一下。"], ["主管", "不用太緊張，談談妳實際參與的工作就好。"], ["S", "採訪當天。"], ["記者", "很多人看到企劃完成後的成果，卻不太了解幕後需要做多少準備。"], ["H", "其實一個企劃不只是把內容完成，還要考慮很多人的工作安排，以及最後呈現給觀眾的感受。"], ["記者", "那妳認為，一個好的娛樂企劃，最重要的是什麼？"]],
+    p: [["我覺得是讓觀眾記住作品。", [["H", "我希望觀眾看完之後，能真的記住作品帶給自己的感受。"], ["記者", "所以比起收視率，妳更在意有沒有人記得？"], ["H", "嗯。數字會過去，記得的人會留下來。"]]],
+      ["是讓每個參與的人都能發揮所長。", [["H", "每個人的專業都很重要，最後才能組合成完整的成果。"], ["記者", "妳剛才一口氣說了七位工作人員的名字。"], ["H", "少說一個，我回去會被唸的。"]]],
+      ["是讓原本不可能的想法變成真的。", [["H", "有時候最初只是很小的想法，但大家願意一起嘗試，就有可能變成真正的作品。"], ["記者", "《燈亮之前》也是這樣來的嗎？"], ["H", "嗯。一開始，只是寫在便當蓋上的一行字。"]]]],
+    tail: [["S", "採訪結束後。"], ["記者", "謝謝妳今天的分享，我覺得妳對企劃有很清楚的想法。"], ["H", "謝謝，也謝謝你們願意讓幕後工作人員有發聲的機會。"], ["S", "幾天後，專訪正式刊出。"], ["同事", "妳這次的訪問寫得不錯耶，感覺很有自己的想法。"], ["H", "我本來還擔心會講得太生硬。"], ["同事", "不會啊。已經有人因為這一篇，重新認識妳了。"], ["S", "這一次不是意外入鏡。是她的想法，被人好好地聽見了。"]] },
+  { id: "y2_fame_03_recognized", week: 83, title: "有人認出我了", bg: "fm_cafe", l: [
+    ["S", "難得的假日，{heroName} 和{f}約在咖啡廳見面。兩人聊得正開心，店員忽然走了過來。"], ["店員", "不好意思，請問妳是不是接受過專訪的那位 {heroName}？"], ["H", "咦？妳看過那篇訪問嗎？"], ["店員", "我看了兩遍！沒想到真的遇到妳。"], ["H", "謝謝妳。"], ["店員", "可以跟妳合照嗎？如果不方便也沒關係。"]],
+    p: [["答應合照", [["H", "可以啊，謝謝妳喜歡那篇訪問。"], ["S", "店員開心地拿出手機。拍完後，她小聲說，自己晚上也在劇場做幕後，負責搬道具。"], ["H", "那我下次去看戲，要記得找妳。"]]],
+      ["婉轉拒絕", [["H", "不好意思，今天是私人時間，可能不太方便拍照，希望妳能理解。"], ["店員", "沒關係！還是很高興遇到妳。"], ["S", "幾分鐘後，桌上多了一小盤餅乾，紙條上寫著：「假日愉快。」"]]],
+      ["簡單打招呼", [["H", "謝謝妳認得我，希望妳今天也有愉快的一天。"], ["店員", "會的！妳也是！"], ["S", "她轉身時腳步輕快，差點忘了把托盤帶走。"]]]],
+    tail: [["S", "店員離開後，{f}忍不住笑了。"], ["F", "剛剛那個畫面好有趣！不是因為妳的作品，是因為那篇訪問耶。"], ["H", "我也沒想到會在咖啡廳遇到。"], ["F", "以後是不是不能隨便亂穿衣服出門了？"], ["H", "拜託，我還是想穿得舒服一點。"], ["S", "兩人笑了起來。有些事情正在慢慢改變，不過咖啡還是一樣的味道，朋友也還是坐在對面。"]] },
+  { id: "y2_fame_04_award_stage", week: 100, title: "站上頒獎典禮的舞台", bg: "award_hall", l: [
+    ["S", "年度娛樂產業的頒獎典禮上，《燈亮之前》入圍了年度企劃獎，公司團隊一起出席。"], ["S", "「得獎的是——《燈亮之前》！」掌聲響起，{heroName} 也跟著用力鼓掌。"], ["主管", "{heroName}，走吧。"], ["H", "我也要上去嗎？"], ["主管", "妳也是這個企劃的重要成員，當然要一起。"], ["H", "可是我沒有準備致詞。"], ["主管", "不用緊張，今天是大家一起分享成果。"],
+    ["S", "團隊上台後，主持人邀請代表發表感言。"], ["主管", "這次企劃能完成，真的要感謝整個團隊。從前期構想到執行，每個人都投入了很多心力。"], ["主持人", "聽說 {heroName}小姐也是這次的重要企劃成員，方便分享一下得獎心情嗎？"], ["S", "{heroName} 接過麥克風。"]],
+    p: [["這是大家一起完成的成果。", [["H", "我很開心能參與這次企劃。這個獎不是屬於某一個人，而是屬於整個團隊。"], ["S", "台下，燈光組和音響組的人站了起來，用力朝她揮手。"]]],
+      ["希望未來能做出更多讓人記住的作品。", [["H", "這次的成果讓我很有成就感，也希望未來能繼續參與更多有意思的企劃。"], ["主持人", "那下一次的首播，我先預約一個位子！"]]],
+      ["其實現在還是有點不敢相信。", [["H", "站在這裡的時候，我真的有點緊張。不過能和大家一起分享這份榮耀，是很難忘的經驗。"], ["S", "台下傳來善意的笑聲。她深呼吸，把每一位團隊成員的名字都唸了一遍。"]]]],
+    tail: [["S", "典禮結束後，團隊一起拍照。"], ["同事", "{heroName}，剛剛妳在台上表現得很好耶。"], ["H", "我剛剛其實很怕講錯話。"], ["同事", "但妳沒有啊，照片也拍得很好看。"], ["S", "這一晚，她不是以歌手或演員的身分上台。她的名字，和整個團隊寫在同一行。"]] },
+  { id: "y3_fame_05_brand_invite", week: 109, title: "品牌合作邀約", bg: "office", l: [
+    ["S", "專訪和企劃累積下來的曝光，帶來了一個意想不到的邀約。"], ["同事", "{heroName}，妳有收到今天的合作邀請嗎？"], ["H", "哪一個？"], ["同事", "那個時尚生活品牌的。他們希望妳參與形象拍攝。"], ["H", "這次要演什麼樣的人？"], ["同事", "不用演。他們看過妳之前的專訪，想拍的就是妳本人。"], ["H", "可是我沒有拍過，什麼角色都不是的照片。"], ["同事", "公司會安排專業團隊，不用太擔心。"],
+    ["S", "拍攝當天。", "fm_studio"], ["攝影師", "很好，先看鏡頭，放輕鬆一點。"], ["H", "這樣可以嗎？"], ["攝影師", "可以，再自然一點。想像妳正在和朋友聊天。"], ["S", "她忘了要擺姿勢，只是笑了一下。快門聲，剛好在那個時候響起。"], ["品牌企劃", "今天非常順利，妳的表現比我們預期得更好。"], ["H", "謝謝，我一開始還有點緊張。"], ["品牌企劃", "希望未來還有機會合作。"]],
+    p: [["很期待之後有機會再次合作。", [["品牌企劃", "那我先透露，下一季的主題是「平常」。我第一個想到的就是妳。"], ["H", "平常？那我很擅長。"]]],
+      ["謝謝你們願意給我這次機會。", [["品牌企劃", "該說謝謝的是我們。很多人一站到鏡頭前，就忘了自己是誰。"], ["H", "其實我剛剛也差點忘了。"]]],
+      ["今天也讓我學到很多新的東西。", [["攝影師", "例如呢？"], ["H", "原來什麼都不演，才是最難的。"], ["攝影師", "妳已經會了。"]]]],
+    tail: [["S", "幾週後，那張照片掛上了街角的看板。沒有角色名，也沒有作品名，只寫著她的名字。", "fm_corner"]] },
+  { id: "y3_fame_06_name_in_news", week: 119, title: "新聞裡的名字", bg: "fm_lounge", l: [
+    ["S", "{heroName} 最近參與了一位知名藝人的大型合作企劃。消息公開的隔天，休息區的電視正播著娛樂新聞。"], ["同事", "{heroName}，妳看今天的新聞了嗎？"], ["H", "還沒，怎麼了？"], ["同事", "妳的名字又出現了。"], ["S", "她拿起手機。報導介紹了這次的企劃團隊，也特別提到了她。"],
+    ["留言", "「原來這次企劃，她也有參與。」"], ["留言", "「之前看過她的訪問，感覺很有想法。」"], ["留言", "「她是不是和某某藝人很熟？」"], ["留言", "「為什麼這種重要企劃都會有她？」"], ["S", "{heroName} 看了一會兒，沒有說話。"], ["同事", "網路上就是這樣，什麼評論都有。"], ["H", "我知道，只是沒想到會有人討論到這麼多。"], ["同事", "至少現在，大家是真的在認識妳了。"]],
+    p: [["不太在意留言", [["H", "只要工作本身沒有問題，我就不想讓這些評論影響自己。"], ["同事", "我剛剛看了三百則，結果最在意的人是我。"], ["H", "手機先借我保管，我請你喝咖啡。"]]],
+      ["有點在意，但不想被影響", [["H", "說完全不在意是騙人的，不過我還是想把注意力放回工作上。"], ["S", "她把手機翻過來，蓋在桌上。過了三秒，又翻回來看了一眼。"], ["同事", "……真的有一點在意耶。"], ["H", "就一點點。"]]],
+      ["希望用作品證明自己", [["H", "比起解釋，我更希望下一次能拿出讓大家信服的成果。"], ["同事", "嗯，這才是最重要的。"], ["H", "所以，等一下的會議提早十分鐘開始吧！"]]]],
+    tail: [["S", "受到關注之後，不可能只聽見好聽的話。但哪些話要留在心裡，她可以自己決定。"]] },
+  { id: "y3_fame_07_private_dinner", week: 132, title: "受邀出席私人晚宴", bg: "fm_banquet", l: [
+    ["S", "飯店宴會廳燈光明亮，來賓三三兩兩地交談。有知名藝人、製作人、導演，也有品牌代表和娛樂公司高層。"], ["S", "這一次，{heroName} 不是跟著公司來的，也不是為了宣傳。邀請函上，只寫了她一個人的名字。"], ["S", "她拿著邀請函，稍微停下腳步。"],
+    ["業界人士", "{heroName}小姐，歡迎妳。"], ["H", "您好，謝謝您的邀請。"], ["業界人士", "之前看過妳參與的幾個企劃，這次終於有機會當面聊聊。"], ["H", "您過獎了，我也很高興能來。"], ["業界人士", "最近有不少人提到妳，未來應該還有很多合作機會。"], ["H", "希望能有機會一起做出好的作品。"],
+    ["S", "一位品牌代表也加入了談話。"], ["品牌代表", "聽說妳對企劃內容很有自己的想法？"], ["H", "我只是希望每個作品，都能有值得被記住的地方。"], ["品牌代表", "這個想法很好。"]],
+    p: [["主動和其他來賓交流", [["S", "{heroName} 主動向附近的來賓打招呼，認識了幾位新的業界人士。"], ["導演", "妳就是《燈亮之前》的那一位？我們場記把那一集看了三遍。"], ["H", "那請替我跟他說，下一集想拍的就是場記。"]]],
+      ["先觀察現場氣氛", [["S", "{heroName} 沒有急著加入談話，而是先了解大家的交流方式。她發現，角落有一位導演始終沒有開口。"], ["H", "您今天，是不是也有點緊張？"], ["導演", "……被妳看出來了。這種場合，我比拍片還怕。"]]],
+      ["找熟悉的人聊聊", [["S", "{heroName} 先和認識的工作夥伴打招呼，慢慢融入晚宴的氣氛。"], ["製作人", "妳也來了！太好了，我正愁沒有人可以一起吃東西。"], ["H", "那邊的小蛋糕，我已經觀察很久了。"]]]],
+    tail: [["S", "離開宴會廳時，{heroName} 才發現，過去只能在新聞上看到的人，剛剛還在跟她聊明天會不會下雨。"]] },
+  { id: "y3_fame_08_private_life", week: 143, title: "私人生活也被關注", bg: "office", l: [
+    ["同事", "{heroName}，妳今天有看到新聞嗎？"], ["H", "還沒有，怎麼了？"], ["同事", "妳昨天外出的照片被拍到了。"], ["H", "昨天？我只是出去吃飯而已。"], ["同事", "新聞寫得有點曖昧，還問妳是不是有交往對象。"], ["S", "{heroName} 拿起手機查看。"], ["新聞標題", "「{heroName} 私下行程曝光，感情狀態引發討論」"], ["H", "只是吃飯也能寫成這樣嗎？"],
+    ["同事", "娛樂新聞嘛，有時候標題會比較吸引人。"], ["H", "公司那邊有收到詢問嗎？"], ["同事", "有，主管說如果媒體再詢問，就先交由公司統一處理。"]],
+    p: [["私人生活還是想保留一點空間。", [["H", "我不排斥大家認識我的工作，但私人的事情，我還是希望能保留一些空間。"], ["同事", "我會幫妳轉告公司。……不過，妳昨天吃的那家好吃嗎？"], ["H", "好吃。但是店名，我要保留。"]]],
+      ["如果只是正常生活，就不需要特別解釋。", [["H", "我沒有做什麼需要隱瞞的事，也不想因為一篇報導就改變自己的生活。"], ["同事", "所以今天中午……"], ["H", "照常出去吃！"]]],
+      ["之後外出可能要更注意了。", [["H", "以後可能要多留意一下周圍，至少不要讓身邊的人也受到影響。"], ["同事", "要不要幫妳買頂帽子？"], ["H", "謝謝，我已經有三頂了。"]]]],
+    tail: [["S", "受到更多關注以後，連一頓飯都可能被放大來看。"], ["S", "但那天晚上，她還是走了平常回家的那條路。有些日子，她想照原本的樣子過下去。", "fm_corner"]],
+    msg: { shenYao: "看到新聞了。不用解釋。……到家說一聲。", guTingYu: "報導我看過了，公司會處理。妳照平常的生活過就好。晚上有空的話，想聽聽妳的聲音。", luChengQian: "新聞的事，別放在心上。這種標題我看了很多年，只是不想讓妳也習慣。今天早點休息。", jiangYiChen: "我看到新聞了！照片把妳拍得好小一個喔！……妳還好嗎？晚上打給妳？" } }
+];
+const FAME_GAP = 5;   // 兩段主線至少隔 5 週；舊存檔依序補播
+const fsStore = () => (state.fameStory = state.fameStory || { last: -99 });
+function pickFameStory() {
+  const S = fsStore(), seen = state.seenEvents || [], week = state.week - 1;
+  if (state.ended || state.week > state.maxWeeks || state.week - S.last < FAME_GAP) return null;
+  const ev = FAME_STORY.find((e) => !seen.includes(e.id));
+  if (!ev || week < ev.week || (inYear2(week) && pickYear2Event(week))) return null;   // 同一週已有第 2 年事業事件時順延
+  return ev;
+}
+const fsPartner = () => (window.Celebs && Celebs.C().partner) || ["shenYao", "guTingYu"].find((k) => getRelationshipStage(state, k) === "dating") || null;
+function playFameStory(ev, done) {
+  const pal = ["linMoLi", "aBao"].filter(isMet).sort((a, b) => (state.affection[b] || 0) - (state.affection[a] || 0))[0], f = pal ? CHARACTERS_META[pal].name : "同事";
+  const LN = (l) => l.map(([s, t, bg]) => ({ speaker: s === "H" ? "{heroName}" : s === "S" ? "系統" : s === "F" ? f : s, text: t.replaceAll("{f}", s === "S" && !pal ? "公司同事" : f), ...(bg ? { sceneBg: bg } : {}) }));
+  playStoryEvent({ id: ev.id, character: null, cg: null, bg: ev.bg, unlockClue: null, lines: LN(ev.l),
+    choices: ev.p.map(([text, r]) => ({ text, effects: {}, affection: {}, resultText: "", after: LN([...r, ...ev.tail]) }))
+  }, ev.bg, () => {
+    fsStore().last = state.week; const k = ev.msg && fsPartner();
+    if (k && ev.msg[k] && Celebs.hasContact(k)) Celebs.pushMsg(k, "them", ev.msg[k]);   // 交往對象只在事後傳訊息關心，主線裡不出現、也不公開
+    if (locState.open) locLeave(); renderTopBar(); renderPlanner(); saveGame(false); done();
+  });
+}
+const _playY2Fame = playYear2Event;
+playYear2Event = function (done) { const ev = pickFameStory(); if (ev) { playFameStory(ev, done); return; } return _playY2Fame(done); };
+Object.assign(window, { FAME_STORY, pickFameStory, playFameStory });
 // ===== 《星光卡士達》主懸疑《未完成的星光》事件資料庫（E01～E16）=====
 // 規則：UI 不顯示好感數字與加減幅度；CG 一律為獨立檔案，放在 assets/cg/star-project/，缺圖時顯示佔位畫面。
 // 時程：E08 起於第二年第一週（第 53 週），之後每件間隔 3 週，E16 約在第 77 週完成。
@@ -4218,12 +4424,44 @@ const SY_LOVE_EVENTS = [
         [SY_Y, "不過，這次先不解釋。"],
         [SY_Y, "我比較想知道，妳聽見了什麼。"]] }] }
 ];
+
+/* 交往後第二階段（使用者文本）：gap＝與上一段至少隔幾週；next＝同一晚接著播；不加好感。
+ * 「第一次一起過生日」（sy_love_13_birthday）配合實際日期，放在 birthday_data.js */
+SY_LOVE_EVENTS.push(
+  { id: "sy_love_09_late_dinner", title: "深夜的晚餐", bg: "v_dinner", gap: 7, noAff: true,
+    lines: [
+      [SY_Y, "還沒吃？"], [SY_H, "剛忙完，本來想回家再吃。"], [SY_Y, "現在回去，妳大概又會隨便吃點東西。"], [SY_H, "你怎麼知道？"], [SY_Y, "猜的。"],
+      [SY_S, "他把菜單推到妳面前。"], [SY_Y, "先點東西。今天我請。"], [SY_H, "你不是也才下班？"], [SY_Y, "所以才一起吃。"], [SY_H, "你今天很累嗎？"], [SY_Y, "有一點。"],
+      [SY_S, "他喝了口水。"], [SY_Y, "不過，跟妳吃飯比繼續待在工作室好多了。"]],
+    choices: [
+      { text: "那你以後要常常找我吃飯。", fx: { stress: -6 }, after: [[SY_Y, "妳是想讓我多一個固定行程？"], [SY_H, "不行嗎？"], [SY_Y, "可以。"], [SY_Y, "不過妳要負責想餐廳。"]] },
+      { text: "今天我請客。", fx: { stress: -6 }, after: [[SY_Y, "今天不是說好我請？"], [SY_H, "下次換我。"], [SY_Y, "好，那下次換妳。"], [SY_S, "他笑了一下。"], [SY_Y, "我會記得。"]] }] },
+  { id: "sy_love_10_sick_visit", title: "不舒服的那一天", bg: "home", gap: 7, noAff: true,
+    lines: [
+      [SY_S, "電話響了第三次，妳才接起來。"], [SY_Y, "妳怎麼沒接電話？"], [SY_H, "剛才睡著了。"], [SY_Y, "聽聲音就知道妳不舒服。"], [SY_H, "只是有點頭痛。"], [SY_Y, "有量體溫嗎？"], [SY_H, "還沒有。"],
+      [SY_Y, "先去量。我把東西放在門口了。"], [SY_H, "你來了？"], [SY_Y, "嗯。沒有要待很久，先確認妳有沒有好好照顧自己。"], [SY_S, "他把買來的粥和水放在桌上。"], [SY_Y, "吃一點，再去睡。"], [SY_H, "你不陪我嗎？"],
+      [SY_S, "沈曜看了妳一眼。"], [SY_Y, "如果妳希望我留下來，我可以。"]] },
+  { id: "sy_love_11_small_argument", title: "第一次認真吵架", bg: "training", gap: 7, noAff: true, next: "sy_love_12_make_up",
+    lines: [
+      [SY_S, "工作室外，妳等了很久，門才打開。"], [SY_H, "你每次都這樣，忙起來就什麼都不說。"], [SY_Y, "我知道最近比較忙。"], [SY_H, "我不是不讓你工作，只是有時候會不知道你到底怎麼了。"], [SY_S, "沈曜沉默了一會兒。"],
+      [SY_Y, "這件事是我沒做好。"], [SY_H, "我不希望每次都要自己猜。"], [SY_Y, "以後如果真的抽不出時間，我會先跟妳說。"], [SY_H, "我也不想因為這種事情一直跟你吵架。"], [SY_Y, "我知道。"],
+      [SY_S, "他稍微放低聲音。"], [SY_Y, "我不是不想理妳，只是有時候太專注在工作上，忘了妳也在等我。"]] },
+  { id: "sy_love_12_make_up", title: "吵架後的和好", bg: "street", gap: 1, noAff: true,
+    lines: [
+      [SY_S, "隔天晚上，手機響了一聲。"], [SY_Y, "下樓一下。"], [SY_H, "怎麼了？"], [SY_Y, "想見妳。"], [SY_S, "妳走下樓，看見他手裡拿著兩杯飲料。"], [SY_H, "你怎麼突然來了？"], [SY_Y, "不想讓我們一直這樣。"],
+      [SY_S, "他把飲料遞給妳。"], [SY_Y, "昨天的事情，我想過了。我不該讓妳一直等。"], [SY_H, "我也有點太急了。"], [SY_Y, "妳可以有情緒，不用每次都先替我找理由。"], [SY_H, "那我們和好了？"], [SY_Y, "嗯。"],
+      [SY_S, "他伸出手。"], [SY_Y, "過來一下。"]] },
+  { id: "sy_love_14_night_call", title: "想聽妳的聲音", bg: "home", phone: true, gap: 7, noAff: true,
+    lines: [
+      [SY_S, "深夜，手機亮了起來。"], [SY_Y, "睡了嗎？"], [SY_H, "還沒。"], [SY_Y, "方便講電話？"], [SY_H, "可以啊。"], [SY_S, "電話接通。"], [SY_H, "怎麼突然打來？"], [SY_Y, "剛結束工作。"], [SY_H, "今天很晚耶。"], [SY_Y, "嗯，有點累。"],
+      [SY_H, "那你快去休息。"], [SY_Y, "等一下。"], [SY_H, "怎麼了？"], [SY_Y, "沒什麼，只是想聽妳說說今天發生的事。"], [SY_H, "今天其實沒什麼特別的。"], [SY_Y, "那就說沒什麼特別的事也可以。"]] }
+);
 /* =====================================================================
  * 沈曜線更新：套用 sy_user.js 的對話，並加上心動曖昧／交往後的專屬事件
  *   - 工作與熟識、第 2 年約會：沿用原觸發與好感效果，只換對話（選項帶後續對話 after）
  *   - 心動曖昧 5 則：第 2 年起、已認識、好感達中段後依序觸發，間隔 3 週；任一主角已交往則停止
  *     「第一次牽手」須在原心動門檻事件之後
- *   - 交往後 8 則：僅 shenYao_locked，依序觸發，間隔 3 週
+ *   - 交往後：僅 shenYao_locked，依序觸發；前 8 則間隔 3 週，後 5 則間隔 7 週（吵架與和好連著播）
  *   - 不顯示好感數字；不碰《未完成的星光》
  * ===================================================================== */
 const SY_STORY_GAP = 3, SY_FLIRT_MIN_WEEK = 53, SY_FLIRT_MIN_AFF = 28;
@@ -4272,13 +4510,14 @@ function syTensionDone() { return (state.triggeredRomanceEvents || []).includes(
 function pickSyStory() {
   if (!canTalkTo("shenYao")) return null;
   const st = syStore();
-  if (state.week - st.lastWeek < SY_STORY_GAP) return null;
+  const makeUp = syLocked() && sySeen("sy_love_11_small_argument") && !sySeen("sy_love_12_make_up");   // 吵架後不能隔太久才和好
+  if (!makeUp && state.week - st.lastWeek < SY_STORY_GAP) return null;
   // 本週已排了他的心動／告白約會：順延
   if ((state.scheduledDates || []).some((p) => !p.completed && p.characterId === "shenYao" && p.romanceEventId && p.targetWeek === state.week)) return null;
   if (syLocked()) {
     if (st.lockWeek == null) st.lockWeek = state.week;
     if (state.week - st.lockWeek < 1) return null;
-    return SY_LOVE_EVENTS.find((e) => !sySeen(e.id)) || null;
+    const ev = SY_LOVE_EVENTS.find((e) => !sySeen(e.id)); return ev && state.week - st.lastWeek >= (ev.gap || 0) ? ev : null;   // 第二階段拉開間隔，分散到後面的週數
   }
   if (syAnyLocked()) return null;
   if (state.week < SY_FLIRT_MIN_WEEK || ((state.affection || {}).shenYao || 0) < SY_FLIRT_MIN_AFF) return null;
@@ -4288,10 +4527,10 @@ function pickSyStory() {
 }
 function playSyStory(ev, done) {
   playStoryEvent({
-    id: ev.id, character: "shenYao", cg: null, bg: ev.bg, unlockClue: null, endFx: ev.choices ? null : { stress: -6, affection: { shenYao: 3 } },
+    id: ev.id, character: "shenYao", cg: null, bg: ev.bg, unlockClue: null, endFx: ev.choices ? null : ev.noAff ? { stress: -6 } : { stress: -6, affection: { shenYao: 3 } },
     lines: syMap(ev.lines),
     choices: (ev.choices || []).map((c) => { const fx = splitFx(c.fx || {}); return { text: heroText(c.text), effects: fx.effects, affection: fx.affection, resultText: "", after: syMap(c.after) }; })
-  }, ev.bg, () => { syStore().lastWeek = state.week; if (locState.open) locLeave(); renderTopBar(); saveGame(false); done(); });
+  }, ev.bg, () => { syStore().lastWeek = state.week; if (locState.open) locLeave(); renderTopBar(); saveGame(false); const nx = ev.next && !sySeen(ev.next) && SY_LOVE_EVENTS.find((e) => e.id === ev.next); if (nx) playSyStory(nx, done); else done(); });
 }
 const _afterWeekSy = window.afterWeekSequence;
 window.afterWeekSequence = function (cgs, encs, dates, done) {

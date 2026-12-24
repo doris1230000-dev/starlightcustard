@@ -340,6 +340,7 @@ after("renderDialogueStep", { done: () => {
   // 角色生日（要改日期改這裡就好）：[月, 日]
   const BIRTHDAYS = { shenYao: [11, 9], guTingYu: [1, 8], linMoLi: [5, 20], aBao: [8, 6], luChengQian: [10, 2], jiangYiChen: [7, 15], yeZhiXia: [6, 21] };
   const HOLIDAYS = { "1/1": "元旦", "2/14": "情人節", "3/14": "白色情人節", "4/1": "愚人節", "8/8": "父親節", "10/31": "萬聖節", "12/24": "平安夜", "12/25": "聖誕節", "12/31": "跨年夜" };
+  const FEST_ICON = { "2/14": "🍫", "12/25": "🎄", "12/31": "🎆" };   // 有節日事件的日子
   const ORDER = ["bday", "date", "cer", "work"];
   const WD = ["日", "一", "二", "三", "四", "五", "六"];
   const abs = (y, m, d) => (y - 1) * 364 + MS[m - 1] + d - 1;                       // 第 1 年 1/1 = 0
@@ -378,6 +379,7 @@ after("renderDialogueStep", { done: () => {
     (state.diary || []).forEach((e) => { if (e.k === "date") put(e.a, "date", `和${cname(e.id)}約會`, e.v, e.a + "date" + e.id); else put(e.a, "work", jobName(e.id), e.wrap ? "殺青" : "通告", e.a + "work" + e.id); });
     (state.scheduledDates || []).filter((p) => !p.completed && !p.__cer).forEach((p) => put((p.targetWeek - 1) * 7 + p.targetDayIndex, "date", `和${cname(p.characterId)}約會`, p.venueName, (p.targetWeek - 1) * 7 + p.targetDayIndex + "date" + p.characterId));
     (state.bdayPlans || []).forEach((p) => put(p.a, "date", p.t === "self" ? `陪${cname(p.k)}過生日` : `和${cname(p.k)}慶生`, "生日之約"));
+    (state.festPlans || []).forEach((p) => { const D = Festivals.DAY[p.t]; put(p.a, "date", p.t === "nye" ? `和${cname(p.k)}跨年（12/31）` : `和${cname(p.k)}過${D.name}`, "節日之約"); });
     const plans = { ...(state.futurePlans || {}), [state.week]: state._curPlan || state.weekPlan };
     if (state._curPlan && state.viewWeek > state.week) plans[state.viewWeek] = state.weekPlan;
     Object.entries(plans).forEach(([w, pl]) => { if (+w >= state.week) (pl || []).forEach((t, i) => { const a = (w - 1) * 7 + i; if (a >= t0 && String(t).startsWith("proj:") && jobName(t.slice(5))) put(a, "work", jobName(t.slice(5)), "通告", a + "work" + t.slice(5)); }); });
@@ -389,12 +391,12 @@ after("renderDialogueStep", { done: () => {
   let vy = 1, vm = 1, sel = null, picked = false;
   const ICON = { bday: "🎂", date: "💗", cer: "🏆", work: "🎬" }, MOOD = ["⛄", "💝", "🌸", "🌷", "🍓", "☔", "🌊", "🍉", "🌙", "🎃", "🍂", "🎄"];
   const big = (e) => e.k !== "work" || e.note !== "通告";   // 平常的通告看行程表就好，月曆只放重要的
-  const li = (e, date) => { const p = fromAbs(e.a); return `<li onclick="calPick(${e.a})"><i>${ICON[e.k]}</i><b>${esc(e.title)}</b><small>${date ? `${p.m}/${p.d}` : esc(e.note)}</small></li>`; };
+  const li = (e, date) => { const p = fromAbs(e.a); return `<li onclick="calPick(${e.a})"><i>${ICON[e.k]}</i><b>${esc(e.title)}</b><small>${date ? (e.title.includes("12/31") ? "12/31" : `${p.m}/${p.d}`) : esc(e.note)}</small></li>`; };
   function draw() {
     const map = eventMap(), t0 = todayAbs(), first = (MS[vm - 1] % 7 + 1) % 7, of = (a) => (map[a] || []).filter(big); let cells = "<span></span>".repeat(first);
     for (let d = 1; d <= MD[vm - 1]; d++) {
-      const ok = inPlan(vm, d), a = ok ? abs(vy, vm, d) : -1, ev = of(a), own = !ok && state.birthMonth === vm && state.birthDay === d, ic = own ? "🎂" : ev.length ? ICON[ev[0].k] : "";
-      cells += `<button class="${[ic ? "has" : "", a === t0 ? "today" : "", ok && picked && a === sel ? "sel" : ""].join(" ").trim()}" ${ok ? `onclick="calPick(${a})"` : "disabled"} aria-label="${vm}月${d}日"><b>${d}</b><i>${ic}</i></button>`;
+      const ok = inPlan(vm, d), a = ok ? abs(vy, vm, d) : -1, ev = of(a), own = !ok && state.birthMonth === vm && state.birthDay === d, ic = own ? "🎂" : ev.length ? ICON[ev[0].k] : ""; const fest = ic ? "" : FEST_ICON[`${vm}/${d}`] || "";
+      cells += `<button class="${[ic ? "has" : "", a === t0 ? "today" : "", ok && picked && a === sel ? "sel" : ""].join(" ").trim()}" ${ok ? `onclick="calPick(${a})"` : "disabled"} aria-label="${vm}月${d}日"><b>${d}</b><i>${ic || fest}</i></button>`;
     }
     const s = fromAbs(sel), ev = picked ? of(sel) : [], hol = HOLIDAYS[`${s.m}/${s.d}`];
     const next = Object.keys(map).map(Number).filter((a) => a >= t0).sort((x, y) => x - y).flatMap(of).slice(0, 3);
@@ -440,6 +442,7 @@ const BD2 = {
     hero: {
       friend: { bg: "training", l: [["N", "控制台上擺著一個小蛋糕，旁邊是一個包好的盒子。拆開來，是全新的麥克風防噴罩。"], ["T", "妳那個舊的，聲音悶得我受不了。"], ["N", "包裝紙的邊角摺得很整齊，看得出來重包過好幾次。"]],
         p: [["你包的？摺得好漂亮。", [["T", "店員包的。"], ["N", "他把沾著膠帶的手指收到了身後。"], ["T", "……生日快樂。"]]], ["當場換上，唱一句給他聽", [["N", "他閉著眼聽完。"], ["T", "嗯。這才是妳的聲音。生日快樂。"]]]] },
+      pre: { bg: "v_dinner", l: [["H", "你今天怎麼訂了這麼好的餐廳？"], ["T", "生日一年一次。"], ["H", "你平常不是不喜歡太多儀式感？"], ["T", "是不喜歡麻煩。"], ["H", "那今天呢？"], ["T", "今天不一樣。"], ["N", "吃完飯後，他拿出一個小禮物。"], ["T", "生日快樂。"], ["H", "你準備了多久？"], ["T", "沒有很久。"], ["H", "真的？"], ["T", "好吧，比妳想的久一點。"], ["N", "他看著妳笑了笑。"], ["T", "希望妳今年也過得開心。"], ["N", "走出餐廳，他沒有往回家的方向走，而是牽著妳回到錄音室。"], ["T", "還有一樣。不在盒子裡。"]] },   // 交往後第一次一起過生日：先吃飯，再接錄音室那一段
       love: { bg: "training", l: [["N", "沈曜按下播放鍵。前奏很輕，像有人在清晨慢慢走近。"], ["T", "這首沒有要發行。"], ["H", "那是寫給誰的？"], ["T", "明知故問。"], ["N", "譜的最上方，他用鉛筆寫了今天的日期，和你的名字。"]],
         p: [["握住他放在譜上的手", [["N", "他沒有抽開，只是把臉轉向另一邊。"], ["T", "……生日快樂。以後每一年，我都寫一首。"]]], ["我來幫它填詞，好不好？", [["T", "就等妳這句。"], ["T", "不急。我們有很多時間。生日快樂。"]]]] },
       again: { bg: "training", l: [["N", "控制台上擺著一個小得可憐的蛋糕，上面插著一支鉛筆。"], ["H", "蠟燭呢？"], ["T", "會觸發灑水器。"], ["H", "所以是鉛筆？"], ["T", "許願的功能一樣。快許。"]] },
@@ -618,7 +621,8 @@ const BD_BOSS = {
     if (window.playSfx) window.playSfx("gift");
     if (!host) { showDialogue(open, null, done, { hideFx: true }); return; }
     const v = heroVer(host); L.push(`hero_${host}_${v}`);
-    showDialogue(open, null, () => playScene(host, (host === "boss" ? BD_BOSS : BD2[host].hero)[v], [], "", done), { hideFx: true });
+    const D = host === "boss" ? BD_BOSS : BD2[host].hero, main = () => playScene(host, D[v], [], "", done);
+    showDialogue(open, null, () => v === "love" && D.pre ? playScene(host, D.pre, [], "", main) : main(), { hideFx: true });
   }
   function ask(k, w, t, md, done) {   // 傳訊息來約；沒有聯絡方式就請公司轉達
     const D = BD2[k], v = t === "self" ? selfVer(k) : heroVer(k), say = (t === "self" ? D.ask[v] || D.ask.again : D.inv[v] || D.inv.again).replace("{day}", dayText(...md, w));
@@ -641,15 +645,171 @@ const BD_BOSS = {
   const _aw = window.afterWeekSequence;
   window.afterWeekSequence = function (cgs, encs, dates, done) {
     return _aw.call(this, cgs, encs, dates, () => {
-      const w = state.week - 1, q = [], fin = () => weekStart(state.week, () => { renderTopBar(); done(); });
-      if (!state.ended) { if (heroDay(w) >= 0) q.push((d) => playHero(w, d)); plans().filter((p) => p.w === w && p.t === "self").forEach((p) => q.push((d) => playBirthday(p.k, w, d))); }
-      const step = () => { const f = q.shift(); if (f) f(step); else fin(); }; step();
+      const w = state.week - 1, q = [], fin = () => weekStart(state.week, () => Festivals.weekStart(state.week, () => { renderTopBar(); done(); }));
+      if (!state.ended) { const base = (w - 1) * 7; if (heroDay(w) >= 0) q.push([base + heroDay(w), (d) => playHero(w, d)]); plans().filter((p) => p.w === w && p.t === "self").forEach((p) => q.push([p.a, (d) => playBirthday(p.k, w, d)])); q.push(...Festivals.scenes(w)); q.sort((x, y) => x[0] - y[0]); }
+      const step = () => { const f = q.shift(); if (f) f[1](step); else fin(); }; step();
     });
   };
   window.birthdayGiftLine = (k) => BDAY[k] && inWeek(...B[k], state.week) >= 0 ? BDAY[k].gift : "";
   const _gift = window.applyGiftReaction;
   window.applyGiftReaction = function (s, ss, ch) { const r = _gift.apply(this, arguments), x = window.birthdayGiftLine(ch); return x && r && r.line ? { ...r, line: r.line + x } : r; };
-  window.Birthdays = { BDAY, BD2, BD_BOSS, playBirthday, playHero, ofWeek, weekStart, heroHost, wishOf, selfVer, heroVer };
+  window.Birthdays = { known, dating, BDAY, BD2, BD_BOSS, playBirthday, playHero, ofWeek, weekStart, heroHost, wishOf, selfVer, heroVer };
+}
+/* =====================================================================
+ * 節日限定事件（使用者文本）：情人節 2/14、聖誕節 12/25、跨年 12/31
+ *   [說話者, 台詞, 表情]：N 角色、H 女主角、S 旁白；l 正文、p 兩個聊天選項
+ *   FEST_AGAIN：同一位角色第二、三次一起過節時的短篇（補寫，避免每年演同一段）
+ * ===================================================================== */
+const FESTIVALS = {
+  luChengQian: {
+    val: { id: "hrj_valentine_chocolate", t: "親手準備的巧克力", bg: "f_home",
+      l: [["H", "你今天怎麼這麼早就叫我過來？"], ["N", "有東西想給妳。"], ["S", "他從廚房拿出一個包裝精緻的小盒子。"], ["H", "這是什麼？"], ["N", "巧克力。"], ["H", "你買的？"], ["N", "自己做的。", "shy"], ["S", "妳有些驚訝地打開盒子。"], ["H", "你還會做這個？"], ["N", "試了幾次，最後總算有能看的成品。"], ["H", "所以前幾天你說有事情要忙，就是在準備這個？"], ["N", "嗯。"], ["S", "他看著妳。"], ["N", "情人節快樂。希望妳會喜歡。"]],
+      p: [["我可以現在就吃嗎？", [["N", "當然。"], ["H", "那我先挑一個。"], ["N", "慢慢挑，都是妳的。", "happy"], ["H", "那你呢？"], ["N", "我負責看妳吃。", "shy"]]], ["下次我們一起做。", [["N", "好。"], ["H", "不過我可能會把廚房弄得很亂。"], ["N", "沒關係。"], ["H", "你不怕？"], ["N", "比起自己做，兩個人一起做應該更有趣。", "happy"]]]] },
+    xmas: { id: "hrj_christmas_evening", t: "留給兩個人的晚上", bg: "f_home",
+      l: [["S", "客廳裡亮著聖誕樹的小燈，餐桌上擺著準備好的晚餐。"], ["H", "你連聖誕樹都準備好了？"], ["N", "前幾天買的。"], ["H", "我還以為你不太在意這些節日。"], ["N", "以前確實沒有特別安排。"], ["H", "那今年怎麼突然這麼有氣氛？"], ["N", "因為今年有人可以一起過。", "shy"], ["S", "他替妳拉開椅子。"], ["N", "先吃飯吧，菜涼了就不好吃了。"]],
+      p: [["你以前怎麼過聖誕節？", [["N", "大多數時候都在工作。"], ["H", "都沒有和朋友出去？"], ["N", "偶爾有，但不會特別安排。"], ["H", "那今年呢？"], ["N", "今年有好好留時間。"], ["H", "明年也要喔。"], ["N", "好，我會記得。"]]], ["我們來拍張照片吧。", [["N", "現在？"], ["H", "對啊，留下紀念。"], ["S", "他走到妳身旁，配合妳調整手機角度。"], ["S", "拍完後，韓瑞俊看了一眼照片。"], ["N", "拍得不錯。"], ["H", "你喜歡嗎？"], ["N", "喜歡。", "happy"], ["S", "他將照片傳到自己的手機。"], ["N", "我也留一份。"]]]] },
+    nye: { id: "hrj_new_year_countdown", t: "新年的第一個約定", bg: "f_view",
+      l: [["S", "遠處的城市燈光逐漸亮起，人群開始等待跨年倒數。"], ["H", "今年過得好快。"], ["N", "嗯，發生了不少事。"], ["H", "你今年有沒有完成什麼原本想做的事？"], ["N", "有幾件，也有幾件還沒完成。"], ["H", "那明年繼續努力。"], ["N", "妳也是。"], ["S", "倒數聲逐漸響起。"], ["眾人", "十、九、八……"], ["S", "新年的煙火在夜空中綻放。"], ["S", "韓瑞俊牽住妳的手。"], ["N", "新年快樂。"], ["H", "新年快樂。"], ["N", "明年也一起過吧。", "shy"]],
+      p: [["明年想和你去旅行。", [["N", "有想去的地方嗎？"], ["H", "還沒有，想跟你一起決定。"], ["N", "那就慢慢找。"], ["H", "你會安排時間嗎？"], ["N", "會。這次換我負責規劃。", "happy"]]], ["希望明年也能一直這樣。", [["N", "哪樣？"], ["H", "一起吃飯、聊天，偶爾出來走走。"], ["N", "這些聽起來都不難。"], ["S", "他握緊妳的手。"], ["N", "只要妳還願意，我就陪妳。", "shy"]]]] },
+  },
+  jiangYiChen: {
+    val: { id: "at_valentine_surprise", t: "男朋友的專屬巧克力", bg: "f_lounge",
+      l: [["S", "手機突然收到亞特的訊息。"], ["N", "下班後不要跑！"], ["H", "怎麼了？"], ["N", "有東西要給妳！", "happy"], ["S", "下班後，妳走進休息室，看見桌上放著一盒巧克力和一束花。"], ["H", "這是你準備的？"], ["N", "對啊！怎麼樣？有沒有很厲害？"], ["H", "很漂亮。"], ["N", "巧克力也是我挑的！我還特地問了好幾個人。"], ["H", "所以你問了誰？"], ["N", "這個嘛……不能全部告訴妳。"], ["H", "為什麼？"], ["N", "因為我想讓妳覺得，我很懂妳啊！", "shy"]],
+      p: [["那你最喜歡哪一種巧克力？", [["N", "妳送的都喜歡！"], ["H", "我還沒送你耶。"], ["N", "那我先預約！"], ["H", "你也太會想了吧。"], ["N", "情人節嘛，當然要積極一點！"]]], ["謝謝你，今天很開心。", [["N", "真的嗎？", "shy"], ["H", "真的。"], ["S", "亞特笑得很開心。"], ["N", "那我今天的任務就成功了！", "happy"], ["H", "什麼任務？"], ["N", "讓女朋友開心啊！", "happy"]]]] },
+    xmas: { id: "at_christmas_santa", t: "聖誕老人來敲門", bg: "home",
+      l: [["S", "門鈴響起。"], ["S", "妳打開門，亞特戴著一頂聖誕帽，手裡拿著大袋禮物。"], ["H", "你這是什麼打扮？"], ["N", "聖誕老人！", "happy"], ["H", "聖誕老人不是穿紅色的嗎？"], ["N", "我今天是特別版！"], ["S", "妳忍不住笑了。"], ["N", "先收禮物！我準備了很久耶！"], ["H", "怎麼這麼多？"], ["N", "有些是送妳的，有些是我們等一下要一起玩的！"], ["S", "他從袋子裡拿出一副小型桌遊。"], ["N", "今晚不准無聊！", "happy"]],
+      p: [["你小時候相信聖誕老人嗎？", [["N", "相信啊！"], ["H", "真的？"], ["N", "小時候還會偷偷等到半夜，想看看聖誕老人到底什麼時候來。"], ["H", "那有等到嗎？"], ["N", "沒有，最後都睡著了。"], ["H", "哈哈哈！"], ["N", "所以今年我要自己當聖誕老人！", "happy"]]], ["今天我們交換禮物吧。", [["N", "好啊！妳先選！"], ["H", "為什麼是我先？"], ["N", "因為我想看妳拆禮物的表情。", "shy"], ["H", "那你也要拆我的。"], ["N", "當然！"], ["S", "他接過妳的禮物，笑得像個期待驚喜的小孩。"]]]] },
+    nye: { id: "at_new_year_call", t: "倒數前的電話", bg: "f_call",
+      l: [["S", "手機響起，亞特打來視訊。"], ["N", "{heroName}！妳在哪裡？"], ["H", "在家，怎麼了？"], ["N", "我剛結束活動！等等要去看煙火。"], ["H", "你不是很忙嗎？"], ["N", "所以我才要趁現在找妳！"], ["H", "你那邊好熱鬧。"], ["N", "對啊！不過我還是想先跟妳說新年快樂。"], ["H", "還沒跨年呢。"], ["N", "我怕等等太多人，訊號不好嘛！"], ["S", "倒數開始。"], ["N", "五、四、三、二、一！"], ["S", "煙火升起。"], ["N", "新年快樂！{heroName}！", "happy"]],
+      p: [["明年也要一起創造回憶。", [["N", "好！", "happy"], ["H", "你答應得也太快。"], ["N", "這種事情不用考慮啊！"], ["H", "那明年要去哪裡？"], ["N", "先把時間留給妳，地點我們再慢慢決定！"]]], ["新年第一個願望是你要好好休息。", [["N", "欸，怎麼是這個？", "frown"], ["H", "你最近真的太忙了。"], ["N", "好啦，我答應妳。"], ["H", "不能只是嘴上說說。"], ["N", "知道了！我會努力！"], ["S", "他笑著補了一句。"], ["N", "不過，我的另一個願望是每天都能見到妳。", "shy"]]]] },
+  },
+  shenYao: {
+    val: { id: "sy_valentine_chocolate", t: "不太甜的巧克力", bg: "f_home2",
+      l: [["N", "妳來了？"], ["H", "嗯。你今天怎麼這麼早下班？"], ["N", "把工作提前處理完了。"], ["S", "桌上放著一盒包裝簡單的巧克力。"], ["H", "這是給我的？"], ["N", "不然妳覺得我買來自己吃？", "shy"], ["H", "你也喜歡巧克力？"], ["N", "還可以。這盒是挑給妳的。"], ["S", "妳打開盒子。"], ["H", "怎麼都是黑巧克力？"], ["N", "妳不是說過不喜歡太甜的？"], ["H", "你還記得喔。"], ["N", "這種事情又不難記。", "shy"]],
+      p: [["那你有沒有收到別人的巧克力？", [["N", "有。"], ["H", "很多嗎？"], ["N", "還好。"], ["H", "你怎麼回答得這麼平靜？"], ["N", "不然要怎麼回答？"], ["H", "我還以為你會很得意。"], ["N", "我比較在意妳手上那盒吃不吃得完。"]]], ["我也準備了禮物給你。", [["N", "給我的？"], ["H", "對啊，情人節快樂。"], ["S", "沈曜接過禮物，仔細看了看。"], ["N", "謝謝。"], ["H", "你不拆開嗎？"], ["N", "等一下。"], ["S", "他將禮物放在桌上。"], ["N", "我想晚點再慢慢看。", "shy"]]]] },
+    xmas: { id: "sy_christmas_tree", t: "一起挑聖誕樹", bg: "f_store",
+      l: [["H", "這棵好可愛！"], ["N", "太大了。", "frown"], ["H", "那這棵呢？"], ["N", "顏色太亮。", "frown"], ["H", "你怎麼每一棵都有意見？"], ["N", "妳不是叫我一起挑？"], ["H", "好，那你選。"], ["S", "沈曜看了一圈，最後拿起一棵小巧的聖誕樹。"], ["N", "這個。"], ["H", "這麼小？"], ["N", "放家裡剛好，不會佔太多空間。"], ["H", "那裝飾呢？"], ["N", "妳挑。"], ["H", "你不參與？"], ["N", "我負責付錢，這樣分工可以嗎？"], ["H", "不可以！"], ["S", "沈曜笑了一聲。"], ["N", "好，妳挑，我陪妳。", "happy"]],
+      p: [["你喜歡過聖誕節嗎？", [["N", "沒有特別喜歡或不喜歡。"], ["H", "那今年呢？"], ["N", "今年還不錯。", "happy"], ["H", "因為有聖誕樹？"], ["N", "因為有人堅持要買。", "shy"]]], ["今年聖誕節想收到什麼？", [["N", "沒有特別想要的。"], ["H", "真的沒有？"], ["N", "如果一定要說……"], ["S", "他看向妳。"], ["N", "希望妳不要每次都買一堆用不到的東西。"], ["H", "這算什麼願望啦！"], ["N", "那就當作提醒。"]]]] },
+    nye: { id: "sy_new_year_song", t: "一起聽完最後一首歌", bg: "f_studio",
+      l: [["H", "你怎麼還在工作室？"], ["N", "有一首歌想在今年結束前完成。"], ["H", "今天還要工作？"], ["N", "快好了。"], ["S", "他播放一段剛完成的旋律。"], ["H", "很好聽。"], ["N", "還有一點地方想調整。"], ["H", "你不是說快好了嗎？"], ["N", "對妳來說是好了，對我來說還差一點。"], ["H", "那我陪你等到完成。"], ["S", "沈曜看了妳一眼。"], ["N", "好。"], ["S", "午夜鐘聲響起時，最後一段音樂剛好結束。"], ["N", "新年快樂。", "happy"], ["H", "新年快樂。"], ["N", "今年辛苦了。"]],
+      p: [["新的一年想做什麼？", [["N", "把手上的作品做好，其他的慢慢來。"], ["H", "沒有其他願望嗎？"], ["N", "有。"], ["H", "是什麼？"], ["N", "希望明年也能有妳在。", "shy"]]], ["明年可以一起去旅行嗎？", [["N", "可以。"], ["H", "你都不問我要去哪裡？"], ["N", "妳先決定。"], ["H", "那如果很遠呢？"], ["N", "只要時間排得出來，就去。"], ["H", "你真的願意？"], ["N", "嗯。偶爾離開工作室也不錯。", "happy"]]]] },
+  },
+  guTingYu: {
+    val: { id: "gty_valentine_letter", t: "一封手寫卡片", bg: "v_dinner",
+      l: [["H", "今天的餐廳好像很有氣氛。"], ["N", "我想妳應該會喜歡這裡。"], ["S", "用餐結束後，他拿出一個信封。"], ["H", "這是什麼？"], ["N", "給妳的。"], ["S", "妳打開信封，裡面是一張手寫卡片。"], ["H", "你親手寫的？"], ["N", "嗯。有些話用訊息說，總覺得不太一樣。"], ["S", "妳看著卡片，露出微笑。"], ["H", "我很喜歡。"], ["N", "那就好。"]],
+      p: [["你平常也會寫卡片嗎？", [["N", "以前偶爾會。"], ["H", "現在呢？"], ["N", "很少有機會。"], ["H", "那我是不是很特別？"], ["S", "顧廷宇笑了笑。"], ["N", "妳可以這麼認為。", "happy"]]], ["我也想寫一張給你。", [["N", "我很期待。"], ["H", "可是我不太會寫這種東西。"], ["N", "不用寫得多好。"], ["H", "那你會收好嗎？"], ["N", "會。"], ["S", "他把空信封收進外套內袋，像是先替那張卡片留好了位置。"], ["N", "重要的東西，我不會隨便丟掉。"]]]] },
+    xmas: { id: "gty_christmas_dinner", t: "安靜的聖誕晚餐", bg: "f_dinner",
+      l: [["H", "你訂了這裡？"], ["N", "希望環境能讓妳放鬆一些。"], ["H", "這裡的景色真的很好。"], ["N", "今天不需要趕時間，可以慢慢吃。"], ["H", "你最近不是很忙嗎？"], ["N", "所以更應該把時間安排好。"], ["S", "服務人員送上甜點，盤子上有一個小小的聖誕裝飾。"], ["H", "這個好可愛。"], ["N", "我特別請他們準備的。"], ["H", "你連這個都注意到了？"], ["N", "既然是一起過的節日，總希望有些不一樣。"]],
+      p: [["你喜歡聖誕節嗎？", [["N", "喜歡它讓人有機會停下腳步。"], ["H", "只是這樣？"], ["N", "還有和重要的人一起吃頓飯。"], ["H", "那今年呢？"], ["N", "今年很好。", "happy"]]], ["明年也要一起過。", [["N", "如果妳願意，我很樂意。"], ["H", "你怎麼每次都這麼客氣？"], ["N", "不是客氣，是尊重妳的想法。"], ["S", "他看著妳。"], ["N", "但我確實希望明年也能坐在妳對面。"]]]] },
+    nye: { id: "gty_new_year_message", t: "新年的第一封訊息", bg: "f_river",
+      l: [["S", "兩人沿著河岸慢慢散步，遠處傳來跨年活動的聲音。"], ["H", "你不喜歡人多的地方，怎麼會選這裡？"], ["N", "這裡可以看見煙火，也不至於太擁擠。"], ["H", "你真的很會安排。"], ["N", "只是先確認過環境。"], ["S", "倒數前，顧廷宇拿出手機。"], ["H", "你在做什麼？"], ["N", "想傳一封新年訊息給妳。"], ["H", "我不是就在你旁邊嗎？"], ["N", "有些話，想留下來。"], ["S", "午夜鐘聲響起，妳的手機收到訊息。"], ["N", "新年快樂。很高興今年有妳陪伴，也希望未來的日子，我們都能好好珍惜。"], ["S", "妳抬起頭。"], ["H", "我收到了。"], ["N", "那就好。"]],
+      p: [["今年最讓你難忘的是什麼？", [["N", "有幾件工作上的事，也有一些私人時刻。"], ["H", "哪一件私人時刻？"], ["N", "第一次和妳一起出門的那天。"], ["H", "你還記得？"], ["N", "記得。"], ["N", "有些事情，不需要刻意提醒。"]]], ["新的一年，你有什麼期待？", [["N", "希望工作和生活都能取得更好的平衡。"], ["H", "那感情呢？"], ["N", "也一樣。"], ["S", "他伸手牽住妳。"], ["N", "希望我們都能自在地走下去。"]]]] },
+  },
+  linMoLi: {
+    val: { id: "lm_valentine_party", t: "女生的巧克力派對", bg: "v_cafe",
+      l: [["N", "{heroName}！妳終於來了！"], ["H", "妳怎麼買這麼多巧克力？"], ["N", "今天是情人節耶！就算沒有約會，也要好好過！"], ["H", "所以我們今天是巧克力派對？"], ["N", "沒錯！我還準備了交換禮物！"], ["H", "交換什麼？"], ["S", "林茉莉拿出一個包裝漂亮的小盒子。"], ["N", "這個是給妳的！"], ["H", "謝謝妳！"], ["N", "快拆！我想看妳喜不喜歡！"]],
+      p: [["妳今年有收到巧克力嗎？", [["N", "有啊！工作人員和朋友都有送。"], ["H", "那妳收到最多的是誰送的？"], ["N", "這個不能說！"], ["H", "有秘密喔？"], ["N", "才不是！只是今天不想聊工作啦！", "frown"]]], ["下次我們自己做巧克力吧。", [["N", "好啊！"], ["H", "妳會做嗎？"], ["N", "可以學嘛！"], ["H", "那失敗怎麼辦？"], ["N", "失敗就自己吃掉！"]]]] },
+    xmas: { id: "lm_christmas_gift", t: "聖誕交換禮物", bg: "f_market",
+      l: [["N", "{heroName}！妳覺得這個好不好看？"], ["H", "很可愛啊。"], ["N", "那我們買一對吧！"], ["H", "又要買同款？"], ["N", "當然！聖誕節就是要有紀念品！"], ["S", "兩人挑好禮物後，坐在市集旁的休息區拆禮物。"], ["H", "妳送我的是什麼？"], ["N", "自己拆！"], ["S", "妳打開盒子，裡面是一個精緻的小飾品。"], ["H", "好漂亮！"], ["N", "我挑了好久耶！"], ["H", "謝謝妳。"], ["N", "我們每年都要交換禮物！"]],
+      p: [["妳最喜歡聖誕節的什麼？", [["N", "燈飾、禮物、甜點！全部！"], ["H", "妳真的很喜歡節日。"], ["N", "因為平常工作很忙，節日就可以找理由好好玩啊！"]]], ["今年有什麼想實現的願望？", [["N", "希望工作順利，也希望可以多休息。"], ["H", "很實際耶。"], ["N", "還有，希望我們明年也可以一起出來玩！"]]]] },
+    nye: { id: "lm_new_year_countdown", t: "一起倒數吧", bg: "f_square",
+      l: [["N", "{heroName}！這邊！"], ["H", "妳怎麼找到這麼好的位置？"], ["N", "我提早來的！今天一定要拍到漂亮的煙火！"], ["H", "妳連跨年都在想拍照。"], ["N", "這可是重要紀念日！"], ["S", "倒數聲響起。"], ["N", "快！我們一起倒數！", "shock"], ["S", "兩人跟著人群一起喊出最後幾秒。"], ["S", "煙火綻放。"], ["N", "新年快樂！"], ["H", "新年快樂！"], ["N", "來！我們自拍一張！"]],
+      p: [["今年有沒有什麼遺憾？", [["N", "有啊，有些想做的事情還沒完成。", "worry"], ["H", "那明年繼續努力。"], ["N", "嗯！妳也要喔！"], ["H", "當然。"], ["N", "那我們明年一起變得更厲害！"]]], ["明年也要當好朋友。", [["N", "這還用說嗎！"], ["H", "妳答應得好快。"], ["N", "因為這件事根本不用考慮啊！"], ["S", "她伸手抱了妳一下。"], ["N", "新的一年也要一起加油！"]]]] },
+  },
+  aBao: {
+    val: { id: "ab_valentine_interview", t: "情人節專題採訪？", bg: "v_cafe",
+      l: [["N", "{heroName}！今天有沒有什麼特別安排？"], ["H", "怎麼了？"], ["N", "情人節啊！我想做個街頭觀察專題！"], ["H", "所以你今天是來工作的？"], ["N", "一半工作，一半聊天！"], ["H", "那你想問什麼？"], ["S", "阿寶拿出筆記本。"], ["N", "請問這位小姐，妳認為情人節最重要的是什麼？"], ["H", "巧克力吧。"], ["N", "太普通了！", "shock"], ["H", "那你覺得呢？"], ["N", "當然是放假！"], ["H", "你這答案也太真實了。"]],
+      p: [["你有送過巧克力嗎？", [["N", "有啊！以前送過朋友。"], ["H", "那有收到回禮嗎？"], ["N", "有！不過通常都是吃的。"], ["H", "那不是很好嗎？"], ["N", "很好啊！至少不會浪費！"]]], ["你今天有工作成果嗎？", [["N", "有！我拍了很多照片！"], ["H", "有拍到什麼有趣的嗎？"], ["N", "有一對情侶為了選哪家餐廳討論了半小時。"], ["H", "這也算新聞？"], ["N", "這叫真實生活觀察！"]]]] },
+    xmas: { id: "ab_christmas_gift_game", t: "交換禮物大災難", bg: "f_market2",
+      l: [["N", "{heroName}！今天我們來玩交換禮物！"], ["H", "你準備了什麼？"], ["N", "保密！"], ["H", "我有點擔心。"], ["N", "妳不要這麼不相信我！", "worry"], ["S", "交換禮物開始，妳拆開盒子，發現裡面是一個造型奇特的小擺飾。"], ["H", "這是什麼？"], ["N", "藝術品！"], ["H", "你確定？"], ["N", "我挑了很久耶！老闆說這個很有特色！"], ["H", "……謝謝你。"], ["N", "妳那個表情是什麼意思？", "worry"]],
+      p: [["你到底為什麼選這個？", [["N", "因為第一眼看到就覺得很有趣！"], ["H", "所以你是憑感覺買的？"], ["N", "沒錯！送禮物最重要的就是心意！"], ["H", "那我下次也送你一個很有特色的。"], ["N", "好啊！我很期待！"]]], ["我們去拍聖誕照吧。", [["N", "這個我在行！"], ["S", "他拿出相機，找好角度。"], ["N", "來，笑一個！"], ["H", "你不要拍得太奇怪。"], ["N", "放心！交給專業的！"], ["S", "拍完後，阿寶把照片傳給妳。"], ["N", "這張不錯，記得收藏！"]]]] },
+    nye: { id: "ab_new_year_recap", t: "年度回顧大作戰", bg: "f_square",
+      l: [["N", "{heroName}！今天我們來做年度回顧！"], ["H", "你連跨年都要工作？"], ["N", "這不是工作，是生活紀錄！"], ["H", "那你想回顧什麼？"], ["N", "今年最開心的事、最糗的事、最想忘記的事！"], ["H", "你確定最後一個要公開？"], ["N", "放心！妳的部分我會保密！", "serious"], ["H", "這還差不多。"], ["S", "阿寶拿起手機，對著妳拍了一張照片。"], ["N", "好了，這張就是今年的最後一張照片！"]],
+      p: [["今年你最難忘的事情是什麼？", [["N", "有一次追新聞追到迷路，最後還是靠路人指路才回去。", "worry"], ["H", "這也太糗了吧。"], ["N", "所以我才說是難忘的事！"], ["H", "那明年要小心一點。"], ["N", "知道啦！新的一年要更專業！"]]], ["明年有什麼目標？", [["N", "希望可以採訪到更多重要人物，拍到更好的照片！"], ["H", "聽起來很有企圖心。"], ["N", "那當然！還有一個目標。"], ["H", "什麼？"], ["N", "明年也要有時間跟朋友出來玩。", "serious"], ["H", "這個目標我支持。"]]]] },
+  },
+};
+const FEST_AGAIN = {
+  luChengQian: {
+    xmas: [[["S", "聖誕樹還是去年那一棵，樹頂多了一顆新的星星。"], ["H", "你換了星星？"], ["N", "去年那顆有點歪。妳看了它好幾次。"], ["H", "我自己都不記得了。"], ["N", "我記得。……先坐下吧，今年的菜，比去年多一道。", "happy"]]],
+    nye: [[["S", "還是那座觀景台。只是今年，他多帶了一條圍巾。"], ["N", "去年妳的手很冰。"], ["S", "倒數聲響起時，圍巾已經圍在妳的脖子上，妳的手也在他的口袋裡。"], ["N", "新年快樂。……我說到做到了。", "shy"], ["H", "那明年呢？"], ["N", "已經排好了。", "happy"]]] },
+  jiangYiChen: {
+    xmas: [[["S", "門鈴響起。這次站在門外的，是一隻戴著鹿角的亞特。"], ["N", "今年聖誕老人請假，派麋鹿來送貨！", "happy"], ["H", "去年的聖誕帽呢？"], ["N", "太多人戴了！麋鹿比較稀有！"], ["S", "他把鹿角摘下來，輕輕戴到妳的頭上，往後退了一步。"], ["N", "好，我今年的禮物收到了。", "shy"]]],
+    nye: [[["S", "倒數前十分鐘，手機準時響起。"], ["N", "今年我找到訊號最好的位置了！"], ["H", "你又站在哪裡？"], ["N", "妳家樓下！", "happy"], ["S", "妳推開窗。路燈下有個人舉著手機，拚命朝妳揮手。"], ["N", "快下來！還有九分鐘，今年我們可以一起倒數！"]]] },
+  shenYao: {
+    xmas: [[["S", "沈曜把去年那棵小聖誕樹從紙箱裡拿出來，擺回原來的位置。"], ["H", "它看起來有點孤單，再買一些吊飾好不好？"], ["N", "一袋。不能再多了。"], ["H", "你剛才不是還說不用嗎？"], ["S", "他已經拿起外套，站在門口了。"], ["N", "快點。店九點關門。", "happy"]]],
+    nye: [[["S", "工作室的燈還亮著，控制台卻已經關了。"], ["H", "今年沒有要趕的歌嗎？"], ["N", "有。昨天寫完了。"], ["N", "去年讓妳等到半夜。今年不想。"], ["S", "他放了一首很慢的歌，朝妳伸出手。"], ["N", "……不會踩到妳的。我練過了。", "shy"]]] },
+  guTingYu: {
+    xmas: [[["S", "還是那間餐廳，還是靠窗的位置。妳的座位上，放著一份沒有署名的禮物。"], ["H", "是你送的？"], ["N", "妳可以先猜。"], ["H", "你一露出這種表情，就一定是你。"], ["N", "被妳發現了。", "happy"], ["N", "我想了很久，該怎麼做才不會只是重複去年。後來發現，和妳一起，就不會。"]]],
+    nye: [[["S", "河岸的風比去年更冷一點。離倒數還有三分鐘，妳的手機先響了。"], ["H", "今年提早傳了？"], ["N", "去年十二點，訊號不太穩定。今年我做了準備。"], ["S", "訊息只有一句話：「今年所有的事情裡，我最慶幸的是妳。」"], ["H", "我可以現在就回覆嗎？"], ["N", "可以。不過，我想先聽妳親口說。"]]] },
+  linMoLi: {
+    val: [[["S", "甜點店的桌上，這次只放了一個大盒子。"], ["N", "我學會做巧克力了！……大概吧！"], ["H", "為什麼它又方又圓的？"], ["N", "這叫抽象派！"], ["S", "妳們一人咬了一口，安靜了三秒。"], ["N", "……明年還是用買的好了。", "worry"], ["H", "我覺得很好吃啊。"], ["N", "騙人！妳已經喝了三杯水！", "frown"]],
+      [["N", "今年是巧克力鍋！絕對不會失敗！"], ["H", "為什麼旁邊有小黃瓜？"], ["N", "猜拳輸的人，要吃小黃瓜沾巧克力！"], ["S", "她連輸了三次，每一次都吃得很認真。"], ["N", "其實……還滿好吃的耶。妳要不要也輸一次？", "shock"]]],
+    xmas: [[["N", "今年的規則是，禮物不能超過一百塊！"], ["H", "為什麼？"], ["N", "這樣才要動腦筋呀！"], ["S", "妳拆開她的禮物，是一張手寫的「陪妳一整天券」，沒有寫期限。"], ["H", "這個超過一百塊了吧。"], ["N", "不行嗎？那……算九十九塊！"]],
+      [["S", "聖誕市集的燈一亮，林茉莉就脫下一隻手套，塞到妳手裡。"], ["N", "一人一隻！這樣另一隻手才可以牽著走！"], ["H", "這就是今年的禮物？"], ["N", "這是前菜！真正的禮物是，我排到兩天假了！我們去看海，好不好？"]]],
+    nye: [[["N", "今年的位置比去年更好！我中午就來了！"], ["H", "中午？！"], ["N", "我帶了野餐墊、熱可可，還有一本數獨！"], ["S", "倒數結束，她才發現手機拿反了，整段影片都是她自己的下巴。"], ["N", "……沒關係！今年的下巴，也很有紀念價值！", "worry"]],
+      [["S", "今年，林茉莉沒有拿出手機。"], ["H", "不拍煙火嗎？"], ["N", "嗯。前兩年都忙著看螢幕，今年我想用眼睛看。"], ["S", "煙火亮起時，她轉過頭來，笑得比煙火還早一步。"], ["N", "新年快樂！這一年有妳在，真好！"]]] },
+  aBao: {
+    val: [[["N", "今年的專題升級了！「情人節，路邊的狗都在做什麼？」"], ["H", "結果呢？"], ["N", "都在睡覺。"], ["H", "那不是跟平常一樣嗎？"], ["N", "對！所以結論是，幸福就是跟平常一樣！"], ["S", "他把一顆巧克力放到妳手上，包裝紙上寫著：「受訪費」。"]],
+      [["N", "今天換妳採訪我！快問！問什麼都可以！"], ["H", "請問這位先生，情人節最重要的是什麼？"], ["S", "阿寶難得想了很久。"], ["N", "有人可以一起吃飯。", "serious"], ["N", "……放假第二！"]]],
+    xmas: [[["S", "妳拆開盒子。是去年那個奇怪擺飾的……另一個。"], ["H", "為什麼還有一個？"], ["N", "老闆說它們是一對！分開賣太可憐了！"], ["H", "所以你去年就知道？"], ["N", "去年我的錢，只夠買一個嘛。", "worry"], ["S", "兩個擺飾靠在一起，剛好拼成一個歪歪的笑臉。"]],
+      [["N", "今年換我先拆！"], ["S", "妳送給他的，是一卷包得很仔細的底片。"], ["N", "底片？！這個現在很難買耶！", "shock"], ["H", "聽說重要的照片，要用底片拍。"], ["N", "……那第一張，要拍送底片的人。", "serious"], ["S", "喀嚓。這一次，他沒有喊三二一。"]]],
+    nye: [[["N", "年度回顧大作戰，第二季！"], ["H", "今年最糗的事是什麼？"], ["N", "跟拍跟了一整個下午，才發現跟錯人。", "worry"], ["H", "後來呢？"], ["N", "對方請我喝了一杯茶，還問我要不要轉行。"], ["S", "倒數開始，他把鏡頭轉過來，拍了一張兩個人的合照。"], ["N", "好！今年的最後一張，也是跟妳！"]],
+      [["N", "今年的年度回顧，我全部洗成照片了！"], ["S", "厚厚一疊，有城市、有貓、有陌生人的背影。最後一張，是空白的相紙。"], ["H", "這張怎麼是白的？"], ["N", "因為還沒發生啊。明年的，先預約給朋友。", "serious"], ["S", "煙火在頭頂散開。他把那張白色的相紙，放進了妳的口袋。"]]] }
+};
+// 邀約訊息與答覆
+const FEST_ASK = {
+  luChengQian: { val: "情人節那天，方便來一趟嗎？有東西想給妳。", xmas: "聖誕節那天，我把晚上留下來了。晚餐我來準備。", nye: "跨年那晚，有個地方看得到整座城市。一起去？", yes: "好。那天見。", no: "沒關係。妳好好過，就好。" },
+  jiangYiChen: { val: "情人節那天下班後不准跑！有驚喜！……啊，我是不是說出來了？", xmas: "聖誕節在家等我！會有人去敲門喔！先說好，不是快遞！", nye: "跨年那天我有活動……可是倒數之前，我一定會打給妳！手機不要離手喔！", yes: "耶！我已經開始倒數了！", no: "好吧……那妳要記得想我一下下！" },
+  shenYao: { val: "情人節那天我會提早收工。妳有空的話，過來。", xmas: "妳上次說想買聖誕樹。聖誕節那天，我陪妳去挑。", nye: "跨年那晚我在工作室。……妳要來的話，門沒鎖。", yes: "嗯。別遲到。", no: "嗯。那就改天。" },
+  guTingYu: { val: "情人節的晚餐，我訂好了位子。只差妳點頭。", xmas: "聖誕節那天，我把晚上空下來了。想請妳吃頓飯。", nye: "跨年那晚，想找妳到河岸走走。那裡安靜，也看得到煙火。", yes: "謝謝。那天，我會去接妳。", no: "我明白。那天也祝妳愉快。" },
+  linMoLi: { val: "情人節！女生限定的巧克力派對！妳一定要來！", xmas: "聖誕市集開了！我們去交換禮物，好不好？", nye: "跨年我會先去占位子！妳只要負責出現就好！", yes: "太好了！我現在就開始準備！", no: "好～那妳要拍照給我看喔！" },
+  aBao: { val: "情人節有空嗎？我有一個超有深度的專題，需要妳幫忙！", xmas: "聖誕節來交換禮物吧！我的已經準備好了，妳絕對猜不到！", nye: "跨年要不要一起做年度回顧？我保證，妳的部分不外流！", yes: "收到！不見不散！", no: "了解！那我幫妳把好玩的拍下來！" }
+};
+/* ---------- 節日限定事件 ----------
+ * 情人節、跨年在當週一開始邀約；聖誕節和跨年同一週，所以聖誕節提前一週約
+ * 男主角只有正在交往時會約；林茉莉、阿寶認識並交換過聯絡方式就會約。每個節日每年只赴一個約，不加好感、不設新門檻 */
+{
+  const B = window.Birthdays, YE = 363;   // 12/31 不在行程表內，併到當年最後一天
+  const DAY = { val: { name: "情人節", md: "2/14", icon: "🍫", doy: 44, ask: 0 }, xmas: { name: "聖誕節", md: "12/25", icon: "🎄", doy: 358, ask: 1 }, nye: { name: "跨年夜", md: "12/31", icon: "🎆", doy: YE, ask: 0 } };
+  const LOVERS = ["shenYao", "guTingYu", "luChengQian", "jiangYiChen"], PALS = ["linMoLi", "aBao"];
+  const bg = (k, label, src, fx) => { ASSETS.backgrounds[k] = { label, src: `assets/${src}.jpg`, fx: fx || "" }; };
+  bg("f_home", "韓瑞俊的家", "bg_home", "soft"); bg("f_home2", "沈曜的住處", "bg_home", "soft"); bg("f_studio", "沈曜的工作室", "bg_training"); bg("f_dinner", "景觀餐廳", "scene_dinner"); bg("f_lounge", "公司休息室", "bg_office"); bg("f_store", "家居用品店", "bg_mall"); bg("f_market", "百貨公司聖誕市集", "bg_mall"); bg("f_market2", "聖誕市集", "bg_street", "night");
+  bg("f_view", "高樓觀景台", "bg_street", "night"); bg("f_call", "手機視訊", "bg_home", "night"); bg("f_river", "河岸步道", "bg_park", "night"); bg("f_square", "跨年活動廣場", "scene_amusement_park", "night");
+  const weekOf = (t, y) => (y - 1) * 52 + Math.floor(DAY[t].doy / 7) + 1, yearOfW = (w) => Math.ceil(w / 52), nm = (k) => CHARACTERS_META[k].name;
+  const log = () => (state.festLog = Array.isArray(state.festLog) ? state.festLog : []), plans = () => (state.festPlans = Array.isArray(state.festPlans) ? state.festPlans : []);
+  const times = (k, t) => log().filter((x) => x.startsWith(`${k}_${t}_y`)).length;
+  const hosts = () => [...LOVERS.filter((k) => B.dating(k)).slice(0, 1), ...PALS.filter((k) => B.known(k) && Celebs.hasContact(k))];
+  const lines = (k, l) => l.map(([s, text, face]) => ({ speaker: s === "H" ? "{heroName}" : s === "N" ? nm(k) : s === "S" ? "系統" : s, text, ...(face ? { face } : {}) }));
+
+  function play(k, t, w, done) {
+    const E = FESTIVALS[k][t], D = DAY[t], n = times(k, t), again = (FEST_AGAIN[k] || {})[t] || [], short = n > 0 && again.length ? again[Math.min(n, again.length) - 1] : null;
+    log().push(`${k}_${t}_y${yearOfW(w)}`); state.seenEvents = state.seenEvents || []; if (!state.seenEvents.includes(E.id)) state.seenEvents.push(E.id);
+    enterScene(E.bg, k, "scene", null);
+    byId("loc-title").innerHTML = `<span>${D.icon} ${D.name}・${nm(k)}</span><small>${ASSETS.backgrounds[E.bg].label}</small>`;
+    byId("loc-chips").innerHTML = `<span>📅 第 ${yearOfW(w)} 年 ${D.md}</span>`;
+    const tail = () => { const fx = { stress: -5 }; applyEffects(fx, {}); return [{ speaker: "系統", text: `（${formatEffectsText(fx, 0, {})}）` }]; };
+    const end = () => { if (locState.open) locLeave(); renderTopBar(); saveGame(false); done(); }, opt = { npc: k, hideFx: true };
+    if (short) { showDialogue([...lines(k, short), ...tail()], null, end, opt); return; }
+    showDialogue(lines(k, E.l), E.p.map(([text, r]) => { const c = { text, effects: {}, affection: {}, after: [] }; c.onPick = () => { c.after = [...lines(k, r), ...tail()]; return ""; }; return c; }), end, opt);
+  }
+  function ask(t, y, done) {
+    const D = DAY[t], w = weekOf(t, y), key = `ask_${t}_y${y}`, who = hosts();
+    if (log().includes(key) || !who.length) { done(); return; } log().push(key);
+    const when = t === "nye" ? "這週末" : (D.ask ? "下" : "這") + DAYS[D.doy % 7];
+    who.forEach((k) => { if (Celebs.hasContact(k)) Celebs.pushMsg(k, "them", FEST_ASK[k][t], { unread: false }); });
+    const pick = (k) => { const c = { text: k ? `${D.icon} 和${nm(k)}一起過` : "今年想自己過", effects: {}, affection: {}, after: [] };
+      c.onPick = () => { if (k) plans().push({ w, a: (y - 1) * 364 + D.doy, k, t }); who.forEach((x) => { if (Celebs.hasContact(x)) { Celebs.pushMsg(x, "me", x === k ? "好，那天見！" : "那天可能沒辦法，下次再約！", { unread: false }); Celebs.pushMsg(x, "them", FEST_ASK[x][x === k ? "yes" : "no"], { unread: false }); } });
+        c.after = [...who.filter((x) => x === k), ...who.filter((x) => x !== k)].map((x) => ({ speaker: `💬 ${nm(x)}`, text: FEST_ASK[x][x === k ? "yes" : "no"] })).concat(k ? [{ speaker: "📅 月曆", text: `已記下：${D.md}${D.name}，和${nm(k)}一起過。` }] : []); return ""; }; return c; };
+    if (window.playSfx) window.playSfx("msg");
+    showDialogue([{ speaker: "📅 月曆", text: `${D.icon} ${when}（${D.md}）是${D.name}！` }, ...who.map((k) => ({ speaker: `💬 ${nm(k)}`, text: FEST_ASK[k][t] }))], [...who.map(pick), pick(null)], () => { renderTopBar(); saveGame(false); done(); }, { hideFx: true });
+  }
+  // 給生日模組共用的「每週開始／每週結束」流程
+  function weekStart(w, done) {
+    if (state.ended || w > state.maxWeeks) { done(); return; }
+    const q = Object.keys(DAY).filter((t) => w + DAY[t].ask === weekOf(t, yearOfW(w))), step = () => { const t = q.shift(); if (t) ask(t, yearOfW(w), step); else done(); }; step();
+  }
+  const scenes = (w) => plans().filter((p) => p.w === w && !log().includes(`${p.k}_${p.t}_y${yearOfW(w)}`) && (PALS.includes(p.k) || B.dating(p.k))).map((p) => [p.a, (d) => play(p.k, p.t, w, d)]);
+  window.Festivals = { DAY, FESTIVALS, FEST_AGAIN, FEST_ASK, hosts, play, ask, weekStart, scenes, weekOf };
 }
 /* ---------- 快轉看過的對話：看過的台詞記在這台裝置（重新開始也有效），遇到沒看過的台詞或選項自動停下 ---------- */
 {
@@ -681,6 +841,86 @@ const BD_BOSS = {
   window.addEventListener("pagehide", flush);
   window.ReadSkip = { count: () => read.size, isOn: () => on, stop, flush, clear() { read.clear(); flush(); } };
   const st = document.createElement("style"); st.textContent = `.dlg-footer .ff-btn{order:-1;margin-right:auto}`; document.head.appendChild(st);
+}
+/* ---------- 存檔點：選單的「存檔」「讀檔」共用同一個視窗，共 6 格 ----------
+ * 平常的進度仍會自動存檔（STORAGE_KEY）；這 6 格是玩家自己留的存檔點，內容就是整份 state，另外記下 _savedAt
+ * 1～3 格沿用原本「製作人備忘」的槽位，舊存檔直接看得到 */
+{
+  const MAX = 6, KEY = (n) => `starlight_custard_slot_${n}`;
+  let mode = "save", ask = null, msg = "";   // ask：{ n, act } 等玩家確認的那一格
+  const read = (n) => { try { const s = JSON.parse(localStorage.getItem(KEY(n)) || "null"); return s && s.heroName ? s : null; } catch (e) { return null; } };
+  const busy = () => Boolean(activeDialogueQueue) || runnerState.running;
+  const pad = (n) => String(n).padStart(2, "0");
+  const when = (s) => { const d = s._savedAt ? new Date(s._savedAt) : null; return d && !isNaN(d) ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}` : "先前的存檔"; };
+  const MD = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const week = (s) => {   // 一年 52 週，每年 1/1 都是週一（和月曆相同）
+    const w = s.week || 1; if (s.ended || w > (s.maxWeeks || 156)) return "結局";
+    let d = ((w - 1) % 52) * 7, m = 0; while (d >= MD[m]) d -= MD[m++];
+    return `第 ${Math.ceil(w / 52)} 年 ${m + 1}/${d + 1}`;
+  };
+  const face = (s) => { const o = OUTFITS_DATA.find((x) => x.id === s.equippedOutfit); return (o && ((o.portraits && o.portraits.idle) || o.img)) || ASSETS.hero.idle; };
+
+  const ASK = { save: ["要覆蓋這個存檔嗎？", "覆蓋"], load: ["目前的進度會換成這一份，要讀取嗎？", "讀取"], del: ["要刪除這個存檔嗎？", "刪除"] };
+  function card(n) {
+    const s = read(n), wait = ask && ask.n === n, off = mode === "load" ? !s : busy();
+    const info = s ? `<b>${esc(week(s))}</b><span>${esc(s.heroName)}・第 ${Math.min(s.week || 1, s.maxWeeks || 156)} 週・$${(s.money || 0).toLocaleString()}</span><small>${esc(when(s))}</small>` : `<b class="sv-none">空的存檔點</b>`;
+    return `<div class="sv-slot${wait ? " sv-wait" : ""}">
+      <button class="sv-main" ${off ? "disabled" : ""} onclick="pickSave(${n})"><i class="sv-no">${n}</i><span class="sv-face">${s ? `<img src="${face(s)}" alt=""${/mermaid|outfit_tux/.test(face(s)) ? ' class="far"' : ""}>` : mode === "save" ? "＋" : ""}</span><span class="sv-info">${info}</span></button>
+      ${s && !wait ? `<button class="sv-del" aria-label="刪除存檔點 ${n}" onclick="askSave(${n},'del')">✕</button>` : ""}
+      ${wait ? `<div class="sv-ask"><span>${ASK[ask.act][0]}</span><button class="ghost" onclick="askSave()">取消</button><button onclick="doSave()">${ASK[ask.act][1]}</button></div>` : ""}</div>`;
+  }
+  function draw() {
+    const tip = msg || (mode === "load" ? "選一格，回到那個時候。" : busy() ? "劇情或行程進行中，等這一段結束再存。" : "選一格存下現在的進度。");
+    byId("save-box").innerHTML = `<h3>${mode === "save" ? "💾 存檔" : "📂 讀檔"}</h3><div class="sv-tip" role="status">${esc(tip)}</div>
+      <div class="sv-list">${Array.from({ length: MAX }, (_, i) => card(i + 1)).join("")}</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button onclick="closeSaves()">關閉</button></div>`;
+  }
+  function write(n) {
+    try { localStorage.setItem(KEY(n), JSON.stringify({ ...state, _savedAt: Date.now() })); msg = `已存到存檔點 ${n}。`; }
+    catch (e) { msg = "存檔失敗：瀏覽器的儲存空間不足或不允許寫入。"; }
+  }
+  function load(n) {
+    const s = read(n); if (!s) { msg = "這份存檔損毀了，無法讀取。"; return false; }
+    const { _savedAt, ...data } = s;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) { msg = "讀取失敗：瀏覽器不允許寫入儲存空間。"; return false; }
+    closeSaves(); closeMenu(); closePlannerBase();
+    resumeSave();   // 和重新打開遊戲走同一條路
+    toast(`已讀取存檔點 ${n}`); return true;
+  }
+  let tt = 0;
+  function toast(t) { const el = byId("save-toast"); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, 2000); }
+
+  Object.assign(window, {
+    openSaves(m) { mode = m; ask = null; msg = ""; draw(); byId("save-modal").hidden = false; },
+    closeSaves() { byId("save-modal").hidden = true; ask = null; },
+    askSave(n, act) { ask = n ? { n, act } : null; msg = ""; draw(); },
+    pickSave(n) { if (mode === "load" || read(n)) askSave(n, mode); else if (!busy()) { write(n); draw(); } },   // 空格直接存，其餘先確認
+    doSave() {
+      if (!ask) return;
+      const { n, act } = ask; ask = null;
+      if (act === "load") { if (!load(n)) draw(); return; }
+      if (act === "del") { try { localStorage.removeItem(KEY(n)); } catch (e) {} msg = `已刪除存檔點 ${n}。`; }
+      else if (!busy()) write(n);
+      draw();
+    }
+  });
+
+  const st = document.createElement("style");
+  st.textContent = `#save-modal{z-index:60}.sv-tip{font-size:13px;color:var(--muted);margin:-4px 0 10px;min-height:1.4em}.sv-list{display:grid;gap:8px}
+    .sv-slot{position:relative;background:#fdf5e4;border:2px solid #dcc394;border-radius:14px;overflow:hidden}.sv-slot.sv-wait{border-color:var(--br)}
+    .sv-slot .sv-main{display:flex;align-items:center;gap:10px;width:100%;min-height:68px;padding:7px 44px 7px 10px;background:none;border:0;border-radius:0;box-shadow:none;text-align:left;color:inherit;font-weight:400}
+    .sv-slot .sv-main:disabled{opacity:.5}.sv-no{font-style:normal;font-weight:700;color:var(--br);width:14px;text-align:center}
+    .sv-face{flex:none;width:52px;height:52px;border-radius:12px;overflow:hidden;background:#f7e6c4;display:grid;place-items:center;color:#b89a62;font-size:20px;position:relative}
+    .sv-face img{position:absolute;left:50%;top:0;width:190%;max-width:none;height:auto;transform:translateX(-50%)}
+    .sv-face img.far{width:320%}
+    .sv-info{display:grid;gap:1px;min-width:0;line-height:1.4}.sv-info b{font-size:15px}.sv-info span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sv-info small{font-size:12px;color:var(--muted)}.sv-info .sv-none{color:var(--muted);font-weight:400}
+    .sv-slot .sv-del{position:absolute;right:4px;top:4px;width:36px;height:36px;padding:0;background:none;border:0;box-shadow:none;color:#a98a5a;font-size:14px}
+    .sv-ask{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:2px dashed #dfc79e;font-size:13px}.sv-ask span{flex:1;line-height:1.4}.sv-ask button{flex:none;padding:7px 12px}
+    #save-toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:80;background:rgba(74,48,22,.94);color:#fff;border-radius:999px;padding:9px 18px;font-size:14px;white-space:nowrap;pointer-events:none}#save-toast[hidden]{display:none}`;
+  document.head.appendChild(st);
+  document.body.insertAdjacentHTML("beforeend", `<div class="modal-backdrop" id="save-modal" hidden><div class="modal-box" id="save-box"></div></div><div id="save-toast" role="status" hidden></div>`);
+  byId("save-modal").addEventListener("click", (e) => { if (e.target.id === "save-modal") closeSaves(); });
+  window.SaveSlots = { MAX, KEY, read };
 }
 /* ---------- 社群文案：{t}=作品名 {n}=對象或名次 ---------- */
 const FAN_NAMES = ["布丁不加焦糖", "夏天的橙子", "追星不追車", "今天也有好好吃飯", "月台上的貓", "雨停了記得叫我", "三號倉庫管理員", "早睡失敗選手", "一口卡士達", "星光後援會長", "阿嬤也愛看", "小熊餅乾本人", "路過的上班族", "晚自習中", "海邊的收音機", "沒睡醒的企鵝", "橙子汽水", "隔壁班的眼鏡", "存錢買專輯", "週五快點來"];
