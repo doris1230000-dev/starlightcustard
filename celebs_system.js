@@ -1614,7 +1614,7 @@ const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/she
   guTingYu: { happy: "assets/gu_tingyu_happy.png", frown: "assets/gu_tingyu_frown.png", worry: "assets/gu_tingyu_worry.png" },
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
   luChengQian: { happy: "assets/lu_chengqian_happy.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png" },
-  jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png" },
+  jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png", disguise: "assets/jiang_yichen_disguise.png" },
   aBao: { serious: "assets/abao_serious.png", worry: "assets/abao_worry.png", shock: "assets/abao_shock.png" },
   yeZhiXia: { happy: "assets/ye_zhixia_happy.png", worry: "assets/ye_zhixia_worry.png", serious: "assets/ye_zhixia_serious.png" },
   heYuTong: { happy: "assets/he_yutong_happy.png", serious: "assets/he_yutong_serious.png" } };   // 亞特的 frown 是臉紅吃醋；阿寶原本立繪就是大笑
@@ -1640,7 +1640,8 @@ const EXPR_LINES = {
       "這句是我自己的", "有妳在的日子，我不用演", "對著妳，我不想用別人寫的", "明年的今天，也留給我", "我想要的，已經有了", "妳挑的時候，是在想我嗎", "……下次，也坐這桌"],
     frown: ["剛才那位是妳朋友", "=剛才跟妳聊天的男演員。", "=看起來聊得很開心。", "有點走不出來", "所有人都勸我換一條路", "我平常總在躲鏡頭", "恐怕不太適合我", "=外面太熱鬧了。", "=妳數這個做什麼。", "這是我最後一次上綜藝", "……照片，刪掉", "……妳那個表情，是想說什麼"],
     happy: ["妳差點把整疊資料都弄丟", "再下個週末", "那我以後慢慢改", "=讓妳久等了。", "女主角只有一位", "我會。只是沒有人說過好看", "他上次遲到二十分鐘", "=有什麼不敢的？", "那妳今天就重新認識我吧", "妳笑得這麼開心，倒也值得", "=以前拍過槍戰片。", "拿著。它坐副駕", "妳覺得呢？（淡淡一笑）", "妳怎麼知道我喜歡這個", "這部我一直想看", "那就當一輩子的對手戲演員", "妳的觀影心得更有趣", "跟經理借了三分鐘", "=因為知道妳會來。", "=在你手上。", "那我得再拍一部像樣的", "分毫不差", "我訂了位子，四個人"] },
-  jiangYiChen: {   // 平常就是笑臉；開心是閉眼大笑加舉手，只用在特別興奮的句子
+  jiangYiChen: {   // disguise 是戴帽子口罩，初次見面（帽子男生）和偷跑出來時用；平常就是笑臉；開心是閉眼大笑加舉手，只用在特別興奮的句子
+    disguise: ["拜託不要叫！我今天是偷跑出來的"],
     shy: ["我喜歡妳。不是偶像對粉絲", "是江以辰喜歡", "=想留給重要的人叫。", "不過，我其實比較喜歡現在這樣", "因為怕就假裝沒這回事", "單飛之後我一直很怕", "舞台變好大，轉頭都沒有人", "對啊，所以我才喜歡跟妳待在一起", "沒什麼！我說今天很開心", "在等妳訊息的時候", "……妳再說一次", "我現在的臉不能見人", "=……拜託？", "真的，好喜歡妳", "全部忘光了", "都是「好喜歡妳」", "就只剩這句了", "那個……這張我可以留著嗎", "設在第二頁", "我只是……不小心講得", "妳看到了喔……", "……被看出來了喔", "妳怎麼知道？……我連經紀人", "可是我想離妳近一點", "因為我比較想牽妳", "那時候我親了妳一下", "妳有沒有發現？", "就可以偷偷親妳", "這樣就是情侶……", "我沒有怕喔", "因為寫的時候，我一直在想妳", "只有妳，會叫我以辰", "可以只當妳的以辰嗎", "那是因為我在擔心妳會不會害怕", "……再叫一次", "……啊。被妳看到了", "……我以為這是流行", "一直不好意思寄", "=……啊。我沒有想到這件事。", "藏得好辛苦"],
     frown: ["=妳跟他很熟嗎？", "=喔。", "=沒有啊。", "=如果我說是呢？", "我又沒有吃醋", "跟誰？男生女生？", "……下次還是要跟我去喔", "……連今天也不能笑喔", "……不好看嗎？我挑了好久", "今天可以先忘記這件事", "不公平！妳只要看著我", "唔，好像大人用的喔", "冤枉！", "什麼叫還不錯！", "是在暗示我黑眼圈", "嗯……也是啦。那，我們去喝飲料", "她罵我站姿像蝦子", "但是他真的好嚴肅喔"],
     serious: ["這就是我最近最煩惱的事情", "我好像越來越不想只當妳的朋友", "今天有一件事情想給妳聽", "我好像等不下去了", "我不想再假裝只是把妳當朋友", "=我也怕過。", "我證明給妳看", "只是大家都習慣看到我笑而已", "我其實是全團學最慢的那個", "第二段慢了半拍", "……好吧。今天有人說", "不可以逞強"],
@@ -1661,7 +1662,7 @@ const EXPR_LINES = {
 const NARR_FACE = { "隨即露出少見的笑容": "guTingYu" };
 function exprOf(ch, text) {
   const E = EXPR_LINES[ch]; if (!E || !text) return null;
-  for (const k of ["shy", "worry", "shock", "frown", "serious", "happy"]) if (E[k] && E[k].some((x) => x[0] === "=" ? text === x.slice(1) : text.includes(x))) return k;
+  for (const k of ["disguise", "shy", "worry", "shock", "frown", "serious", "happy"]) if (E[k] && E[k].some((x) => x[0] === "=" ? text === x.slice(1) : text.includes(x))) return k;
   for (const g of GIFTS_DATA) { const r = g.reactions[ch]; if (r && text.includes(r.line)) { const k = r.tier === "dislike" ? "frown" : r.tier === "favorite" || (r.tier === "like" && ch !== "guTingYu" && ch !== "yeZhiXia") ? "happy" : null; return k && EXPR[ch][k] ? k : null; } }   // 收禮反應依喜好
   return null;
 }
@@ -1695,14 +1696,16 @@ window.addEventListener("resize", () => { if (bustNow) bustApply(bustNow); });
 { const ob = new MutationObserver(() => bustApply(bustNow)), stg = byId("cg-stage");
   for (const id of ["loc-portrait", "dlg-portrait", "cg-portrait"]) if (byId(id)) ob.observe(byId(id), { attributes: true, attributeFilter: ["hidden"] });
   if (stg) ob.observe(stg, { attributes: true, attributeFilter: ["class"] }); }
+const HAT_MAN = "帽子男生";   // 亞特初次見面：說出名字之前，標題也不寫「亞特」
 const _exprStep = window.renderDialogueStep;
 window.renderDialogueStep = function () {
   const q = activeDialogueQueue, line = q && q.lines && q.lines[q.index], narr = line && line.speaker === "系統" ? Object.keys(NARR_FACE).find((x) => (line.text || "").includes(x)) : null;
   const ch = narr ? NARR_FACE[narr] : line ? SPEAKER_CHAR[line.speaker] : null;
-  for (const k of Object.keys(EXPR)) { const e = k === ch ? exprOf(k, line.text || "") : null; ASSETS.characters[k] = e ? EXPR[k][e] : BASE_IMG[k]; }
+  for (const k of Object.keys(EXPR)) { const e = k === ch ? (line.speaker === HAT_MAN ? "disguise" : exprOf(k, line.text || "")) : null; ASSETS.characters[k] = e ? EXPR[k][e] : BASE_IMG[k]; }
   const r = _exprStep.apply(this, arguments);
   if (narr && locState.open && !cgState.open) locSetPortrait(ch);
   bustApply(ch);
+  if (locState.open && q && q.lines && q.lines.some((l) => l.speaker === HAT_MAN)) byId("loc-title").innerHTML = (line.text || "").includes("亞特") ? "<span>🎤 與 亞特 相遇</span><small>原來是他</small>" : "<span>🧢 咖啡廳的陌生人</span><small>商業街</small>";
   return r;
 };
 { const st = document.createElement("style");
