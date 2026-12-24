@@ -653,6 +653,13 @@ const ENDING_CG = {
   custard_ace: "assets/cg_end_custard_ace.jpg"
 };
 
+// 劇情演到哪幾句先出圖 [從第幾句, 到第幾句]（0 起算）；標題卡一定會再出現一次
+const ENDING_CG_AT = {
+  legend_queen: [3, 3], triple_threat_goddess: [2, 2], golden_song_diva: [2, 2], cinema_powerhouse: [0, 1], red_carpet_muse: [0, 2], truth_singer: [5, 6],
+  twin_stage_partner: [0, 0], custard_ace: [2, 4], indie_songwriter: [1, 1], auteur_darling: [5, 5], variety_headline_queen: [7, 7], steady_pro: [2, 3],
+  behind_the_scenes_producer: [2, 2], quiet_healing_drifter: [2, 2], fresh_start: [5, 7], burnout: [2, 3]
+};
+
 const NO_ROMANCE_ENDING = { scene: "single", title: "獨自發光的星軌", subtitle: "單身／專注自我・感情結局",
   description: "沒有依附任何人的名字，夏雨澄以最完整的自己，走到了三年的終點。" };
 
@@ -1315,6 +1322,7 @@ for (const [k, label, src, fx] of [["end_car", "夜晚的車內", "bg_street", "
 function endingBlock(key, icon, d, extra = {}, { who = "", more = [] } = {}) {
   key = key || d.scene || "";
   const sc = endingScene(key, buildEndingContext(state), who), end = (ENDING_SCENES[key] || {}).end, last = sc[sc.length - 1], at = last ? { endBg: last.endBg, endSeg: last.endSeg, endWhen: last.endWhen } : {};
+  if (extra.endCg) { new Image().src = extra.endCg; const [f, t] = ENDING_CG_AT[key] || [0, -1]; sc.forEach((l, i) => { if (i >= f && i <= t) l.endCg = extra.endCg; }); }   // 劇情重點先出圖
   const body = [end ? end.join("\n") : sc.length ? "" : d.description, ...(last ? [] : more)].filter(Boolean).join("\n");
   return [...sc, ...(last ? more.map((text) => ({ speaker: "旁白", text, ...at })) : []), { speaker: `${icon} ${d.title}`, text: `【${d.subtitle}】${body ? "\n" + body : ""}`, endCard: true, ...at, ...extra }].map((l) => ({ ...l, text: heroText2(l.text) }));
 }
@@ -1373,7 +1381,7 @@ window.checkEndingOrContinue = function () {
 
 Object.assign(window, {
   ROMANCE_THRESHOLD_EVENTS, ROUTE_CONFIG, getEligibleRomanceEvents, resolveRomanceThresholdChoice, getEligibleMainEvents,
-  buildAlignedDateSession, resolveMainRelationshipEvent, ENDING_DESCRIPTIONS, enrichFinalEndingSummary, finalEndingDetail, evaluateFinalRelationshipAndEnding, ensureMainRelationshipState, endingBlock, ENDING_SCENES, BESTIE_ENDING_EXTRA, BURNOUT_ENDING, NO_ROMANCE_ENDING, STAR_AFTERWORD, ENDING_CG,
+  buildAlignedDateSession, resolveMainRelationshipEvent, ENDING_DESCRIPTIONS, enrichFinalEndingSummary, finalEndingDetail, evaluateFinalRelationshipAndEnding, ensureMainRelationshipState, endingBlock, ENDING_SCENES, BESTIE_ENDING_EXTRA, BURNOUT_ENDING, NO_ROMANCE_ENDING, STAR_AFTERWORD, ENDING_CG, ENDING_CG_AT,
   eligibleRomanceEventsNow, relationshipEndingLines, isBestieDeep, buildEndingContext, resolveCareerEnding, CAREER_ENDINGS
 });
 })();
