@@ -636,7 +636,21 @@ const BURNOUT_ENDING = { id: "burnout", title: "過度燃燒・暫別舞台", su
 // 已有圖片的藝能結局；沒列在這裡的只顯示文字
 const ENDING_CG = {
   legend_queen: "assets/cg_end_legend_queen.jpg",
-  triple_threat_goddess: "assets/cg_end_triple_threat_goddess.jpg"
+  triple_threat_goddess: "assets/cg_end_triple_threat_goddess.jpg",
+  golden_song_diva: "assets/cg_end_golden_song_diva.jpg",
+  twin_stage_partner: "assets/cg_end_twin_stage_partner.jpg",
+  indie_songwriter: "assets/cg_end_indie_songwriter.jpg",
+  auteur_darling: "assets/cg_end_auteur_darling.jpg",
+  variety_headline_queen: "assets/cg_end_variety_headline_queen.jpg",
+  steady_pro: "assets/cg_end_steady_pro.jpg",
+  behind_the_scenes_producer: "assets/cg_end_behind_the_scenes_producer.jpg",
+  quiet_healing_drifter: "assets/cg_end_quiet_healing_drifter.jpg",
+  fresh_start: "assets/cg_end_fresh_start.jpg",
+  burnout: "assets/cg_end_burnout.jpg",
+  cinema_powerhouse: "assets/cg_end_cinema_powerhouse.jpg",
+  red_carpet_muse: "assets/cg_end_red_carpet_muse.jpg",
+  truth_singer: "assets/cg_end_truth_singer.jpg",
+  custard_ace: "assets/cg_end_custard_ace.jpg"
 };
 
 const NO_ROMANCE_ENDING = { scene: "single", title: "獨自發光的星軌", subtitle: "單身／專注自我・感情結局",
