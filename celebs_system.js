@@ -1617,8 +1617,11 @@ const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/she
   jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png", disguise: "assets/jiang_yichen_disguise.png" },
   aBao: { serious: "assets/abao_serious.png", worry: "assets/abao_worry.png", shock: "assets/abao_shock.png" },
   yeZhiXia: { happy: "assets/ye_zhixia_happy.png", worry: "assets/ye_zhixia_worry.png", serious: "assets/ye_zhixia_serious.png" },
+  suWanQing: { happy: "assets/su_wanqing_happy.png" },
   heYuTong: { happy: "assets/he_yutong_happy.png", serious: "assets/he_yutong_serious.png" } };   // 亞特的 frown 是臉紅吃醋；阿寶原本立繪就是大笑
 const EXPR_LINES = {
+  suWanQing: {   // 平常冷淡；淺笑很少出現，只用在認可和默契
+    happy: ["=……好。我會認真挑。", "第二段沒有偷懶", "=別等。你也繼續寫。", "……可以。但只聊音樂", "練好了，唱給我聽", "我可以寫更好的橋段", "=是。只講一次。", "我收回。", "=我知道。所以才給你。", "你很會得寸進尺"] },
   heYuTong: {   // 平常是得體的笑；認真用在談試鏡、認輸；開心是卸下心防的柔和笑，用在被打動的時候
     serious: ["下一部戲的角色，我也投了試鏡", "導演說只留一個名額", "你剛才那個停頓", "……我輸了", "差一點點。再磨一陣子", "你先把劇本挑好", "最怕跟誰競爭", "怕啊。不過有你在"],
     happy: ["……你這樣我很難討厭你", "哈，這句話我會記著", "所以，謝謝你沒有放棄", "那就說好了，誰都不准先停下來", "可以，但我要演比較聰明的那個"] },
