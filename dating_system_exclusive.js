@@ -4148,7 +4148,7 @@ const SY_Y2_DATES = {
   cinema: {
     title: "電影院",
     lines: [
-      [SY_S, "電影結束後，兩人沒有急著離開。\n沈曜還在想著剛才那段沒有配樂的長鏡頭。"],
+      [SY_S, "片尾名單還在跑，兩人沒有急著離開，爆米花也還剩大半桶。\n沈曜還在想著剛才那段沒有配樂的長鏡頭。"],
       [SY_Y, "剛才那段處理得不錯。"],
       [SY_H, "你說主角站在窗邊那一段？"],
       [SY_Y, "嗯。"],
@@ -4354,8 +4354,8 @@ const SY_LOVE_EVENTS = [
       [SY_Y, "只是想跟女朋友約會。"],
       [SY_H, "你現在倒是很習慣這個稱呼了。"],
       [SY_Y, "不然呢？"],
-      [SY_S, "他牽起妳的手。"],
-      [SY_Y, "我可是花了一段時間才追到的。"]] },
+      [SY_S, "到了週末，兩人走在灑滿陽光的公園步道上，他牽起妳的手。"],
+      [SY_Y, "我可是花了一段時間才追到的。"]], cgAt: { src: "assets/cg_sy_firstdate.jpg", from: "到了週末" } },
   { id: "sy_love_06_goodnight", title: "不想讓妳回家", bg: "home",
     lines: [
       [SY_S, "晚餐後，沈曜開車送妳回家。\n車子停妥後，妳解開安全帶，準備下車。"],
@@ -4528,7 +4528,7 @@ function pickSyStory() {
 function playSyStory(ev, done) {
   playStoryEvent({
     id: ev.id, character: "shenYao", cg: null, bg: ev.bg, unlockClue: null, endFx: ev.choices ? null : ev.noAff ? { stress: -6 } : { stress: -6, affection: { shenYao: 3 } },
-    lines: syMap(ev.lines),
+    lines: cgFromLine(ev.cgAt, syMap(ev.lines), ev.bg),
     choices: (ev.choices || []).map((c) => { const fx = splitFx(c.fx || {}); return { text: heroText(c.text), effects: fx.effects, affection: fx.affection, resultText: "", after: syMap(c.after) }; })
   }, ev.bg, () => { syStore().lastWeek = state.week; if (locState.open) locLeave(); renderTopBar(); saveGame(false); const nx = ev.next && !sySeen(ev.next) && SY_LOVE_EVENTS.find((e) => e.id === ev.next); if (nx) playSyStory(nx, done); else done(); });
 }
@@ -4542,4 +4542,65 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
   });
 };
 window.SY_DEBUG = { pickSyStory, playSyStory, SY_FLIRT_EVENTS, SY_LOVE_EVENTS, syStore };
+/* =====================================================================
+ * 沈曜約會：曖昧以後（flirt／confession）與交往後的專屬台詞＋約會圖
+ *   朋友階段沿用原本的約會台詞與圖；g＝曖昧、p＝交往後
+ *   cg: [檔名, 從第幾句, 到第幾句]（0 起算）。選完選項後收起，回到半身立繪
+ *   還沒有新圖的地點（SPA）不列，照原本播放
+ * ===================================================================== */
+const SY_STAGE_DATES = {
+  shopping_street: { closing: "離開商店街時，沈曜很自然地走在靠近馬路的那一側。", s: {
+    g0: { cg: ["cg_sy_street_love.jpg", 0, 6], l: [["S", "夜裡的商店街越來越擠，{heroName} 被人潮推得退了一步，手忽然被牽住了。"], ["N", "跟緊。走丟了，我還得廣播找人。"], ["H", "那個……你的手。"], ["N", "人多。"], ["S", "走出最擠的那一段之後，他沒有鬆開。"], ["H", "現在人不多了喔。"], ["N", "……前面還會有。"]],
+      c: [["那就牽到前面再說", [["S", "沈曜沒有回答，只是把手握得更穩了一點。"], ["N", "過馬路了，看車。"], ["S", "他的耳朵，比整條街的招牌還要紅。"]]], ["指著他的耳朵，問他是不是很熱", [["N", "……燈照的。"], ["H", "那邊沒有燈啊。"], ["N", "妳話很多。"], ["S", "嘴上這麼說，他的手還是沒有放開。"]]]] },
+    g1: { cg: ["cg_sy_street_love.jpg", 3, 6], l: [["H", "那邊有在賣糖葫蘆！"], ["N", "慢一點。妳走路從來不看路。"], ["H", "有那麼誇張嗎？"], ["S", "沈曜沒有回答，直接牽起了她的手。"], ["N", "這樣比較快。"], ["H", "是買東西比較快，還是……"], ["N", "走路，看前面。"]],
+      c: [["乖乖看前面，偷偷笑", [["N", "笑什麼？"], ["H", "沒有啊，我在看前面。"], ["S", "沈曜別過臉，過了一會兒，嘴角也跟著動了一下。"]]], ["分他一顆糖葫蘆", [["N", "太甜。"], ["H", "那你還吃？"], ["N", "妳都遞過來了。"], ["S", "他一隻手拿著糖葫蘆，另一隻手還是牽著她。"]]]] },
+    p0: { cg: ["cg_sy_street_love.jpg", 2, 5], l: [["N", "手。"], ["H", "嗯？"], ["S", "沈曜伸著手等了兩秒，乾脆自己牽了過來。"], ["N", "這條街人多。"], ["H", "你以前也是這樣說的。"], ["N", "以前是藉口。現在不需要了。"]],
+      c: [["所以以前真的是藉口？", [["N", "妳現在才知道？"], ["H", "我那時候還以為，你是真的怕我走丟！"], ["N", "那也是真的。兩件事不衝突。"]]], ["把他的手握得更緊", [["S", "沈曜低頭看了一眼，什麼都沒說，腳步卻慢了下來。"], ["H", "你怎麼越走越慢？"], ["N", "不急。難得今天不用錄音。"]]]] } } },
+  park: { closing: "離開公園時，那首歌還在兩個人的腦海裡，輕輕地繼續播著。", s: {
+    g0: { cg: ["cg_sy_park_love.jpg", 2, 6], l: [["S", "入夜的公園長椅上，沈曜把一邊的耳機遞給了 {heroName}。"], ["N", "剛做完的。聽聽看。"], ["S", "耳機線不長，兩個人只好坐近一點，肩膀輕輕碰在一起。"], ["H", "好好聽……這首要給誰唱？"], ["N", "還沒決定。"], ["H", "那現在有誰聽過？"], ["N", "我，跟妳。"]],
+      c: [["那我可以再聽一次嗎？", [["N", "可以。"], ["S", "他按下重播，卻沒有看螢幕，一直看著她跟著旋律點頭的樣子。"], ["N", "……妳拍子慢了。"], ["H", "你在看我喔？"], ["N", "我在聽。"]]], ["閉上眼睛，安靜聽完", [["S", "最後一個音落下，誰也沒有先把耳機拿下來。"], ["N", "結束了。"], ["H", "我知道。"], ["N", "……那就再坐一下。"]]]] },
+    g1: { cg: ["cg_sy_park_love.jpg", 2, 4], l: [["H", "你怎麼還在用有線耳機啊？"], ["N", "音質比較好。"], ["H", "可是線好短，我都快靠到你身上了。"], ["N", "我知道。"], ["S", "他說得很平靜，卻悄悄把音量調小了一點，好聽清楚她的笑聲。"]],
+      c: [["那我就不客氣地靠過去了", [["S", "沈曜的肩膀僵了一下，又慢慢放鬆下來。"], ["N", "隨便妳。"], ["S", "那天晚上，他把同一張專輯放了兩遍。"]]], ["下次我送你一副無線的", [["N", "不用。"], ["H", "真的不用？很方便耶。"], ["N", "……這副就很好。"]]]] },
+    p0: { cg: ["cg_sy_park_love2.jpg", 0, 5], l: [["S", "一首歌播到一半，{heroName} 忽然笑得停不下來，連耳機都掉了。"], ["N", "笑什麼？"], ["H", "你剛剛跟著哼，而且走音了！"], ["N", "不可能。"], ["H", "真的！要不要倒回去聽？"], ["N", "不用。妳笑成這樣，走音就走音吧。"]],
+      c: [["靠在他肩上繼續聽", [["S", "沈曜撿起掉下來的耳機，輕輕替她戴了回去。"], ["N", "戴好。後面那段，是寫給妳的。"], ["H", "哪一段？"], ["N", "自己聽。"]]], ["要他再哼一次", [["N", "沒有第二次。"], ["H", "就一次嘛，男朋友。"], ["S", "沈曜沉默了三秒。"], ["N", "……只有副歌。"]]]] },
+    p1: { cg: ["cg_sy_park_love.jpg", 1, 5], l: [["S", "路燈亮起來的時候，{heroName} 已經很自然地拿走了他的一邊耳機。"], ["N", "妳最近都不用問了。"], ["H", "男朋友的耳機，有一半是我的啊。"], ["N", "誰說的？"], ["H", "你上次自己說的。"], ["N", "……嗯。我說的。"]],
+      c: [["那另一半呢？", [["N", "另一半是我的。"], ["H", "小氣。"], ["N", "不然妳就聽不到我這邊了。"]]], ["今天想聽什麼都聽你的", [["N", "那就聽妳上禮拜錄的那首。"], ["H", "咦，為什麼？"], ["N", "因為我想聽。"]]]] },
+    p2: { cg: ["cg_sy_park_walk.jpg", 0, 5], l: [["S", "午後的林蔭步道上，{heroName} 一手牽著沈曜，另一手也挽了上來。"], ["N", "妳這樣，我會走不動。"], ["H", "那要放開嗎？"], ["N", "我沒這麼說。"], ["H", "你今天沒帶耳機出門耶。"], ["N", "帶了，就聽不到妳說話了。"]],
+      c: [["那我要一路講到公園出口", [["N", "可以。"], ["H", "真的？你不會嫌我吵？"], ["N", "會。不過妳還是可以講。"]]], ["笑他剛剛那句很像歌詞", [["N", "……忘掉。"], ["H", "我要記下來！"], ["N", "要用的話，記得標我的名字。"]]]] } } },
+  cinema: { closing: "散場的燈亮了，兩個人卻都在位子上多坐了一會兒。", s: {
+    g0: { cg: ["cg_sy_cinema_love.jpg", 1, 6], l: [["S", "電影放到最安靜的那一段，整個影廳只剩下銀幕的光。"], ["S", "{heroName} 把手放上扶手，指尖碰到了另一隻手。"], ["H", "啊……對不起。"], ["N", "道什麼歉？"], ["S", "沈曜壓低聲音，手卻沒有移開。"], ["H", "你沒在看電影嗎？"], ["N", "……這段配樂，用聽的就夠了。"]],
+      c: [["手也先不移開", [["S", "兩個人都看著銀幕，誰也沒有動。"], ["S", "散場之後，沈曜難得答不出來，電影的結局是什麼。"], ["N", "……下次再看一次。"]]], ["小聲問他，剛剛在看哪裡", [["N", "銀幕。"], ["H", "可是你的頭是轉過來的耶。"], ["N", "看電影，別說話。"], ["S", "銀幕亮起來的那一瞬間，他的耳朵是紅的。"]]]] },
+    g1: { cg: ["cg_sy_cinema_love.jpg", 2, 5], l: [["H", "剛剛那聲音效好突然！"], ["N", "前面的配樂停了兩拍，就是在提醒妳。"], ["S", "{heroName} 這才發現，自己被嚇到的時候，手搭到了他的手邊。"], ["H", "我、我不是故意的。"], ["N", "放著吧。"], ["N", "後面還有兩次。"]],
+      c: [["那我就先借放一下", [["N", "嗯。"], ["S", "後來那兩次音效響起之前，沈曜都先輕輕敲了敲她的手指。"], ["H", "你在幫我預告喔？"], ["N", "怕妳叫出來，吵到別人。"]]], ["你怎麼知道還有兩次？", [["N", "……上禮拜先看過了。"], ["H", "看過了還陪我來？"], ["N", "妳說想看的。"]]]] },
+    p0: { cg: ["cg_sy_cinema_love.jpg", 1, 6], l: [["H", "欸，你為什麼一直把扶手讓給我？"], ["S", "沈曜沒有說話，只是把手也放了上來，指尖輕輕碰著她的。"], ["N", "沒有讓。"], ["N", "是等妳放上來。"], ["H", "你、你這樣我要怎麼專心看電影？"], ["N", "那就別專心。"], ["N", "看不懂的地方，我再陪妳看一次。"]],
+      c: [["把手翻過來，牽住他", [["S", "沈曜的手指頓了一下，隨即扣緊。"], ["N", "這樣才對。"], ["S", "直到片尾名單跑完，兩個人都還沒鬆手。"]]], ["那這場電影演了什麼？", [["N", "男主角坐在電影院裡，旁邊有人話很多。"], ["H", "那是你吧！"], ["N", "嗯。目前看起來，是好結局。"]]]] } } }
+};
+// 重要劇情的 CG：從 from 開頭的那句開始出現，到選項為止
+const ROMANCE_EVENT_CG = { sy_confession_ferris: { src: "assets/cg_sy_confess.jpg", from: "他重新看向妳" } };
+function cgFromLine(r, lines, bg) {
+  const at = r ? lines.findIndex((l) => l.text.startsWith(r.from)) : -1; if (at < 0) return lines;
+  new Image().src = r.src; return lines.map((l, i) => (i >= at ? { ...l, endCg: r.src, endCgBg: bg } : l));
+}
+const romanceCgLines = (id, lines) => cgFromLine(ROMANCE_EVENT_CG[id], lines, "street");
+const syStage = () => {   // p 交往後、g 曖昧、"" 朋友
+  const s = getRelationshipStage(state, "shenYao"), rel = (state.relationships || {}).shenYao || {}; if (s === "dating") return "p";
+  const other = (window.Celebs && Celebs.C().partner) || getRelationshipStage(state, "guTingYu") === "dating", hurt = rel.confessionRejectedAtWeek > 0 && state.week - rel.confessionRejectedAtWeek < RIVALRY_CONFIG.confessionCooldownWeeks;
+  return !other && !hurt && syTensionDone() && (s === "flirt" || s === "confession") ? "g" : "";   // 看過心動事件、沒有其他對象、沒有剛被婉拒，才算曖昧
+};
+const syLine = ([w, t]) => ({ speaker: w === "S" ? "系統" : w === "H" ? "{heroName}" : "沈曜", text: t });
+function syStageEvent(ev, venue, id) {   // 保留原事件的好感、紀錄與放鬆效果，只換台詞和圖
+  const D = SY_STAGE_DATES[venue], x = D.s[id], [file, f, t] = x.cg, src = "assets/" + file, bg = { shopping_street: "street" }[venue] || venue; new Image().src = src;
+  return { ...ev, cg: null, lines: x.l.map((l, i) => ({ ...syLine(l), ...(i >= f && i <= t ? { endCg: src, endCgBg: bg } : {}) })),
+    choices: ev.choices.slice(0, x.c.length).map((c, i) => ({ ...c, text: x.c[i][0], after: x.c[i][1].map(syLine), onPick: () => { c.onPick(); return D.closing; } })) };
+}
+const _pickCharSyStage = window.pickCharEvent;
+window.pickCharEvent = function (ch, ctx = {}) {
+  const ev = _pickCharSyStage(ch, ctx), D = ch === "shenYao" && ctx.venue && SY_STAGE_DATES[ctx.venue], st = D && ev && String(ev.id).startsWith("xdate_") ? syStage() : "";
+  if (!st) return ev;
+  const log = (state.syStageLog = state.syStageLog || {}), ids = Object.keys(D.s).filter((k) => k[0] === st), n = (k) => log[ctx.venue + "_" + k] || 0, fresh = ids.filter((k) => !n(k));
+  if (!fresh.length && Math.random() < 1 / 3) return { ...ev, cg: null };   // 都看過之後，偶爾回到原本的約會台詞
+  const min = Math.min(...ids.map(n)), id = fresh[0] || ids.filter((k) => n(k) === min)[0]; log[ctx.venue + "_" + id] = n(id) + 1;
+  return syStageEvent(ev, ctx.venue, id);
+};
+Object.assign(window, { EXCLUSIVE_DATE_SCRIPTS, SY_STAGE_DATES, ROMANCE_EVENT_CG, romanceCgLines, syStageEvent });
 })();

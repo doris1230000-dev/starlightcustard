@@ -650,14 +650,18 @@ const ENDING_CG = {
   cinema_powerhouse: "assets/cg_end_cinema_powerhouse.jpg",
   red_carpet_muse: "assets/cg_end_red_carpet_muse.jpg",
   truth_singer: "assets/cg_end_truth_singer.jpg",
-  custard_ace: "assets/cg_end_custard_ace.jpg"
+  custard_ace: "assets/cg_end_custard_ace.jpg",
+  partner_jiangYiChen: "assets/cg_end_partner_at.jpg",
+  love_shenYao: "assets/cg_end_love_sy.jpg",
+  love_shenYao_true: "assets/cg_end_love_sy_true.jpg"
 };
 
 // 劇情演到哪幾句先出圖 [從第幾句, 到第幾句]（0 起算）；標題卡一定會再出現一次
 const ENDING_CG_AT = {
   legend_queen: [3, 3], triple_threat_goddess: [2, 2], golden_song_diva: [2, 2], cinema_powerhouse: [0, 1], red_carpet_muse: [0, 2], truth_singer: [5, 6],
   twin_stage_partner: [0, 0], custard_ace: [2, 4], indie_songwriter: [1, 1], auteur_darling: [5, 5], variety_headline_queen: [7, 7], steady_pro: [2, 3],
-  behind_the_scenes_producer: [2, 2], quiet_healing_drifter: [2, 2], fresh_start: [5, 7], burnout: [2, 3]
+  behind_the_scenes_producer: [2, 2], quiet_healing_drifter: [2, 2], fresh_start: [5, 7], burnout: [2, 3],
+  partner_jiangYiChen: [10, 13], love_shenYao: [14, 17], love_shenYao_true: [12, 12]
 };
 
 const NO_ROMANCE_ENDING = { scene: "single", title: "獨自發光的星軌", subtitle: "單身／專注自我・感情結局",
@@ -738,8 +742,8 @@ const ENDING_SCENES = {
   partner_luChengQian: { bg: "end_car", l: [
     ["S", "對外界而言，韓瑞俊始終是那個冷靜、成熟、幾乎沒有失誤的影帝。"], ["S", "但只有 {heroName} 知道，在鏡頭之外，他也會疲憊，也會不安，也會有不想被任何人看見的一面。"], ["S", "某個電影拍攝結束的夜晚，他們並肩坐在車裡。"], ["韓瑞俊", "今天的戲拍完了。"], ["H", "辛苦了，韓影帝。"], ["韓瑞俊", "在妳面前，可以不要這樣叫我嗎？", "shy"], ["H", "那要叫什麼？"], ["韓瑞俊", "瑞俊。"],
     ["S", "他伸手握住她的手，語氣比平時柔和許多。"], ["韓瑞俊", "我以前以為，演好每一個角色就夠了。"], ["韓瑞俊", "但現在，我更想好好經營一段不需要演出的感情。"], ["H", "那你現在演得好嗎？"], ["韓瑞俊", "不知道。"], ["S", "他輕輕笑了。"], ["韓瑞俊", "但我是真的愛妳。", "shy"], ["S", "那個總能在鏡頭前完美詮釋愛情的人，終於在現實生活中，找到了真正想珍惜的人。"]] },
-  partner_jiangYiChen: { bg: "end_roof", l: [
-    ["S", "亞特習慣了舞台上的歡呼，也習慣了無數粉絲的喜愛。"], ["S", "但在遇見 {heroName} 以後，他開始發現，有些快樂不需要掌聲，也不需要聚光燈。"], ["S", "演唱會結束後，他沒有立刻離開，而是偷偷帶著 {heroName} 來到頂樓。"], ["亞特", "今天的演唱會，妳有看到嗎？"], ["H", "當然！你今天超帥的。"], ["亞特", "只有超帥嗎？", "frown"], ["H", "不然呢？"], ["亞特", "我今天唱到副歌的時候，一直在找妳。"],
+  partner_jiangYiChen: { bg: "end_stage", l: [
+    ["S", "亞特習慣了舞台上的歡呼，也習慣了無數粉絲的喜愛。"], ["S", "但在遇見 {heroName} 以後，他開始發現，有些快樂不需要掌聲，也不需要聚光燈。"], ["S", "演唱會結束後，他沒有立刻離開，而是偷偷帶著 {heroName}，回到已經散場的舞台上。"], ["亞特", "今天的演唱會，妳有看到嗎？"], ["H", "當然！你今天超帥的。"], ["亞特", "只有超帥嗎？", "frown"], ["H", "不然呢？"], ["亞特", "我今天唱到副歌的時候，一直在找妳。"],
     ["H", "台下那麼多人，你找得到我嗎？"], ["亞特", "找不到也沒關係。"], ["S", "他笑著牽起她的手。"], ["亞特", "因為我知道，演唱會結束以後，妳會在這裡等我。", "shy"], ["H", "如果有一天你不再是頂流偶像呢？"], ["亞特", "那我就當妳一個人的亞特啊。", "serious"], ["S", "他曾經努力成為全世界都喜歡的偶像。如今，他只希望有一個人，能一直喜歡最真實的自己。"], ["亞特", "女朋友，明天也要陪我吃飯喔！", "happy"]] },
   friend_yeZhiXia: { bg: "v_cafe", l: [
     ["S", "葉知夏一直是眾人眼中優雅又耀眼的存在。"], ["S", "但 {heroName} 知道，她也有疲憊、脆弱，甚至不想說話的時候。"], ["S", "某次工作結束後，兩人約在熟悉的咖啡廳見面。"], ["葉知夏", "最近過得怎麼樣？"], ["H", "還不錯，妳呢？"], ["葉知夏", "也還好。只是偶爾覺得，這個圈子裡能真正說話的人不多。", "worry"], ["H", "所以妳可以找我啊。"], ["S", "葉知夏看著她，露出難得輕鬆的笑容。"],
@@ -920,7 +924,7 @@ Object.assign(ENDING_SCENES, {
     ["沈曜", "今天先到這裡。"],
     ["H", "終於可以走了？"],
     ["沈曜", "嗯。茶還是熱的，先喝完再走。", { face: "happy" }],
-    ["S", "{heroName}看見桌邊放著一杯溫熱的茶。"],
+    ["S", "沈曜拿起桌邊那杯溫熱的茶，遞到{heroName}手裡。"],
     ["沈曜", "妳剛才一直清喉嚨，回去記得早點休息。", { face: "worry" }],
     ["H", "你不是只會挑剔嗎？"],
     ["沈曜", "工作歸工作，女朋友歸女朋友。", { face: "shy" }],
@@ -1215,7 +1219,7 @@ function playRomanceThresholdEvent(ev, done) {
   const cg = typeof window.dateCgImage === "function" ? window.dateCgImage(ch, ev.cg) : null;
   const story = {
     id: ev.id, character: ch, title: ev.id, cg, bg, mood: "happy", endFx: null, unlockClue: null,
-    lines: ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) })),
+    lines: romanceCgLines(ev.id, ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) }))),
     choices: ev.choices.map((c, i) => ({ text: heroText2(c.label), effects: {}, affection: {},
       after: c.after ? c.after.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) })) : null,
       onPick: () => { const r = resolveMainRelationshipEvent(state, ev.id, i); afterRomanceResolve(); return heroText2(r.resultText); } }))
@@ -1269,7 +1273,7 @@ window.confessionEvent = function (ch, plan) {
   return {
     id: ev.id, character: ch, title: ev.id, cg: typeof window.dateCgImage === "function" ? window.dateCgImage(ch, ev.cg) : null,
     bg: plan.venueBg, mood: "happy", endFx: null, unlockClue: null,
-    lines: ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) })),
+    lines: romanceCgLines(ev.id, ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) }))),
     choices: ev.choices.map((c, i) => ({ text: heroText2(c.label), effects: {}, affection: {},
       after: c.after ? c.after.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) })) : null,
       onPick: () => { state.romanceEventWeek = state.romanceEventWeek || {}; state.romanceEventWeek[ev.id] = state.week;
@@ -1309,7 +1313,7 @@ function finalEndingDetail() {
   }
   return r;
 }
-for (const [k, label, src, fx] of [["end_car", "夜晚的車內", "bg_street", "night"], ["end_roof", "演唱會場頂樓", "bg_street", "night"],
+for (const [k, label, src, fx] of [["end_car", "夜晚的車內", "bg_street", "night"], ["end_stage", "散場後的舞台", "bg_stage", "dim"],
   ["e_gala", "年度娛樂盛典", "bg_award_hall"], ["e_back", "盛典後台", "bg_award_backstage"], ["e_city", "城市的清晨", "bg_street"], ["e_concert", "大型演唱會", "bg_stage"], ["e_back2", "演唱會後台", "bg_award_backstage"],
   ["e_set", "電影拍攝現場", "bg_tv"], ["e_brand", "國際品牌活動", "bg_award_hall"], ["e_show", "品牌展示廳", "scene_gallery"], ["e_shoot", "拍攝現場", "bg_tv"], ["e_press", "歌曲發行記者會", "bg_tv"], ["e_concert2", "演唱會舞台", "bg_stage"],
   ["e_duo", "大型演藝活動", "bg_stage"], ["e_rest", "休息室", "bg_award_backstage"], ["e_studio2", "自己的音樂空間", "bg_training", "late"], ["e_live", "小型音樂現場", "scene_ktv", "dim"], ["e_film", "藝術電影放映會", "bg_cinema"], ["e_home", "主角家", "bg_home", "late"],
@@ -1333,7 +1337,7 @@ function bestieMore(d) {   // 看完後期個人故事，摯友結局多一句
 function relationshipEndingLines() {
   const res = finalEndingDetail(), partner = window.Celebs && Celebs.C().partner;
   const lines = endingBlock(res.careerId, "🌟", res.careerDetail, { endCg: ENDING_CG[res.careerId] || null });
-  if (res.romanceDetail) lines.push(...endingBlock(partner ? "partner_" + partner : "", "💞", res.romanceDetail, {}, { who: res.romanceEnding ? CHARACTERS_META[res.romanceEnding.charId].name : "" }));
+  if (res.romanceDetail) lines.push(...endingBlock(partner ? "partner_" + partner : "", "💞", res.romanceDetail, { endCg: ENDING_CG[partner ? "partner_" + partner : res.romanceDetail.scene] || null }, { who: res.romanceEnding ? CHARACTERS_META[res.romanceEnding.charId].name : "" }));
   lines.push(...res.bestieDetails.flatMap((d) => endingBlock("", "🤝", d, {}, { more: bestieMore(d) })));
   if (res.starDetail) { const b = endingBlock("", "🎼", res.starDetail); b[0].endStar = true; lines.push(...b); }   // endStar：友情結局插在這之前
   return { lines, res };
@@ -1345,7 +1349,7 @@ window.renderDialogueStep = function () {
   const q = activeDialogueQueue, line = (q && q.lines[q.index]) || {}, cg = line.endCg || null, bg = line.endBg || null, seg = bg ? line.endSeg || bg : null;
   if (cg && !endingCgOpen) {
     endingCgOpen = true;
-    openCg({ cg, bg: "stage" });
+    openCg({ cg, bg: line.endCgBg || "stage" });
     const img = byId("cg-img"); img.onerror = () => { img.style.display = "none"; };
   } else if (!cg && endingCgOpen) { endingCgOpen = false; closeCg(); }
   if (seg !== endingSegNow) {   // 換一段結局或換場景時重新進場，立繪也一起清掉
