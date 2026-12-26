@@ -1634,7 +1634,7 @@ for (const [k, name, src] of [["suWanQing", "蘇晚晴", "assets/su_wanqing_idle
 const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png", shy: "assets/shen_yao_shy.png", worry: "assets/shen_yao_worry.png" },
   guTingYu: { happy: "assets/gu_tingyu_happy.png", frown: "assets/gu_tingyu_frown.png", worry: "assets/gu_tingyu_worry.png" },
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
-  luChengQian: { happy: "assets/lu_chengqian_happy.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png" },
+  luChengQian: { happy: "assets/lu_chengqian_happy.png", laugh: "assets/lu_chengqian_laugh.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png" },
   jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png", disguise: "assets/jiang_yichen_disguise.png" },
   aBao: { serious: "assets/abao_serious.png", worry: "assets/abao_worry.png", shock: "assets/abao_shock.png" },
   yeZhiXia: { happy: "assets/ye_zhixia_happy.png", worry: "assets/ye_zhixia_worry.png", serious: "assets/ye_zhixia_serious.png" },
@@ -1659,11 +1659,12 @@ const EXPR_LINES = {
     worry: ["明明知道會哭還是要看", "我衛生紙快用完了", "如果有一天我唱不動了", "每次難過的時候你都在", "越怕大家只喜歡看板上的我", "就越怕失去原本的自己", "其實也會怕", "有一點啦，最近工作比較多", "有時候連笑都要算角度", "嗚，妳這樣我會沒有鬥志", "突然好想見一個不用一直笑的人", "我可以暫時不可愛一下下嗎"],
     shock: ["啊！那現在變成", "妳怎麼知道我現在需要草莓", "咦？這就是我的呀", "噓——別說出來", "我戴著帽子都能被認出來", "=嗯？怎麼突然這樣問？"],
     frown: ["才不是容易！", "妳想得美！", "輸的人不可以賴皮喔", "不可以臨時放我鴿子", "不行！要吃掉才會成真", "不要只會提醒別人", "只能選一種太為難人了"] },
-  luChengQian: {   // 平常：溫和微笑；開心是帶點壞的笑，用在打趣和得意的時候
+  luChengQian: {   // 平常：溫和微笑；開心是帶點壞的笑，用在打趣和得意的時候；大笑很少見，只用在真的被逗笑的句子
+    laugh: ["說完自己先笑了", "兩人對看一眼，都笑了", "然後笑了，是很放鬆的那種", "拿著。它坐副駕"],
     shy: ["=因為是妳。", "好，是特地買給妳的", "我不只是想當妳的朋友呢", "一直在想妳有沒有來", "讓我成為妳身邊那個特別的人", "這不是台詞", "=我的女朋友。", "自己會在意這種事", "……是。這次不說順手了", "妳現在倒是越來越直接了", "……會看看手機，有沒有妳的訊息", "=沒有偷偷。", "我剛剛還在想，會不會遇到妳", "妳不是已經知道答案了嗎", "只是偶爾會注意妳", "大概是因為，妳在旁邊", "尤其是跟妳有關的", "妳是第一個，我帶來這裡的人", "……直到我看妳試鏡", "發現一句台詞都用不上", "我更在意妳真正怎麼想", "……手這麼冰",
       "這句是我自己的", "有妳在的日子，我不用演", "對著妳，我不想用別人寫的", "明年的今天，也留給我", "我想要的，已經有了", "妳挑的時候，是在想我嗎", "……下次，也坐這桌"],
     frown: ["剛才那位是妳朋友", "=剛才跟妳聊天的男演員。", "=看起來聊得很開心。", "有點走不出來", "所有人都勸我換一條路", "我平常總在躲鏡頭", "恐怕不太適合我", "=外面太熱鬧了。", "=妳數這個做什麼。", "這是我最後一次上綜藝", "……照片，刪掉", "……妳那個表情，是想說什麼"],
-    happy: ["妳差點把整疊資料都弄丟", "再下個週末", "那我以後慢慢改", "=讓妳久等了。", "女主角只有一位", "我會。只是沒有人說過好看", "他上次遲到二十分鐘", "=有什麼不敢的？", "那妳今天就重新認識我吧", "妳笑得這麼開心，倒也值得", "=以前拍過槍戰片。", "拿著。它坐副駕", "妳覺得呢？（淡淡一笑）", "妳怎麼知道我喜歡這個", "這部我一直想看", "那就當一輩子的對手戲演員", "妳的觀影心得更有趣", "跟經理借了三分鐘", "=因為知道妳會來。", "=在你手上。", "那我得再拍一部像樣的", "分毫不差", "我訂了位子，四個人"] },
+    happy: ["妳差點把整疊資料都弄丟", "再下個週末", "那我以後慢慢改", "=讓妳久等了。", "女主角只有一位", "我會。只是沒有人說過好看", "他上次遲到二十分鐘", "=有什麼不敢的？", "那妳今天就重新認識我吧", "妳笑得這麼開心，倒也值得", "=以前拍過槍戰片。", "妳覺得呢？（淡淡一笑）", "妳怎麼知道我喜歡這個", "這部我一直想看", "那就當一輩子的對手戲演員", "妳的觀影心得更有趣", "跟經理借了三分鐘", "=因為知道妳會來。", "=在你手上。", "那我得再拍一部像樣的", "分毫不差", "我訂了位子，四個人"] },
   jiangYiChen: {   // disguise 是戴帽子口罩，初次見面（帽子男生）和偷跑出來時用；平常就是笑臉；開心是閉眼大笑加舉手，只用在特別興奮的句子
     disguise: ["拜託不要叫！我今天是偷跑出來的"],
     shy: ["我喜歡妳。不是偶像對粉絲", "是江以辰喜歡", "=想留給重要的人叫。", "不過，我其實比較喜歡現在這樣", "因為怕就假裝沒這回事", "單飛之後我一直很怕", "舞台變好大，轉頭都沒有人", "對啊，所以我才喜歡跟妳待在一起", "沒什麼！我說今天很開心", "在等妳訊息的時候", "……妳再說一次", "我現在的臉不能見人", "=……拜託？", "真的，好喜歡妳", "全部忘光了", "都是「好喜歡妳」", "就只剩這句了", "那個……這張我可以留著嗎", "設在第二頁", "我只是……不小心講得", "妳看到了喔……", "……被看出來了喔", "妳怎麼知道？……我連經紀人", "可是我想離妳近一點", "因為我比較想牽妳", "那時候我親了妳一下", "妳有沒有發現？", "就可以偷偷親妳", "這樣就是情侶……", "我沒有怕喔", "因為寫的時候，我一直在想妳", "只有妳，會叫我以辰", "可以只當妳的以辰嗎", "那是因為我在擔心妳會不會害怕", "……再叫一次", "……啊。被妳看到了", "……我以為這是流行", "一直不好意思寄", "=……啊。我沒有想到這件事。", "藏得好辛苦"],
@@ -1683,17 +1684,17 @@ const EXPR_LINES = {
     worry: ["今天累壞了吧", "對了，最近是不是很忙", "最近妳好像總是把自己排得很滿", "不太願意讓自己停下來", "你最近眉頭鎖得太緊了", "以後別再一個人硬撐了", "最近有沒有哪一天特別累", "卻唯獨不想失去你", "我不希望妳因為顧慮我的感受", "也不希望妳因為那件事感到有壓力", "原來他是在說他自己", "這是我舅舅教我的。只是……", "他知道這是什麼", "所以尾頁是空白的。她沒有簽", "我現在知道他為什麼留下這些了", "給還在我肚子裡的小孩"],
     happy: ["是我失禮了。壽星先請", "妳點。我相信妳的眼光", "那這個，我會吃完", "總算有一件我想做的事", "把兩隻不同顏色的襪子穿出門", "怎麼把爛牌打成好牌", "今天的收穫很不錯", "節奏比我想像中還要自然", "放心，我今天只是聽眾", "那今天，完全照你的喜好來", "這叫把最好的視線留給你", "今年的工作總算告一段落了", "還要適應得快", "還真是出乎意料", "最近幾個工作表現得不錯", "這個範圍可不小", "隨即露出少見的笑容", "=是嗎？", "我確實應該早一點說"] } };
 // 旁白句也要顯示立繪的台詞：片段 → 角色
-const NARR_FACE = { "隨即露出少見的笑容": "guTingYu" };
+const NARR_FACE = { "隨即露出少見的笑容": "guTingYu", "說完自己先笑了": "luChengQian", "兩人對看一眼，都笑了": "luChengQian", "然後笑了，是很放鬆的那種": "luChengQian" };
 function exprOf(ch, text) {
   const E = EXPR_LINES[ch]; if (!E || !text) return null;
-  for (const k of ["disguise", "shy", "worry", "shock", "frown", "serious", "happy"]) if (E[k] && E[k].some((x) => x[0] === "=" ? text === x.slice(1) : text.includes(x))) return k;
+  for (const k of ["disguise", "shy", "worry", "shock", "frown", "serious", "laugh", "happy"]) if (E[k] && E[k].some((x) => x[0] === "=" ? text === x.slice(1) : text.includes(x))) return k;
   for (const g of GIFTS_DATA) { const r = g.reactions[ch]; if (r && text.includes(r.line)) { const k = r.tier === "dislike" ? "frown" : r.tier === "favorite" || (r.tier === "like" && ch !== "guTingYu" && ch !== "yeZhiXia") ? "happy" : null; return k && EXPR[ch][k] ? k : null; } }   // 收禮反應依喜好
   return null;
 }
 const BASE_IMG = Object.fromEntries(Object.keys(EXPR).map((k) => [k, ASSETS.characters[k]]));
 for (const m of Object.values(EXPR)) for (const src of Object.values(m)) { const i = new Image(); i.src = src; }   // 預先載入，切換時不閃
 // 說話時半身（頭到大腿）：[頭頂, 腳底, 水平中心]，皆為圖內比例；依此算出縮放與位置，讓每個角色都切在大腿
-const BUST = { shenYao: [.053, .996, .738], guTingYu: [.007, .981, .496], linMoLi: [.060, .976, .529], aBao: [.004, .972, .521], luChengQian: [.001, .998, .475], jiangYiChen: [.017, .997, .447], yeZhiXia: [.001, .996, .499], suWanQing: [.010, .993, .500], heYuTong: [.010, .994, .500] };
+const BUST = { shenYao: [.053, .996, .738], guTingYu: [.007, .981, .496], linMoLi: [.060, .976, .529], aBao: [.004, .972, .521], luChengQian: [.001, .998, .450], jiangYiChen: [.017, .997, .447], yeZhiXia: [.001, .996, .499], suWanQing: [.010, .993, .500], heYuTong: [.010, .994, .500] };
 const BUST_PART = 0.6;   // 顯示身高的比例：頭頂到大腿
 function bustPlace(el, ch) {
   const par = el.offsetParent, box = byId({ "loc-portrait": "loc-dlg", "dlg-portrait": "dlg", "cg-portrait": "cg-dlg" }[el.id]); if (!par || !box) return;
@@ -1831,7 +1832,7 @@ const OUTFIT_TALK = {
       [["N", "穿這樣，走樓梯要小心。"], ["S", "他放慢了腳步，始終走在低一階的地方。"], ["N", "沒事，妳慢慢走。"]]],
     color: [["N", "{c}，很襯妳。"], ["H", "你每次都這樣說。"], ["N", "因為每次都是真的。"]],
     sweet: [[["N", "像下午四點的陽光。"], ["H", "這是哪一部的台詞？"], ["N", "我自己想的。……不太好？", "shy"]]],
-    lolita: [[["N", "這個……要怎麼坐下？"], ["H", "就這樣坐呀。"], ["N", "原來如此。我剛剛一直在替妳擔心。", "happy"]]],
+    lolita: [[["N", "這個……要怎麼坐下？"], ["H", "就這樣坐呀。"], ["N", "原來如此。我剛剛一直在替妳擔心。", "laugh"]]],
     gothic: [[["N", "如果有導演看到妳現在的樣子，會立刻改劇本。"], ["H", "改成什麼？"], ["N", "讓反派多活三集。", "happy"]]],
     leather: [[["N", "今天的妳，看起來不好惹。"], ["H", "怕了嗎？"], ["N", "有一點。不過我膽子還算大。", "happy"]]],
     racing: [[["N", "以前拍過一部賽車片，拍完三個月不敢開快車。"], ["H", "所以你現在都開很慢？"], ["N", "嗯。旁邊有人坐的時候，更慢。"]]],
