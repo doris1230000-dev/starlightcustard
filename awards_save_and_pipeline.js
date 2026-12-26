@@ -1137,7 +1137,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
           whenPopupsClosed(done);
         };
         // 得獎：先播得獎紀念 CG（主角捧獎特寫），關閉後才出現號外
-        if (r.won && typeof showWrapCgQueue === "function") {
+        if (r.won && typeof showWrapCgQueue === "function") { cgAwardShown();
           showWrapCgQueue([{ album: true, rwText: `🏆 ${inst.ceremony || "頒獎典禮"}・${inst.name}`, job: {
             jobType: "award", name: `第 ${inst.year} 年${inst.ceremony || "頒獎典禮"}`,
             wrapCg: "assets/cg_award_win.jpg", wrapCgTitle: `榮獲「${inst.name}」！`,

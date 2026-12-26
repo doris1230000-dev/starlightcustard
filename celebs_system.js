@@ -1528,7 +1528,7 @@ window.playDates = function (list, done) {
 };
 function playCelebDate(plan, done) {
   const ch = plan.characterId, d = CELEBS[ch], c = C(), v0 = plan.venueId === "amusement_park" ? "fun" : plan.venueId, v = d.dates[v0] ? v0 : "park";
-  const key = ch + "_" + v, sc = celebDateScript(ch, v); c.dateSeen[key] = (c.dateSeen[key] || 0) + 1; c.dateWeek[ch] = state.week; c.dates = (c.dates || 0) + 1;
+  const key = ch + "_" + v, sc = cgTrim(celebDateScript(ch, v)); c.dateSeen[key] = (c.dateSeen[key] || 0) + 1; c.dateWeek[ch] = state.week; c.dates = (c.dates || 0) + 1;
   const total = (c.dateSeen[ch] = (c.dateSeen[ch] || 0) + 1), lines = sc.lines;
   if (plan.hasWorkConflictNag && state.dateNagFlags && state.dateNagFlags[plan.id]) lines.unshift({ speaker: d.name, text: state.dateNagFlags[plan.id] });
   applyEffects({ stress: -6 }, {});

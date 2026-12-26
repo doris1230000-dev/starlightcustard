@@ -3744,7 +3744,7 @@ function starCgShow(id, speaker) {
     if (k >= exts.length) { starCgMissing.add(id); showPh(); return; }
     const url = STAR_CG_DIR + id + exts[k++];
     const t = new Image();
-    t.onload = () => { if (cgState.starCur !== id) return; starImgOn = true; starPortraitHide(); ph.hidden = true; img.style.display = ""; const z = byId("cg-zoom"); if (z) z.style.display = ""; img.src = url; img.style.aspectRatio = ""; starRestartFade(img); };
+    t.onload = () => { if (cgState.starCur !== id) return; starImgOn = true; cgStarShown(); starPortraitHide(); ph.hidden = true; img.style.display = ""; const z = byId("cg-zoom"); if (z) z.style.display = ""; img.src = url; img.style.aspectRatio = ""; starRestartFade(img); };
     t.onerror = tryNext; t.src = url;
   };
   tryNext();
@@ -4612,4 +4612,76 @@ window.pickCharEvent = function (ch, ctx = {}) {
   return syStageEvent(ev, ctx.venue, id);
 };
 Object.assign(window, { EXCLUSIVE_DATE_SCRIPTS, SY_STAGE_DATES, ROMANCE_EVENT_CG, romanceCgLines, syStageEvent, syFriendCg });
+
+const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melody","star_cg_melody_anomaly","star_cg_score_check","star_cg_shenyao_console","star_cg_yucheng_listening","star_cg_yucheng_recording","star_e01_project_notice","star_e07_gu_tingyu_archive","star_e08_gu_tingyu_office","star_e09_archive_box","star_e10_old_news_report","star_e12_gu_tingyu_listening","star_e15_mother_and_baby","star_e15_mother_piano","star_e15_mother_writing_song","star_e15_yucheng_emotional_scene","star_e16_final_recording","star_hero_listen_headphones","star_hero_notebook_calm","star_hero_notebook_tears","star_hero_reading_magazine","star_hero_sing_cream","star_hero_sing_open"]);
+
+/* =====================================================================
+ * 【CG 出現頻率】主線《未完成的星光》＞戀愛主線（心動、告白、第一次約會、角色主線）、得獎、殺青＞一般角色事件＞一般約會
+ *   - 主線、戀愛主線、得獎、殺青、結局：一定出現，不受限制
+ *   - 主線密集的那幾週：一般角色事件和約會圖拉開；當週有主線圖就不放
+ *   - 主線安靜的時候：放寬；超過 4 週都沒有圖，下一次約會一定有，當作驚喜
+ *   - 沒放圖的那次改用立繪演，對話、選項、好感都一樣
+ * ===================================================================== */
+const CG_GAP = { stretch: 3, quiet: 4, near: 2,   // 單位：週。stretch＝主線圖後幾週內算密集；near＝事件圖與約會圖彼此的間隔
+  busy: { fresh: 6, replay: 8, event: 8, again: 26 }, calm: { fresh: 3, replay: 5, event: 4, again: 12 } };
+const CG_MINOR = new Set(["sy_cg_03_rain_piano", "sy_cg_04_ktv_duet", "sy_cg_05_ferris_wheel", "sy_cg_06_recording_booth", "gt_y1_w18_contract_handoff", "gt_y1_w33_risk_briefing", "gt_elevator_familiar_check", "gt_friend_office_tea", "gt_reconcile_after_reject"]);   // 初見、年度回顧、戀愛階段不在這裡：一定有圖
+const cgOrdinary = new Set();   // 這次放行的一般約會圖；其餘走 openCg 的都算主線
+function cgLog() { const L = (state.cgLog = state.cgLog || {}); L.at = L.at || {}; return L; }
+const cgSince = (w) => (w == null || w > state.week ? 999 : state.week - w);
+const cgLevel = () => (cgSince(cgLog().main) <= CG_GAP.stretch ? CG_GAP.busy : CG_GAP.calm);
+const cgMainNow = () => cgSince(cgLog().main) < 1 || cgSince(cgLog().award) < 1;
+function cgEventRoom(src) {   // 一般角色事件這次能不能放圖
+  const L = cgLog(), g = cgLevel();
+  return !cgMainNow() && cgSince(L.date) >= CG_GAP.near && cgSince(L.event) >= g.event && cgSince(L.at[src]) >= g.again;
+}
+function cgStoryDue() {   // 這一週還有主線／戀愛主線的圖要出現
+  if ((window.__weekDates || []).some((p) => p.isConfession || p.romanceEventId)) return true;
+  if (!cgState.open) { const e = starPick(); if (e && (e.lines || []).some((l) => STAR_CG_READY.has(l[2]))) return true; }
+  const g = pickGuY1Event(); if (g && GU_Y1_CG[g.id] && (!CG_MINOR.has(g.id) || cgEventRoom(GU_Y1_CG[g.id]))) return true;
+  const x = pickGuExtraEvent(); if (x && x.cg && cgEventRoom(x.cg)) return true;
+  const r = window.Celebs && Celebs.routeDue && Celebs.routeDue(); return Boolean(r && r.ev.cg);
+}
+function cgRoom(src) {   // 一般約會這次能不能放圖
+  const L = cgLog(), g = cgLevel();
+  if (cgMainNow() || cgSince(L.event) < CG_GAP.near || cgSince(L.date) < (L.at[src] != null ? g.replay : g.fresh)) return false;
+  return cgSince(L.at[src]) >= g.again && !cgStoryDue();
+}
+// 好一陣子沒有圖了：下一次約會不受單一角色的冷卻限制
+const cgSurprise = () => { const L = cgLog(); return cgLevel() === CG_GAP.calm && Math.min(cgSince(L.main), cgSince(L.date), cgSince(L.event)) >= CG_GAP.quiet; };
+const _pickExclusiveBudget = pickExclusiveCG;
+pickExclusiveCG = function (s, ch, script, config) {
+  if (script && script.cg && cgSurprise() && (s.affection[ch] || 0) >= (script.cgMinAffection ?? CG_THROTTLE_CONFIG.defaultCgMinAffection)) return script.cg;
+  return _pickExclusiveBudget(s, ch, script, config);
+};
+window.cgTrim = function (ev) {   // 約會事件：放行就原樣，不放行就拿掉圖、保留台詞
+  if (!ev) return ev;
+  const src = ev.cg || (ev.lines.find((l) => l.endCg) || {}).endCg; if (!src) return ev;
+  if (cgRoom(src)) { cgOrdinary.add(src); return ev; }
+  const cut = (l) => (l.endCg ? { ...l, endCg: null, endCgBg: null } : l);
+  return { ...ev, cg: null, lines: ev.lines.map(cut), choices: (ev.choices || []).map((c) => (c.after ? { ...c, after: c.after.map(cut) } : c)) };
+};
+const _openCgBudget = window.openCg;
+window.openCg = function (ev) {
+  if (ev && ev.cg && !state.ended) { const L = cgLog(), ord = cgOrdinary.has(ev.cg); L[ord ? "date" : CG_MINOR.has(ev.id) ? "event" : "main"] = state.week; L.at[ev.cg] = state.week; cgOrdinary.delete(ev.cg); }
+  return _openCgBudget.apply(this, arguments);
+};
+window.cgStarShown = function () { cgLog().main = state.week; };
+const _playStoryBudget = window.playStoryEvent;
+window.playStoryEvent = function (ev, bgKey, done) {
+  if (ev && ev.cg && CG_MINOR.has(ev.id) && !cgEventRoom(ev.cg)) ev = { ...ev, cg: null };
+  return _playStoryBudget.call(this, ev, bgKey, done);
+};
+const _pickCharBudget = window.pickCharEvent;
+window.pickCharEvent = function (ch, ctx = {}) {
+  const ev = _pickCharBudget(ch, ctx);
+  if (ev && !ctx.venue && ev.cg && CG_MINOR.has(ev.id) && !cgEventRoom(ev.cg)) return null;   // 巧遇的小事件：等有空檔再演，圖不會白白錯過
+  return ev && String(ev.id).startsWith("xdate_") ? cgTrim(ev) : ev;
+};
+window.cgAwardShown = function () { cgLog().award = state.week; };   // 得獎照和主線同級：每次得獎都有，當週的約會圖讓出來
+const _afterWeekBudget = window.afterWeekSequence;
+window.afterWeekSequence = function (cgs, encs, dates, done) {
+  window.__weekDates = (dates || []).slice();
+  return _afterWeekBudget(cgs, encs, dates, function () { window.__weekDates = []; return done.apply(this, arguments); });
+};
+Object.assign(window, { cgLog, cgRoom, cgEventRoom, cgStoryDue, cgSurprise, CG_GAP, cgOrdinary });
 })();
