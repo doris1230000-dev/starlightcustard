@@ -2170,10 +2170,10 @@ const STAGE_DATES = {
  *   場景圖尚未提供的地點先用相近背景加柔焦；補圖後改 OUT_PLACES 的 src 並拿掉 fx 即可
  * ===================================================================== */
 const OUT_PLACES = {
-  bowling: ["保齡球館", "scene_bowling", ""], board: ["桌遊店", "bg_home", "soft"], aquarium: ["水族館", "scene_aquarium", ""], pottery: ["陶藝教室", "scene_pottery", ""],
-  gallery: ["美術館", "scene_gallery", ""], botanic: ["植物園", "bg_park", ""], teahouse: ["茶館", "scene_spa", "soft"],
-  dept: ["百貨公司", "bg_mall", ""], florist: ["花藝工作室", "bg_street", "soft"], baking: ["烘焙教室", "bg_home", "soft"],
-  arcade: ["遊戲中心", "scene_ktv", "soft"], market: ["假日市集", "bg_street", ""], zoo: ["動物園", "bg_park", ""],
+  bowling: ["保齡球館", "scene_bowling", ""], board: ["桌遊店", "scene_board", ""], aquarium: ["水族館", "scene_aquarium", ""], pottery: ["陶藝教室", "scene_pottery", ""],
+  gallery: ["美術館", "scene_gallery", ""], botanic: ["植物園", "bg_park", ""], teahouse: ["茶館", "scene_teahouse", ""],
+  dept: ["百貨公司", "bg_mall", ""], florist: ["花藝工作室", "scene_florist", ""], baking: ["烘焙教室", "scene_baking", ""],
+  arcade: ["遊戲中心", "scene_arcade", ""], market: ["假日市集", "bg_street", ""], zoo: ["動物園", "bg_park", ""],
   dinner: ["夜晚餐廳", "scene_dinner", ""], cafe: ["甜點咖啡廳", "bg_street", ""], tea: ["花店與下午茶", "bg_street", ""]
 };
 for (const [k, [label, src, fx]] of Object.entries(OUT_PLACES)) ASSETS.backgrounds["v_" + k] = { label, src: `assets/${src}.jpg`, fx };
