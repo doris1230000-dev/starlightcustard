@@ -2116,7 +2116,8 @@
     };
 
     function fmtText(str) {
-      return (str || "").replaceAll("{heroName}", state.heroName);
+      const h = state.heroName || "夏雨澄", s = str || "";   // 劇本裡直接寫預設名的地方，也一律換成玩家取的名字
+      return (h.includes("雨澄") ? s : s.replace(/夏?雨澄/g, "{heroName}")).replaceAll("{heroName}", h);
     }
 
     /* 數值名稱中文化：dating_system_exclusive.js 載入後會換成模組的 getStatLabelZh／formatUiStatusText */

@@ -2203,7 +2203,7 @@ const GU_TING_YU_Y1_TRANSITION_EVENTS = [
       {
         label: "那我就不打擾你了，明年開工再討論接下來的安排。",
         internalEffects: { affection: { guTingYu: 5 }, charm: 2 },
-        resultText: "顧廷宇：「好，回去好好休息。」\n「新年快樂，雨澄。」"
+        resultText: "顧廷宇：「好，回去好好休息。」\n「新年快樂，{heroName}。」"
       }
     ]
   }
@@ -3008,7 +3008,7 @@ const STAR_EVENTS = [
     lines: [
       [STAR_H, "（晚上回到家，打開電腦，信箱裡多了一封新的工作信件。）", "star_e01_project_notice"],
       ["通告信", "寄件者：卡士達娛樂｜製作企劃部。主旨：【工作通告】《未完成的星光》音樂企劃試唱邀請。"],
-      ["通告信", "「夏雨澄小姐您好：公司目前正在籌備音樂企劃《未完成的星光》，誠摯邀請您參與本次試唱錄音工作。」"],
+      ["通告信", "「{heroName}小姐您好：公司目前正在籌備音樂企劃《未完成的星光》，誠摯邀請您參與本次試唱錄音工作。」"],
       ["通告信", "「工作內容：歌曲試唱及錄音、依製作人指示調整演唱方式、配合後續錄音安排。錄音地點：卡士達娛樂錄音室。製作人：沈曜。」"],
       ["通告信", "「詳細錄音時間將於接下通告後另行通知。如有意願，請於系統內回覆確認。」"],
       [STAR_H, "《未完成的星光》……音樂企劃？製作人是沈曜。"],
@@ -3096,7 +3096,7 @@ const STAR_EVENTS = [
       { id: "star_hero_reading_magazine", type: "portrait", desc: "雨澄拿著音樂雜誌閱讀（個人圖）" }
     ],
     lines: [
-      ["旁白", "公司資料區。雨澄原本只是來找工作相關資料，無意間看見一本舊音樂企劃資料。"],
+      ["旁白", "公司資料區。{heroName}原本只是來找工作相關資料，無意間看見一本舊音樂企劃資料。"],
       ["旁白", "封面上出現《未完成的星光》幾個字，讓她停下了腳步。", "star_hero_reading_magazine"],
       [STAR_H, "（咦……？）"],
       [STAR_H, "（這個名字……）"],
@@ -3105,7 +3105,7 @@ const STAR_EVENTS = [
       [STAR_H, "（怎麼會出現在這種舊資料裡？）"],
       [STAR_H, "（……是以前就有過的企劃？）"],
       [STAR_H, "（我看看。）"],
-      ["旁白", "雨澄翻開資料。"],
+      ["旁白", "{heroName}翻開資料。"],
       [STAR_H, "（原定製作計畫……中止？）"],
       [STAR_H, "（怎麼會突然停掉？）"],
       [STAR_H, "（而且這個名字……）"],
@@ -3115,7 +3115,7 @@ const STAR_EVENTS = [
       [STAR_H, "（算了，這些應該是很久以前的事情了。）"],
       [STAR_H, "（不過……）"],
       [STAR_H, "（總覺得這首歌，好像不只是一次普通的音樂企劃。）"],
-      ["旁白", "雨澄將資料輕輕放回書架，視線在那個模糊的女性創作者名字上停留了一瞬，最後還是轉身離開。"]
+      ["旁白", "{heroName}將資料輕輕放回書架，視線在那個模糊的女性創作者名字上停留了一瞬，最後還是轉身離開。"]
     ],
     choices: [],
     fx: { effects: { wisdom: 1 } }
@@ -3508,8 +3508,8 @@ const STAR_BAO_CHATS = [
   const ids = ["star_e05a_heard_the_song", "star_e05b_old_project", "star_e05c_do_you_want_to_know"];
   const nos = ["E05-A", "E05-B", "E05-C"];
   const prev = ["star_e04_bookshelf"].concat(ids);
-  const intro = ["雨澄撥了通電話給阿寶。", "雨澄又撥了通電話給阿寶，想問問他後來查到了什麼。", "雨澄撥通電話給阿寶，想知道他手上到底有些什麼。"];
-  const outro = ["雨澄掛上電話，心裡還想著那首歌的名字。", "通話結束，雨澄把阿寶說的話一字一句記在心裡。", "電話掛斷後，雨澄看著手機，她把週末空出來，準備去商店街赴約。"];
+  const intro = ["{heroName}撥了通電話給阿寶。", "{heroName}又撥了通電話給阿寶，想問問他後來查到了什麼。", "{heroName}撥通電話給阿寶，想知道他手上到底有些什麼。"];
+  const outro = ["{heroName}掛上電話，心裡還想著那首歌的名字。", "通話結束，{heroName}把阿寶說的話一字一句記在心裡。", "電話掛斷後，{heroName}看著手機，她把週末空出來，準備去商店街赴約。"];
   const evs = STAR_BAO_CHATS.map((c, i) => ({
     id: ids[i], no: nos[i], title: c.topic.replace(/^【[^】]*】/, ""), bg: "home", gap: 2, prereq: [prev[i]],
     needFlags: [], setFlags: c.sets.slice(), cgs: [], choices: [],
@@ -3660,7 +3660,7 @@ window.finishWeekRunner = function () {
     rs.wraps = (rs.wraps || []).map((w) => {
       if (!String(w).includes("未完成的星光")) return w;
       const pay = String(w).split("\n")[1] || "";
-      return `🌟《未完成的星光》雨澄的試唱與錄音工作已完成！\n${pay}\n（企劃本身仍待權利確認，並未結案）`;
+      return `🌟《未完成的星光》{heroName}的試唱與錄音工作已完成！\n${pay}\n（企劃本身仍待權利確認，並未結案）`;
     });
   } catch (e) { /* 不影響週結算 */ }
   return _starFinishWeek();
@@ -3996,7 +3996,7 @@ const SY_WORK_REWRITE = {
     title: "摩天輪",
     lines: [
       [SY_S, "摩天輪緩緩升起，窗外的遊樂園逐漸變小，遠處的城市燈光也一點一點映入眼簾。"],
-      [SY_S, "夏雨澄忍不住靠近窗邊，四處張望。"],
+      [SY_S, "{heroName}忍不住靠近窗邊，四處張望。"],
       [SY_Y, "第一次坐這麼高？"],
       [SY_H, "不是，只是很久沒坐摩天輪了。"],
       [SY_Y, "看妳剛才玩得挺開心，還以為妳什麼遊樂設施都敢玩。"],
@@ -4713,29 +4713,37 @@ const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melo
 /* =====================================================================
  * 【CG 出現頻率】主線《未完成的星光》＞戀愛主線（心動、告白、第一次約會、角色主線）、得獎、殺青＞一般角色事件＞一般約會
  *   - 主線、戀愛主線、得獎、殺青、結局：一定出現，不受限制
- *   - 主線密集的那幾週：一般角色事件和約會圖拉開；當週有主線圖就不放
+ *   - 沈曜、顧廷宇的單次事件：一局只演一次，演出時一定有圖；撞到主線圖或別的事件圖時往後挪（最多等 3 週），不拿掉圖
+ *   - 主線密集的那幾週：一般約會圖拉開；當週有主線圖就不放
  *   - 主線安靜的時候：放寬；超過 4 週都沒有圖，下一次約會一定有，當作驚喜
  *   - 沒放圖的那次改用立繪演，對話、選項、好感都一樣
  * ===================================================================== */
-const CG_GAP = { stretch: 3, quiet: 4, near: 2,   // 單位：週。stretch＝主線圖後幾週內算密集；near＝事件圖與約會圖彼此的間隔
-  busy: { fresh: 6, replay: 8, event: 8, again: 26 }, calm: { fresh: 3, replay: 5, event: 4, again: 12 } };
+const CG_GAP = { stretch: 3, quiet: 4, near: 2, event: 2, hold: 3,   // 單位：週。stretch＝主線圖後幾週內算密集；near＝事件圖與約會圖彼此的間隔；event＝兩個角色事件的間隔；hold＝角色事件最多往後挪幾週
+  busy: { fresh: 6, replay: 8, again: 26 }, calm: { fresh: 3, replay: 5, again: 12 } };
 const CG_MINOR = new Set(["sy_cg_03_rain_piano", "sy_cg_04_ktv_duet", "sy_cg_05_ferris_wheel", "sy_cg_06_recording_booth", "gt_y1_w18_contract_handoff", "gt_y1_w33_risk_briefing", "gt_elevator_familiar_check", "gt_friend_office_tea", "gt_reconcile_after_reject"]);   // 初見、年度回顧、戀愛階段不在這裡：一定有圖
 const cgOrdinary = new Set();   // 這次放行的一般約會圖；其餘走 openCg 的都算主線
 function cgLog() { const L = (state.cgLog = state.cgLog || {}); L.at = L.at || {}; return L; }
 const cgSince = (w) => (w == null || w > state.week ? 999 : state.week - w);
 const cgLevel = () => (cgSince(cgLog().main) <= CG_GAP.stretch ? CG_GAP.busy : CG_GAP.calm);
 const cgMainNow = () => cgSince(cgLog().main) < 1 || cgSince(cgLog().award) < 1;
-function cgEventRoom(src) {   // 一般角色事件這次能不能放圖
-  const L = cgLog(), g = cgLevel();
-  return !cgMainNow() && cgSince(L.date) >= CG_GAP.near && cgSince(L.event) >= g.event && cgSince(L.at[src]) >= g.again;
+function cgEventRoom() { return !cgMainNow() && cgSince(cgLog().event) >= CG_GAP.event; }   // 這週適不適合演角色事件
+function cgHold(id) {   // 這週太擠就先挪後；等滿 3 週一定演
+  if (!CG_MINOR.has(id)) return false;
+  const L = cgLog(), W = (L.wait = L.wait || {}), star = !cgState.open && starPick();
+  if (cgEventRoom() && !(star && (star.lines || []).some((l) => STAR_CG_READY.has(l[2])))) return false;
+  if (W[id] == null || W[id] > state.week) W[id] = state.week;
+  return state.week - W[id] < CG_GAP.hold;
 }
+const _pickGuY1Hold = pickGuY1Event, _pickGuExtraHold = pickGuExtraEvent, unlessHold = (e) => (e && cgHold(e.id) ? null : e);
+pickGuY1Event = function () { return unlessHold(_pickGuY1Hold()); };
+pickGuExtraEvent = function () { return unlessHold(_pickGuExtraHold()); };
 function cgStoryDue() {   // 這一週還有主線／戀愛主線的圖要出現
   if ((window.__weekDates || []).some((p) => p.isConfession || p.romanceEventId)) return true;
   if (!cgState.open) { const e = starPick(); if (e && (e.lines || []).some((l) => STAR_CG_READY.has(l[2]))) return true; }
-  const g = pickGuY1Event(); if (g && GU_Y1_CG[g.id] && (!CG_MINOR.has(g.id) || cgEventRoom(GU_Y1_CG[g.id]))) return true;
+  const g = pickGuY1Event(); if (g && GU_Y1_CG[g.id]) return true;
   const v = pickGuLove(); if (v && v.cgAt) return true;
   const y = pickSyStory(); if (y && (y.cgAt || (y.choices || []).some((c) => c.cgAt))) return true;
-  const x = pickGuExtraEvent(); if (x && x.cg && cgEventRoom(x.cg)) return true;
+  const x = pickGuExtraEvent(); if (x && x.cg) return true;
   const r = window.Celebs && Celebs.routeDue && Celebs.routeDue(); return Boolean(r && r.ev.cg);
 }
 function cgRoom(src) {   // 一般約會這次能不能放圖
@@ -4773,13 +4781,12 @@ window.openCg = function (ev) {
 window.cgStarShown = function () { cgLog().main = state.week; };
 const _playStoryBudget = window.playStoryEvent;
 window.playStoryEvent = function (ev, bgKey, done) {
-  if (ev && ev.cg && CG_MINOR.has(ev.id) && !cgEventRoom(ev.cg)) ev = { ...ev, cg: null };
   return _playStoryBudget.call(this, ev ? cgShuffle(ev) : ev, bgKey, done);
 };
 const _pickCharBudget = window.pickCharEvent;
 window.pickCharEvent = function (ch, ctx = {}) {
   const ev = _pickCharBudget(ch, ctx);
-  if (ev && !ctx.venue && ev.cg && CG_MINOR.has(ev.id) && !cgEventRoom(ev.cg)) return null;   // 巧遇的小事件：等有空檔再演，圖不會白白錯過
+  if (ev && !ctx.venue && ev.cg && cgHold(ev.id)) return null;   // 巧遇的小事件：等有空檔再演，圖不會白白錯過
   return ev && String(ev.id).startsWith("xdate_") ? cgTrim(ev) : ev;
 };
 window.cgAwardShown = function () { cgLog().award = state.week; };   // 得獎照和主線同級：每次得獎都有，當週的約會圖讓出來
@@ -4788,5 +4795,5 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
   window.__weekDates = (dates || []).slice();
   return _afterWeekBudget(cgs, encs, dates, function () { window.__weekDates = []; return done.apply(this, arguments); });
 };
-Object.assign(window, { STAR_CG_READY, cgLog, cgRoom, cgEventRoom, cgStoryDue, cgSurprise, CG_GAP, cgOrdinary, CG_ALT, cgShuffle });
+Object.assign(window, { STAR_CG_READY, cgLog, cgRoom, cgEventRoom, cgHold, CG_MINOR, cgStoryDue, cgSurprise, CG_GAP, cgOrdinary, CG_ALT, cgShuffle });
 })();
