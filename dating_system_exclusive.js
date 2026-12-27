@@ -2987,7 +2987,7 @@ playYear2Event = function (done) { const ev = pickFameStory(); if (ev) { playFam
 Object.assign(window, { FAME_STORY, pickFameStory, playFameStory });
 // ===== 《星光卡士達》主懸疑《未完成的星光》事件資料庫（E01～E16）=====
 // 規則：UI 不顯示好感數字與加減幅度；CG 一律為獨立檔案，放在 assets/cg/star-project/，缺圖時顯示佔位畫面。
-// 時程：E08 起於第二年第一週（第 53 週），之後每件間隔 3 週，E16 約在第 77 週完成。
+// 時程：E08 起於第二年第一週（第 53 週），之後每件至少間隔 2 週，E16 最早約在第 69 週完成。
 // 事件欄位：id / no / title / bg / minWeek / gap / prereq / needFlags / setFlags / clue / cgs / lines / choices / fx
 //   gap      ＝ 與上一個主懸疑事件至少相隔幾週（避免連續播放）
 //   lines    ＝ [說話者, 台詞, 切換到的 CG id（可省略）]
@@ -3012,7 +3012,7 @@ const STAR_EVENTS = [
       ["通告信", "「工作內容：歌曲試唱及錄音、依製作人指示調整演唱方式、配合後續錄音安排。錄音地點：卡士達娛樂錄音室。製作人：沈曜。」"],
       ["通告信", "「詳細錄音時間將於接下通告後另行通知。如有意願，請於系統內回覆確認。」"],
       [STAR_H, "《未完成的星光》……音樂企劃？製作人是沈曜。"],
-      [STAR_H, "一項重新整理的舊企劃，找人試唱。試一次的話，應該不吃虧吧？"]
+      [STAR_H, "公司的新企劃，找人試唱。去試一次，應該不吃虧吧？"]
     ],
     choices: [
       { text: "回覆接下通告", action: "accept", result: "你回覆了確認信。錄音日程已排進行程表，每週兩次，預計錄音約 30 天。" },
@@ -3031,6 +3031,7 @@ const STAR_EVENTS = [
       { id: "star_cg_shenyao_console", type: "portrait", desc: "沈曜在控制室聽音" }
     ],
     lines: [
+      ["旁白", "公司錄音室。《未完成的星光》第一次錄音，沈曜已經坐在控制台前等著。"],
       ["沈曜", "從頭開始，先不用管音準，我要聽妳自然唱出來的樣子。", "star_e02_recording_studio_bg"],
       [STAR_H, "好。", "star_hero_sing_cream"],
       [STAR_H, "（前奏落下，副歌的旋律進來的那一瞬間，我的呼吸頓了一拍。）", "star_cg_yucheng_listening"],
@@ -3052,11 +3053,12 @@ const STAR_EVENTS = [
       { id: "star_cg_shenyao_console", type: "portrait", desc: "沈曜在控制室聽音" }
     ],
     lines: [
+      ["旁白", "《未完成的星光》最後一天錄音。唱完最後一遍，{heroName}拿下耳機，走出錄音間。"],
       ["沈曜", "今天的錄音先到這裡。", "star_e02_recording_studio_bg"],
       [STAR_H, "這樣就算完成了嗎？", "star_cg_shenyao_console"],
       ["沈曜", "妳的錄音工作，算完成一個階段。"],
       [STAR_H, "一個階段？"],
-      ["沈曜", "後面還有編曲、混音和母帶處理。這些不是今天就能定案的。"],
+      ["沈曜", "後面還有修音、混音和母帶處理。這些不是今天就能定案的。"],
       [STAR_H, "所以還會再找我嗎？"],
       ["沈曜", "看製作進度。"],
       ["沈曜", "而且這首歌，有些事情還沒確認。"],
@@ -3072,6 +3074,7 @@ const STAR_EVENTS = [
       { id: "star_cg_melody_anomaly", type: "closeup", desc: "螢幕上的音軌特寫" }
     ],
     lines: [
+      ["旁白", "錄音進行到一半。{heroName}剛唱完副歌，耳機裡的伴奏突然停了。"],
       ["沈曜", "這裡先停一下。", "star_cg_shenyao_console"],
       [STAR_H, "怎麼了？"],
       ["沈曜", "副歌前面這個和聲。", "star_cg_melody_anomaly"],
@@ -3130,9 +3133,10 @@ const STAR_EVENTS = [
       { id: "star_e06_old_photo_back", type: "closeup", desc: "舊照片背面的手寫字" },
     ],
     lines: [
+      ["旁白", "阿寶約{heroName}在老商店街見面，說有一樣東西想讓她看。"],
       ["阿寶", "這邊。", "star_e06_old_street_bg"],
       [STAR_H, "這條街滿有味道的。", "star_e06_old_record_store"],
-      ["阿寶", "老唱片行、老照相館、巷口那攤傳統小吃。我以前跑新聞，常在這邊蹲點。"],
+      ["阿寶", "老唱片行、老照相館、巷口那攤傳統小吃。我剛開始跑新聞的時候，常在這邊蹲點。"],
       ["阿寶", "（從背包裡拿出一個舊信封）先說好，這張東西，我很少拿給人看。"],
       ["阿寶", "（抽出一張舊照片）", "star_e06_old_photo_closeup"],
       [STAR_H, "（那是一張錄音室的側拍。鋼琴前坐著一位女性，低著頭看著譜架，手還放在琴鍵上。）"],
@@ -3156,63 +3160,94 @@ const STAR_EVENTS = [
   },
   {
     id: "star_e07_photo_crossing", no: "E07", title: "照片裡沒有出現的那個人", bg: "training", gap: 2, prereq: ["star_e06_old_street"],
-    needFlags: ["star_event07_unlocked"], needMet: ["shenYao", "guTingYu"],
-    setFlags: ["star_photo_music_checked", "star_photo_archive_matched", "gu_tingyu_old_archive_investigating"],
-    clue: "star_clue_archive",
+    needFlags: ["star_event07_unlocked"], needMet: ["shenYao"],
+    setFlags: ["star_photo_music_checked"],
     cgs: [
     ],
     lines: [
-      ["沈曜", "這張照片哪來的？"],
-      [STAR_H, "阿寶給我的。"],
-      ["沈曜", "妳看這裡。"],
+      ["旁白", "這幾天，{heroName}一直想著阿寶給她的那張舊照片。"],
+      [STAR_H, "（第一個發現這首歌不對勁的人，是沈老師。）"],
+      [STAR_H, "（照片裡有鋼琴，也有樂譜。我看不出什麼，可是他說不定看得出來。）"],
+      [STAR_H, "（阿寶提醒過我，先不要急著跟別人說。但是沈老師，我想應該可以相信。）"],
+      ["旁白", "這天忙完，她去了錄音室。"],
+      ["旁白", "門半開著。沈曜一個人坐在控制台前，正在整理音軌。"],
+      ["沈曜", "這麼晚了，還沒回去？"],
+      [STAR_H, "沈老師，你現在有空嗎？"],
+      [STAR_H, "上次你說，想再確認這首歌的原始資料。我好像找到一點東西了。"],
+      ["旁白", "沈曜停下手上的工作，把耳機掛回脖子上。"],
+      ["沈曜", "拿來我看看。"],
+      ["旁白", "{heroName}打開手機，把照片的掃描檔放到他面前。"],
+      [STAR_H, "這是當年錄音室的側拍，跟《未完成的星光》那個企劃有關。", "star_e06_old_photo_closeup"],
+      ["沈曜", "這張照片哪來的？", "off"],
+      [STAR_H, "一位跑新聞的朋友給我的。是以前有人交給他保管的。"],
+      ["旁白", "沈曜接過手機，把照片放大，看了很久。"],
+      ["沈曜", "妳看這裡。", "star_e06_old_photo_closeup"],
       [STAR_H, "譜架？"],
       ["沈曜", "上面有和聲記號，還有編曲註記。這些不是一般試唱會留下的標記。"],
       [STAR_H, "所以她也有參與編曲？"],
       ["沈曜", "有可能。但光憑這張照片，還不能下結論。"],
       [STAR_H, "那要怎麼確認？"],
-      ["沈曜", "找到原始音檔，或當年完整的製作資料。"],
-      [STAR_H, "（那天晚上，我把照片傳給了顧廷宇。沒多久，就收到回覆。）", "phone"],
+      ["沈曜", "找到原始音檔，或當年完整的製作資料。", "off"],
+      [STAR_H, "（當年的製作資料……公司的舊檔案，顧總應該會知道。）"],
+      ["沈曜", "有消息再告訴我。"],
+      [STAR_H, "好。謝謝沈老師。"]
+    ],
+    fx: { effects: { wisdom: 1 }, affection: { shenYao: 2 } }
+  },
+  {
+    id: "star_e07b_photo_to_gu", no: "E07", title: "傳給顧廷宇的照片", bg: "home", gap: 1, prereq: ["star_e07_photo_crossing"],
+    needFlags: ["star_photo_music_checked"], needMet: ["guTingYu"],
+    setFlags: ["star_photo_archive_matched", "gu_tingyu_old_archive_investigating"],
+    clue: "star_clue_archive",
+    cgs: [
+    ],
+    lines: [
+      ["旁白", "過了幾天，晚上。{heroName}坐在房間裡，又把那張舊照片看了一遍。"],
+      [STAR_H, "（沈老師說，要找到當年的製作資料才能確認。）"],
+      [STAR_H, "（而且這次，不能再只靠猜的了。）"],
+      ["旁白", "她把照片傳給顧廷宇，附上一句：「顧總，這張照片可能和公司以前的企劃有關，想請你看看。」"],
+      [STAR_H, "（沒多久，就收到了回覆。）", "phone"],
       ["顧廷宇", "這張照片是哪裡來的？", "phone"],
       [STAR_H, "朋友那裡。", "phone"],
       ["顧廷宇", "是阿寶？", "phone"],
-      [STAR_H, "你知道他？", "phone"],
-      ["顧廷宇", "他以前整理過一些這類型的資料。照片原始檔還在嗎？", "phone"],
-      [STAR_H, "我可以請他留著。", "phone"],
-      ["顧廷宇", "先不要修圖，也不要裁切。原始檔和背面的文字，都保留。", "phone"],
+      [STAR_H, "你認識他？", "phone"],
+      ["顧廷宇", "他跑娛樂新聞，和我舅舅有過往來。照片的原件還在嗎？", "phone"],
+      [STAR_H, "在。他說原件他自己留著，傳給我的是掃描檔。", "phone"],
+      ["顧廷宇", "請他保管好。掃描檔也不要修圖、不要裁切，背面的文字一起留著。", "phone"],
       [STAR_H, "你認得照片裡的人嗎？", "phone"],
-      ["顧廷宇", "我沒有見過當年的企劃團隊，不能只靠照片確認。但我可以幫妳確認，這張照片是否和舅舅留下的資料有關。", "phone"],
+      ["顧廷宇", "我沒有見過當年的企劃團隊，不能只靠照片確認。但我可以幫妳確認，這張照片是否和我舅舅留下的資料有關。他以前負責過公司的音樂企劃。", "phone"],
       [STAR_H, "（過了一陣子，他又傳來訊息。）", "phone"],
-      ["顧廷宇", "清冊裡有一項紀錄：「企劃側拍原始底片，交由外部記者保管。」日期，和妳這張照片相符。", "phone"],
-      [STAR_H, "所以這張照片，和舅舅留下的資料有關？", "phone"],
+      ["顧廷宇", "舅舅留下的清冊裡，有一項紀錄：「企劃側拍原始底片，交由外部記者保管。」上面的日期，和妳這張照片相符。", "phone"],
+      [STAR_H, "所以這張照片，和你舅舅留下的資料有關？", "phone"],
       ["顧廷宇", "目前只能確認到這裡。我還不知道照片裡的人是誰，妳也先不要急著下結論。有進一步的消息，我再通知妳。", "phone"],
-      [STAR_H, "好。", "phone"]
+      [STAR_H, "好，謝謝顧總。", "phone"]
     ],
-    fx: { effects: { wisdom: 1 }, affection: { shenYao: 2, guTingYu: 2 } }
+    fx: { effects: { wisdom: 1 }, affection: { guTingYu: 2 } }
   },
   {
-    id: "star_e08_unsent_files", no: "E08", title: "沒有寄出的資料", bg: "office", minWeek: 53, gap: 2, prereq: ["star_e07_photo_crossing"],
+    id: "star_e08_unsent_files", no: "E08", title: "沒有寄出的資料", bg: "office", minWeek: 53, gap: 2, prereq: ["star_e07b_photo_to_gu"],
     needFlags: ["gu_tingyu_old_archive_investigating"], needMet: ["guTingYu"], setFlags: ["star_archive_discussed"],
     cgs: [
       { id: "star_e08_gu_tingyu_office", type: "portrait", desc: "顧廷宇在辦公室桌前" },
       { id: "star_e08_old_documents", type: "closeup", desc: "桌上的舊資料盒與文件" }
     ],
     lines: [
-      ["顧廷宇", "上次那張照片，我對過清冊了。", "star_e08_gu_tingyu_office"],
+      ["旁白", "顧廷宇請{heroName}到辦公室一趟，說舊照片的事有了進一步的消息。"],
+      ["顧廷宇", "上次那張照片，我請阿寶把原件的日期和背面的字，又核對了一次。", "star_e08_gu_tingyu_office"],
       [STAR_H, "有結果嗎？"],
-      ["顧廷宇", "清冊上確實有一批資料，和當年的音樂企劃有關。", "star_e08_old_documents"],
-      ["顧廷宇", "其中包含那項「企劃側拍原始底片」的紀錄，已經和阿寶那邊對上了。"],
-      [STAR_H, "那其他的資料呢？"],
-      ["顧廷宇", "涉及歷史上的創作與權利問題，不是我想公開，就能公開的。", "star_e08_gu_tingyu_office"],
+      ["顧廷宇", "確定是那個企劃的側拍。而且清冊上，還有一整批同一個企劃的資料。", "star_e08_old_documents"],
+      [STAR_H, "那些資料，可以讓我看嗎？"],
+      ["顧廷宇", "我現在還不能答應妳。裡面涉及歷史上的創作與權利問題，不是我想公開，就能公開的。", "star_e08_gu_tingyu_office"],
       [STAR_H, "我沒有要你全部交給我。"],
       ["顧廷宇", "我知道。所以我只會在確認合理範圍之後，告訴妳其中可以說的部分。"],
       [STAR_H, "這樣就夠了。你舅舅……是怎麼樣的人？"],
-      ["顧廷宇", "他以前是唱片公司的企劃製作主管。我小時候，他常帶我進錄音室。"],
+      ["顧廷宇", "他以前是公司的企劃製作主管。我小時候，他常帶我進錄音室。"],
       ["顧廷宇", "他過世之後，這些資料才輪到我整理。"],
       [STAR_H, "你很敬重他吧？"],
       ["顧廷宇", "是。所以我更需要看清楚，他留下的到底是什麼。"]
     ],
     choices: [
-      { text: "我可以幫忙整理能公開的部分，做成時間表", effects: { wisdom: 2 }, affection: { guTingYu: 3 }, result: "顧廷宇想了一下，點點頭：「好。但原件不能離開這間辦公室。」" },
+      { text: "我可以幫忙整理能公開的部分，做成時間表", effects: { wisdom: 2 }, affection: { guTingYu: 3 }, result: "顧廷宇想了一下，點點頭：「好。但是文件不能帶出這間辦公室。」" },
       { text: "我會等你確認完，再問你", effects: { stress: -3 }, affection: { guTingYu: 3 }, result: "顧廷宇看了你一眼：「謝謝。這樣我比較好做事。」" }
     ]
   },
@@ -3225,12 +3260,13 @@ const STAR_EVENTS = [
       { id: "star_e09_document_collection", type: "landscape", desc: "攤在桌上的各式資料" }
     ],
     lines: [
-      ["顧廷宇", "保管箱開了。", "star_e09_archive_box"],
+      ["旁白", "顧廷宇約{heroName}到辦公室。桌上放著舅舅留下的保管箱，箱蓋已經打開了。"],
+      ["顧廷宇", "舅舅留下的那批資料，都在這裡面。", "star_e09_archive_box"],
       [STAR_H, "裡面有什麼？"],
-      ["顧廷宇", "我先建立了清冊。到目前為止有六類。", "star_e09_document_collection"],
-      ["顧廷宇", "原始 Demo、不同版本的編曲資料、試唱紀錄、原始創作資料、部分手寫筆記，還有企劃側拍的資料紀錄。", "star_e09_original_demo"],
+      ["顧廷宇", "我照著他留下的清冊，重新點過一遍。一共有六類。", "star_e09_document_collection"],
+      ["顧廷宇", "原始 Demo、不同版本的編曲資料、試唱紀錄、原始創作資料、部分手寫筆記，還有企劃側拍的紀錄。", "star_e09_original_demo"],
       [STAR_H, "原始 Demo……所以真的有留下來。"],
-      ["顧廷宇", "還有一捲沒有標籤的錄音。我現在不打算直接播。"],
+      ["顧廷宇", "另外有一捲沒有標籤的錄音，清冊上沒有寫。我現在不打算直接播。"],
       [STAR_H, "為什麼？"],
       ["顧廷宇", "先確認每一份資料的來源和日期，再決定能不能聽。沒有程序就聽，可能漏掉前後關係。"],
       [STAR_H, "你很謹慎。"],
@@ -3251,24 +3287,25 @@ const STAR_EVENTS = [
       { id: "star_e10_rearranged_version", type: "closeup", desc: "後來流傳的改編版本署名頁" }
     ],
     lines: [
+      ["旁白", "查到現在，資料越來越多。顧廷宇請{heroName}和阿寶一起到辦公室，把手上的東西對一遍。"],
       ["阿寶", "我把能找的舊報導都翻出來了。", "star_e10_old_news_report"],
-      ["顧廷宇", "這是企劃書影本。《未完成的星光》確實是當年的正式企劃，不是傳聞。"],
-      [STAR_H, "所以真的有這個企劃。"],
+      ["顧廷宇", "這是企劃書影本。當年《未完成的星光》已經正式立案，連試唱都錄完了。"],
+      [STAR_H, "所以是做到一半，才突然被停掉的。"],
       ["顧廷宇", "接下來是兩份署名頁，請看。", "star_e10_original_credit"],
       ["顧廷宇", "原始試唱版本的「原始創作者」欄位，有一個名字。"],
       [STAR_H, "（……和雜誌上的一模一樣。不是印錯，也不是巧合。）"],
-      ["顧廷宇", "（換了另一頁）而後來流傳的版本，署名換成了另一位新人。", "star_e10_rearranged_version"],
-      [STAR_H, "編曲也不一樣？"],
-      ["顧廷宇", "試唱版本和後來的改編版，是兩個不同的版本。落差很明顯。"],
-      ["阿寶", "我再補一點。當年那陣子，報紙上也寫過一則私人關係的新聞。", "star_e10_old_news_report"],
+      ["顧廷宇", "（換了另一頁）企劃停掉之前，公司另外做過一個改編版。這一頁的署名，換成了另一位新人。", "star_e10_rearranged_version"],
+      [STAR_H, "編曲也不一樣嗎？"],
+      ["顧廷宇", "不一樣，落差很明顯。而公司這次重新啟動企劃，拿來用的是改編版。"],
+      ["阿寶", "我再補一點。之前跟妳提過，當年傳過私人關係的新聞。那篇報導，我找到了。", "star_e10_old_news_report"],
       ["阿寶", "寫的是創作者和一位已婚的音樂監製。"],
       ["顧廷宇", "我先講清楚。報導裡的那位監製，不是我舅舅，是另一個人。"],
       [STAR_H, "那你舅舅在這件事裡的位置是？"],
-      ["顧廷宇", "當年的企劃決策主管。"],
+      ["顧廷宇", "他是當年的企劃決策主管。停掉企劃，是他簽的字。"],
       ["顧廷宇", "還有一件事。檔案裡提到公司曾擬過一份聲明，但是我們手上的版本，簽署頁是空的。", "star_e10_original_credit"]
     ],
     choices: [
-      { text: "先把這些整理成時間表，一項一項對", effects: { wisdom: 2 }, affection: { guTingYu: 3 }, result: "顧廷宇點點頭：「好。我來排時間，妳和阿寶補外部資料。」" },
+      { text: "先把兩個版本的差別，一項一項對清楚", effects: { wisdom: 2 }, affection: { guTingYu: 3 }, result: "顧廷宇點點頭：「好。文件我來對，妳和阿寶補外部的資料。」" },
       { text: "我想先知道，原創者後來怎麼了", effects: { stress: 2 }, affection: { aBao: 3 }, result: "顧廷宇沉默了一下：「目前的資料沒有寫。我們還在查。」" }
     ]
   },
@@ -3280,11 +3317,12 @@ const STAR_EVENTS = [
       { id: "star_e11_mother_handwriting", type: "closeup", desc: "原創者手寫的筆記一角" }
     ],
     lines: [
+      ["旁白", "三個人又聚在顧廷宇的辦公室。上次提到的那份聲明，現在就放在桌上。"],
       ["顧廷宇", "這份是公司當年擬的聲明，一共有三項要求。", "star_e11_unsigned_statement"],
-      ["顧廷宇", "第一，承認自己受到特殊照顧的暗示。第二，自願退出原創及後續宣傳。第三，不再對歌曲版本及署名提出異議。"],
+      ["顧廷宇", "第一，承認外面說的「特殊照顧」。第二，自願退出這首歌的創作和後續宣傳。第三，不再對歌曲版本及署名提出異議。"],
       [STAR_H, "這樣簽下去，等於把所有事情都認了。"],
       ["顧廷宇", "所以尾頁是空白的。她沒有簽。"],
-      ["阿寶", "我找到一位當年在錄音室當助理的人。他現在已經不在這一行了，答應跟我談。"],
+      ["阿寶", "我找到一位當年在錄音室當助理的人。他現在已經不在這一行了，答應讓我錄音。你們聽。"],
       ["錄音助理（受訪）", "她沒簽。公司找了她好幾次，她每次都說一樣的話。"],
       ["錄音助理（受訪）", "那陣子外面傳得很難聽。她說，如果簽了，那位監製的太太和孩子，也會被拖進一個根本不存在的故事裡。"],
       ["錄音助理（受訪）", "她說，她可以不要這首歌，但是她不替不屬於她的故事背書。"],
@@ -3307,8 +3345,9 @@ const STAR_EVENTS = [
       { id: "star_e12_old_voice_recording", type: "closeup", desc: "老式錄音機與錄音帶特寫" }
     ],
     lines: [
-      ["顧廷宇", "資料都核對完了。這捲沒有標籤的錄音，我決定現在聽。", "star_e12_old_voice_recording"],
-      ["顧廷宇", "我想請妳一起聽。妳是最早把這首歌帶回來的人。"],
+      ["旁白", "傍晚，顧廷宇請{heroName}到辦公室。桌上放著保管箱裡那捲沒有標籤的錄音。"],
+      ["顧廷宇", "這捲錄音的來源，我確認過了，是舅舅自己錄的。我想，現在可以聽了。", "star_e12_old_voice_recording"],
+      ["顧廷宇", "我想請妳一起聽。如果不是妳開始問，這捲錄音可能會一直放在箱子裡。"],
       [STAR_H, "好。"],
       ["舅舅（錄音）", "我以前一直覺得，做製作的人，就是要替作品找到最好的出路。", "star_e12_gu_tingyu_listening"],
       ["舅舅（錄音）", "後來我才知道，有些人不是不願意讓作品被聽見。"],
@@ -3322,7 +3361,7 @@ const STAR_EVENTS = [
       ["顧廷宇", "他以前教過我一句話：「處理事情，不要只看眼前誰對誰錯。你要知道，每一個決定最後會由誰承擔。」"],
       ["顧廷宇", "我一直以為，那是在教我怎麼做生意。"],
       ["顧廷宇", "（很輕地）原來他是在說他自己。"],
-      ["顧廷宇", "我現在知道他為什麼留下這些了。但是，全部的資料，我還要再核對一次。", "star_e12_gu_tingyu_listening"]
+      ["顧廷宇", "我現在知道他為什麼留下這些了。剩下的資料，我會一份一份核對完。", "star_e12_gu_tingyu_listening"]
     ],
     fx: { effects: { stress: 3 }, affection: { guTingYu: 4 } }
   },
@@ -3334,16 +3373,17 @@ const STAR_EVENTS = [
       { id: "star_cg_demo_restoration", type: "closeup", desc: "音軌修復畫面：兩個版本的波形對照" }
     ],
     lines: [
-      ["沈曜", "原始 Demo，我修了三個禮拜。", "star_cg_demo_restoration"],
+      ["旁白", "顧廷宇把保管箱裡的原始 Demo 交給沈曜修復。這天，沈曜請{heroName}到錄音室聽結果。"],
+      ["沈曜", "原始 Demo，我修了快兩個禮拜。", "star_cg_demo_restoration"],
       [STAR_H, "有什麼發現嗎？"],
       ["沈曜", "兩個版本放在一起對，妳看。", "star_cg_demo_restoration"],
-      ["沈曜", "發行的編曲，把一條低音線拿掉了。上次我說副歌前的和聲接得奇怪，原因就在這裡。"],
-      [STAR_H, "所以現在流傳的版本，不是完整的？"],
-      ["沈曜", "原始版本和後來的版本，不是同一個人做的編排。至於是誰，要靠顧廷宇那邊的文件，我只能從音樂上判斷。"],
-      [STAR_H, "還有別的嗎？"],
+      ["沈曜", "妳之前錄的那個改編版，把一條低音線拿掉了。我說過副歌前面的和聲接得奇怪，原因就在這裡。"],
+      [STAR_H, "所以我錄的版本，不是完整的？"],
+      ["沈曜", "不是。而且從音樂上聽，這兩個版本不是同一個人編的。"],
+      [STAR_H, "……跟顧總找到的署名頁，對得上。還有別的嗎？"],
       ["沈曜", "有。原始 Demo 的尾端，有一段長期沒被使用的清唱。", "star_cg_demo_restoration"],
       ["沈曜", "我確認過了。底噪、鋼琴的殘響，和前面是同一個空間、同一天錄的。這不是後來加上去的。"],
-      ["沈曜", "最後那段我還沒放給妳聽。等顧廷宇到了，我們一起。"]
+      ["沈曜", "最後那段，我還沒放給妳聽。這件事顧廷宇也該在場，我們約個時間，三個人一起聽。"]
     ],
     fx: { effects: { singing: 2, wisdom: 1 }, affection: { shenYao: 3 } }
   },
@@ -3356,16 +3396,17 @@ const STAR_EVENTS = [
       { id: "star_e14_childhood_memory", type: "landscape", desc: "童年夜裡有人坐在床邊哼歌的模糊回憶" }
     ],
     lines: [
+      ["旁白", "約好的這天，顧廷宇也到了錄音室。沈曜把耳機遞給{heroName}，自己和顧廷宇用喇叭一起聽。"],
       ["沈曜", "準備好了嗎？", "star_hero_listen_headphones"],
       [STAR_H, "好。"],
       [STAR_H, "（耳機裡先是鋼琴的殘響，然後是一個很輕、很輕的聲音。沒有歌詞，只有旋律。）"],
       [STAR_H, "（我的手指停在耳機上。）", "star_e14_childhood_memory"],
       [STAR_H, "（很小的時候，夜裡。有人坐在床邊，輕輕地哼著這一段。我記得那雙手的溫度，和那段沒有歌詞的哼唱。）"],
-      ["沈曜", "（看著我）妳怎麼了？", "star_cg_familiar_melody"],
+      ["沈曜", "妳怎麼了？", "star_cg_familiar_melody"],
       [STAR_H, "這段旋律……我小時候聽過。"],
       ["沈曜", "妳確定？"],
       [STAR_H, "不確定。可是我一直記得，睡著之前，有人這樣哼著。"],
-      ["顧廷宇", "先不要下結論。這捲 Demo 的資料，我們還要再核對。"],
+      ["顧廷宇", "先不要下結論。盒子裡還有幾行手寫的附註，我正在確認是誰寫的。"],
       [STAR_H, "（我點點頭。可是心裡有個問題，已經停不下來。）"],
       [STAR_H, "（雜誌上的那個名字。那張褪色的照片。還有床邊的這段哼唱。）"],
       [STAR_H, "（……媽媽，是妳嗎？）"]
@@ -3388,17 +3429,18 @@ const STAR_EVENTS = [
       { id: "star_hero_notebook_tears", type: "portrait", desc: "雨澄抱著筆記本流淚（個人圖）" }
     ],
     lines: [
-      [STAR_H, "（我回了一趟家，把媽媽留下來的東西翻出來。有一本小小的筆記本，我一直不敢打開。）", "star_hero_notebook_calm"],
+      [STAR_H, "（我回了一趟老家，把媽媽留下來的東西翻出來。有一本小小的筆記本，我一直不敢打開。）", "star_hero_notebook_calm"],
       [STAR_H, "（裡面是一頁一頁的旋律，旁邊用鉛筆寫著一些零碎的句子。）", "star_e15_mother_writing_song"],
       ["筆記本", "「第一次正式唱的時候，我想穿一件簡單的白色洋裝。燈光不要太強，我想看清楚台下的人。」"],
       ["筆記本", "「希望到了副歌，大家可以跟著一起唱。」"],
-      [STAR_H, "（隔天，我把筆記本帶到顧廷宇的辦公室。）", "star_e15_demo_handwriting"],
+      [STAR_H, "（隔天，我把筆記本帶到顧廷宇的辦公室。沈曜也來了。）", "star_e15_demo_handwriting"],
       ["顧廷宇", "（把兩份資料並排放在桌上）字跡、用筆習慣，和 Demo 盒內頁的附註是同一個人。"],
-      ["顧廷宇", "Demo 附註的最後一行是：「給還在我肚子裡的小孩。」"],
+      [STAR_H, "（捺的最後，輕輕往上勾。那張便條紙上的字，也是這樣。）"],
+      ["顧廷宇", "附註我之前沒有先跟妳說，因為還不能確定是誰寫的。最後一行是：「給還在我肚子裡的小孩。」"],
       [STAR_H, "（我看著那行字，很久很久，沒有說話。）", "star_hero_notebook_tears"],
       [STAR_H, "（原來不是同名同姓。那個名字，真的是妳。）"],
       ["手寫附註", "「寫給還沒見面的妳：這一段沒有歌詞，因為我還不知道，妳會喜歡什麼樣的字。」"],
-      [STAR_H, "（媽媽在鋼琴前坐很久，寫很久，忘了吃飯。這些我從來不知道。）", "star_e15_mother_piano"],
+      [STAR_H, "（筆記本裡還寫著，她常常在鋼琴前坐很久，寫到忘了吃飯。這些我從來不知道。）", "star_e15_mother_piano"],
       [STAR_H, "（她懷著我的時候，把這首歌，當成一封寫給未來的信。）", "star_e15_mother_and_baby"],
       ["沈曜", "今天不用談工作。", "star_e15_yucheng_emotional_scene"],
       [STAR_H, "……嗯。"],
@@ -3421,7 +3463,8 @@ const STAR_EVENTS = [
       { id: "star_hero_sing_open", type: "portrait", desc: "雨澄開口唱歌的個人圖" }
     ],
     lines: [
-      ["顧廷宇", "資料都核對完了。現在有兩條路，兩條都合法，也都合理。", "star_e16_final_recording"],
+      ["旁白", "所有的資料，終於都對上了。{heroName}、顧廷宇和沈曜，在錄音室裡坐了下來。"],
+      ["顧廷宇", "現在有兩條路，兩條都合法，也都合理。", "star_e16_final_recording"],
       ["顧廷宇", "第一條，用原始創作者的身分，把這首歌重新整理、處理權利，讓作品恢復原本的署名。", "star_e16_original_song_cover"],
       ["顧廷宇", "第二條，先把風險和合規的事情處理好，低調承接作品的後續。原始 Demo 和筆記都保留，不急著對外說。"],
       [STAR_H, "公開的話，我媽媽的名字——", "star_hero_sing_open"],
@@ -3431,7 +3474,7 @@ const STAR_EVENTS = [
     ],
     choices: [
       { text: "讓原本的聲音被聽見", action: "end_original", effects: { fame: 6, singing: 3, stress: -10 }, affection: { shenYao: 4, guTingYu: 4 },
-        result: "你想起媽媽說過，希望到了副歌，大家可以一起唱。顧廷宇點頭：「那我們就用最慎重的方式，讓這首歌用它原本的名字被聽見。」" },
+        result: "你想起媽媽在筆記本裡寫的，希望到了副歌，大家可以一起唱。顧廷宇點頭：「那我們就用最慎重的方式，讓這首歌用它原本的名字被聽見。」" },
       { text: "先把該守住的事情守好", action: "end_steady", effects: { wisdom: 4, charm: 2, stress: -10 }, affection: { shenYao: 4, guTingYu: 4 },
         result: "你把筆記本輕輕闔上。顧廷宇說：「好。Demo 和筆記我會保管好，等到合適的時候再說。」" }
     ]
@@ -3466,7 +3509,7 @@ const STAR_BAO_CHATS = [
     lines: [
       ["{heroName}", "阿寶，你有沒有聽過《未完成的星光》？"],
       ["阿寶", "《未完成的星光》……聽起來有點耳熟。"],
-      ["{heroName}", "公司最近有一項試唱通告，就是這首。"],
+      ["{heroName}", "我最近接了公司的一項試唱通告，唱的就是這首。"],
       ["阿寶", "喔，我好像以前看過相關報導。不過年代很久了，細節我記不太清楚。"],
       ["{heroName}", "是新聞嗎？"],
       ["阿寶", "應該是娛樂版吧。我回去翻翻舊資料，有發現再跟妳說。"],
@@ -3504,7 +3547,7 @@ const STAR_BAO_CHATS = [
       ["{heroName}", "……兩個都有。我在舊雜誌上，看到了一個很在意的名字。"],
       ["{heroName}", "也許只是巧合。但我想弄清楚，她和這首歌，發生過什麼事。"],
       ["阿寶", "（沉默了一下）……好吧。"],
-      ["阿寶", "那就找個時間見面吧。有些東西，我不太想只透過訊息講。"],
+      ["阿寶", "那就找個時間見面吧。有些東西，我不太想在電話裡講。"],
       ["{heroName}", "約哪裡？"],
       ["阿寶", "商店街。那邊有間老唱片行，我們在那邊碰頭。"]
     ],
@@ -3568,6 +3611,7 @@ function starS(s) {
   if (!st.star.flags || typeof st.star.flags !== "object") st.star.flags = {};
   if (!Array.isArray(st.star.done)) st.star.done = [];
   if (typeof st.star.lastWeek !== "number") st.star.lastWeek = -99;
+  if (st.star.flags.gu_tingyu_old_archive_investigating && st.star.done.includes("star_e07_photo_crossing") && !st.star.done.includes("star_e07b_photo_to_gu")) st.star.done.push("star_e07b_photo_to_gu");   // 舊存檔：顧廷宇那段以前併在 E07 裡，已經看過
   return st.star;
 }
 function starHas(f) { return Boolean(starS().flags[f]); }
@@ -3692,24 +3736,21 @@ window.loadGame = function () {
   if (CHAT_TOPICS_DATA.guTingYu.some((t) => t.id === "star_gu_chat_oldcase")) return;
   const H = "{heroName}", G = "顧廷宇", SY = "系統";
   const lines = [
-    [H, "廷宇，我今天在資料區看到一份舊企劃資料。"],
-    [H, "裡面有個名字，讓我有點在意。你知道那個人嗎？"],
-    [G, "哪一份資料？"],
-    [H, "是幾年前的音樂企劃，裡面有一個人的名字。"],
+    [H, "顧總，公司以前是不是也做過一個企劃，叫《未完成的星光》？"],
+    [G, "妳從哪裡知道的？"],
+    [H, "我在資料區看到一本舊雜誌，上面有介紹。寫說後來中止了。"],
     [SY, "顧廷宇思考了一下。"],
-    [G, "如果是那份資料，我可能知道一些。"],
-    [G, "不過那是很久以前的案子了，當時我還沒有接手公司。"],
-    [H, "那個人以前是公司的藝人嗎？"],
-    [G, "不完全算是。"],
-    [G, "我是在整理舅舅留下來的舊資料時，才看過這個名字。詳細情況，我也還在了解。"],
-    [H, "所以你也不知道當年到底發生了什麼事？"],
+    [G, "那是很久以前的案子了，當時我還沒有接手公司。"],
+    [G, "我只在舅舅留下來的清冊上，看過這個企劃的名字。"],
+    [H, "所以你也不知道，當年為什麼會停？"],
     [G, "目前知道的並不完整。"],
-    [G, "如果妳真的對這件事有興趣，我可以找時間把我看過的資料整理給妳。"],
-    [G, "但在確認之前，最好不要只憑一份舊名單就做出判斷。"]
+    [H, "（雜誌上的那個名字，我猶豫了一下，還是沒有說。）"],
+    [G, "如果妳之後找到什麼，可以拿來給我看。我也會留意。"],
+    [G, "但在確認之前，最好不要只憑一頁舊雜誌，就做出判斷。"]
   ];
   CHAT_TOPICS_DATA.guTingYu.push({
-    id: "star_gu_chat_oldcase", minAffection: 0, topic: "【關於《未完成的星光》】關於舊案",
-    starReq: "star_old_record_seen", starSet: ["gu_star_oldcase_chat"],
+    id: "star_gu_chat_oldcase", minAffection: 0, topic: "【關於《未完成的星光》】公司以前的企劃",
+    starReq: "star_old_record_seen", starUntil: "gu_tingyu_old_archive_investigating", starSet: ["gu_star_oldcase_chat"],
     lines: lines.map(([speaker, text]) => ({ speaker, text })), affectionGain: 3, stressChange: 0
   });
 })();
@@ -3717,6 +3758,7 @@ window.starChatState = function (t) {
   if (!t || !t.starSet) return "ok";
   if (t.starSet.every(starHas)) return "done";
   if (t.starReq && !starHas(t.starReq)) return "hidden";
+  if (t.starUntil && starHas(t.starUntil)) return "hidden";
   if (t.starNeed && !starHas(t.starNeed)) return "hidden";
   return "ok";
 };
@@ -3848,7 +3890,8 @@ function starPlay(ev, done) {
   const stage = byId("cg-stage");
   stage.style.backgroundImage = bg ? `url(${bg.src})` : "";
   stage.classList.toggle("call", Boolean(ev.call)); stage.classList.remove("full"); byId("cg-img").style.display = "none"; { starZoomHide(); } byId("cg-ph").hidden = true; starPhoneHide(); stage.hidden = false;
-  const lines = ev.lines.map(([speaker, text, cg]) => ({ speaker, text, cg }));
+  const call = (t) => { for (const [ch, a, b] of [["guTingYu", "顧總", "廷宇"], ["shenYao", "沈老師", "沈曜"]]) if (getRelationshipStage(state, ch) === "dating") t = t.split(a).join(b); return t; };   // 交往後改叫名字
+  const lines = ev.lines.map(([speaker, text, cg]) => ({ speaker, text: call(text), cg }));
   const choices = (ev.choices || []).map((c) => ({
     text: c.text, effects: c.effects || {}, affection: c.affection || {}, resultText: c.result,
     onPick: () => {
