@@ -14,7 +14,9 @@ const ROMANCE_THRESHOLD_EVENTS = [
       { speaker: "系統", text: "晚上，沈曜傳訊息給妳，說有一段新寫的旋律想讓妳聽聽。\n妳到錄音室時，發現裡面沒有其他工作人員。" },
       { speaker: "沈曜", text: "來了？" },
       { speaker: "沈曜", text: "這段還沒整理完，先聽聽看。" },
-      { speaker: "系統", text: "他彈出一段柔和的旋律。" }
+      { speaker: "系統", text: "他坐在鋼琴前，彈出一段柔和的旋律。\n妳不知不覺靠了過去，手輕輕搭在琴邊。" },
+      { speaker: "夏雨澄", text: "好好聽……" },
+      { speaker: "系統", text: "沈曜沒有停下來，只是抬起頭看向妳，像是在等妳說下去。" }
     ],
     choices: [
       {
@@ -27,7 +29,7 @@ const ROMANCE_THRESHOLD_EVENTS = [
           { speaker: "沈曜", text: "現在還不能告訴妳。" },
           { speaker: "夏雨澄", text: "這麼神祕？" },
           { speaker: "沈曜", text: "等完成再說。" },
-          { speaker: "系統", text: "他將樂譜翻到下一頁。" },
+          { speaker: "系統", text: "他看了一眼譜架上還沒寫完的樂譜，手指沒有離開琴鍵。" },
           { speaker: "沈曜", text: "不過，我想讓妳先聽。" }
         ]
       },
@@ -36,7 +38,7 @@ const ROMANCE_THRESHOLD_EVENTS = [
         internalEffects: { affection: { shenYao: 7 }, stress: -7 },
         resultText: "",
         after: [
-          { speaker: "系統", text: "沈曜停下手上的動作。" },
+          { speaker: "系統", text: "沈曜的手指在琴鍵上停了一下。" },
           { speaker: "沈曜", text: "妳聽出來了？" },
           { speaker: "夏雨澄", text: "是這個意思嗎？" },
           { speaker: "沈曜", text: "差不多。" },
@@ -1223,7 +1225,7 @@ function playRomanceThresholdEvent(ev, done) {
     id: ev.id, character: ch, title: ev.id, cg, bg, mood: "happy", endFx: null, unlockClue: null,
     lines: romanceCgLines(ev.id, ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) }))),
     choices: ev.choices.map((c, i) => ({ text: heroText2(c.label), effects: {}, affection: {},
-      after: c.after ? c.after.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) })) : null,
+      after: c.after ? romanceCgAfter(ev.id, c.after.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) }))) : null,
       onPick: () => { const r = resolveMainRelationshipEvent(state, ev.id, i); afterRomanceResolve(); return heroText2(r.resultText); } }))
   };
   playStoryEvent(story, bg, () => { if (locState.open) locLeave(); done(); });
@@ -1235,7 +1237,7 @@ const ROMANCE_INVITE_LINES = {
   sy_tension_studio: ["今晚有空嗎？", "有一段新寫的旋律，想讓妳先聽聽。"],
   sy_confession_ferris: ["這週工作結束後，一起走一段路吧。", "有件事，我想當面跟妳說。"],
   gt_tension_office: ["這週找個晚上，來辦公室一趟吧。", "等工作都收尾了，我有些話想跟妳說。"],
-  gt_confession_park: ["這週找一天，陪我去公園走走吧。", "有些話，我想在不是工作的地方，好好跟你說。"],
+  gt_confession_park: ["這週找一天，陪我去公園走走吧。", "有些話，我想在不是工作的地方，好好跟妳說。"],
   lml_tension_dressing: ["這週來後台找我！", "我有東西要給你看，不准說不喔。"],
   ab_tension_photo: ["這週陪我去街上拍一輪？", "搭檔專屬外拍，不收錢。"]
 };
@@ -1277,7 +1279,7 @@ window.confessionEvent = function (ch, plan) {
     bg: plan.venueBg, mood: "happy", endFx: null, unlockClue: null,
     lines: romanceCgLines(ev.id, ev.dialogue.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) }))),
     choices: ev.choices.map((c, i) => ({ text: heroText2(c.label), effects: {}, affection: {},
-      after: c.after ? c.after.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) })) : null,
+      after: c.after ? romanceCgAfter(ev.id, c.after.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText2(l.text) }))) : null,
       onPick: () => { state.romanceEventWeek = state.romanceEventWeek || {}; state.romanceEventWeek[ev.id] = state.week;
         const r = withAffectionSource("romance", () => resolveMainRelationshipEvent(state, ev.id, i)); afterRomanceResolve(); return heroText2(r.resultText); } }))
   };

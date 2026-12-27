@@ -11,4 +11,4 @@
 ## 注意
 - 存檔使用瀏覽器 localStorage，綁定同一個網址與瀏覽器；換裝置或清除瀏覽器資料就沒有存檔。
 - 圖片全部放在 `assets/`，檔名請勿更動（程式以相對路徑讀取）。
-- 戀愛期專屬 CG（`assets/cg_sy_rom_midnight_earphone.jpg`、`assets/cg_gt_rom_jacket.jpg`）尚未提供，缺檔時會自動以角色立繪代替；之後把同名圖片放進 `assets/` 即可。
+- 戀愛期專屬 CG（`assets/cg_gt_rom_jacket.jpg`）尚未提供，缺檔時會自動以角色立繪代替；之後把同名圖片放進 `assets/` 即可。

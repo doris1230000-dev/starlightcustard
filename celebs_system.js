@@ -1740,7 +1740,7 @@ window.renderDialogueStep = function () {
   document.head.appendChild(st); }
 Object.assign(window, { exprOf });
 // 還沒有 CG 的事件：不把立繪當成 CG 放在暗色畫面，改用一般場景＋半身立繪，表情才會跟著台詞變化
-const CG_PENDING = ["assets/cg_gt_rom_jacket.jpg", "assets/cg_sy_rom_midnight_earphone.jpg"];   // 補圖後從這裡移除
+const CG_PENDING = ["assets/cg_gt_rom_jacket.jpg"];   // 補圖後從這裡移除
 const _exprStory = window.playStoryEvent;
 window.playStoryEvent = function (ev, bgKey, done) {
   const faces = new Set([...Object.values(ASSETS.characters), ...Object.values(BASE_IMG)]);
