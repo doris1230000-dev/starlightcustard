@@ -3520,7 +3520,7 @@ const STAR_BAO_CHATS = [
   const intro = ["{heroName}撥了通電話給阿寶。", "{heroName}又撥了通電話給阿寶，想問問他後來查到了什麼。", "{heroName}撥通電話給阿寶，想知道他手上到底有些什麼。"];
   const outro = ["{heroName}掛上電話，心裡還想著那首歌，和那個名字。", "通話結束，{heroName}把阿寶說的話一字一句記在心裡。", "電話掛斷後，{heroName}看著手機，她把週末空出來，準備去商店街赴約。"];
   const evs = STAR_BAO_CHATS.map((c, i) => ({
-    id: ids[i], no: nos[i], title: c.topic.replace(/^【[^】]*】/, ""), bg: "home", gap: 2, prereq: [prev[i]],
+    id: ids[i], no: nos[i], title: c.topic.replace(/^【[^】]*】/, ""), bg: "home", call: true, gap: 2, prereq: [prev[i]],
     needFlags: [], setFlags: c.sets.slice(), cgs: [], choices: [],
     lines: [["旁白", intro[i]]].concat(c.lines, [["旁白", outro[i]]])
   }));
@@ -3781,6 +3781,7 @@ function starPortraitHide() {
 }
 // 依說話者顯示立繪：阿寶／沈曜／顧廷宇／林茉莉用各自立繪，女主角（旁白）用主角立繪，其他角色不顯示
 function starPortraitFor(speaker) {
+  if (((activeDialogueQueue || {}).starEv || {}).call) return starPortraitHide();   // 講電話：兩邊都不放立繪
   const key = SPEAKER_CHAR[speaker];
   if (key) return starPortraitShow(ASSETS.characters[key], key);
   const only = ((activeDialogueQueue || {}).starEv || {}).noHero;   // 這個事件不放女主立繪：她說話時，對方留在畫面上
@@ -3846,7 +3847,7 @@ function starPlay(ev, done) {
   const bg = ASSETS.backgrounds[ev.bg];
   const stage = byId("cg-stage");
   stage.style.backgroundImage = bg ? `url(${bg.src})` : "";
-  stage.classList.remove("full"); byId("cg-img").style.display = "none"; { starZoomHide(); } byId("cg-ph").hidden = true; starPhoneHide(); stage.hidden = false;
+  stage.classList.toggle("call", Boolean(ev.call)); stage.classList.remove("full"); byId("cg-img").style.display = "none"; { starZoomHide(); } byId("cg-ph").hidden = true; starPhoneHide(); stage.hidden = false;
   const lines = ev.lines.map(([speaker, text, cg]) => ({ speaker, text, cg }));
   const choices = (ev.choices || []).map((c) => ({
     text: c.text, effects: c.effects || {}, affection: c.affection || {}, resultText: c.result,
@@ -3902,6 +3903,10 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
   return _starAfterWeek(cgs, encs, dates, () => starTick(done));
 };
 window.STAR_DEBUG = { play: starPlay, starProjectDone, starStatusHtml, starS, starStatus, starPick, starReady, STAR_EVENTS, STAR_CG_INDEX };
+
+/* 講電話的場景：沒有立繪，背景調亮一點，房間才看得清楚 */
+{ const st = document.createElement("style"); st.textContent = "#cg-stage.call::before{background:rgba(10,5,3,.28)}"; document.head.appendChild(st); }
+{ const f = window.closeCg; window.closeCg = function () { byId("cg-stage").classList.remove("call"); return f.apply(this, arguments); }; }
 // ===== 《星光卡士達》沈曜線：事件與對話更新版 =====
 // 範圍：工作與熟識（5）、第 2 年約會（4）、心動曖昧（5，另 1 則併入原心動門檻事件）、告白（沿用原門檻）、交往後專屬（8）
 // 規則：UI 不顯示好感數字；沈曜不涉入《未完成的星光》舊案；與顧廷宇線互不觸發
