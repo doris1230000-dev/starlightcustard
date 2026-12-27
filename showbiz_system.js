@@ -1024,6 +1024,135 @@ const SCN_CM = {
 };
 const SCN_POST = { work: "關於這幾天的報導：我們是一起工作的夥伴。謝謝大家關心，也請多多關心作品。", friend: "對，是很聊得來的朋友！那天的東西真的很好吃，推薦給大家。", deny: "關於報導的內容，並沒有特別的關係。讓大家擔心了，我會繼續把工作做好。", admit: "想自己告訴你們：我們在交往。我會更認真地工作，也會好好地喜歡一個人。謝謝你們一直在。" };
 const SIGHT_CM = ["在路上遇到 {me} 跟{n}，兩個人在搶最後一塊餅乾", "又被拍到了，這次兩個人都笑得好開心", "他幫她拿包包耶，合格", "以前失戀，現在變成在追劇了"];
+/* ---------- 角色的社群貼文：t=貼文 r=認識的角色來留言 near=和女主熟了才會發 love=交往後才會發（不點名，只有自己人看得懂） ----------
+ *   一律接在 NPC_POSTS 後面（存檔以順序記錄發過哪一則）；{me}=女主的名字 */
+Object.assign(NPC_POSTS, { shenYao: [], guTingYu: [], aBao: [] });
+const NPC_MORE = {
+  shenYao: [
+    { t: "混音第九版。跟第二版一樣。", r: [["linMoLi", "所以第三版到第八版去哪裡了！"]] },
+    { t: "下雨。錄了四十分鐘雨聲。", r: [["yeZhiXia", "屋簷那邊的聲音比較圓，可以試試。"]] },
+    { t: "請不要把 demo 用「最終版」「最終版2」「真的最終版」命名。", r: [["jiangYiChen", "……老師，你是不是在說我？"], ["linMoLi", "是在說我啦！對不起！"]] },
+    { t: "咖啡喝完了。歌還沒寫完。" },
+    { t: "琴房的燈壞了一盞。這樣剛好。" },
+    { t: "有人問我為什麼不笑。照片是靜止的，你怎麼知道下一秒沒有。", r: [["aBao", "我蹲了三年，真的沒有。"]] },
+    { t: "把一段旋律刪了。半夜又起來，把它寫回去。", r: [["suWanQing", "會回來的，才是對的。"]] },
+    { t: "一首歌三分半。一個人願意停下來聽完，已經很多了。" },
+    { t: "耳機修好了。用了七年，不打算換。" },
+    { t: "今天休息。（在錄音室）", r: [["guTingYu", "休息的定義，我們需要談一談。"]] },
+    { t: "有人在我桌上放了潤喉糖。沒有寫名字，但字條上的錯字我認得。", near: 1 },
+    { t: "錄音室的椅子多了一張。不是我的。", near: 1, r: [["linMoLi", "是誰是誰是誰！"]] },
+    { t: "副歌改成大調了。不要問原因。", love: 1, r: [["linMoLi", "我什麼都沒說喔（笑）"]] },
+    { t: "今天提早關燈。有人說湯要趁熱喝。", love: 1 },
+    { t: "以前覺得安靜最好。現在覺得，有腳步聲也不錯。", love: 1 }],
+  guTingYu: [
+    { t: "公司的咖啡機今天修好了。這是本季最受歡迎的決策。", r: [["linMoLi", "老闆萬歲！！我第三杯了！"]] },
+    { t: "新人甄選第一天。看到很多雙緊張的手，也看到很多不肯放棄的眼睛。" },
+    { t: "提醒同仁：便當的發票請寫統編。不是第一次說了。", r: [["aBao", "我不是員工，但我默默把發票收好了。"]] },
+    { t: "晚上十點的辦公室，還有三盞燈亮著。剛剛走過去，請他們都回家了。", r: [["yeZhiXia", "第四盞是你自己的吧。"]] },
+    { t: "合約最重要的一頁，通常不是簽名那一頁。", r: [["luChengQian", "是違約那一頁。"]] },
+    { t: "今天有人在會議上說「我不會，但我想學」。這句話，比任何簡報都好。" },
+    { t: "窗台的盆栽開花了。我以為它去年就放棄了。" },
+    { t: "藝人不是商品。這句話我每年會重說一次，今年是今天。", r: [["yeZhiXia", "記得每年都說。"], ["linMoLi", "嗚嗚老闆 😭"]] },
+    { t: "把領帶放進公事包，走路回家。偶爾這樣也不錯。" },
+    { t: "收到一封三年前面試落選者的信，他現在過得很好。真是個好消息。" },
+    { t: "辦公桌上多了一盒布丁，便條寫著「給加班的人」。我決定，今天算是加班。", near: 1, r: [["linMoLi", "哇～～誰送的呀～～"]] },
+    { t: "今天的會議，提早十五分鐘結束。有位很認真的人，值得好好吃一頓午餐。", near: 1 },
+    { t: "學會了一道新菜。失敗兩次，第三次有人說好吃。", love: 1, r: [["aBao", "有人？誰？我是以朋友的身分問的！"]] },
+    { t: "手機的桌布換了。同事都注意到了，沒有人敢問。", love: 1 },
+    { t: "週末不看信箱。這是今年最難，也最好的決定。", love: 1 }],
+  aBao: [
+    { t: "蹲點第六小時。目前拍到：三隻貓、一位外送大哥、我自己的影子。", r: [["jiangYiChen", "我從後門走了！哈哈哈哈！"]] },
+    { t: "聲明：我不是狗仔，我是「有在跑步的記者」。" },
+    { t: "鏡頭蓋沒有拿下來，拍了兩百張。黑得很有層次。", r: [["yeZhiXia", "可以裱起來，取名叫《夜》。"]] },
+    { t: "今天的消息查了三個來源，全部是假的。省下一篇道歉文，算賺到。" },
+    { t: "誰能告訴我，為什麼每一場記者會的便當都是排骨。" },
+    { t: "鞋子又破了。這雙跑過四十二場活動，辛苦你了，兄弟。", r: [["linMoLi", "我這裡有贊助的鞋！你穿幾號！"]] },
+    { t: "主編說標題要聳動。我寫「震驚！今天天氣很好」。被退稿了。" },
+    { t: "跟保全大哥變成朋友了。他還是不讓我進去，但是會請我喝茶。" },
+    { t: "有些照片拍到了，不會發。做這行久了，才知道哪張不該按下去。", r: [["guTingYu", "謝謝你。"], ["luChengQian", "嗯。"]] },
+    { t: "相機包裡找到一顆不知道哪一年的糖。吃了。目前還活著。" },
+    { t: "家裡的貓把我的採訪稿抓成拼圖。拼好了，少一塊，剛好是重點。" },
+    { t: "今天沒帶相機，跟朋友吃了一頓飯。原來不用找角度的晚餐，這麼好吃。", near: 1 },
+    { t: "有人問我，認識明星是什麼感覺。我說不知道耶，我只認識一個叫 {me} 的朋友，她吃麵會加很多辣。", near: 1, r: [["linMoLi", "這個爆料我可以作證！"]] }],
+  linMoLi: [
+    { t: "新買的假睫毛掉進泡麵裡了。撈起來的那一刻，我覺得自己長大了。", r: [["aBao", "這張一定要給我拍！！"]] },
+    { t: "今天練高音，隔壁教室的人來敲門。結果是來問我歌名的！開心！", r: [["shenYao", "第三個音偏高。"]] },
+    { t: "減肥第一天：成功。現在是早上九點。" },
+    { t: "下雨天就要穿最亮的襪子！左腳黃色右腳粉紅，不是穿錯！", r: [["jiangYiChen", "我也有一雙！我們是襪子同盟！"]] },
+    { t: "收到粉絲寄來的手織圍巾，長到可以圍三個人。誰要一起！" },
+    { t: "台上笑得太用力，下來臉頰抽筋。這就是職業傷害吧。" },
+    { t: "整理房間找到出道前的日記，第一頁寫：我要讓大家聽完我的歌會想去吃冰。目標沒有變！" },
+    { t: "今天有點想哭，就去唱了兩個小時的歌。現在好了，只剩下肚子餓。", r: [["yeZhiXia", "門口有熱湯，去拿。"]] },
+    { t: "跟 {me} 約好了，誰先紅誰請客。後來我們決定，一起紅，各付各的。", near: 1 },
+    { t: "全世界最幸運的事：半夜傳「睡了嗎」，真的有人回我「還沒，怎麼了」。", near: 1 }],
+  jiangYiChen: [
+    { t: "導航說「您已抵達目的地」。我面前是一片湖。", r: [["yeZhiXia", "站在原地，拍一張給我看。"]] },
+    { t: "新舞步練好了！唯一的問題是，教室的地板現在有一個我的腳印。" },
+    { t: "【甜點報告】今日草莓塔，酥度九分，奶油十分，經紀人的表情一分。", r: [["linMoLi", "求店名！！！"]] },
+    { t: "今天在電梯遇到瑞俊哥。我們安靜地搭了十二層樓，我覺得很充實。", r: [["luChengQian", "你按錯樓層了。"]] },
+    { t: "有粉絲說我的歌陪她考完試。欸，那這張成績單有一點點是我的吧！恭喜妳！！" },
+    { t: "把冷氣遙控器當成麥克風唱完了一整首。溫度現在是十六度。" },
+    { t: "想問大家，雨傘都是怎麼不弄丟的？今年第六把了，很認真地在問。", r: [["aBao", "第四把在我這裡。"], ["shenYao", "有一把在錄音室。"]] },
+    { t: "演唱會散場後，在空空的舞台上躺了一下。原來從那裡看，燈好像星星。" },
+    { t: "昨天沒睡好，今天照樣元氣滿滿！……好啦，八分滿。跟你們說實話。" },
+    { t: "新歌寫好了！我媽聽完說：「吃飽沒？」我把這個當作五顆星。" },
+    { t: "交到一個會看地圖的朋友，人生從此不一樣了。", near: 1, r: [["yeZhiXia", "替她謝謝你，也替你謝謝她。"]] },
+    { t: "今天有人誇我安靜的時候也很好。我開心到，又開始講話了。", near: 1 },
+    { t: "最近寫的歌全部都是甜的。製作人問我是不是蛀牙了。", love: 1 },
+    { t: "回家的時候，燈是亮的。就這樣，晚安。", love: 1, r: [["yeZhiXia", "晚安。睡飽一點。"]] },
+    { t: "我今天走路一直笑，撞到電線杆。電線杆，對不起。", love: 1 }],
+  luChengQian: [
+    { t: "工作人員教我用濾鏡。拍出來有貓耳朵。沒有存。", r: [["jiangYiChen", "瑞俊哥！！！拜託！！我願意付費！！"]] },
+    { t: "跑了八公里。遇到一隻不想回家的狗，和牠的主人一起等了一會兒。" },
+    { t: "今天的戲沒有台詞。站了六個小時。回家以後，反而想說話。" },
+    { t: "舊書店買的書裡，夾著一張二十年前的電影票。希望他們看得開心。", r: [["yeZhiXia", "是哪一部？"]] },
+    { t: "經紀人要我多發文。這是一篇。", r: [["jiangYiChen", "哈哈哈哈哈哈這就是我的偶像！！"]] },
+    { t: "影展回來。獎沒有拿到，看到三部很好的片。算下來是賺的。" },
+    { t: "泡茶，等雨停。雨沒停，茶喝完了。再泡一次。" },
+    { t: "新人忘詞，眼眶紅了。我說我出道那年忘過更長的。他笑了，下一次就過了。", r: [["heYuTong", "您也跟我說過這句話。謝謝前輩。"]] },
+    { t: "不拍戲的日子，時間走得比較慢。也好。" },
+    { t: "有人寄來一張企鵝的貼圖。研究了一下，會動。", near: 1, r: [["jiangYiChen", "是誰改變了我們瑞俊哥！！"]] },
+    { t: "長椅的左邊沒有太陽。今天坐了右邊。", near: 1 },
+    { t: "學會了怎麼設定專屬鈴聲。只設了一個。", love: 1 },
+    { t: "買了第二把傘。", love: 1, r: [["jiangYiChen", "第二把！！等一下！！為什麼需要第二把！！"]] },
+    { t: "殺青。有人來接。", love: 1 }],
+  yeZhiXia: [
+    { t: "今天穿了平底鞋走很遠的路。原來這條街上有三家花店。" },
+    { t: "化妝師請假，自己畫了眉毛。左邊是平靜，右邊是驚訝。", r: [["linMoLi", "知夏姐怎樣都美！！兩邊都要！！"]] },
+    { t: "給今天覺得自己不夠好的人：先把水喝完，再決定要不要難過。" },
+    { t: "在海邊拍照，等一朵雲走開，等了四十分鐘。後來發現，有雲比較好看。" },
+    { t: "收到一整箱橘子，附近的鄰居今天都很幸福。", r: [["guTingYu", "公司茶水間代表全體同仁致謝。"]] },
+    { t: "有人問怎麼保持優雅。祕訣是，跌倒的時候慢一點站起來。" },
+    { t: "把用了十年的相機送去保養。師傅說它很累，但是還想拍。我說我也是。" },
+    { t: "今天沒有行程。睡到太陽照到腳踝。" },
+    { t: "替一位妹妹拍了照。她說不知道手要放哪裡，後來笑開了，手在哪裡都好看。", near: 1 },
+    { t: "喝茶的時候多擺了一個杯子。朋友說十分鐘後到，遲到二十分鐘，帶了我喜歡的餅乾。原諒她了。", near: 1 }],
+  suWanQing: [
+    { t: "唱了一首沒有人點的歌。最後一排有人跟著唱。" },
+    { t: "把「還好」寫進歌詞裡。唱出來才知道，並沒有還好。" },
+    { t: "琴弦斷了一根，臨時改了編曲。好像比原本的更對。", r: [["shenYao", "確實。"]] },
+    { t: "今天的月亮很薄，像沒寫完的副歌。" },
+    { t: "聽了 {me} 的新聲音。嗯，我該回去練琴了。" }],
+  heYuTong: [
+    { t: "排練時哭了三次，三次的理由都不一樣。導演選了第二次。" },
+    { t: "把角色的鞋子穿回家，走了一圈，終於知道她為什麼走得那麼快。" },
+    { t: "今天對手戲的前輩，等我等了五分鐘，一句話都沒有催。我會記得。", r: [["luChengQian", "慢慢來，比較快。"]] },
+    { t: "劇本第四十二頁，畫滿了線。快要看不到字了。" },
+    { t: "看了 {me} 最近的工作花絮。不想輸，所以又多練了一個小時。" }]
+};
+const NPC_FAN = {   // 粉絲在各角色貼文下的留言
+  shenYao: ["老師又在熬夜了對不對", "一個字都沒多說，可是我看了五遍", "每天都在等你發文", "字好少，好喜歡", "翻譯：他今天心情不錯", "敲碗新歌，敲到碗破了"],
+  guTingYu: ["請問貴公司還缺人嗎，我會泡咖啡", "這是老闆還是偶像劇男主角", "我把這則轉給我們老闆看了", "顧總也要記得休息", "每次看完都想把工作做好", "求出語錄本"],
+  aBao: ["阿寶你還好嗎哈哈哈哈", "全台灣最善良的狗仔", "他說他是記者！！", "先吃飯啦", "每天就靠你這則活下去", "今天也辛苦了，喝口水"],
+  linMoLi: ["茉莉今天也好可愛 💗", "笑到被老師點名", "妳是我的草莓牛奶", "再笑一個給我看！", "請永遠這麼快樂", "我也做過一模一樣的事"],
+  jiangYiChen: ["亞特你認真的嗎哈哈哈", "看到你就有電了 ⚡", "經紀人辛苦了", "好好睡覺！這是命令！", "全世界最可愛的頂流", "拜託不要再迷路了"],
+  luChengQian: ["惜字如金，每個字都是金", "影帝發文了！通知有開！", "已截圖收藏", "好像在看一部短片", "短短一句，看了很久", "前輩請多發文 🙏"],
+  yeZhiXia: ["女神講話都像詩", "看完心就靜下來了", "今天也想好好過了", "好想住進妳的照片裡", "抄進筆記本了", "今天也被溫柔到"],
+  suWanQing: ["這句可以直接寫成歌", "凌晨看到這則，剛剛好", "等妳的新歌", "妳的歌陪我走過很多晚上"],
+  heYuTong: ["好認真，好喜歡", "舞台劇求加場", "妳值得更多人看見", "下一部什麼時候上"]
+};
+const NPC_FAN_LOVE = ["等一下，這則是什麼意思", "我聞到戀愛的味道了", "不管是誰，謝謝你讓他這麼開心", "我先不說話，我先笑", "好的，我今天會失眠", "請幸福，然後繼續發文"];
+const NPC_POP = { shenYao: 58, guTingYu: 46, aBao: 32 };   // 沒有上榜資料的角色：粉絲量級（只影響按讚數）
 /* ---------- 社群：粉絲數、貼文、留言（不影響收入與好感；知名度越高粉絲越多） ---------- */
 {
   const _s = () => {
@@ -1047,7 +1176,7 @@ const SIGHT_CM = ["在路上遇到 {me} 跟{n}，兩個人在搶最後一塊餅�
     const names = FAN_NAMES.slice().sort(() => R() - 0.5), out = texts.filter(Boolean).map((t, i) => ({ n: names[i % names.length], t: fill(t, d) }));
     friends.forEach(([k, t]) => out.splice(Math.floor(R() * (out.length + 1)), 0, { n: cn(k), k, t: fill(t, d) })); return out;
   }
-  function post(p) { const s = _s(); s.posts.unshift({ id: ++s.n, w: state.week, likes: Math.max(12, Math.round((p.base || s.fans) * (0.05 + R() * 0.09))), ...p, base: undefined }); s.posts.length = Math.min(s.posts.length, 40); if (!p.mine) s.unread += 1; }
+  function post(p) { const s = _s(); s.posts.unshift({ id: ++s.n, w: state.week, likes: Math.max(12, Math.round((p.base || s.fans) * (0.05 + R() * 0.09))), ...p, base: undefined }); s.posts.length = Math.min(s.posts.length, 60); if (!p.mine) s.unread += 1; }
   function friendCm(kind) {
     const L = Object.entries(FRIEND_CM).filter(([k, v]) => metAny(k) && (v[kind] || v.any)).sort(() => R() - 0.5).slice(0, R() < 0.6 ? 1 : 2);
     return L.map(([k, v]) => [k, fresh(`f_${k}_${kind}`, [...(v[kind] || []), ...(v.any || [])])]);
@@ -1060,13 +1189,25 @@ const SIGHT_CM = ["在路上遇到 {me} 跟{n}，兩個人在搶最後一塊餅�
     post({ kind: "wrap", text: fill(fresh("w_" + kind, POST_WRAP[kind]), d), cm: comments([fresh("c_" + kind, CM_WRAP[kind]), c.renew ? fresh("renew", CM_RENEW) : c.grade ? fresh("g_" + c.grade, CM_GRADE[c.grade] || CM_GRADE.B) : "", ev ? fresh("ev", CM_EVENT) : fresh("c_" + kind, CM_WRAP[kind])], { t, e: ev }, friendCm(kind)) });
     grow({ S: 3, A: 2, B: 1 }[c.grade] || 1);
   }
+  /* 其他角色的貼文：每週 1～2 則，最近發過的人先休息；認識的人才看得到（競爭對手一直都在） */
+  const isCel = (k) => Boolean(window.Celebs && Celebs.CELEBS[k]), npcAff = (k) => (isCel(k) ? Celebs.C().aff[k] : (state.affection || {})[k]) || 0;
+  const npcLove = (k) => (isCel(k) ? Celebs.C().partner === k : k === "shenYao" || k === "guTingYu" ? getRelationshipStage(state, k) === "dating" : false);
+  const npcAll = (k) => [...(NPC_POSTS[k] || []).map((t) => ({ t })), ...(NPC_MORE[k] || [])];
+  function npcPost(w, skip) {
+    const s = _s(), last = s.npcAt = s.npcAt || {}, ks = Object.keys(NPC_POSTS).filter((k) => k !== skip && ((ACTS[k] || {}).rival || metAny(k))).sort(() => R() - 0.5).sort((a, b) => (last[a] || 0) - (last[b] || 0)); if (!ks.length) return null;
+    const k = ks[Math.floor(R() * Math.max(1, Math.ceil(ks.length / 2)))], L = npcAll(k), u = s.used["n_" + k] = s.used["n_" + k] || [], love = npcLove(k), fits = (x) => (!x.near || npcAff(k) >= 40) && (!x.love || love);
+    let P = L.map((x, i) => i).filter((i) => fits(L[i]) && !u.includes(i)); if (!P.length) { u.splice(0, u.length - Math.floor(L.filter(fits).length / 2)); P = L.map((x, i) => i).filter((i) => fits(L[i]) && !u.includes(i)); }
+    const sp = P.filter((i) => L[i].love || L[i].near), Q = sp.length && R() < 0.4 ? sp : P, i = Q[Math.floor(R() * Q.length)], x = L[i]; u.push(i); last[k] = s.n + 1;
+    const pop = ((ACTS[k] || {}).pop || [])[yearOf(w) - 1] || NPC_POP[k] || 50, cm = [fresh("nf_" + k, NPC_FAN[k]), x.love ? fresh("nl", NPC_FAN_LOVE) : fresh("nf_" + k, NPC_FAN[k])];
+    post({ kind: "npc", who: k, text: fill(x.t, {}), base: Math.round(700 * Math.exp(pop / 15)), cm: comments(cm, {}, (x.r || []).filter(([f]) => metAny(f) || (ACTS[f] || {}).rival)) }); return k;
+  }
   function weekly() {   // 每週結束時更新
     const s = _s(), w = state.week - 1;
     (state.completedProjects || []).forEach((c) => { const k = keyOf(c); if (s.done[k]) return; if (window.starAwardHold && window.starAwardHold(c.id)) return; s.done[k] = 1; onWrap(c); });
     Object.values(((state.showbiz || {}).rel) || {}).forEach((r) => { if (s.rel[r.id] || r.power == null || !r.wk) return; s.rel[r.id] = 1; const d = { t: r.title, n: r.best }, k = r.best === 1 ? "one" : r.best <= KIND[r.kind].top ? "on" : "off";
       post({ kind: "rel", text: fill(POST_REL[r.kind][0], d), cm: comments([fresh("r_" + r.kind, CM_REL[r.kind]), fresh("k_" + k, CM_RANK[k]), fresh("r_" + r.kind, CM_REL[r.kind])], d) }); grow(k === "one" ? 6 : k === "on" ? 3 : 1); });
     (state.awardHistory || []).forEach((a) => { if (!a || s.aw[awKey(a)]) return; s.aw[awKey(a)] = 1; const won = (a.results || []).filter((r) => r.won); if (!won.length) return; const t = won[0].name || a.name || "大獎"; post({ kind: "award", text: fresh("aw", POST_AWARD), cm: comments([fresh("caw", CM_AWARD), fresh("caw", CM_AWARD), fresh("caw", CM_AWARD)], { t }) }); grow(8); });
-    if (w % 2 === 0) { const ks = Object.keys(NPC_POSTS).filter((k) => ACTS[k] && (ACTS[k].rival || metAny(k))); if (ks.length) { const k = fresh("npcwho", ks), pop = (ACTS[k].pop || [50, 60, 70])[yearOf(w) - 1]; if (k && NPC_POSTS[k]) post({ kind: "npc", who: k, text: fresh("n_" + k, NPC_POSTS[k]), base: Math.round(700 * Math.exp(pop / 15)), cm: [] }); } }
+    const k1 = npcPost(w); if (k1 && R() < 0.4) npcPost(w, k1);
     const gap = fanBase() - s.fans; s.fans += gap > 0 ? Math.round(gap * 0.12) : Math.round(gap * 0.02);
     if (s.bounce > 0) { s.bounce -= 1; grow(1.4); }
     badge();
@@ -1089,7 +1230,7 @@ const SIGHT_CM = ["在路上遇到 {me} 跟{n}，兩個人在搶最後一塊餅�
   /* 畫面 */
   let writing = false; const openCm = new Set();
   const TALL = ["luChengQian", "jiangYiChen", "yeZhiXia", "suWanQing", "heYuTong"];   // 細長立繪：頭像從最上方裁
-  const face = (k) => (k ? `<img ${TALL.includes(k) ? 'class="tall" ' : ""}src="${esc((ASSETS.characters || {})[k] || "")}" alt="" onerror="this.remove()">` : "");
+  const face = (k) => (k ? `<img ${TALL.includes(k) ? 'class="tall" ' : k === "shenYao" || k === "guTingYu" ? `class="${k}" ` : ""}src="${esc((ASSETS.characters || {})[k] || "")}" alt="" onerror="this.remove()">` : "");
   function card(p) {
     const s = _s(), mine = p.kind !== "npc" && p.kind !== "news" && p.kind !== "sight", name = p.kind === "news" ? "星週刊" : p.kind === "sight" ? "路人甲的相機" : p.kind === "npc" ? cn(p.who) : state.heroName, open = openCm.has(p.id), cm = open ? p.cm : p.cm.slice(0, 2), ago = state.week - p.w;
     return `<article><div class="so-top"><span class="so-av">${mine ? `<img src="${esc(heroPortraitSrc())}" alt="">` : p.kind === "npc" && (ASSETS.characters || {})[p.who] ? face(p.who) : `<b>${p.kind === "news" ? "📰" : p.kind === "sight" ? "📷" : esc(name[0])}</b>`}</span><div><b>${esc(name)}</b><small>${ago <= 0 ? "本週" : ago + " 週前"}</small></div></div>
@@ -1103,7 +1244,7 @@ const SIGHT_CM = ["在路上遇到 {me} 跟{n}，兩個人在搶最後一塊餅�
       ${s.posts.length ? s.posts.map(card).join("") : `<p class="so-empty">還沒有貼文。<br>發第一則，跟大家打聲招呼吧！</p>`}`;
   }
   const badge = () => { const i = document.querySelector("#social-btn i"); if (!i) return; const n = state.social ? state.social.unread : 0; i.hidden = !n; i.textContent = n > 9 ? "9+" : n; };
-  window.Social = { s: _s, post, comments, grow, fresh, fill, weekly, fmt, metAny, fanBase, card,
+  window.Social = { npcPost, npcAll, s: _s, post, comments, grow, fresh, fill, weekly, fmt, metAny, fanBase, card,
     open() { if (runnerState.running || activeDialogueQueue) return; writing = false; openCm.clear(); draw(); byId("so-modal").hidden = false; byId("so-body").scrollTop = 0; _s().unread = 0; badge(); },
     close() { byId("so-modal").hidden = true; if (!runnerState.running && !activeDialogueQueue) saveGame(false); }, write() { writing = !writing; draw(); }, post2: post, more(id) { openCm.has(id) ? openCm.delete(id) : openCm.add(id); draw(); },
     like(id) { const p = _s().posts.find((x) => x.id === id); if (p) { p.liked = !p.liked; draw(); } } };
@@ -1121,7 +1262,7 @@ const SIGHT_CM = ["在路上遇到 {me} 跟{n}，兩個人在搶最後一塊餅�
 #so-modal{z-index:45;padding:14px}#so-body{position:relative;background:#fffaf3;border:3px solid #f3c6c9;border-radius:28px;width:100%;max-width:400px;height:86dvh;overflow-y:auto;padding:18px 14px 20px;color:#6b4a3a;box-shadow:0 12px 30px rgba(90,50,40,.35)}
 #so-body button{background:none;border:0;box-shadow:none;color:inherit;margin:0;transform:none;min-height:0;font-family:inherit}#so-body .x{position:absolute;top:14px;right:14px;width:34px;height:34px;padding:0;border-radius:50%;background:#fde8e8;font-size:14px}
 #so-body header{display:flex;align-items:center;gap:12px;margin-bottom:12px}#so-body h2{margin:0;font-size:20px;line-height:1.3}#so-body header p{margin:0;font-size:14px}#so-body header p b{font-size:19px;color:#d0656f}
-.so-av{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#fdeedd;display:grid;place-items:center;border:2px solid #f3c6c9}.so-av.big{width:60px;height:60px}.so-av img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(2.3);transform-origin:50% 12%}.so-av img.tall{transform:scale(2.1);transform-origin:50% 0}
+.so-av{flex:none;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#fdeedd;display:grid;place-items:center;border:2px solid #f3c6c9}.so-av.big{width:60px;height:60px}.so-av img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(2.3);transform-origin:50% 12%}.so-av img.tall{transform:scale(2.1);transform-origin:50% 0}.so-av img.shenYao{transform:scale(3);transform-origin:85.4% 11%}.so-av img.guTingYu{transform:scale(4.2);transform-origin:49.5% 0}
 #so-body .so-new{width:100%;padding:12px;border-radius:16px;background:#ee8f98;color:#fff;font-size:15px;font-weight:800;margin-bottom:12px}#so-body .so-new:disabled{background:#f3e3d6;color:#94705d;opacity:1}
 .so-write{background:#fff;border-radius:18px;padding:12px;margin-bottom:12px}.so-write h3{margin:0 0 8px;font-size:15px;color:#d0656f}#so-body .so-write button:not(.so-more){display:block;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:#fdeedd;margin-bottom:6px}#so-body .so-write button:disabled{opacity:.5}.so-write b{display:block;font-size:14.5px}.so-write small{font-size:12.5px;color:#94705d}
 #so-body article{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:10px}.so-top{display:flex;align-items:center;gap:10px}.so-top b{font-size:14.5px}.so-top small{display:block;font-size:12px;color:#94705d}#so-body article>p{margin:8px 0;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
