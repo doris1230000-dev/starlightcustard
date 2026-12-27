@@ -2170,7 +2170,7 @@ const STAGE_DATES = {
  *   場景圖尚未提供的地點先用相近背景加柔焦；補圖後改 OUT_PLACES 的 src 並拿掉 fx 即可
  * ===================================================================== */
 const OUT_PLACES = {
-  bowling: ["保齡球館", "scene_bowling", ""], board: ["桌遊店", "bg_home", "soft"], aquarium: ["水族館", "scene_aquarium", ""], pottery: ["陶藝教室", "bg_training", "soft"],
+  bowling: ["保齡球館", "scene_bowling", ""], board: ["桌遊店", "bg_home", "soft"], aquarium: ["水族館", "scene_aquarium", ""], pottery: ["陶藝教室", "scene_pottery", ""],
   gallery: ["美術館", "scene_gallery", ""], botanic: ["植物園", "bg_park", ""], teahouse: ["茶館", "scene_spa", "soft"],
   dept: ["百貨公司", "bg_mall", ""], florist: ["花藝工作室", "bg_street", "soft"], baking: ["烘焙教室", "bg_home", "soft"],
   arcade: ["遊戲中心", "scene_ktv", "soft"], market: ["假日市集", "bg_street", ""], zoo: ["動物園", "bg_park", ""],
