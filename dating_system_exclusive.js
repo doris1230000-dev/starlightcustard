@@ -4739,7 +4739,7 @@ const syStage = (ch = "shenYao") => {   // p 交往後、g 曖昧、"" 朋友
 };
 const syLine = ([w, t], n) => ({ speaker: w === "S" ? "系統" : w === "H" ? "{heroName}" : n, text: t });
 function syStageEvent(ev, venue, id) {   // 保留原事件的好感、紀錄與放鬆效果，只換台詞和圖
-  const n = CHARACTERS_META[ev.character].name, D = STAGE_DATES[ev.character][venue], x = D.s[id], [file, f, t] = x.cg, src = "assets/" + file, bg = { shopping_street: "street" }[venue] || venue; new Image().src = src;
+  const n = CHARACTERS_META[ev.character].name, D = STAGE_DATES[ev.character][venue], x = D.s[id], [file, f, t] = x.cg || [null, 0, -1], src = "assets/" + file, bg = { shopping_street: "street" }[venue] || venue; if (file) new Image().src = src;
   return { ...ev, cg: null, lines: x.l.map((l, i) => ({ ...syLine(l, n), ...(i >= f && i <= t ? { endCg: src, endCgBg: bg } : {}) })),
     choices: ev.choices.slice(0, x.c.length).map((c, i) => ({ ...c, text: x.c[i][0], after: x.c[i][1].map((l) => syLine(l, n)), onPick: () => { c.onPick(); return x.close || D.closing; } })) };
 }
@@ -4750,7 +4750,7 @@ function syFriendCg(ev, venue) {
   new Image().src = ev.cg; return { ...ev, cg: null, lines: ev.lines.map((l, i) => (i >= r[1] && i <= r[2] ? { ...l, endCg: ev.cg, endCgBg: ev.bg } : l)) };
 }
 function gtStagePick(ev, venue) {   // 顧廷宇：三個階段都有專屬台詞；都看過之後，第一年朋友／第二年以後曖昧偶爾回到原本的短台詞（曖昧用舊的約會圖）
-  const D = GT_STAGE_DATES[venue], st = syStage("guTingYu") || "f", log = (state.syStageLog = state.syStageLog || {}), ids = Object.keys(D.s).filter((k) => k[0] === st), n = (k) => log["gt_" + venue + "_" + k] || 0;
+  const D = GT_STAGE_DATES[venue], st = syStage("guTingYu") || "f", log = (state.syStageLog = state.syStageLog || {}), ids = Object.keys(D.s).filter((k) => k[0] === st && (state.affection.guTingYu || 0) >= (D.s[k].min || 0)), n = (k) => log["gt_" + venue + "_" + k] || 0;
   if (ids.every(n) && (st === "f" ? state.week <= 52 : st === "g" && state.week > 52) && Math.random() < 1 / 3) return st === "g" ? ev : { ...ev, cg: null };
   const min = Math.min(...ids.map(n)), id = ids.find((k) => n(k) === min); log["gt_" + venue + "_" + id] = min + 1;
   return syStageEvent(ev, venue, id);
@@ -4768,7 +4768,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
   const min = Math.min(...ids.map(n)), id = fresh[0] || ids.filter((k) => n(k) === min)[0]; log[ctx.venue + "_" + id] = n(id) + 1;
   return syStageEvent(ev, ctx.venue, id);
 };
-Object.assign(window, { EXCLUSIVE_DATE_SCRIPTS, SY_STAGE_DATES, GT_STAGE_DATES, ROMANCE_EVENT_CG, romanceCgLines, romanceCgAfter, syStageEvent, syFriendCg });
+Object.assign(window, { EXCLUSIVE_DATE_SCRIPTS, SY_STAGE_DATES, GT_STAGE_DATES, ROMANCE_EVENT_CG, romanceCgLines, romanceCgAfter, syStageEvent, syFriendCg, gtStage: () => syStage("guTingYu") || "f" });
 
 const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melody","star_cg_melody_anomaly","star_cg_score_check","star_cg_shenyao_console","star_cg_yucheng_listening","star_cg_yucheng_recording","star_e01_project_notice","star_e06_old_photo_back","star_e06_old_photo_closeup","star_e07_gu_tingyu_archive","star_e08_gu_tingyu_office","star_e09_archive_box","star_e10_old_news_report","star_e12_gu_tingyu_listening","star_e15_mother_and_baby","star_e15_mother_piano","star_e15_mother_writing_song","star_e15_yucheng_emotional_scene","star_e16_final_recording","star_hero_listen_headphones","star_hero_notebook_calm","star_hero_notebook_tears","star_hero_reading_magazine","star_hero_sing_cream","star_hero_sing_open"]);
 
