@@ -3121,13 +3121,14 @@ const STAR_EVENTS = [
     fx: { effects: { wisdom: 1 } }
   },
   {
-    id: "star_e06_old_street", no: "E06", title: "商店街的舊照片", bg: "street", gap: 2, prereq: ["star_e05c_do_you_want_to_know"],
+    id: "star_e06_old_street", no: "E06", title: "商店街的舊照片", bg: "street", noHero: "aBao", gap: 2, prereq: ["star_e05c_do_you_want_to_know"],
     needFlags: ["bao_star_chat_1", "bao_star_chat_2", "bao_star_chat_3"], setFlags: ["star_old_photo_obtained", "star_event07_unlocked"],
     clue: "star_clue_photo",
     cgs: [
       { id: "star_e06_old_street_bg", type: "scene", desc: "台中老商店街的街景" },
       { id: "star_e06_old_record_store", type: "landscape", desc: "老唱片行與老照相館的街角" },
       { id: "star_e06_old_photo_closeup", type: "closeup", desc: "舊錄音室側拍照片特寫（鋼琴前坐著一位女性）" },
+      { id: "star_e06_old_photo_back", type: "closeup", desc: "舊照片背面的手寫字" },
     ],
     lines: [
       ["阿寶", "這邊。", "star_e06_old_street_bg"],
@@ -3136,14 +3137,14 @@ const STAR_EVENTS = [
       ["阿寶", "（從背包裡拿出一個舊信封）先說好，這張東西，我很少拿給人看。"],
       ["阿寶", "（抽出一張舊照片）", "star_e06_old_photo_closeup"],
       [STAR_H, "（那是一張錄音室的側拍。鋼琴前坐著一位女性，低著頭看著譜架，手還放在琴鍵上。）"],
-      [STAR_H, "（照片背面有一行手寫字：「原始錄音留存，試唱結束。」日期，和那個企劃的時間很接近。）"],
-      ["阿寶", "這張照片，是以前一個已經過世的人交給我保管的。"],
+      [STAR_H, "（照片背面有一行手寫字：「原始錄音留存，試唱結束。」日期，和那個企劃的時間很接近。）", "star_e06_old_photo_back"],
+      ["阿寶", "這張照片，是以前一個已經過世的人交給我保管的。", "off"],
       [STAR_H, "你一直留著這張照片？"],
       ["阿寶", "嗯。當初有人交代我，先不要隨便公開。"],
-      [STAR_H, "照片裡的人，是當年唱這首歌的人嗎？"],
+      [STAR_H, "照片裡的人，是當年唱這首歌的人嗎？", "star_e06_old_photo_closeup"],
       ["阿寶", "我只能說，這張照片跟那個企劃有關。"],
       [STAR_H, "那她後來呢？"],
-      ["阿寶", "這個我也不敢亂說。年代太久了，很多事情不是一張照片就能講清楚。"],
+      ["阿寶", "這個我也不敢亂說。年代太久了，很多事情不是一張照片就能講清楚。", "off"],
       [STAR_H, "你為什麼現在才拿給我看？"],
       ["阿寶", "因為我想先確定，妳是真的想知道這首歌的事情，而不是看到一點新聞，就想把所有事情拼在一起。"],
       [STAR_H, "我只是覺得，這首歌好像不應該就這樣沒了。"],
@@ -3743,8 +3744,9 @@ function starCgShow(id, speaker) {
   cgState.starCur = id; cgState.starFail = null; starImgOn = false;
   const showPh = () => { starImgOn = false; img.style.display = "none"; ph.hidden = true; ph.innerHTML = ""; starZoomHide(); starPortraitFor(speaker); };   // 缺圖：改用說話者立繪
   ph.hidden = true; ph.innerHTML = "";
-  if (starCgMissing.has(id)) { showPh(); return; }
-  const sure = STAR_CG_READY.has(id), exts = sure ? [".jpg", ".jpg", ".jpg", ".jpg", ".jpg"] : [".jpg", ".png", ".webp"];   // 確定有的圖：載入失敗就重試
+  const sure = STAR_CG_READY.has(id);
+  if (!sure || starCgMissing.has(id)) { cgState.starFail = id; showPh(); return; }   // 還沒有圖檔：直接用立繪，不先試著下載
+  const exts = sure ? [".jpg", ".jpg", ".jpg", ".jpg", ".jpg"] : [".jpg", ".png", ".webp"];   // 確定有的圖：載入失敗就重試
   let k = 0;
   const tryNext = () => {
     if (cgState.starCur !== id) return;
@@ -3773,6 +3775,8 @@ function starPortraitHide() {
 function starPortraitFor(speaker) {
   const key = SPEAKER_CHAR[speaker];
   if (key) return starPortraitShow(ASSETS.characters[key], key);
+  const only = ((activeDialogueQueue || {}).starEv || {}).noHero;   // 這個事件不放女主立繪：她說話時，對方留在畫面上
+  if (only) return starPortraitShow(ASSETS.characters[only], only);
   if (speaker === "{heroName}" || speaker === state.heroName) return starPortraitShow(heroPortraitSrc(), "hero");
   starPortraitHide();
 }
@@ -3799,6 +3803,7 @@ window.renderDialogueStep = function () {
     if (q && q.starEv && cgState.open && q.lines && q.lines[q.index]) {
       const line = q.lines[q.index];
       if (line.cg === "phone") starPhoneRender(q);                   // 手機訊息畫面
+      else if (line.cg === "off") { starPhoneHide(); cgState.starCur = null; starImgOn = false; byId("cg-img").style.display = "none"; starZoomHide(); starPortraitFor(line.speaker); }   // 收起圖片，回到立繪
       else if (line.cg) { starPhoneHide(); starPortraitHide(); starCgShow(line.cg, line.speaker); }
       else if (starImgOn) { starPhoneHide(); starPortraitHide(); }                       // 延續目前顯示中的 CG
       else { starPhoneHide(); starPortraitFor(line.speaker); }
@@ -4709,7 +4714,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
 };
 Object.assign(window, { EXCLUSIVE_DATE_SCRIPTS, SY_STAGE_DATES, GT_STAGE_DATES, ROMANCE_EVENT_CG, romanceCgLines, romanceCgAfter, syStageEvent, syFriendCg });
 
-const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melody","star_cg_melody_anomaly","star_cg_score_check","star_cg_shenyao_console","star_cg_yucheng_listening","star_cg_yucheng_recording","star_e01_project_notice","star_e07_gu_tingyu_archive","star_e08_gu_tingyu_office","star_e09_archive_box","star_e10_old_news_report","star_e12_gu_tingyu_listening","star_e15_mother_and_baby","star_e15_mother_piano","star_e15_mother_writing_song","star_e15_yucheng_emotional_scene","star_e16_final_recording","star_hero_listen_headphones","star_hero_notebook_calm","star_hero_notebook_tears","star_hero_reading_magazine","star_hero_sing_cream","star_hero_sing_open"]);
+const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melody","star_cg_melody_anomaly","star_cg_score_check","star_cg_shenyao_console","star_cg_yucheng_listening","star_cg_yucheng_recording","star_e01_project_notice","star_e06_old_photo_back","star_e06_old_photo_closeup","star_e07_gu_tingyu_archive","star_e08_gu_tingyu_office","star_e09_archive_box","star_e10_old_news_report","star_e12_gu_tingyu_listening","star_e15_mother_and_baby","star_e15_mother_piano","star_e15_mother_writing_song","star_e15_yucheng_emotional_scene","star_e16_final_recording","star_hero_listen_headphones","star_hero_notebook_calm","star_hero_notebook_tears","star_hero_reading_magazine","star_hero_sing_cream","star_hero_sing_open"]);
 
 /* =====================================================================
  * 【CG 出現頻率】主線《未完成的星光》＞戀愛主線（心動、告白、第一次約會、角色主線）、得獎、殺青＞一般角色事件＞一般約會
