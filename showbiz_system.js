@@ -1294,4 +1294,22 @@ const THEATER = [
 .gl-types{display:flex;gap:5px;margin-bottom:10px}#gl-body .gl-types button{flex:1;padding:8px 0;border-radius:12px;background:#fdeedd;font-size:13.5px;font-weight:700}#gl-body .gl-row{display:flex;width:100%;text-align:left;gap:8px;background:#fff;border-radius:16px;padding:11px 13px;margin-bottom:7px}.gl-row span{flex:1;min-width:0}.gl-row b{display:block;font-size:14.5px}.gl-row small{font-size:12.5px;color:#94705d;font-weight:500}.gl-row em{font-style:normal;color:#c98a12}#gl-body .gl-back{display:block;margin:8px auto 0;padding:8px 14px;font-size:14px}`;
   document.head.appendChild(st); try { badge(); } catch (e) {}
 }
+/* ---------- 等圖出現再繼續：CG、殺青照、得獎照還沒載好時，按鈕先鎖住；圖出現就能按，最多等 10 秒，斷網也不會卡死 ---------- */
+{
+  const FIRST = 150, MAX_WAIT = 10000, WAIT_TEXT = "圖片載入中…"; let timer = null;
+  const loading = (img) => Boolean(img && img.getAttribute("src") !== "" && img.style.display !== "none" && !img.hidden && !(img.complete && img.naturalWidth));
+  const cgWaiting = () => cgState.open && activeDialogueQueue && !(window.ReadSkip && ReadSkip.isOn()) && (window.starCgLoading() || (!cgState.starCur && loading(byId("cg-img")) && Boolean(byId("cg-img").getAttribute("src"))));
+  const wrapWaiting = () => !byId("wrap-cg").hidden && loading(byId("wrap-img").querySelector("img"));
+  const buttons = () => [...document.querySelectorAll("#cg-dlg-choices button,#cg-dlg-footer button:not(.ff-btn),#wrap-btn")];
+  const lock = (b) => { if (b.dataset.wait) return; b.dataset.wait = "1"; b.disabled = true; b.dataset.label = b.textContent; if (!b.closest("#cg-dlg-choices")) b.textContent = WAIT_TEXT; };
+  const unlock = () => buttons().forEach((b) => { if (!b.dataset.wait) return; b.disabled = false; if (b.textContent === WAIT_TEXT) b.textContent = b.dataset.label; delete b.dataset.wait; delete b.dataset.label; });
+  function watch(waiting) {   // 0.15 秒內就載好的（平常幾乎都是）完全不會看到鎖住
+    clearTimeout(timer); unlock(); if (!waiting()) return;
+    const t0 = Date.now(), tick = () => { if (!waiting() || Date.now() - t0 > MAX_WAIT) { unlock(); return; } buttons().filter((b) => (b.id === "wrap-btn") === (waiting === wrapWaiting)).forEach(lock); timer = setTimeout(tick, 80); };
+    timer = setTimeout(tick, FIRST);
+  }
+  const _step = window.renderDialogueStep, _wrap = window.wrapNext;
+  window.renderDialogueStep = function () { const r = _step.apply(this, arguments); if (cgState.open) watch(cgWaiting); return r; };
+  window.wrapNext = function () { clearTimeout(timer); unlock(); const r = _wrap.apply(this, arguments); if (!byId("wrap-cg").hidden) watch(wrapWaiting); return r; };
+}
 })();

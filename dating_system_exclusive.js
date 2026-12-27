@@ -3740,22 +3740,23 @@ function starCgShow(id, speaker) {
   const def = STAR_CG_INDEX[id], img = byId("cg-img"), ph = byId("cg-ph");
   if (!def || !img || !ph) return;
   if (cgState.starCur === id) return;
-  cgState.starCur = id;
+  cgState.starCur = id; cgState.starFail = null; starImgOn = false;
   const showPh = () => { starImgOn = false; img.style.display = "none"; ph.hidden = true; ph.innerHTML = ""; starZoomHide(); starPortraitFor(speaker); };   // 缺圖：改用說話者立繪
   ph.hidden = true; ph.innerHTML = "";
   if (starCgMissing.has(id)) { showPh(); return; }
-  const exts = [".jpg", ".png", ".webp"];
+  const sure = STAR_CG_READY.has(id), exts = sure ? [".jpg", ".jpg", ".jpg", ".jpg", ".jpg"] : [".jpg", ".png", ".webp"];   // 確定有的圖：載入失敗就重試
   let k = 0;
   const tryNext = () => {
     if (cgState.starCur !== id) return;
-    if (k >= exts.length) { starCgMissing.add(id); showPh(); return; }
+    if (k >= exts.length) { if (!sure) starCgMissing.add(id); cgState.starFail = id; showPh(); return; }
     const url = STAR_CG_DIR + id + exts[k++];
     const t = new Image();
     t.onload = () => { if (cgState.starCur !== id) return; starImgOn = true; cgStarShown(); starPortraitHide(); ph.hidden = true; img.style.display = ""; const z = byId("cg-zoom"); if (z) z.style.display = ""; img.src = url; img.style.aspectRatio = ""; starRestartFade(img); };
-    t.onerror = tryNext; t.src = url;
+    t.onerror = () => (sure ? setTimeout(tryNext, 400 * k) : tryNext()); t.src = url;
   };
   tryNext();
 }
+window.starCgLoading = () => Boolean(cgState.starCur && !starImgOn && cgState.starFail !== cgState.starCur && STAR_CG_READY.has(cgState.starCur));
 function starRestartFade(el) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
 function starPortraitShow(src, key) {
   const img = byId("cg-img"), ph = byId("cg-ph"), por = byId("cg-portrait");
