@@ -1151,6 +1151,10 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   const _awardNext = window.awardNext;
   window.awardNext = function () { _awardNext(); if (byId("award-modal").hidden) popupWaiters.splice(0).forEach((f) => f()); };
 
+  // 殺青照要在最上面：有報紙或公告彈窗時，先看完再跳出來
+  const _wrapQueue = window.showWrapCgQueue;
+  window.showWrapCgQueue = function (list, done) { if (!list || !list.length) return _wrapQueue(list || [], done); whenPopupsClosed(() => _wrapQueue(list, done)); };
+
   // ---------- 8. 接進主流程 ----------
   // 週末：發入圍電子報；年終結算照舊（不再於週末直接頒獎）
   window.checkAwardsAtWeekEnd = function (s, week, totalWeeks, logs) {

@@ -3536,6 +3536,7 @@ Object.values(STAR_ENDINGS); // 結局共用 E16 的 CG 清單
 const STAR_PROJECT = {
   id: STAR_PROJECT_ID, jobType: "music", location: "training", short: "星光", icon: "🌟", bg: "training", mood: "idle",
   name: "【音樂企劃】《未完成的星光》試唱與錄音", starred: true, starBadge: "★ 主線懸疑", noGrade: true,   // 企劃尚未公開，不打殺青評價
+  wrapCgTitle: "《未完成的星光》錄音完成！", wrapCgCaption: "最後一軌收好了。摘下耳機的那一刻，{heroName} 忽然有點捨不得離開錄音室。",   // 殺青照每支通告都有，這支也不例外
   totalDays: 30, daysPerWeek: { min: 1, max: 2, default: 2 },
   req: {},
   dayMoney: 500, finalMoney: 8000, dayEffects: { stress: 3 },
@@ -3661,10 +3662,16 @@ window.finishWeekRunner = function () {
       const pay = String(w).split("\n")[1] || "";
       return `🌟《未完成的星光》雨澄的試唱與錄音工作已完成！\n${pay}\n（企劃本身仍待權利確認，並未結案）`;
     });
-    rs.wrapCgs = (rs.wrapCgs || []).filter((c) => !(c.job && c.job.id === STAR_PROJECT_ID));
-    state.unlockedWrapCgs = (state.unlockedWrapCgs || []).filter((c) => c.id !== STAR_PROJECT_ID);
   } catch (e) { /* 不影響週結算 */ }
   return _starFinishWeek();
+};
+
+// 舊存檔：以前這支沒有殺青照，補進相簿
+const _starLoad = window.loadGame;
+window.loadGame = function () {
+  const r = _starLoad.apply(this, arguments), d = (state.completedProjects || []).find((c) => c.id === STAR_PROJECT_ID);
+  if (d && !state.unlockedWrapCgs.some((c) => c.id === d.id)) state.unlockedWrapCgs.push({ id: d.id, type: "music", name: d.name, week: d.week });
+  return r;
 };
 
 /* ---------- 聊天（阿寶 3 段，依序解鎖） ---------- */
@@ -4781,5 +4788,5 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
   window.__weekDates = (dates || []).slice();
   return _afterWeekBudget(cgs, encs, dates, function () { window.__weekDates = []; return done.apply(this, arguments); });
 };
-Object.assign(window, { cgLog, cgRoom, cgEventRoom, cgStoryDue, cgSurprise, CG_GAP, cgOrdinary, CG_ALT, cgShuffle });
+Object.assign(window, { STAR_CG_READY, cgLog, cgRoom, cgEventRoom, cgStoryDue, cgSurprise, CG_GAP, cgOrdinary, CG_ALT, cgShuffle });
 })();

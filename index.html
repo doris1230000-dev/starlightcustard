@@ -2535,7 +2535,7 @@
       if (state.ended || activeDialogueQueue || runnerState.running) return;
       if (!byId("wrap-cg").hidden) return;
       if (state.week > state.maxWeeks) { checkEndingOrContinue(); return; }
-      closePlanner();
+      closePlanner(); wrapSoon();
       saveGame(false);   // 這週途中若關掉遊戲，下次從本週開始前接續
 
       clearRunnerTimer();
@@ -3139,7 +3139,10 @@
       const it = wrapQueue.shift();
       if (!it) { byId("wrap-cg").hidden = true; const d = wrapDone; wrapDone = null; if (d) d(); return; }
       const cg = getJobWrapCg(it.job, state.heroName);
-      byId("wrap-img").innerHTML = `<img src="${cg.image}" alt="" onerror="this.parentNode.innerHTML='<div class=wrap-ph>${JOB_ICON[cg.jobType]}<br>殺青紀念</div>'">${it.grade ? `<span class="grade-stamp g-${it.grade.key}"><small>評價</small>${it.grade.key}</span>` : ""}`;
+      if (!it.album && state.wrapTodo) state.wrapTodo = state.wrapTodo.filter(x => x.id !== it.job.id);
+      byId("wrap-img").innerHTML = `<img src="${cg.image}" alt="">${it.grade ? `<span class="grade-stamp g-${it.grade.key}"><small>評價</small>${it.grade.key}</span>` : ""}`;
+      { const im = byId("wrap-img").querySelector("img"); if (im) imgRetry(im, () => { im.outerHTML = `<div class="wrap-ph">${JOB_ICON[cg.jobType]}<br>殺青紀念</div>`; }); }
+      imgSoon(wrapQueue.map(x => getJobWrapCg(x.job, state.heroName).image));
       byId("wrap-title").textContent = cg.title;
       byId("wrap-job").textContent = cg.jobName;
       byId("wrap-cap").textContent = it.grade && it.grade.line ? it.grade.line : cg.caption;
@@ -3508,6 +3511,33 @@
       if (sc && keepX !== null) sc.scrollLeft = keepX;
     }
 
+    /* ---------- 圖片載入：馬上要用的先載，一次最多兩張；失敗自動再試 ---------- */
+    const imgLoad = { seen: new Set(), wait: [], busy: new Set() };
+    function imgSoon(list) {   // 依順序排到最前面；載過的不重複
+      const add = [...new Set(list)].filter(u => u && !imgLoad.seen.has(u));
+      imgLoad.wait = [...add, ...imgLoad.wait.filter(u => !add.includes(u))].slice(0, 24); imgPump();
+    }
+    function imgPump() {
+      if (imgLoad.busy.size >= 2 || !imgLoad.wait.length) return;
+      const u = imgLoad.wait.shift(), im = new Image(); imgLoad.busy.add(im); imgLoad.seen.add(u);
+      const next = () => { if (!imgLoad.busy.delete(im)) return; clearTimeout(tm); imgPump(); };
+      const tm = setTimeout(next, 12000);   // 某一張卡住時不擋後面的
+      im.onload = next; im.onerror = () => { imgLoad.seen.delete(u); next(); }; im.src = u; imgPump();
+    }
+    function imgRetry(img, giveUp) {   // 顯示中的圖載入失敗：重試 4 次，真的沒有才改用替代畫面
+      let at = "", n = 0;
+      img.onerror = () => {
+        const src = img.getAttribute("src"); if (!src) return; if (src !== at) { at = src; n = 0; }
+        if (++n > 4) { giveUp(); return; }
+        setTimeout(() => { if (img.getAttribute("src") === src) { img.removeAttribute("src"); img.src = src; } }, 400 * n);
+      };
+    }
+    function wrapSoon() {   // 快殺青的通告先載好殺青照；有頒獎典禮時連得獎照一起
+      const L = (state.activeProjects || []).map(a => ({ p: getProject(a.id), a })).filter(x => x.p && x.p.totalDays - x.a.completedDays <= 14)
+        .sort((x, y) => (x.p.totalDays - x.a.completedDays) - (y.p.totalDays - y.a.completedDays)).map(x => getJobWrapCg(x.p, state.heroName).image);
+      const cer = (state.weekPlan || []).some(t => typeof t === "string" && t.startsWith("cer:"));
+      imgSoon([...L, ...(cer ? ["assets/cg_award_win.jpg"] : [])]);
+    }
     function locClearNpc() { locState.npc = null; locState.bgKey = null; }
     // 聊天／送禮／邀約開始時：把對象與（約會）場景帶進滿版視窗
     function locSetNpc(charKey, bgKey) {
@@ -3531,7 +3561,7 @@
       }
       if (!npcKey || !ASSETS.characters[npcKey]) { img.hidden = true; return; }
       if (img.dataset.k !== npcKey || img.getAttribute("src") !== ASSETS.characters[npcKey]) { img.dataset.k = npcKey; img.src = ASSETS.characters[npcKey]; }
-      img.onerror = () => { img.hidden = true; };
+      imgRetry(img, () => { img.hidden = true; });
       img.hidden = false;
     }
     function toggleLocPanel() { locState.collapsed = !locState.collapsed; locRender(); }
@@ -3856,6 +3886,7 @@
       clearRunnerTimer();
       const encs = runnerState.encounters || [], dates = runnerState.dateScenes || [], cgs = runnerState.wrapCgs || [], completedWeek = runnerState.completedWeek, logs = [...runnerState.logs], wraps = runnerState.wraps || [];
       runnerState.running = false; runnerState.paused = false;
+      state.wrapTodo = cgs.map(c => ({ id: c.job.id, final: c.final, fxText: c.fxText, grade: c.grade ? { key: c.grade.key, line: c.grade.line } : null }));   // 還沒看到的殺青照；中途關掉遊戲，重開時補上
       byId("daily-runner").hidden = true;
       const awardLogs = [];
       checkAwardsAtWeekEnd(state, completedWeek, state.maxWeeks, awardLogs);
@@ -4304,7 +4335,7 @@
     function openCg(ev) {
       cgState.open = true; cgState.full = false;
       { const po = byId("cg-portrait"); if (po) po.hidden = true; const ph = byId("cg-phone"); if (ph) ph.hidden = true; }   // 清掉《未完成的星光》事件殘留的立繪，避免蓋住一般事件 CG
-      const img = byId("cg-img"); img.style.display = ""; img.onerror = () => { img.onerror = () => { img.style.display = "none"; }; img.src = ASSETS.characters[ev.character] || ""; }; img.src = ev.cg;
+      const img = byId("cg-img"); img.style.display = ""; imgRetry(img, () => { img.onerror = () => { img.style.display = "none"; }; img.src = ASSETS.characters[ev.character] || ""; }); img.src = ev.cg;
       const bg = ASSETS.backgrounds[ev.bg];
       byId("cg-stage").style.backgroundImage = bg ? `url(${bg.src})` : "";
       byId("cg-stage").classList.remove("full");
@@ -5048,7 +5079,7 @@
       let hasSave = false;
       try { hasSave = Boolean(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
       // 重開遊戲與讀取存檔點共用
-      window.resumeSave = () => { loadGame(false); if (!state.ended) checkAndTriggerEvent(); else if (typeof replayEnding === "function") replayEnding(); };
+      window.resumeSave = () => { loadGame(false); if (!state.ended) { const todo = (state.wrapTodo || []).map(t => ({ ...t, job: getProject(t.id) })).filter(t => t.job); if (todo.length) showWrapCgQueue(todo, () => checkAndTriggerEvent()); else checkAndTriggerEvent(); } else if (typeof replayEnding === "function") replayEnding(); };
       if (hasSave) resumeSave(); else { renderAll(); checkAndTriggerEvent(); }
       // 對話或週末事件演到一半時不存檔，否則重開後那段劇情會直接消失
       const autosave = () => { if (!runnerState.running && !activeDialogueQueue && state && !state.ended) saveGame(false); };
@@ -5068,7 +5099,7 @@
         const o = OUTFITS_DATA.find(x => x.id === state.equippedOutfit);
         const pics = o ? (o.portraits ? Object.values(o.portraits) : [o.img]) : [ASSETS.hero.idle, ASSETS.hero.happy, ASSETS.hero.tired];
         const map = document.querySelector(".map-canvas > img, .map-stage > img");
-        [...new Set([...pics, map && map.src])].filter(Boolean).forEach(u => { new Image().src = u; });
+        [...new Set([...pics, map && map.src])].filter(Boolean).forEach(u => { if (!imgLoad.seen.has(u)) imgLoad.wait.push(u); }); imgPump();
       }, 1200);
     })();
   </script>

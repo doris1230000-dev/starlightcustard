@@ -990,6 +990,9 @@ const ROUTES = {
   ]
 };
 // 重要劇情的 CG：從 from 這句開始出現，到選項為止
+// 舊存檔在第二次見面前已經聊過天：換成熟人的說法
+ROUTES.luChengQian[1].known = { "幾天後，公司附設的咖啡廳。靠窗的位置坐著一個眼熟的人，桌上只有一杯黑咖啡。": "公司附設的咖啡廳。韓瑞俊坐在靠窗的位置，桌上只有一杯黑咖啡。", "韓先生？你還記得我？": "韓先生？好巧，你今天沒有戲嗎？", "上次在片場，妳差點把整疊資料都弄丟。": "下午才開拍。……今天沒有抱著一整疊資料？" };
+ROUTES.jiangYiChen[1].known = { "妳怎麼知道？……啊，是咖啡廳那位！": "妳怎麼知道？……{heroName}！太好了，是妳！" };
 ROUTES.luChengQian[6].cg = { src: "assets/cg_rj_confess.jpg", from: "韓瑞俊看著她，語氣比平常認真" };
 ROUTES.luChengQian[7].cg = { src: "assets/cg_rj_firstdate.jpg", from: "他低頭，在她額頭" };
 ROUTES.jiangYiChen[6].cg = { src: "assets/cg_at_confess.jpg", from: "他走到 {heroName} 面前" };
@@ -1080,7 +1083,7 @@ function routeNext(ch) {   // 現在可以發生的下一段：{ ch, n, ev }，�
   let n = 1; while (n <= R.length && stepDone(ch, n)) n++;
   if (n > R.length) return null;
   const ev = R[n - 1], last = Math.max(-99, ...Object.values(c.route[ch] || {}));
-  if (n === 1 ? !CELEBS[ch].unlock(state) : state.week - last < (n === 8 ? 1 : ROUTE_GAP)) return null;
+  if (n === 1 ? !CELEBS[ch].unlock(state) : state.week - last < (n === 8 || n === 2 ? 1 : ROUTE_GAP)) return null;   // 第二次見面隔週就能發生
   if (aff(ch) < ev.min || state.week - (c.lastRoute == null ? -99 : c.lastRoute) < 1) return null;
   if ((n === 5 || n === 6) && taken()) return null;   // 已有對象：停在好友
   if (n === FINISH && (state.week < BOND_MIN_WEEK || taken() || leadPending())) return null;
@@ -1103,7 +1106,7 @@ function playRoute({ ch, n, ev }, done) {
   if (!met(ch)) c.met.push(ch);
   enterScene(ev.bg, ch, "scene", null); sceneFx(ev.fx);
   const tail = [...L(ch, ev.end || []), ...(ev.swap && !hasContact(ch) ? swapLines(ch).map((x) => ({ ...x, text: x.text.replace("臨走前，", "") })).concat(SWAP_TIP) : []), ...(ev.tip ? [{ speaker: "系統", text: ev.tip }] : [])];
-  const at = ev.cg ? ev.l.findIndex((x) => x[1].startsWith(ev.cg.from)) : -1, body = L(ch, ev.l).map((x, i) => at >= 0 && i >= at ? { ...x, endCg: ev.cg.src, endCgBg: ev.bg } : x);
+  const at = ev.cg ? ev.l.findIndex((x) => x[1].startsWith(ev.cg.from)) : -1, known = ev.known && (c.talked[ch] || 0) > 0, body = L(ch, known ? ev.l.map(([s, t, f]) => [s, ev.known[t] || t, f]) : ev.l).map((x, i) => at >= 0 && i >= at ? { ...x, endCg: ev.cg.src, endCgBg: ev.bg } : x);
   if (at >= 0) new Image().src = ev.cg.src;
   if (!ev.p) { gain(ch, n >= 3 ? 3 : 2, "special"); say([...body, ...tail], null, end); return; }
   say(body, ev.p.map(([t, g, r, sp]) => ({ text: t, effects: {}, affection: {}, after: [...L(ch, r), ...tail, ...(sp === "love" ? [{ speaker: "系統", text: `{heroName} 和 ${CELEBS[ch].name} 開始交往了。` }] : [])], onPick: () => {
@@ -1169,7 +1172,8 @@ function placeOf(ch, week, day) {
 }
 const unlocked = (ch) => met(ch) || Boolean(CELEBS[ch].unlock(state));
 const cooldown = (ch) => aff(ch) >= TIER.invite ? 2 : 3;
-function canMeet(ch) { const c = C(); return unlocked(ch) && (met(ch) || !ROUTES[ch]) && c.lastAny !== state.week && state.week - (c.lastEnc[ch] || -99) >= cooldown(ch); }
+// 韓瑞俊／亞特：第二次見面（認出彼此、交換聯絡方式）之後，才會一般偶遇、聊天、送禮、約行程
+function canMeet(ch) { const c = C(); return unlocked(ch) && (!ROUTES[ch] || (met(ch) && stepDone(ch, 2))) && c.lastAny !== state.week && state.week - (c.lastEnc[ch] || -99) >= cooldown(ch); }
 function whoIsAt(place, week, day) { return IDS.filter((ch) => placeOf(ch, week, day) === place && canMeet(ch)); }
 const MEET_CHANCE = { leisure: 0.75, work: 0.6 };
 function rollMeet(places, week, day, kind) {
@@ -1265,17 +1269,11 @@ route("locFarewell", () => locState.npc, (ch) => celebBye(ch));
 route("startStageChat", (ch) => ch, (ch) => celebSmallTalk(ch));
 route("startChat", (ch) => ch, (ch, _c, id) => celebTopic(ch, id));
 route("sendGift", (ch) => ch, (ch, _c, id) => celebGift(ch, id));
-const _sendGift = window.sendGift;
-window.sendGift = function (ch, id) {   // 從訊息送給原本四位：反應以訊息回覆
-  if (!phoneWith || !FRIENDS[ch]) return _sendGift.apply(this, arguments);
-  const g = GIFTS_DATA.find((x) => x.id === id), ss = getSession(ch); if (!g || !canGiftInSession(ss) || !(giftStock()[id] > 0)) return;
-  giftStock()[id] -= 1; const r = applyGiftReaction(state, ss, ch, g); closeInteractModal();
-  pushMsg(ch, "me", `（送出了「${g.name}」）`); pushMsg(ch, "them", r.line); refresh(); celebPanel("thread", ch);
-};
 route("dateVenuesFor", (ch) => ch, (ch) => VENUES.filter(([v]) => CELEBS[ch].dates[v]).map(([v, l]) => ({ id: v === "fun" ? "amusement_park" : v, label: `${l}・${CELEBS[ch].dates[v].t}`, name: l, bg: PLACES[v] ? PLACES[v].bg : "v_" + v })));
 route("confirmDatePlan", () => state.selectedChar, (ch) => celebBook(ch));
 const _openModal = window.openInteractModal, _closeModal = window.closeInteractModal, _renderModal = window.renderInteractModal;
-window.closeInteractModal = function () { phoneWith = null; return _closeModal.apply(this, arguments); };
+const onlyDate = (on) => { byId("mode-chat").hidden = byId("mode-gift").hidden = on; };   // 從訊息答應邀約時，只選日子
+window.closeInteractModal = function () { phoneWith = null; onlyDate(false); return _closeModal.apply(this, arguments); };
 window.renderInteractModal = function () {
   const r = _renderModal.apply(this, arguments);
   byId("char-selector").querySelectorAll(".char-btn").forEach((b) => {   // 藝人的關係用自己的紀錄顯示
@@ -1285,7 +1283,7 @@ window.renderInteractModal = function () {
 };
 function celebMenu(ch, mode) {   // 從「訊息」開啟同一個互動視窗
   if (runnerState.running || activeDialogueQueue || state.ended) return;
-  byId("celeb-modal").hidden = true; phoneWith = ch; state.selectedChar = ch; state.interactMode = mode; _openModal();
+  byId("celeb-modal").hidden = true; phoneWith = ch; state.selectedChar = ch; state.interactMode = mode; onlyDate(true); _openModal();
 }
 const _chatTab = window.renderChatTab;
 window.renderChatTab = function () {
@@ -1418,7 +1416,7 @@ function celebReply(ch, i) {
   const m = pendingReply(ch), d = who(ch); if (!m) return;
   if (m.invite) {
     delete m.invite;
-    if (i === 0) { pushMsg(ch, "me", "好啊，一起去！"); pushMsg(ch, "them", d.inviteMsg[1]); replyGain(ch); refresh(); celebMenu(ch, "date"); return; }
+    if (i === 0) { pushMsg(ch, "me", "好啊，一起去！"); pushMsg(ch, "them", d.inviteMsg[1]); (C().inviteOk = C().inviteOk || {})[ch] = state.week; replyGain(ch); refresh(); celebMenu(ch, "date"); return; }
     pushMsg(ch, "me", "這次可能沒辦法……抱歉。"); pushMsg(ch, "them", d.inviteMsg[2]); C().dateWeek[ch] = state.week;
   } else if (m.reply === "call") {
     delete m.reply; const r = ROUTE_CALL.opts[i]; fresh = 0;
@@ -1453,7 +1451,9 @@ function celebTopicMsg(ch, i) {
   replyGain(ch); refresh(); celebPanel("thread", ch); fresh = 0;
 }
 
-/* ---------- 視窗：聯絡人／對話／檔案／送禮／約會 ---------- */
+// 答應了對方的邀約但還沒選日子：訊息裡留著「選日子」，兩週內有效
+const inviteOpen = (ch) => { const w = (C().inviteOk || {})[ch]; return w != null && state.week - w <= 2 && !datePlanOf(ch); };
+/* ---------- 視窗：聯絡人／對話／檔案／約會 ---------- */
 const face = (ch) => `<span class="cb-face"><img class="f-${ch}" src="${who(ch).img}" alt=""></span>`;
 function celebPanel(view, ch) {
   if (runnerState.running || activeDialogueQueue || state.ended) return;
@@ -1476,10 +1476,9 @@ function celebPanel(view, ch) {
     }).join("");
     const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "call" ? ROUTE_CALL.opts : pend.reply === "after" ? d.afterMsg[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
     box.innerHTML = `<div class="cb-top">${back("list")}<b>${d.name}</b><button class="ghost" onclick="celebPanel('profile','${ch}')">檔案</button></div><div class="cb-log" id="cb-log">${body}</div>
-      <div class="cb-acts">${opts ? opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(t)}</button>`).join("")
+      <div class="cb-acts">${inviteOpen(ch) ? `<button class="cb-topic" onclick="celebMenu('${ch}','date')">📅 選約會的日子</button>` : ""}${opts ? opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(t)}</button>`).join("")
         : opened ? `<div class="interact-card-desc">今天已經傳過訊息了。</div>` : chatTopics(ch).map(({ t, i }) => `<button class="cb-topic" onclick="celebTopicMsg('${ch}',${i})">${esc(t[1])}</button>`).join("") + [["hi", "☀️ 道早安"], ["care", "💗 關心一下"], ["share", "📷 分享工作"]].map(([k, l]) => `<button onclick="celebOpen('${ch}','${k}')">${l}</button>`).join("")}</div>
-      <div class="cb-foot"><button class="ghost" ${(isCeleb(ch) ? c.giftWeek[ch] === state.week : !canGiftInSession(getSession(ch))) ? "disabled" : ""} onclick="celebMenu('${ch}','gift')">🎁 送東西</button>
-        <button class="ghost" ${!isCeleb(ch) || aff(ch) >= TIER.invite ? "" : "disabled"} onclick="celebMenu('${ch}','date')">📅 約行程日期</button><button onclick="celebClose()">關閉</button></div>`;
+      <div class="cb-foot"><button onclick="celebClose()">關閉</button></div>`;
     const log = byId("cb-log"); log.scrollTop = log.scrollHeight;
   } else if (view === "profile") {
     box.innerHTML = `<div class="cb-top">${back(hasContact(ch) ? "thread" : "list")}<b>${d.icon} ${d.name}</b><span></span></div><div class="cb-prof"><img class="f-${ch}" src="${d.img}" alt="${d.name}"><div><b>${d.role}</b><small>關係：${relText(ch)}</small>
@@ -1513,6 +1512,7 @@ function celebBook(ch) {
   const book = (res) => {
     const plan = applyDateWithConflictResolution(state, input, res) || datePlanOf(ch);
     if (plan && plan.hasWorkConflictNag) { state.dateNagFlags = state.dateNagFlags || {}; state.dateNagFlags[plan.id] = { luChengQian: "妳剛下工？先坐下喘口氣，不急。", jiangYiChen: "妳終於來了！我還以為妳被工作抓走了！", yeZhiXia: "收工直接過來的？辛苦了。先喝口水。" }[ch]; }
+    if (C().inviteOk) delete C().inviteOk[ch];
     refresh(); renderPlanner(); renderStage(); const p = plan || input;
     return `已和 ${d.name} 約好第 ${p.targetWeek} 週${DAYS[p.targetDayIndex]}去「${vn.name}」。到了那天會自動赴約。`;
   };
@@ -1625,14 +1625,14 @@ const modal = document.createElement("div"); modal.className = "modal-backdrop";
 byId("interact-modal").after(modal);
 
 Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply, celebOpen, celebTopicMsg,
-  Celebs: { ROUTES, ROUTE_DAILY, ROUTE_DAYS, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
+  Celebs: { ROUTES, ROUTE_DAILY, ROUTE_DAYS, canMeet, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
 /* =====================================================================
  * 對話表情與半身立繪
  *   EXPR：角色 → 表情圖；之後其他角色有表情圖時，照樣加一行即可
  *   happy／frown／shy／worry／shock：依台詞片段指定表情，「=」開頭表示整句完全相同；沒列到的用原本表情
  * ===================================================================== */
 // 競爭對手的立繪：說話時會出現，社群頭像、排行榜、得獎報紙共用
-for (const [k, name, src] of [["suWanQing", "蘇晚晴", "assets/su_wanqing_idle.png"], ["heYuTong", "何語彤", "assets/he_yutong_idle.png"]]) { ASSETS.characters[k] = src; SPEAKER_CHAR[name] = k; new Image().src = src; }
+for (const [k, name, src] of [["suWanQing", "蘇晚晴", "assets/su_wanqing_idle.png"], ["heYuTong", "何語彤", "assets/he_yutong_idle.png"]]) { ASSETS.characters[k] = src; SPEAKER_CHAR[name] = k; }
 const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png", shy: "assets/shen_yao_shy.png", worry: "assets/shen_yao_worry.png" },
   guTingYu: { happy: "assets/gu_tingyu_happy.png", frown: "assets/gu_tingyu_frown.png", worry: "assets/gu_tingyu_worry.png" },
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
@@ -1694,7 +1694,18 @@ function exprOf(ch, text) {
   return null;
 }
 const BASE_IMG = Object.fromEntries(Object.keys(EXPR).map((k) => [k, ASSETS.characters[k]]));
-for (const m of Object.values(EXPR)) for (const src of Object.values(m)) { const i = new Image(); i.src = src; }   // 預先載入，切換時不閃
+// 這段對話會用到的立繪表情和 CG：依出場順序先載，切換時不閃；不再一開場就載全部角色
+let soonFor = null;
+function soonLines(q) {
+  if (soonFor === q || !q || !q.lines) return; soonFor = q;
+  const out = [], cg = [];
+  for (const l of q.lines) {
+    if (!l) continue; const k = SPEAKER_CHAR[l.speaker], star = l.cg && typeof l.cg === "string" && /^star_cg_/.test(l.cg);
+    if (k && !star) { const e = EXPR[k] && (l.speaker === HAT_MAN ? "disguise" : l.face && EXPR[k][l.face] ? l.face : exprOf(k, l.text || "")); out.push(e ? EXPR[k][e] : BASE_IMG[k] || ASSETS.characters[k]); }
+    if (l.endCg) cg.push(l.endCg); if (star && (typeof STAR_CG_READY === "undefined" || STAR_CG_READY.has(l.cg))) cg.push("assets/cg/star-project/" + l.cg + ".jpg");
+  }
+  imgSoon([...new Set([out[0], ...cg, ...out])].slice(0, 16));
+}
 // 說話時半身（頭到大腿）：[頭頂, 腳底, 水平中心]，皆為圖內比例；依此算出縮放與位置，讓每個角色都切在大腿
 const BUST = { shenYao: [.053, .996, .738], guTingYu: [.007, .981, .496], linMoLi: [.060, .976, .529], aBao: [.004, .972, .521], luChengQian: [.001, .998, .450], jiangYiChen: [.017, .997, .447], yeZhiXia: [.001, .996, .499], suWanQing: [.010, .993, .500], heYuTong: [.010, .994, .500] };
 const BUST_PART = 0.6;   // 顯示身高的比例：頭頂到大腿
@@ -1725,12 +1736,21 @@ window.addEventListener("resize", () => { if (bustNow) bustApply(bustNow); });
   if (stg) ob.observe(stg, { attributes: true, attributeFilter: ["class"] }); }
 const HAT_MAN = "帽子男生";   // 亞特初次見面：說出名字之前，標題也不寫「亞特」
 const _exprStep = window.renderDialogueStep;
+let onStage = null;   // 目前在場的角色與表情：輪到「結果」或提到他的旁白時，立繪留在畫面上
+function stageKeep(line) {
+  if (!onStage || !line || !locState.open || cgState.open) return null;
+  const same = locState.mode === "normal" || !locState.npc || locState.npc === onStage.ch;
+  return same && (line.speaker === "結果" || (line.speaker === "系統" && (line.text || "").includes(onStage.nm))) ? onStage : null;
+}
 window.renderDialogueStep = function () {
   const q = activeDialogueQueue, line = q && q.lines && q.lines[q.index], narr = line && line.speaker === "系統" ? Object.keys(NARR_FACE).find((x) => (line.text || "").includes(x)) : null;
-  const ch = narr ? NARR_FACE[narr] : line ? SPEAKER_CHAR[line.speaker] : null;
-  for (const k of Object.keys(EXPR)) { const e = k === ch ? (line.speaker === HAT_MAN ? "disguise" : line.face && EXPR[k][line.face] ? line.face : exprOf(k, line.text || "")) : null; ASSETS.characters[k] = e ? EXPR[k][e] : BASE_IMG[k]; }
+  if (q) setTimeout(() => soonLines(q), 0);   // 讓眼前這張先開始載
+  if (!line || !locState.open) onStage = null;
+  const keep = narr || (line && SPEAKER_CHAR[line.speaker]) ? null : stageKeep(line);
+  const ch = narr ? NARR_FACE[narr] : keep ? keep.ch : line ? SPEAKER_CHAR[line.speaker] : null;
+  for (const k of Object.keys(EXPR)) { let e = k === ch ? (line.speaker === HAT_MAN ? "disguise" : line.face && EXPR[k][line.face] ? line.face : exprOf(k, line.text || "")) : null; if (k === ch) { if (keep) { if (line.speaker !== "結果" && !e) e = keep.e; } else onStage = { ch, e, nm: narr || line.speaker }; } ASSETS.characters[k] = e ? EXPR[k][e] : BASE_IMG[k]; }
   const r = _exprStep.apply(this, arguments);
-  if (narr && locState.open && !cgState.open) locSetPortrait(ch);
+  if ((narr || keep) && locState.open && !cgState.open) locSetPortrait(ch);
   bustApply(ch);
   if (locState.open && q && q.lines && q.lines.some((l) => l.speaker === HAT_MAN)) byId("loc-title").innerHTML = (line.text || "").includes("亞特") ? "<span>🎤 與 亞特 相遇</span><small>原來是他</small>" : "<span>🧢 咖啡廳的陌生人</span><small>商業街</small>";
   return r;

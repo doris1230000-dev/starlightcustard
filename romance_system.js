@@ -1370,7 +1370,7 @@ window.renderDialogueStep = function () {
   if (cg && !endingCgOpen) {
     endingCgOpen = true;
     openCg({ cg, bg: line.endCgBg || "stage" });
-    const img = byId("cg-img"); img.onerror = () => { img.style.display = "none"; };
+    const img = byId("cg-img"); imgRetry(img, () => { img.style.display = "none"; });
   } else if (!cg && endingCgOpen) { endingCgOpen = false; closeCg(); }
   if (seg !== endingSegNow) {   // 換一段結局或換場景時重新進場，立繪也一起清掉
     const was = endingSegNow; endingSegNow = seg;
