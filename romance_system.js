@@ -126,30 +126,44 @@ const ROMANCE_THRESHOLD_EVENTS = [
     character: "guTingYu",
     stage: "tension",
     minAffection: 35,
-    cg: "images/cg_gt_rom_y2_office.jpg",
+    cg: null,
     dialogue: [
-      { speaker: "系統", text: "夜已經深了，辦公室只剩下幾盞燈還亮著。\n妳原本只是來拿遺忘的東西，卻發現顧廷宇還坐在辦公桌前。\n桌上的文件已經整理完畢，他卻沒有立刻離開。" },
+      { speaker: "系統", text: "夜已經深了，辦公室只剩下幾盞燈還亮著。\n妳原本只是來拿遺忘的東西，卻發現顧廷宇還沒離開。\n他的西裝外套掛在椅背上，領帶鬆開了一點，桌上的文件已經整理完畢。" },
       { speaker: "夏雨澄", text: "你還沒下班？" },
       { speaker: "顧廷宇", text: "剛處理完事情。" },
-      { speaker: "系統", text: "他將桌上的文件收好，抬頭看著妳。" },
+      { speaker: "系統", text: "他靠坐在辦公桌邊，沒有起身，只是抬頭看著妳。\n從這個角度看過去，他的眉頭一直沒有鬆開。" },
       { speaker: "顧廷宇", text: "最近妳好像總是把自己排得很滿。" },
       { speaker: "夏雨澄", text: "工作嘛，趁現在有機會，當然想多試試看。" },
       { speaker: "顧廷宇", text: "我知道妳很珍惜每個機會。" },
       { speaker: "顧廷宇", text: "只是有時候，我會覺得妳好像不太願意讓自己停下來。" },
       { speaker: "夏雨澄", text: "你是在擔心我嗎？" },
-      { speaker: "系統", text: "顧廷宇沉默了片刻。" },
+      { speaker: "系統", text: "顧廷宇沉默了片刻，視線卻沒有移開。" },
       { speaker: "顧廷宇", text: "如果我說是呢？" }
     ],
     choices: [
       {
         label: "那我是不是可以理解成，你已經不只是把我當成公司的藝人了？",
         internalEffects: { affection: { guTingYu: 10 }, stress: -4 },
-        resultText: "顧廷宇看著妳，沒有立刻回答。\n過了一會兒，他才輕聲說：\n「妳其實一直都知道，不是嗎？」"
+        resultText: "",
+        after: [
+          { speaker: "系統", text: "顧廷宇看著妳，沒有立刻回答。\n辦公室安靜得只剩下窗外的車聲。" },
+          { speaker: "顧廷宇", text: "妳其實一直都知道，不是嗎？" },
+          { speaker: "夏雨澄", text: "……我以為是我想太多了。" },
+          { speaker: "顧廷宇", text: "沒有。是我說得太少。" }
+        ]
       },
       {
         label: "你對公司的其他藝人，也都這麼關心嗎？",
         internalEffects: { affection: { guTingYu: 7 } },
-        resultText: "顧廷宇：「工作上的關心，當然一樣。」\n他停頓了一下。\n「但妳問的，應該不是這個。」\n他看向妳，語氣依舊平靜。\n「妳想聽的答案，我可以找個時間認真告訴妳。」"
+        resultText: "",
+        after: [
+          { speaker: "顧廷宇", text: "工作上的關心，當然一樣。" },
+          { speaker: "系統", text: "他停頓了一下。" },
+          { speaker: "顧廷宇", text: "但妳問的，應該不是這個。" },
+          { speaker: "夏雨澄", text: "那……是什麼？" },
+          { speaker: "系統", text: "他仍然看著妳，語氣依舊平靜。" },
+          { speaker: "顧廷宇", text: "妳想聽的答案，我可以找個時間認真告訴妳。" }
+        ]
       }
     ]
   },
@@ -159,14 +173,14 @@ const ROMANCE_THRESHOLD_EVENTS = [
     stage: "confession",
     minAffection: 65,
     lockFlag: "guTingYu_locked",
-    cg: "images/cg_gt_rom_y3_park.jpg",
+    cg: null,
     dialogue: [
-      { speaker: "系統", text: "傍晚，兩人並肩走在公園裡。\n顧廷宇今天沒有談工作，也沒有帶任何文件。\n走了一段路後，他忽然停下腳步。" },
+      { speaker: "系統", text: "傍晚，兩人並肩走在湖邊的公園裡。\n顧廷宇今天沒有穿西裝，沒有談工作，也沒有帶任何文件。\n路燈剛亮起來的時候，他忽然停下腳步。" },
       { speaker: "顧廷宇", text: "雨澄，我有件事想跟妳說。" },
       { speaker: "系統", text: "他看著妳，神情比平時認真一些。" },
       { speaker: "顧廷宇", text: "認識妳之後，我發現自己開始期待一些原本不會期待的事。" },
       { speaker: "顧廷宇", text: "像是下班後能不能見到妳，或者妳今天過得好不好。" },
-      { speaker: "系統", text: "他輕輕笑了一下。" },
+      { speaker: "系統", text: "他低頭看著妳，輕輕笑了一下，耳朵卻有點紅。\n妳的雙手不自覺地握在胸前。" },
       { speaker: "顧廷宇", text: "我想了很久，還是覺得應該親口告訴妳。" },
       { speaker: "顧廷宇", text: "我喜歡妳。" },
       { speaker: "顧廷宇", text: "不是因為妳是公司的藝人，也不是因為我習慣照顧妳。" },
@@ -656,6 +670,8 @@ const ENDING_CG = {
   custard_ace: "assets/cg_end_custard_ace.jpg",
   partner_luChengQian: "assets/cg_end_partner_rj.jpg",
   partner_jiangYiChen: "assets/cg_end_partner_at.jpg",
+  love_guTingYu: "assets/cg_end_love_gt.jpg",
+  love_guTingYu_true: "assets/cg_end_love_gt_true.jpg",
   love_shenYao: "assets/cg_end_love_sy.jpg",
   love_shenYao_true: "assets/cg_end_love_sy_true.jpg"
 };
@@ -665,7 +681,7 @@ const ENDING_CG_AT = {
   legend_queen: [3, 3], triple_threat_goddess: [2, 2], golden_song_diva: [2, 2], cinema_powerhouse: [0, 1], red_carpet_muse: [0, 2], truth_singer: [5, 6],
   twin_stage_partner: [0, 0], custard_ace: [2, 4], indie_songwriter: [1, 1], auteur_darling: [5, 5], variety_headline_queen: [7, 7], steady_pro: [2, 3],
   behind_the_scenes_producer: [2, 2], quiet_healing_drifter: [2, 2], fresh_start: [5, 7], burnout: [2, 3],
-  partner_luChengQian: [8, 14], partner_jiangYiChen: [10, 13], love_shenYao: [14, 17], love_shenYao_true: [12, 12]
+  partner_luChengQian: [8, 14], partner_jiangYiChen: [10, 13], love_shenYao: [14, 17], love_shenYao_true: [12, 12], love_guTingYu: [15, 22], love_guTingYu_true: [14, 19]
 };
 
 const NO_ROMANCE_ENDING = { scene: "single", title: "獨自發光的星軌", subtitle: "單身／專注自我・感情結局",
@@ -960,17 +976,17 @@ Object.assign(ENDING_SCENES, {
     ["顧廷宇", "我訂了晚餐，應該快到了。"],
     ["H", "你怎麼知道我還沒吃？"],
     ["顧廷宇", "妳上次說今天會忙，我猜得到。"],
-    ["S", "{heroName}坐到他對面。"],
+    ["S", "{heroName}在他的桌邊坐了下來。"],
     ["H", "你今天也很忙吧？"],
     ["顧廷宇", "差不多。"],
     ["H", "那你怎麼還不回家？"],
     ["顧廷宇", "等妳。", { face: "happy" }],
-    ["S", "{heroName}看著他，笑了。"],
+    ["S", "晚餐很快就送來了。顧廷宇捲起袖子，把餐點一樣一樣擺好。{heroName}托著臉頰看著他，笑了。"],
     ["H", "你以前可不會這樣說。"],
     ["顧廷宇", "以前我總覺得，把事情安排妥當就夠了。"],
     ["H", "現在呢？"],
     ["顧廷宇", "現在知道，有些事情不是安排好就行。"],
-    ["S", "他伸手替她把餐具擺好。"],
+    ["S", "他把那杯熱茶輕輕放到她手邊。"],
     ["顧廷宇", "我還是希望妳能照自己的步調走，不必為了配合我改變什麼。", { face: "happy" }],
     ["H", "我知道。"]],
     end: ["合約之外，他學會用不強求的溫柔陪著{heroName}走過每一場風浪。", "顧廷宇仍然理性，仍然擅長安排一切。", "只是這一次，他也願意把自己的未來留一個位置給她。"] },
@@ -982,19 +998,19 @@ Object.assign(ENDING_SCENES, {
     ["顧廷宇", "我知道。"],
     ["H", "那為什麼還在這裡？"],
     ["顧廷宇", "因為我想等妳一起走。", { face: "happy" }],
-    ["S", "{heroName}笑了。兩人走到車旁。"],
+    ["S", "{heroName}笑了，把肩上的披肩攏緊一點。兩人走向停在路邊的車。"],
     ["H", "你今天不是還有重要會議嗎？"],
     ["顧廷宇", "已經處理完了。"],
     ["H", "工作真的沒有影響到你嗎？"],
     ["顧廷宇", "有些事情可以計算成本，有些事情不需要。"],
     ["H", "你是在說我嗎？"],
     ["顧廷宇", "妳應該知道答案。", { face: "happy" }],
-    ["S", "他替她打開車門。"],
+    ["S", "走到車旁，他沒有急著開車門，而是先牽起了她的手。"],
     ["H", "顧廷宇。"],
     ["顧廷宇", "嗯？"],
     ["H", "以後也要這樣等我喔。"],
     ["顧廷宇", "好。", { face: "happy" }],
-    ["S", "他沒有多說什麼，只是牽起她的手。"]],
+    ["S", "他沒有多說什麼，只是把她的手握得更緊了一點。"]],
     end: ["顧廷宇收起所有風控算計，把最不划算的餘生條款留給{heroName}。", "在每一場燈光熄滅之後，他始終守在她能看見的地方。"] },
   bestie_linMoLi: { l: [
     ["S", "多年後，{heroName}與林茉莉仍然維持著非常好的友誼。兩人各自有工作，也有不同的生活節奏，但總會找時間見面。", { bg: "v_cafe" }],

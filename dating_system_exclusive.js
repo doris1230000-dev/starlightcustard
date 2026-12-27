@@ -1147,7 +1147,7 @@ const CHARACTER_INTRO_EVENTS = {
     location: "meeting_room",
     isIntro: true,
     dialogue: [
-        { speaker: "系統", text: "會議結束後，其他人陸續離開會議室。\n坐在主位的男人翻了翻手中的資料，確認最後一頁後，才抬起頭看向你。" },
+        { speaker: "系統", text: "會議結束後，其他人陸續離開會議室。\n妳被留了下來，坐在桌角旁的位子上，雙手不自覺地放得很端正。\n坐在主位的男人翻著手中的資料夾，確認最後一頁後，才抬起頭看向妳。" },
         { speaker: "顧廷宇", text: "我是顧廷宇，也是這間公司的負責人。" },
         { speaker: "顧廷宇", text: "妳的合約我看過了。有幾個地方，我想親自跟妳確認。" },
         { speaker: "夏雨澄", text: "好的，顧總。" }
@@ -2104,7 +2104,7 @@ const GU_TING_YU_Y1_TRANSITION_EVENTS = [
     prereqEvents: [],
     title: "初見：老闆與新人",
     dialogue: [
-      { speaker: "系統", text: "會議結束後，其他人陸續離開會議室。\n坐在主位的男人翻了翻手中的資料，確認最後一頁後，才抬起頭看向你。" },
+      { speaker: "系統", text: "會議結束後，其他人陸續離開會議室。\n妳被留了下來，坐在桌角旁的位子上，雙手不自覺地放得很端正。\n坐在主位的男人翻著手中的資料夾，確認最後一頁後，才抬起頭看向妳。" },
       { speaker: "顧廷宇", text: "我是顧廷宇，也是這間公司的負責人。" },
       { speaker: "顧廷宇", text: "妳的合約我看過了。有幾個地方，我想親自跟妳確認。" },
       { speaker: "夏雨澄", text: "好的，顧總。" }
@@ -2133,7 +2133,7 @@ const GU_TING_YU_Y1_TRANSITION_EVENTS = [
     prereqEvents: ["gt_y1_w04_intro_compliance"],
     title: "補件與提醒",
     dialogue: [
-      { speaker: "系統", text: "顧廷宇將整理好的文件遞給你，幾個需要補充的地方都已經做了標記。" },
+      { speaker: "系統", text: "顧廷宇把整理好的文件放到妳桌上，幾個需要補充的地方都貼了彩色標籤。\n他站在妳身旁，彎下身，指著其中一行。" },
       { speaker: "顧廷宇", text: "這幾份是需要補簽的附件，我把需要注意的地方標出來了。" },
       { speaker: "顧廷宇", text: "妳先看過，有不懂的地方再問我，不用急著簽。" },
       { speaker: "夏雨澄", text: "謝謝顧總，麻煩你了。" }
@@ -2147,7 +2147,7 @@ const GU_TING_YU_Y1_TRANSITION_EVENTS = [
       {
         label: "我回去會再仔細看過，有問題再向你請教。",
         internalEffects: { affection: { guTingYu: 4 }, stress: -2 },
-        resultText: "顧廷宇：「好。慢慢看，不急。」\n他看了一眼你手上的文件。\n「工作上的事，弄清楚再答應，這點很好。」"
+        resultText: "顧廷宇：「好。慢慢看，不急。」\n他看了一眼妳握著筆、還在逐行確認的樣子。\n「工作上的事，弄清楚再答應，這點很好。」"
       }
     ]
   },
@@ -2356,7 +2356,7 @@ const GU_EXTRA_EVENTS = [
     id: "gt_elevator_familiar_check", prereq: "gt_y1_w18_contract_handoff", bg: "office", cg: "assets/cg_gt_y1_elevator.jpg",
     dialogue: [
       { speaker: "系統", text: "傍晚，妳和顧廷宇剛好搭上同一部電梯。\n電梯才往下移動幾層，燈光突然閃了兩下，整部電梯停了下來。\n妳愣了一下，試著講了個冷笑話緩和氣氛。" },
-      { speaker: "系統", text: "他原本正要拿手機，聽完後忍不住笑了一聲。" },
+      { speaker: "系統", text: "他剛拿出手機，聽完後動作停了一下，轉頭看著笑得比他還開心的妳，也忍不住笑了一聲。" },
       { speaker: "顧廷宇", text: "妳這個笑話……還真是出乎意料。" },
       { speaker: "顧廷宇", text: "不過不用擔心，緊急通話應該還能使用。我先聯絡管理室。" },
       { speaker: "夏雨澄", text: "你連這種時候都這麼冷靜嗎？" },
@@ -2378,7 +2378,7 @@ const GU_EXTRA_EVENTS = [
   {
     id: "gt_friend_office_tea", prereq: "gt_y1_w33_risk_briefing", bg: "office", cg: "assets/cg_gt_office_tea.jpg",
     dialogue: [
-      { speaker: "系統", text: "妳拿著修正後的文件來找顧廷宇。\n他看完最後幾處修改，將文件放到一旁，順手替妳倒了杯茶。" },
+      { speaker: "系統", text: "妳拿著修正後的文件來找顧廷宇。\n他看完最後幾處修改，將文件放到一旁，起身替妳倒了杯茶，遞到妳手上。桌上還多了一小盤點心。" },
       { speaker: "顧廷宇", text: "這次的內容沒問題，可以了。" },
       { speaker: "顧廷宇", text: "最近幾個工作表現得不錯，之前那個大家都不太看好的通告，最後反而有不錯的反響。" },
       { speaker: "夏雨澄", text: "我自己也沒想到會這麼順利。" },
@@ -2394,14 +2394,14 @@ const GU_EXTRA_EVENTS = [
       {
         label: "其實還好，只是最近事情比較多。你呢？感覺你每天都比我們晚下班。",
         internalEffects: { affection: { guTingYu: 5 }, stress: -5 },
-        resultText: "顧廷宇：「習慣了。」\n他端起茶杯，停了一下。\n「不過妳倒是提醒我了，最近確實很久沒準時下班。」"
+        resultText: "顧廷宇：「習慣了。」\n他把點心往妳面前推近一點，停了一下。\n「不過妳倒是提醒我了，最近確實很久沒準時下班。」"
       }
     ]
   },
   {
     id: "gt_reconcile_after_reject", bg: "office", cg: "assets/cg_gt_office_tea.jpg",
     dialogue: [
-      { speaker: "系統", text: "午後，顧廷宇將一杯熱茶放到妳面前。\n兩人聊完工作後，他沒有像往常一樣立刻結束話題。" },
+      { speaker: "系統", text: "午後，兩人聊完工作，顧廷宇起身倒了一杯熱茶，遞到妳面前。\n他沒有像往常一樣立刻結束話題。" },
       { speaker: "顧廷宇", text: "上次的事，我一直記得。" },
       { speaker: "顧廷宇", text: "我沒有想催妳，也不希望妳因為那件事感到有壓力。" },
       { speaker: "系統", text: "他看著妳，語氣平和。" },
@@ -2412,12 +2412,12 @@ const GU_EXTRA_EVENTS = [
       {
         label: "接過熱茶，給彼此一次重新靠近的機會",
         internalEffects: { affection: { guTingYu: 8 }, stress: -4 }, reopen: true,
-        resultText: "你接過熱茶，指尖碰到杯緣的溫度。\n顧廷宇：「謝謝妳願意再給我一次機會。」\n他沒有多說什麼，只是替你把茶杯扶穩。"
+        resultText: "妳接過熱茶，指尖感覺到杯子的溫度。\n顧廷宇：「謝謝妳願意再給我一次機會。」\n他沒有多說什麼，只是替妳把茶杯扶穩。"
       },
       {
         label: "謝謝他的茶，先把心思放在工作上",
         internalEffects: { stress: -3 },
-        resultText: "顧廷宇點點頭，沒有再追問。\n「好。那就照原本的步調來，不急。」\n他把茶杯往你這邊推近了一點。"
+        resultText: "顧廷宇點點頭，沒有再追問。\n「好。那就照原本的步調來，不急。」\n他把茶杯輕輕放到妳手邊。"
       }
     ]
   }
@@ -2513,16 +2513,16 @@ playGuY1Event = function (done) {
   if (!extra) { done(); return; }
   playGuExtra(extra, done);
 };
-Object.assign(window, { GU_EXTRA_EVENTS, GU_DROPOFF_EVENT });
+Object.assign(window, { CHARACTER_INTRO_EVENTS, GU_EXTRA_EVENTS, GU_DROPOFF_EVENT });
 /* =====================================================================
  * 顧廷宇交往後的獨立事件（使用者文本）：只看既有的交往狀態，不加好感、不設門檻
  *   gap＝與上一段戀愛事件至少隔幾週；紀念日依交往週數（一週年，時間不夠則半年或百日）
  * ===================================================================== */
 const GU_G = "顧廷宇", GU_H = "夏雨澄", GU_N = "系統";
 const GU_LOVE_EVENTS = [
-  { id: "gty_love_01_cooking", title: "一起準備晚餐", bg: "home", gap: 2, l: [
-    [GU_H, "你平常真的會自己煮飯？"], [GU_G, "偶爾。今天想試著做幾道簡單的菜。"], [GU_H, "需要我幫忙嗎？"], [GU_G, "如果妳願意，可以幫我洗菜。"], [GU_N, "妳站在流理台旁，兩人一邊準備食材，一邊聊天。"],
-    [GU_H, "感覺這樣還滿有生活感的。"], [GU_G, "我也這麼覺得。"], [GU_H, "平常好像很少有機會這樣慢慢做一件事。"], [GU_G, "所以今天不必急。"], [GU_N, "他把洗好的蔬菜放到妳面前。"], [GU_G, "慢慢來就好。"]] },
+  { id: "gty_love_01_cooking", title: "一起準備晚餐", bg: "home", gap: 2, cgAt: { src: "assets/cg_gt_love_cooking.jpg", from: "妳站在水槽旁" }, l: [
+    [GU_H, "你平常真的會自己煮飯？"], [GU_G, "偶爾。今天想試著做幾道簡單的菜。"], [GU_H, "需要我幫忙嗎？"], [GU_G, "如果妳願意，可以幫我洗菜。"], [GU_N, "妳站在水槽旁洗著生菜，他繫著圍裙，在妳身邊把番茄切成一片一片。"], [GU_G, "妳臉上有泡沫。"], [GU_H, "咦，哪邊？"], [GU_G, "先留著。很可愛。"],
+    [GU_H, "感覺這樣還滿有生活感的。"], [GU_G, "我也這麼覺得。"], [GU_H, "平常好像很少有機會這樣慢慢做一件事。"], [GU_G, "所以今天不必急。"], [GU_N, "他放下手裡的刀，替妳擦掉了臉上的泡沫。"], [GU_G, "慢慢來就好。"]] },
   { id: "gty_love_02_sick_care", title: "身體不舒服", bg: "home", gap: 7, l: [
     [GU_G, "今天沒有去工作？"], [GU_H, "有點不舒服，所以請假了。"], [GU_G, "有去看醫生嗎？"], [GU_H, "還沒有，想先休息看看。"], [GU_G, "我替妳準備了一點清淡的食物，放在桌上了。"], [GU_H, "你怎麼知道我今天不舒服？"],
     [GU_G, "早上傳訊息時，妳的語氣和平常不太一樣。"], [GU_H, "這樣也聽得出來？"], [GU_G, "相處久了，自然會注意。"], [GU_N, "他把溫水放在妳手邊。"], [GU_G, "今天先照顧好自己，其他事情明天再說。"]] },
@@ -2535,8 +2535,8 @@ const GU_LOVE_EVENTS = [
   { id: "gty_love_05_make_up_date", title: "補上的約會", bg: "v_dinner", gap: 1, l: [
     [GU_N, "幾天後，河岸邊的餐廳。"], [GU_G, "今天的時間，我特別留了下來。"], [GU_H, "你不用特地補償我。"], [GU_G, "不是補償。"], [GU_N, "他替妳拉開椅子。"], [GU_G, "只是想好好和妳吃一頓飯。"], [GU_H, "那今天不談工作？"], [GU_G, "可以。"],
     [GU_H, "也不接電話？"], [GU_G, "重要的事情除外。"], [GU_H, "你還是很理性。"], [GU_N, "顧廷宇笑了笑。"], [GU_G, "這一點恐怕很難改變。"]] },
-  { id: "gty_love_06_anniversary", title: "紀念日的約定", bg: "v_dinner", day: true, l: [
-    [GU_G, "我想送妳一份禮物。"], [GU_H, "今天是什麼特別的日子嗎？"], [GU_G, "我們在一起的日子。"], [GU_H, "你竟然記得這麼清楚。"], [GU_G, "我記得。"], [GU_N, "他拿出一個包裝簡潔的禮物。"], [GU_H, "謝謝你。"], [GU_G, "我不太擅長安排驚喜。"], [GU_H, "但我很喜歡。"], [GU_G, "那就好。"],
+  { id: "gty_love_06_anniversary", title: "紀念日的約定", bg: "v_dinner", day: true, cgAt: { src: "assets/cg_gt_love_anniv.jpg", from: "他拿出一個繫著" }, l: [
+    [GU_N, "河岸邊的餐廳，窗外是城市的夜景。燭光亮著，顧廷宇難得穿了一身黑襯衫。"], [GU_G, "我想送妳一份禮物。"], [GU_H, "今天是什麼特別的日子嗎？"], [GU_G, "我們在一起的日子。"], [GU_H, "你竟然記得這麼清楚。"], [GU_G, "我記得。"], [GU_N, "他拿出一個繫著深藍色緞帶的長盒子，遞到妳手上。"], [GU_H, "謝謝你。"], [GU_G, "我不太擅長安排驚喜。"], [GU_H, "但我很喜歡。"], [GU_G, "那就好。"],
     [GU_N, "他看著妳。"], [GU_G, "我希望未來每一年，都能和妳一起記得這一天。"]] }
 ];
 function guLoveStart() {
@@ -2556,7 +2556,7 @@ function pickGuLove() {
 }
 function playGuLove(ev, done) {
   playStoryEvent({ id: ev.id, character: "guTingYu", cg: null, bg: ev.bg, unlockClue: null, endFx: { stress: -6 }, choices: [],
-    lines: ev.l.map(([s, t]) => ({ speaker: s === GU_H ? "{heroName}" : s, text: heroText(t) })) }, ev.bg, () => {
+    lines: cgFromLine(ev.cgAt, ev.l.map(([s, t]) => ({ speaker: s === GU_H ? "{heroName}" : s, text: heroText(t) })), ev.bg) }, ev.bg, () => {
     guMark(ev.id); if (!ev.day) state.guExtra.loveWeek = state.week;
     if (locState.open) locLeave(); renderTopBar(); saveGame(false); done();
   });
@@ -4593,24 +4593,86 @@ const SY_STAGE_DATES = {
     p1: { cg: ["cg_sy_ferris_love.jpg", 3, 6], l: [["N", "妳第一次跟我來坐的時候，一直貼在窗邊。"], ["H", "你還記得喔？"], ["N", "記得。玻璃上都是妳的指紋。"], ["S", "今天的 {heroName} 沒有貼著窗戶，而是靠在他的肩上。"], ["H", "那你有沒有發現，我今天沒有去窗邊？"], ["N", "發現了。"], ["N", "這個位置，視野比較好。"]],
       c: [["靠著他，等車廂升到最高點", [["S", "車廂升到最高點，城市的聲音一下子變得好遠。"], ["N", "……可以停久一點。"], ["H", "你在跟摩天輪說話？"], ["N", "嗯。它比妳聽話。"]]], ["笑他今天很會說話", [["N", "沒有下次。"], ["H", "你每次都這樣說。"], ["N", "……那就下次再說。"]]]] } } }
 };
+/* 顧廷宇約會：f＝朋友、g＝曖昧、p＝交往後（格式同 SY_STAGE_DATES） */
+const GT_STAGE_DATES = {
+  shopping_street: { closing: "離開飾品店時，顧廷宇很自然地接過了她手上的紙袋。", s: {
+    f0: { cg: ["cg_gt_date_street.jpg", 2, 5], l: [["S", "傍晚的飾品店裡，{heroName} 在玻璃櫃前來回看了三遍。"], ["N", "還在選？"], ["H", "等一下，這枚星星胸針好可愛！你看！"], ["N", "看到了。妳進門第一眼看的就是它。"], ["H", "真的嗎？那我剛剛繞那三圈在幹嘛？"], ["N", "確認其他的都沒有它好。這樣買，不會後悔。"]],
+      c: [["那就決定是它了", [["N", "很好。做決定的速度，比上次選劇本快多了。"], ["H", "劇本又不能別在衣服上。"], ["S", "顧廷宇想了想，竟然點了點頭。"]]], ["問他平常都怎麼挑東西", [["N", "先問需不需要，再問會不會用。"], ["H", "那喜不喜歡呢？"], ["N", "……通常排在第三。"], ["H", "下次把它排第一個試試看！"]]]] },
+    f1: { cg: ["cg_gt_date_street.jpg", 0, 5], l: [["H", "這枚跟櫃子裡那枚，你覺得哪個好？"], ["N", "妳要我給意見，還是要我附和？"], ["H", "有差嗎？"], ["N", "有。妳拿著這枚的時候，笑得比較開心。"], ["S", "{heroName} 低頭看了看手上的星星胸針，忍不住又笑了。"], ["N", "就像現在這樣。"]],
+      c: [["你觀察力也太好了吧", [["N", "談合約的時候，對方的表情比條款誠實。"], ["H", "那我現在的表情寫了什麼？"], ["N", "寫著「想買，但是在看價錢」。"]]], ["我還是再逛一下好了", [["N", "可以。今天的行程，只有這一項。"], ["H", "你把逛街也寫進行程表喔？"], ["N", "寫了兩個小時。還有一小時四十分。"]]]] },
+    g0: { cg: ["cg_gt_date_street_love.jpg", 2, 6], l: [["H", "這枚星星胸針，別在哪裡比較好看呀？"], ["N", "我來。"], ["S", "顧廷宇微微彎下身，把胸針別在她的外套上。動作很慢，像在處理一份不能出錯的文件。"], ["H", "……還沒好嗎？"], ["N", "別動，會扎到。"], ["S", "兩人靠得很近，{heroName} 連呼吸都不敢太大聲。"], ["N", "好了。很適合妳。"]],
+      c: [["問他：有沒有歪掉？", [["S", "顧廷宇看著她，過了一會兒，才把視線移回胸針上。"], ["N", "沒有。"], ["H", "你剛剛看的，不是胸針吧？"], ["N", "……再確認一次而已。"]]], ["小聲說：那我今天都不拿下來了", [["N", "那就別拿下來。"], ["S", "他說得很平靜，付帳的時候，卻把卡片拿反了。"], ["H", "你的卡片反了喔。"], ["N", "……我知道。"]]]] },
+    g1: { cg: ["cg_gt_date_street_love.jpg", 1, 5], l: [["N", "等一下，妳的胸針鬆了。"], ["S", "他伸手替 {heroName} 重新別好。鏡子裡，兩個人的距離比平常近了很多。"], ["H", "這種事，你對每個藝人都會做嗎？"], ["N", "其他人的，我會請造型師處理。"], ["H", "那我的呢？"], ["N", "……我剛好在旁邊。"]],
+      c: [["那你以後要常常在旁邊", [["N", "好。"], ["S", "他答得太快，兩個人都愣了一下。"], ["N", "……我是說，行程允許的話。"]]], ["笑他別了三次才別好", [["N", "這款別針的設計，不太合理。"], ["H", "是別針的問題喔？"], ["N", "……應該是。"]]]] },
+    p0: { cg: ["cg_gt_date_street_pair.jpg", 0, 6], l: [["S", "夜晚的商店街亮起了燈串。{heroName} 牽著顧廷宇的手，另一隻手也挽了上去。"], ["H", "袋子給我拿一個嘛。"], ["N", "不用。妳現在兩隻手都很忙。"], ["H", "你是說我挽得太緊嗎？"], ["N", "我是說，這樣剛好。"], ["H", "那要是被認出來怎麼辦？"], ["N", "那明天請公關部早點上班。"]],
+      c: [["那今天要一起逛到打烊", [["N", "好。"], ["H", "你明天不是有早會嗎？"], ["N", "出門之前，已經改到下午了。"], ["H", "原來你早就打算好了！"]]], ["從包包裡拿出剛買的小禮物", [["H", "其實，這個是買給你的！"], ["S", "盒子裡是一條深藍色的領帶。"], ["N", "……什麼時候買的？"], ["H", "你去結帳的時候啊。"], ["N", "明天開會，我就繫這條。"]]]] },
+    p1: { cg: ["cg_gt_date_street_love.jpg", 1, 5], l: [["H", "男朋友，幫我別一下！"], ["S", "顧廷宇接過胸針，熟練地替她別在外套上。"], ["H", "你現在動作好快喔。"], ["N", "練習過了。"], ["H", "練習？你拿什麼練習？"], ["N", "我的西裝。上面多了兩個洞。"]],
+      c: [["笑到停不下來", [["N", "很好笑嗎？"], ["H", "你該不會穿那件去開會吧？"], ["N", "穿了。沒有人敢問。"]]], ["那我也買一枚給你", [["N", "妳幫我別？"], ["H", "當然啊。"], ["N", "那我每天都要戴。"]]]] },
+    p2: { cg: ["cg_gt_date_street_love.jpg", 2, 6], l: [["H", "這枚別在這裡，會不會太高？"], ["N", "我看看。"], ["S", "顧廷宇彎下身，調整了一下胸針的位置，指尖停在她的外套上。"], ["H", "你對著我的外套，看好久喔。"], ["N", "在確認有沒有歪。"], ["H", "結果呢？"], ["N", "沒有歪。只是還不想放手。"]],
+      c: [["那就先不要放手", [["N", "店員在看。"], ["H", "你會在意喔？"], ["S", "顧廷宇想了一下，還是沒有把手收回來。"], ["N", "……不會。"]]], ["害羞地轉過去照鏡子", [["H", "我、我照一下鏡子！"], ["N", "臉很紅。"], ["H", "是燈光啦！"], ["N", "嗯。這裡的燈光很好。"]]]] } } },
+  park: { closing: "離開公園時，顧廷宇放慢了腳步，兩人又多走了一段路。", s: {
+    f0: { cg: ["cg_gt_date_park.jpg", 1, 5], l: [["S", "午後的湖邊步道，陽光從樹葉間灑下來。顧廷宇難得沒有穿西裝。"], ["H", "然後導演就喊卡，結果我的鞋子還黏在地板上！"], ["N", "後來呢？"], ["H", "後來整個劇組都來幫我拔鞋子！你都不知道那個畫面有多好笑。"], ["N", "現在知道了。"], ["N", "難怪那天的拍攝報告上，寫著「因鞋子延誤十分鐘」。"]],
+      c: [["那種事也會寫進報告？", [["N", "會。我當時還以為是錯字。"], ["H", "拜託你把那一頁撕掉！"], ["N", "不行。我打算留著。"]]], ["換你說一件好笑的事", [["S", "顧廷宇認真想了很久，久到兩人又走過了一座小橋。"], ["N", "我第一次主持會議，說錯了自己的名字。"], ["H", "真的假的！"], ["N", "真的。這件事沒有寫進報告。"]]]] },
+    f1: { cg: ["cg_gt_date_park.jpg", 0, 5], l: [["H", "你平常週末都在做什麼啊？"], ["N", "看資料，或是看比較不急的資料。"], ["H", "那不是一樣嗎！"], ["N", "所以今天出來走走。"], ["S", "{heroName} 一路說個不停，顧廷宇放慢腳步，配合著她的速度。"], ["N", "妳繼續說。剛才那隻貓，後來怎麼了？"]],
+      c: [["你真的有在聽耶！", [["N", "當然。貓叫布丁，第三天學會開冰箱。"], ["H", "你連這個都記得？"], ["N", "這比會議紀錄好記。"]]], ["指湖上的鴨子給他看", [["H", "你看！牠們排成一排！"], ["N", "隊形很整齊。"], ["H", "你是不是在想，牠們誰是負責人？"], ["N", "……最前面那隻。"]]]] },
+    g0: { cg: ["cg_gt_date_park_love.jpg", 1, 6], l: [["S", "黃昏的湖邊有點涼。顧廷宇去買了兩杯熱飲回來。"], ["S", "他在 {heroName} 身旁坐下，肩膀輕輕碰到了她的。"], ["H", "好溫暖喔。"], ["N", "嗯。"], ["H", "你怎麼一直看我？我臉上沾到什麼了嗎？"], ["N", "沒有。剛才想說什麼，忽然忘了。"], ["H", "你也會忘記事情喔？"]],
+      c: [["那想起來再告訴我", [["N", "好。"], ["S", "天色慢慢暗下來。其實他一直都記得，只是還沒有說。"], ["H", "想起來了嗎？"], ["N", "還沒。再坐一會兒吧。"]]], ["把圍巾分他一半", [["N", "妳會冷。"], ["H", "兩個人一起圍就不會啦。"], ["S", "顧廷宇低下頭，讓她把圍巾的一端繞到自己肩上，安靜了很久。"], ["N", "……確實比較暖。"]]]] },
+    g1: { cg: ["cg_gt_date_park_love.jpg", 0, 5], l: [["H", "你看，夕陽快要掉到湖裡了。"], ["N", "嗯，很漂亮。"], ["H", "你根本沒有在看湖。"], ["N", "有。剛才看過了。"], ["S", "{heroName} 低頭捧著紙杯，怎麼也藏不住笑。"], ["N", "小心燙。"]],
+      c: [["你這樣說話，我會誤會的", [["S", "顧廷宇轉著手裡的紙杯，沒有馬上回答。"], ["N", "如果不是誤會呢？"], ["S", "風吹過湖面，兩個人都沒有再說話。"]]], ["問他明天幾點開會", [["N", "九點。"], ["H", "那不是該回去了？"], ["N", "還有十五個小時。"], ["H", "你連這個都算！"], ["N", "我算的是，還可以坐多久。"]]]] },
+    p0: { cg: ["cg_gt_date_park_pair.jpg", 0, 6], l: [["S", "夕陽快要下山了。野餐墊上，顧廷宇從身後輕輕抱著 {heroName}，閉上了眼睛。"], ["H", "你睡著了嗎？"], ["N", "沒有，在休息。"], ["H", "你也會休息喔？"], ["N", "最近剛學會。"], ["H", "可是夕陽好漂亮耶，你都沒看到！"], ["N", "妳說給我聽就好。"]],
+      c: [["一句一句說給他聽", [["H", "天空是橘色的，湖面在發光，還有一隻鴨子迷路了。"], ["N", "往哪邊走？"], ["H", "往我們的咖啡這邊走！"], ["N", "……這比我自己看還清楚。"]]], ["轉過頭，叫他自己看", [["S", "顧廷宇睜開眼睛，先看到的卻是她。"], ["N", "看到了。"], ["H", "夕陽在那邊啦！"], ["N", "嗯。等一下再看。"]]]] },
+    p1: { cg: ["cg_gt_date_park_love.jpg", 0, 5], l: [["N", "拿鐵，少糖，溫度調低一點。"], ["H", "你記得好清楚喔。"], ["N", "女朋友的喜好，排在所有資料的最前面。"], ["H", "比合約還前面？"], ["N", "合約有副本，妳只有一個。"], ["S", "{heroName} 笑得差點把咖啡灑出來，整個人都靠到了他身上。"]],
+      c: [["那你要好好保管喔", [["N", "一直都有。"], ["H", "放在哪裡保管？"], ["S", "顧廷宇往她身邊又坐近了一點。"], ["N", "這裡。"]]], ["考他：我最喜歡什麼季節？", [["N", "秋天。可以圍圍巾，又還不會冷到走不動。"], ["H", "一百分！"], ["N", "有獎品嗎？"], ["S", "{heroName} 把自己的咖啡遞了過去。他喝了一口，沒有還給她。"]]]] },
+    p2: { cg: ["cg_gt_date_park_love.jpg", 1, 5], l: [["H", "你今天怎麼有空？不是說這週都排滿了嗎？"], ["S", "顧廷宇捧著熱咖啡，看著坐在身旁的她。"], ["N", "改期了。"], ["H", "欸，沒關係嗎？"], ["N", "會議可以改到明天，今天的夕陽不行。"], ["H", "你最近說話越來越會了耶。"]],
+      c: [["是不是誰教你的？", [["N", "妳。"], ["H", "我哪有教你這個！"], ["N", "妳每次開心，都會直接說出來。我在學。"]]], ["靠在他肩上，陪他看完夕陽", [["S", "最後一點陽光沉進湖裡，兩個人都沒有急著站起來。"], ["N", "明天也排了一樣的時間。"], ["H", "你不是說明天要開會？"], ["N", "開完再來。"]]]] } } },
+  spa: { closing: "離開 SPA 館時，顧廷宇替 {heroName} 按著門，等她先走。", s: {
+    f0: { cg: ["cg_gt_date_spa.jpg", 1, 5], l: [["S", "SPA 館的休息室裡，兩人各坐一張單人沙發，桌上擺著鮮花和剛泡好的茶。"], ["H", "剛剛芳療師說，你的肩膀硬得像會議桌！"], ["N", "她沒有說會議桌。"], ["H", "她說「像木板」，我幫你翻譯了一下。"], ["S", "顧廷宇端著茶杯，終於忍不住笑了出來。"], ["N", "那妳呢？她說妳什麼？"]],
+      c: [["她說我很健康！", [["N", "她說的是「睡太少」。我聽見了。"], ["H", "你偷聽！"], ["N", "簾子很薄。今天早點休息。"]]], ["她說我話很多", [["N", "這一點，我可以作證。"], ["H", "喂！"], ["N", "我沒有說不好。平常太安靜了。"]]]] },
+    f1: { cg: ["cg_gt_date_spa.jpg", 0, 5], l: [["H", "沒有穿西裝的你，看起來好不習慣。"], ["N", "我也不習慣，一直在找口袋。"], ["H", "你找口袋做什麼？"], ["N", "拿手機。後來才想起來，手機鎖在櫃子裡。"], ["H", "那你現在是不是很焦慮？"], ["N", "前十分鐘是。現在還不錯。"]],
+      c: [["那我們再坐十分鐘", [["N", "好。"], ["S", "十分鐘過去了，誰也沒有提起時間。"], ["N", "茶還有半壺。"], ["H", "那就喝完再走！"]]], ["告訴他這杯是洋甘菊茶", [["N", "有什麼作用？"], ["H", "放鬆啊。"], ["N", "難怪。我剛才差點想把明天的會議取消。"]]]] },
+    g0: { cg: ["cg_gt_date_spa_love.jpg", 2, 6], l: [["S", "傍晚的休息室很安靜。{heroName} 說到一半，聲音越來越小。"], ["N", "後來呢？"], ["S", "沒有回答。她的頭輕輕靠在了顧廷宇的肩上。"], ["S", "他端著茶杯，一動也不敢動。"], ["H", "嗯……我沒有睡著喔……"], ["N", "我知道。"], ["N", "沒睡著的話，就再靠一會兒。"]],
+      c: [["迷迷糊糊地說：五分鐘就好", [["S", "{heroName} 再睜開眼睛的時候，窗外的燈全亮了。"], ["H", "現在過了多久？"], ["N", "五分鐘。"], ["H", "騙人，明明過了一個小時！"], ["N", "是嗎？我沒有看時間。"]]], ["忽然驚醒，趕緊坐直", [["H", "對不起！我是不是壓到你了？"], ["N", "沒有。"], ["H", "可是你的手都僵掉了！"], ["N", "……是茶杯端太久了。"]]]] },
+    g1: { cg: ["cg_gt_date_spa_love.jpg", 1, 5], l: [["N", "累了？"], ["S", "{heroName} 撐不住眼皮，整個人歪了過來，剛好靠在他的肩膀上。"], ["H", "借我靠一下……你的肩膀好硬喔。"], ["N", "抱歉。"], ["H", "你幹嘛道歉啦……"], ["N", "下次我會先放鬆一點。"]],
+      c: [["還有下次喔？", [["N", "妳想的話。"], ["S", "身旁沒有回答，只剩下平穩的呼吸聲。"], ["N", "……好好休息。"]]], ["那我要先預約", [["N", "預約什麼？"], ["H", "你的肩膀。"], ["N", "可以。這一項，不用排隊。"]]]] },
+    p0: { cg: ["cg_gt_date_spa_pair.jpg", 1, 6], l: [["N", "妳先喝，我不急。"], ["S", "{heroName} 雙手捧著茶杯，直接送到了他嘴邊。"], ["H", "來，喝一口。"], ["N", "……我自己可以。"], ["H", "今天不准你自己動手！昨天是誰開會開到半夜？"], ["S", "顧廷宇看著她，最後還是低頭喝了一口。"], ["H", "好喝嗎？"]],
+      c: [["等他老實回答", [["N", "好喝。"], ["H", "你平常只喝黑咖啡，怎麼知道好不好喝？"], ["N", "妳拿來的，都好喝。"]]], ["把毯子拉高，替他蓋好", [["N", "妳是不是把我當成病人了？"], ["H", "是把你當成男朋友。"], ["S", "顧廷宇安靜了一會兒，把毯子的另一半也拉到了她身上。"]]]] },
+    p1: { cg: ["cg_gt_date_spa_love.jpg", 0, 5], l: [["S", "{heroName} 一坐下，就熟門熟路地靠上了顧廷宇的肩膀。"], ["N", "今天這麼快？"], ["H", "男朋友的肩膀，有我的專屬位子啊。"], ["N", "那這個位子，什麼時候要續約？"], ["H", "還要續約喔？"], ["N", "不用。當初簽的就是長期。"]],
+      c: [["我怎麼不記得有簽？", [["N", "妳點頭的那一天。"], ["H", "那個也算簽約？"], ["N", "對我來說，算。"]]], ["閉上眼睛，直接睡著", [["S", "顧廷宇低頭看了她很久，輕輕把茶杯放回桌上。"], ["N", "……今天也辛苦了。"], ["S", "她沒有回答，嘴角卻彎了起來。"]]]] } } },
+  cinema: { closing: "散場的燈亮起來，顧廷宇等 {heroName} 把東西收好，才跟著站起身。", s: {
+    f0: { cg: ["cg_gt_date_cinema.jpg", 1, 5], l: [["S", "電影快開始了，顧廷宇捧著一大桶爆米花坐了下來。"], ["N", "給妳。"], ["H", "這桶也太大了吧！"], ["N", "店員說，兩個人看電影，買這個最划算。"], ["H", "你果然是看划不划算！"], ["N", "而且妳剛才盯著它看了很久。"]],
+      c: [["那你也要一起吃", [["N", "我不太吃這個。"], ["S", "電影演到一半，桶子已經見底了。"], ["H", "你不是說不太吃嗎？"], ["N", "……總不能浪費。"]]], ["小聲問他喜歡哪種電影", [["N", "結局交代清楚的。"], ["H", "可是聽說這部是開放式結局耶。"], ["N", "那散場之後，妳說說看妳的版本。"]]]] },
+    f1: { cg: ["cg_gt_date_cinema.jpg", 0, 5], l: [["H", "開始了開始了！"], ["N", "還在播廣告。"], ["H", "廣告也很好看啊！咦，這支是我們公司的！"], ["N", "嗯。我想看看觀眾的反應。"], ["H", "你連看電影都在上班！"], ["N", "廣告播完就下班。先吃爆米花。"]],
+      c: [["那現在正式下班了喔", [["N", "好。"], ["S", "銀幕暗下來的那一刻，他真的把手機關機了。"], ["H", "哇，我要記下來，今天是歷史性的一天。"]]], ["幫他觀察後面的觀眾", [["H", "後面那排有人笑了！"], ["N", "第幾秒？"], ["H", "……你不是說要下班！"]]]] },
+    g0: { cg: ["cg_gt_date_cinema_love.jpg", 2, 5], l: [["S", "電影演到最安靜的地方，{heroName} 沒聽清楚銀幕上的台詞。"], ["H", "他剛剛說什麼？"], ["S", "她轉過頭，才發現顧廷宇也正好靠了過來。兩個人的臉，近得看得見彼此眼裡的光。"], ["N", "他說，「我等了很久。」"], ["H", "……喔。"], ["N", "後面還有一句。"]],
+      c: [["問他後面那句是什麼", [["N", "「但是值得。」"], ["S", "他說完之後，沒有馬上坐回去。"], ["H", "這是電影的台詞，對吧？"], ["N", "……對。電影裡也有。"]]], ["慌張地伸手去拿爆米花", [["N", "那是妳的可樂。"], ["H", "我、我知道！我剛好口渴！"], ["S", "顧廷宇沒有拆穿她，只是把爆米花推了過去。"]]]] },
+    g1: { cg: ["cg_gt_date_cinema_love.jpg", 2, 6], l: [["H", "這部片好難懂喔。那個人到底是好人還是壞人？"], ["N", "要我說嗎？"], ["S", "顧廷宇靠過來，壓低了聲音。{heroName} 的手停在扶手上，差點忘了自己問過什麼。"], ["N", "他每次說謊，都會先移開視線。"], ["H", "那你呢？你說謊的時候會怎樣？"], ["N", "妳可以看看。"], ["S", "他一直看著她，沒有移開。"]],
+      c: [["那我問你，今天開心嗎？", [["N", "開心。"], ["S", "他的視線還是沒有移開。"], ["H", "……好，我相信你。"]]], ["自己先移開了視線", [["S", "{heroName} 飛快地轉回去看銀幕。"], ["N", "妳剛才說了什麼謊？"], ["H", "我什麼都沒說！"], ["N", "嗯。那就是想到了什麼。"]]]] },
+    p0: { cg: ["cg_gt_date_cinema_pair.jpg", 0, 6], l: [["S", "銀幕上的主角終於在一起了。{heroName} 靠在顧廷宇的肩上，笑得比誰都開心。"], ["H", "我就說他們會在一起嘛！"], ["N", "嗯，妳說對了。"], ["H", "你剛剛有看到那段告白嗎？"], ["N", "沒有。我在看妳的反應。"], ["S", "兩人的手一直牽著，從開場到現在，誰也沒有鬆開。"], ["H", "那你給我的反應打幾分？"]],
+      c: [["等他打分數", [["N", "滿分。"], ["H", "你打分數也太隨便了吧！"], ["N", "評審只有我一個，我說了算。"]]], ["問他：那我們的那段告白呢？", [["N", "那天，我準備了三個版本。"], ["H", "三個？那你說的是哪一個？"], ["N", "都沒用上。看到妳，就全部忘了。"]]]] },
+    p1: { cg: ["cg_gt_date_cinema_love.jpg", 1, 5], l: [["H", "你剛剛是不是都沒有在看電影？"], ["S", "顧廷宇靠了過來，聲音壓得很低。"], ["N", "有。看了一半。"], ["H", "那另一半的時間呢？"], ["N", "在看女朋友。"], ["H", "你、你這樣很浪費票錢耶！"]],
+      c: [["那你說說看劇情", [["N", "男主角很忙，女主角很包容。"], ["H", "後來呢？"], ["N", "後來他學會了準時下班。"], ["H", "這部片才沒有演這個！"]]], ["牽住他的手", [["S", "顧廷宇反過來握住她的手，放在兩人中間的扶手上。"], ["N", "這樣，票錢就值得了。"], ["H", "……你真的很會算耶。"]]]] },
+    p2: { cg: ["cg_gt_date_cinema_love.jpg", 1, 5], l: [["H", "你靠這麼近做什麼？"], ["S", "顧廷宇沒有退開，在黑暗裡看著她。"], ["N", "銀幕太亮了。"], ["H", "那跟靠過來有什麼關係？"], ["N", "這個角度，剛好看得清楚妳。"], ["H", "……電影都要演完了啦。"]],
+      c: [["那你有看懂嗎？", [["N", "沒有。"], ["H", "你居然承認得這麼快！"], ["N", "所以下禮拜要再來一次。"]]], ["遞一顆爆米花堵住他的嘴", [["S", "顧廷宇愣了一下，還是乖乖吃了下去。"], ["N", "甜的。"], ["H", "你不是說不太吃嗎？"], ["N", "妳給的例外。"]]]] } } }
+};
+const STAGE_DATES = { shenYao: SY_STAGE_DATES, guTingYu: GT_STAGE_DATES };
 // 重要劇情的 CG：從 from 開頭的那句開始出現，到選項為止
-const ROMANCE_EVENT_CG = { sy_tension_studio: { src: "assets/cg_sy_studio_piano.jpg", from: "他坐在鋼琴前", bg: "training", after: true }, sy_confession_ferris: { src: "assets/cg_sy_confess.jpg", from: "他重新看向妳" } };
+const ROMANCE_EVENT_CG = { gt_confession_park: { src: "assets/cg_gt_confess_park.jpg", from: "他低頭看著妳", bg: "park" }, gt_tension_office: { src: "assets/cg_gt_tension_office.jpg", from: "他靠坐在辦公桌邊", bg: "office", after: true }, sy_tension_studio: { src: "assets/cg_sy_studio_piano.jpg", from: "他坐在鋼琴前", bg: "training", after: true }, sy_confession_ferris: { src: "assets/cg_sy_confess.jpg", from: "他重新看向妳" } };
 function cgFromLine(r, lines, bg) {
   const at = r ? lines.findIndex((l) => l.text.startsWith(r.from)) : -1; if (at < 0) return lines;
   new Image().src = r.src; return lines.map((l, i) => (i >= at ? { ...l, endCg: r.src, endCgBg: bg } : l));
 }
 const romanceCgLines = (id, lines) => cgFromLine(ROMANCE_EVENT_CG[id], lines, (ROMANCE_EVENT_CG[id] || {}).bg || "street");
 const romanceCgAfter = (id, lines) => { const r = ROMANCE_EVENT_CG[id]; return r && r.after ? lines.map((l) => ({ ...l, endCg: r.src, endCgBg: r.bg })) : lines; };   // 選完選項後圖留著
-const syStage = () => {   // p 交往後、g 曖昧、"" 朋友
-  const s = getRelationshipStage(state, "shenYao"), rel = (state.relationships || {}).shenYao || {}; if (s === "dating") return "p";
-  const other = (window.Celebs && Celebs.C().partner) || getRelationshipStage(state, "guTingYu") === "dating", hurt = rel.confessionRejectedAtWeek > 0 && state.week - rel.confessionRejectedAtWeek < RIVALRY_CONFIG.confessionCooldownWeeks;
-  return !other && !hurt && syTensionDone() && (s === "flirt" || s === "confession") ? "g" : "";   // 看過心動事件、沒有其他對象、沒有剛被婉拒，才算曖昧
+const syStage = (ch = "shenYao") => {   // p 交往後、g 曖昧、"" 朋友
+  const s = getRelationshipStage(state, ch), rel = (state.relationships || {})[ch] || {}; if (s === "dating") return "p";
+  const other = (window.Celebs && Celebs.C().partner) || getRelationshipStage(state, ch === "shenYao" ? "guTingYu" : "shenYao") === "dating", hurt = rel.confessionRejectedAtWeek > 0 && state.week - rel.confessionRejectedAtWeek < RIVALRY_CONFIG.confessionCooldownWeeks;
+  return !other && !hurt && (ch === "shenYao" ? syTensionDone() : (state.triggeredRomanceEvents || []).includes("gt_tension_office")) && (s === "flirt" || s === "confession") ? "g" : "";   // 看過心動事件、沒有其他對象、沒有剛被婉拒，才算曖昧
 };
-const syLine = ([w, t]) => ({ speaker: w === "S" ? "系統" : w === "H" ? "{heroName}" : "沈曜", text: t });
+const syLine = ([w, t], n) => ({ speaker: w === "S" ? "系統" : w === "H" ? "{heroName}" : n, text: t });
 function syStageEvent(ev, venue, id) {   // 保留原事件的好感、紀錄與放鬆效果，只換台詞和圖
-  const D = SY_STAGE_DATES[venue], x = D.s[id], [file, f, t] = x.cg, src = "assets/" + file, bg = { shopping_street: "street" }[venue] || venue; new Image().src = src;
-  return { ...ev, cg: null, lines: x.l.map((l, i) => ({ ...syLine(l), ...(i >= f && i <= t ? { endCg: src, endCgBg: bg } : {}) })),
-    choices: ev.choices.slice(0, x.c.length).map((c, i) => ({ ...c, text: x.c[i][0], after: x.c[i][1].map(syLine), onPick: () => { c.onPick(); return x.close || D.closing; } })) };
+  const n = CHARACTERS_META[ev.character].name, D = STAGE_DATES[ev.character][venue], x = D.s[id], [file, f, t] = x.cg, src = "assets/" + file, bg = { shopping_street: "street" }[venue] || venue; new Image().src = src;
+  return { ...ev, cg: null, lines: x.l.map((l, i) => ({ ...syLine(l, n), ...(i >= f && i <= t ? { endCg: src, endCgBg: bg } : {}) })),
+    choices: ev.choices.slice(0, x.c.length).map((c, i) => ({ ...c, text: x.c[i][0], after: x.c[i][1].map((l) => syLine(l, n)), onPick: () => { c.onPick(); return x.close || D.closing; } })) };
 }
 // 朋友階段（原本的約會台詞）：圖只配給台詞對得上的句子；[開頭, 從第幾句, 到第幾句]
 const SY_FRIEND_CG = { shopping_street: [["商店街人擠", 1, 2], ["兩人沿著商店街", 6, 6]], park: [["總算有點像", 1, 2], ["兩人坐在公園", 4, 5]], cinema: [["爆米花買這麼大桶", 0, 2], ["片尾名單", 0, 4]] };
@@ -4618,10 +4680,17 @@ function syFriendCg(ev, venue) {
   const r = ev && ev.cg && (SY_FRIEND_CG[venue] || []).find(([t]) => ev.lines[0].text.startsWith(t)); if (!r) return ev;
   new Image().src = ev.cg; return { ...ev, cg: null, lines: ev.lines.map((l, i) => (i >= r[1] && i <= r[2] ? { ...l, endCg: ev.cg, endCgBg: ev.bg } : l)) };
 }
+function gtStagePick(ev, venue) {   // 顧廷宇：三個階段都有專屬台詞；都看過之後，第一年朋友／第二年以後曖昧偶爾回到原本的短台詞（曖昧用舊的約會圖）
+  const D = GT_STAGE_DATES[venue], st = syStage("guTingYu") || "f", log = (state.syStageLog = state.syStageLog || {}), ids = Object.keys(D.s).filter((k) => k[0] === st), n = (k) => log["gt_" + venue + "_" + k] || 0;
+  if (ids.every(n) && (st === "f" ? state.week <= 52 : st === "g" && state.week > 52) && Math.random() < 1 / 3) return st === "g" ? ev : { ...ev, cg: null };
+  const min = Math.min(...ids.map(n)), id = ids.find((k) => n(k) === min); log["gt_" + venue + "_" + id] = min + 1;
+  return syStageEvent(ev, venue, id);
+}
 const _pickCharSyStage = window.pickCharEvent;
 window.pickCharEvent = function (ch, ctx = {}) {
   let ev = _pickCharSyStage(ch, ctx);
   if (ch === "shenYao" && ctx.venue === "amusement_park" && ev && String(ev.id).startsWith("date_") && syStage() === "p") ev = { ...ev, id: `xdate_shenYao_amusement_park_${state.week}`, choices: [0, 1].map(() => ({ effects: {}, affection: {}, onPick: () => "" })) };   // 交往後的摩天輪；第一次去仍先演原本的摩天輪事件
+  if (ch === "guTingYu" && ev && GT_STAGE_DATES[ctx.venue] && String(ev.id).startsWith("xdate_")) return gtStagePick(ev, ctx.venue);
   const D = ch === "shenYao" && ctx.venue && SY_STAGE_DATES[ctx.venue], st = D && ev && String(ev.id).startsWith("xdate_") ? syStage() : "";
   if (!st) return D && ev && String(ev.id).startsWith("xdate_") ? syFriendCg(ev, ctx.venue) : ev;
   const log = (state.syStageLog = state.syStageLog || {}), ids = Object.keys(D.s).filter((k) => k[0] === st); if (!ids.length) return ev;
@@ -4630,7 +4699,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
   const min = Math.min(...ids.map(n)), id = fresh[0] || ids.filter((k) => n(k) === min)[0]; log[ctx.venue + "_" + id] = n(id) + 1;
   return syStageEvent(ev, ctx.venue, id);
 };
-Object.assign(window, { EXCLUSIVE_DATE_SCRIPTS, SY_STAGE_DATES, ROMANCE_EVENT_CG, romanceCgLines, romanceCgAfter, syStageEvent, syFriendCg });
+Object.assign(window, { EXCLUSIVE_DATE_SCRIPTS, SY_STAGE_DATES, GT_STAGE_DATES, ROMANCE_EVENT_CG, romanceCgLines, romanceCgAfter, syStageEvent, syFriendCg });
 
 const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melody","star_cg_melody_anomaly","star_cg_score_check","star_cg_shenyao_console","star_cg_yucheng_listening","star_cg_yucheng_recording","star_e01_project_notice","star_e07_gu_tingyu_archive","star_e08_gu_tingyu_office","star_e09_archive_box","star_e10_old_news_report","star_e12_gu_tingyu_listening","star_e15_mother_and_baby","star_e15_mother_piano","star_e15_mother_writing_song","star_e15_yucheng_emotional_scene","star_e16_final_recording","star_hero_listen_headphones","star_hero_notebook_calm","star_hero_notebook_tears","star_hero_reading_magazine","star_hero_sing_cream","star_hero_sing_open"]);
 
@@ -4657,6 +4726,7 @@ function cgStoryDue() {   // 這一週還有主線／戀愛主線的圖要出現
   if ((window.__weekDates || []).some((p) => p.isConfession || p.romanceEventId)) return true;
   if (!cgState.open) { const e = starPick(); if (e && (e.lines || []).some((l) => STAR_CG_READY.has(l[2]))) return true; }
   const g = pickGuY1Event(); if (g && GU_Y1_CG[g.id] && (!CG_MINOR.has(g.id) || cgEventRoom(GU_Y1_CG[g.id]))) return true;
+  const v = pickGuLove(); if (v && v.cgAt) return true;
   const y = pickSyStory(); if (y && (y.cgAt || (y.choices || []).some((c) => c.cgAt))) return true;
   const x = pickGuExtraEvent(); if (x && x.cg && cgEventRoom(x.cg)) return true;
   const r = window.Celebs && Celebs.routeDue && Celebs.routeDue(); return Boolean(r && r.ev.cg);
@@ -4680,16 +4750,24 @@ window.cgTrim = function (ev) {   // 約會事件：放行就原樣，不放行�
   const cut = (l) => (l.endCg ? { ...l, endCg: null, endCgBg: null } : l);
   return { ...ev, cg: null, lines: ev.lines.map(cut), choices: (ev.choices || []).map((c) => (c.after ? { ...c, after: c.after.map(cut) } : c)) };
 };
+// 同一幕有兩張圖：每次播放隨機挑一張，整段劇情都用同一張；補圖後把檔名加進來即可
+const CG_ALT = { "assets/cg_gt_tension_office.jpg": ["assets/cg_gt_tension_office_v2.jpg"], "assets/cg_gt_y1_elevator.jpg": ["assets/cg_gt_y1_elevator_v2.jpg"], "assets/cg_gt_date_spa.jpg": ["assets/cg_gt_date_spa_v2.jpg"] };
+const cgBase = (src) => Object.keys(CG_ALT).find((k) => CG_ALT[k].includes(src)) || src;   // 頻率紀錄一律記在原圖上
+function cgShuffle(ev) {
+  const pick = {}, sw = (s) => { if (!s || !CG_ALT[s]) return s; if (!pick[s]) { const a = [s, ...CG_ALT[s]]; pick[s] = a[Math.floor(Math.random() * a.length)]; new Image().src = pick[s]; } return pick[s]; };
+  const ln = (l) => (l && l.endCg && CG_ALT[l.endCg] ? { ...l, endCg: sw(l.endCg) } : l);
+  return { ...ev, cg: sw(ev.cg), lines: (ev.lines || []).map(ln), choices: (ev.choices || []).map((c) => (c.after ? { ...c, after: c.after.map(ln) } : c)) };
+}
 const _openCgBudget = window.openCg;
 window.openCg = function (ev) {
-  if (ev && ev.cg && !state.ended) { const L = cgLog(), ord = cgOrdinary.has(ev.cg); L[ord ? "date" : CG_MINOR.has(ev.id) ? "event" : "main"] = state.week; L.at[ev.cg] = state.week; cgOrdinary.delete(ev.cg); }
+  if (ev && ev.cg && !state.ended) { const L = cgLog(), src = cgBase(ev.cg), ord = cgOrdinary.has(src); L[ord ? "date" : CG_MINOR.has(ev.id) ? "event" : "main"] = state.week; L.at[src] = state.week; cgOrdinary.delete(src); }
   return _openCgBudget.apply(this, arguments);
 };
 window.cgStarShown = function () { cgLog().main = state.week; };
 const _playStoryBudget = window.playStoryEvent;
 window.playStoryEvent = function (ev, bgKey, done) {
   if (ev && ev.cg && CG_MINOR.has(ev.id) && !cgEventRoom(ev.cg)) ev = { ...ev, cg: null };
-  return _playStoryBudget.call(this, ev, bgKey, done);
+  return _playStoryBudget.call(this, ev ? cgShuffle(ev) : ev, bgKey, done);
 };
 const _pickCharBudget = window.pickCharEvent;
 window.pickCharEvent = function (ch, ctx = {}) {
@@ -4703,5 +4781,5 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
   window.__weekDates = (dates || []).slice();
   return _afterWeekBudget(cgs, encs, dates, function () { window.__weekDates = []; return done.apply(this, arguments); });
 };
-Object.assign(window, { cgLog, cgRoom, cgEventRoom, cgStoryDue, cgSurprise, CG_GAP, cgOrdinary });
+Object.assign(window, { cgLog, cgRoom, cgEventRoom, cgStoryDue, cgSurprise, CG_GAP, cgOrdinary, CG_ALT, cgShuffle });
 })();
