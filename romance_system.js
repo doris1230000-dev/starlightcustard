@@ -1367,8 +1367,8 @@ let endingCgOpen = false, endingSegNow = null;
 const _renderStepEnding = window.renderDialogueStep;
 window.renderDialogueStep = function () {
   const q = activeDialogueQueue, line = (q && q.lines[q.index]) || {}, cg = line.endCg || null, bg = line.endBg || null, seg = bg ? line.endSeg || bg : null;
-  if (cg && !endingCgOpen) {
-    endingCgOpen = true;
+  if (cg && endingCgOpen !== cg) {   // 記住目前是哪一張，同一段換圖時會跟著換
+    endingCgOpen = cg;
     openCg({ cg, bg: line.endCgBg || "stage" });
     const img = byId("cg-img"); imgRetry(img, () => { img.style.display = "none"; });
   } else if (!cg && endingCgOpen) { endingCgOpen = false; closeCg(); }
