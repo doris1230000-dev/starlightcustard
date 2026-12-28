@@ -429,6 +429,29 @@ after("renderDialogueStep", { done: () => {
 #cal-body section{margin-top:14px;background:#fff;border-radius:18px;padding:10px 14px}#cal-body h3{margin:0 0 4px;font-size:14px;font-weight:800;color:#d0656f}#cal-body p{margin:4px 0;font-size:14px}#cal-body ul{list-style:none;margin:0;padding:0}#cal-body li{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer}#cal-body li i{font-style:normal;font-size:17px}#cal-body li b{flex:1;min-width:0;font-size:14.5px;font-weight:700}#cal-body li small{font-size:12.5px;color:#94705d;white-space:nowrap}`;
   document.head.appendChild(st); try { icon(); } catch (e) {}
 }
+/* ---------- 生日、節日的圖 ----------
+ * 只在台詞對得上畫面的句子出現：at＝正文從哪一句開始（開頭文字）；p＝兩個選項的回應，true 整段留著、文字＝唸到那一句就收起、false 不放
+ * 補圖時照格式加一行即可。這些圖不受約會圖的頻率限制，每次演都有 */
+const DAY_CG = {
+  hero_shenYao_friend: { src: "cg_day_sy_herobday", at: "控制台上擺著", p: ["他把沾著", false] },
+  hero_shenYao_love: { src: "cg_day_sy_herobday_love", at: "你把手輕輕", p: ["他把臉", true] },
+  self_shenYao_first: { src: "cg_day_sy_bday", at: "他嘴上這麼說", p: [true, "他按下錄音鍵"] },
+  val_shenYao: { src: "cg_day_sy_val", at: "妳打開盒子", p: [true, "沈曜接過禮物"] },
+  hero_guTingYu_friend: { src: "cg_day_gt_herobday", at: "顧廷宇的辦公桌上", p: [true, true] },
+  hero_boss_first: { src: "cg_day_gt_herobday", at: "下一個會議在", p: [true, false] },
+  hero_guTingYu_love: { src: "cg_day_gt_herobday_love", at: "他把車停在", p: [false, true] },
+  self_guTingYu_first: { src: "cg_day_gt_bday", at: "你從身後端出", p: [true, true] },
+  val_guTingYu: { src: "cg_day_gt_val", at: "妳打開信封", p: [true, "他把空信封"] },
+  xmas_guTingYu: { src: "cg_day_gt_xmas", at: "服務人員送上", p: [true, true] },
+  nye_guTingYu: { src: "cg_day_gt_nye", at: "午夜鐘聲響起", p: [true, "他伸手牽住"] },
+};
+function dayCg(key, bg) {   // 回傳 [正文加圖, 回應加圖]
+  const d = DAY_CG[key]; if (!d) return [(l) => l, (l) => l];
+  const src = `assets/${d.src}.jpg`, on = (l) => ({ ...l, endCg: src, endCgBg: bg }); new Image().src = src;
+  return [(ls) => { const i = ls.findIndex((l) => l.text.startsWith(d.at)); return i < 0 ? ls : ls.map((l, n) => (n >= i ? on(l) : l)); },
+    (ls, c) => { const k = d.p[c], e = k === true ? ls.length : k ? ls.findIndex((l) => l.text.startsWith(k)) : 0; return ls.map((l, n) => (n < e ? on(l) : l)); }];
+}
+window.DAY_CG = DAY_CG;
 /* ---------- 生日邀約與女主角慶生：文字資料 ----------
  * ask：角色自己的生日約女主角（first／close／again）｜yes／no：答應、婉拒後的回覆
  * wish：女主角生日的祝福，依好感度三段｜inv：約女主角慶生（friend／love／again）
@@ -443,8 +466,8 @@ const BD2 = {
       friend: { bg: "training", l: [["N", "控制台上擺著一個小蛋糕，旁邊是一個包好的盒子。拆開來，是全新的麥克風防噴罩。"], ["T", "妳那個舊的，聲音悶得我受不了。"], ["N", "包裝紙的邊角摺得很整齊，看得出來重包過好幾次。"]],
         p: [["你包的？摺得好漂亮。", [["T", "店員包的。"], ["N", "他把沾著膠帶的手指收到了身後。"], ["T", "……生日快樂。"]]], ["當場換上，唱一句給他聽", [["N", "他閉著眼聽完。"], ["T", "嗯。這才是妳的聲音。生日快樂。"]]]] },
       pre: { bg: "v_dinner", l: [["H", "你今天怎麼訂了這麼好的餐廳？"], ["T", "生日一年一次。"], ["H", "你平常不是不喜歡太多儀式感？"], ["T", "是不喜歡麻煩。"], ["H", "那今天呢？"], ["T", "今天不一樣。"], ["N", "吃完飯後，他拿出一個小禮物。"], ["T", "生日快樂。"], ["H", "你準備了多久？"], ["T", "沒有很久。"], ["H", "真的？"], ["T", "好吧，比妳想的久一點。"], ["N", "他看著妳笑了笑。"], ["T", "希望妳今年也過得開心。"], ["N", "走出餐廳，他沒有往回家的方向走，而是牽著妳回到錄音室。"], ["T", "還有一樣。不在盒子裡。"]] },   // 交往後第一次一起過生日：先吃飯，再接錄音室那一段
-      love: { bg: "training", l: [["N", "沈曜按下播放鍵。前奏很輕，像有人在清晨慢慢走近。"], ["T", "這首沒有要發行。"], ["H", "那是寫給誰的？"], ["T", "明知故問。"], ["N", "譜的最上方，他用鉛筆寫了今天的日期，和你的名字。"]],
-        p: [["握住他放在譜上的手", [["N", "他沒有抽開，只是把臉轉向另一邊。"], ["T", "……生日快樂。以後每一年，我都寫一首。"]]], ["我來幫它填詞，好不好？", [["T", "就等妳這句。"], ["T", "不急。我們有很多時間。生日快樂。"]]]] },
+      love: { bg: "training", l: [["N", "沈曜按下播放鍵。前奏很輕，像有人在清晨慢慢走近。"], ["T", "這首沒有要發行。"], ["H", "那是寫給誰的？"], ["T", "明知故問。"], ["N", "譜的最上方，他用鉛筆寫了今天的日期，和你的名字。"], ["N", "你把手輕輕放在他的手背上。他沒有抽開。"], ["H", "我好喜歡。這是我收過最好的禮物。"]],
+        p: [["那明年還有嗎？", [["T", "有。以後每一年，我都寫一首。"], ["T", "……生日快樂。"], ["N", "他把臉轉向另一邊，耳朵卻紅了。"]]], ["我來幫它填詞，好不好？", [["T", "就等妳這句。"], ["T", "不急。我們有很多時間。生日快樂。"]]]] },
       again: { bg: "training", l: [["N", "控制台上擺著一個小得可憐的蛋糕，上面插著一支鉛筆。"], ["H", "蠟燭呢？"], ["T", "會觸發灑水器。"], ["H", "所以是鉛筆？"], ["T", "許願的功能一樣。快許。"]] },
       again2: { bg: "training", l: [["N", "沈曜遞給你一個隨身碟，上面貼著你的名字。"], ["T", "妳每一次錄音的第一個音，我剪在一起了。"], ["H", "每一次？"], ["T", "聽聽看，妳走了多遠。生日快樂。"]] } },
     self2: { bg: "training", l: [["N", "控制台的螢幕上開著一個新檔案，檔名是今天的日期。"], ["T", "幫個忙。妳隨便哼一段，我來編。"], ["H", "這算什麼忙？"], ["T", "生日禮物。我自己點的。"], ["N", "那天的成品有點亂，他卻存了三份備份。"]] } },
@@ -532,15 +555,15 @@ const BD_BOSS = {
   const BDAY = {
     shenYao: {
       gift: "還有……謝謝妳記得我的生日。",
-      first: { bg: "training", l: [[N, "錄音室的燈還亮著。沈曜坐在控制台前，手邊是一杯冷掉的黑咖啡。"], [H, "今天是你生日，你怎麼還在工作？"], [T, "……誰跟妳說的。"], [H, "月曆說的。"], [T, "那本月曆話太多。"]],
-        p: [["把小蛋糕放到他面前", [[T, "蠟燭別點，會觸發灑水器。"], [N, "他嘴上這麼說，還是把蛋糕切成兩半，把有草莓的那半推給了你。"]]], ["那我唱一首生日快樂歌，免費的。", [[T, "等等。"], [N, "他按下錄音鍵，才朝你抬了抬下巴。"], [T, "唱吧。走音我會留著，明年放給妳聽。"]]]] },
+      first: { bg: "training", l: [[N, "錄音室的燈還亮著。沈曜坐在控制台前，手邊是一杯冷掉的咖啡。"], [H, "今天是你生日，你怎麼還在工作？"], [T, "……誰跟妳說的。"], [H, "月曆說的。"], [T, "那本月曆話太多。"], [N, "你把兩塊小蛋糕放到桌上，一塊草莓，一塊巧克力。"], [H, "壽星先選！要不要點蠟燭？"], [T, "別點，會觸發灑水器。"], [N, "他嘴上這麼說，還是放下工作，把草莓的那塊端給了你。"], [H, "今天是你生日耶，怎麼先給我？"], [T, "妳剛才一直在看這塊。"]],
+        p: [["我哪有一直看！", [[T, "有。三次。"], [H, "你還數喔！"], [T, "快吃。……謝謝妳的蛋糕。"]]], ["那我唱一首生日快樂歌，免費的。", [[T, "等等。"], [N, "他按下錄音鍵，才朝你抬了抬下巴。"], [T, "唱吧。走音我會留著，明年放給妳聽。"]]]] },
       close: { bg: "training", l: [[N, "沈曜把一副耳機遞過來，自己戴上另一副。"], [T, "聽。"], [N, "是一段沒有歌詞的鋼琴，很短，只有四十秒。"], [H, "這是什麼？"], [T, "每年生日我都會寫一小段。寫給自己的，沒給別人聽過。"], [H, "那今年為什麼給我聽？"], [T, "……今年寫得比較好。"]],
         p: [["因為今年你比較開心吧。", [[T, "少分析我。"], [N, "他把音量調大了一點，沒有否認。"]]], ["可以再聽一次嗎？", [[T, "可以。"], [N, "那四十秒，你們聽了七遍。"]]]], love: "明年那段，我想寫兩個人的。" },
       again: { bg: "training", l: [[N, "你把咖啡放在控制台旁邊，杯子上貼著一張「生日快樂」。"], [T, "……又是月曆說的？"], [H, "這次是我自己記得的。"], [T, "嗯。謝了。"]] } },
     guTingYu: {
       gift: "今年收到的禮物裡，這一份我會自己拆。",
-      first: { bg: "office", l: [[N, "快下班了，顧廷宇還坐在辦公桌前。桌上堆著好幾個包裝精緻的禮盒，一個都沒拆。"], [H, "生日快樂。這些你不拆嗎？"], [T, "大多是合作廠商送的。誰送的比送什麼重要，我都記下來了。"], [H, "那你今天有吃蛋糕嗎？"], [T, "……被妳這麼一問，好像沒有。"]],
-        p: [["從背後拿出一個巴掌大的蛋糕", [[T, "很小。"], [H, "因為是我自己買的，薪水有限。"], [T, "那這個，我會吃完。"]]], ["樓下就有便利商店，現在去買吧。", [[N, "他看了看錶，拿起外套。"], [T, "走吧。今天的行程裡，總算有一件我想做的事。"]]]] },
+      first: { bg: "office", l: [[N, "快下班了，顧廷宇還坐在辦公桌前。桌上堆著好幾個包裝精緻的禮盒，一個都沒拆。"], [H, "生日快樂。這些你不拆嗎？"], [T, "大多是合作廠商送的。誰送的比送什麼重要，我都記下來了。"], [H, "那你今天有吃蛋糕嗎？"], [T, "……被妳這麼一問，好像沒有。"], [N, "你從身後端出一小塊蛋糕，上面點著一支蠟燭。"], [H, "那現在有了！快許願！"]],
+        p: [["有點小，是我自己買的。", [[T, "大小剛好。"], [H, "你不用安慰我啦。"], [T, "不是安慰。這一塊，我會吃完。"]]], ["快點，蠟燭要滴下來了！", [[N, "他閉上眼睛，過了一會兒，才把蠟燭吹熄。"], [H, "你許了什麼願？"], [T, "說出來就不靈了。……不過，跟妳有一點關係。"]]]] },
       close: { bg: "street", l: [[N, "冬天難得放晴。顧廷宇站在街角等你，身邊沒有司機，也沒有助理。"], [T, "下午的行程，我都推掉了。"], [H, "包括慶生的飯局嗎？主角不去可以嗎？"], [T, "他們想見的是公司老闆。今天，我想只當顧廷宇。"], [H, "那顧廷宇今天想做什麼？"], [T, "散步。走到想停下來為止。"]],
         p: [["那先把手機關靜音。", [[N, "他看了看螢幕，真的按下了靜音。"], [T, "上一次這麼做，我已經不記得是什麼時候了。"]]], ["那我們走慢一點。", [[T, "好。今天不趕時間。"]]]], love: "以後每年的今天，我都先留給妳。" },
       again: { bg: "office", l: [[N, "你把一張手寫卡片夾進他的行程表。"], [T, "「生日快樂，今天請準時下班。」……這是命令？"], [H, "是祝福。"], [T, "那我照辦。"]] } },
@@ -600,17 +623,17 @@ const BD_BOSS = {
   // 誰來約女主角：交往對象優先，其次是關係最好的人
   const heroHost = () => { const l = everyone().filter(near).sort((a, b) => (dating(b) - dating(a)) || val(b) - val(a)); return l[0] || null; };
 
-  function playScene(k, e, open, love, done) {
+  function playScene(k, e, open, love, done, key) {
     const who = k !== "boss" ? k : known("guTingYu") ? "guTingYu" : null; enterScene(e.bg, who, "scene", null);
     const tail = () => { const fx = { stress: e.p ? -5 : -3 }; applyEffects(fx, {}); return [...(love ? [{ speaker: nm(k), text: love }] : []), { speaker: "系統", text: `（${formatEffectsText(fx, 0, {})}）` }]; };
-    const end = () => { if (locState.open) locLeave(); renderTopBar(); done(); }, opt = { npc: who, hideFx: true }, L = [...open, ...lines(k, e.l)];
+    const end = () => { if (locState.open) locLeave(); renderTopBar(); done(); }, opt = { npc: who, hideFx: true }, [pic, picP] = dayCg(key, e.bg), L = [...open, ...pic(lines(k, e.l))];
     if (!e.p) { showDialogue([...L, ...tail()], null, end, opt); return; }
-    showDialogue(L, e.p.map(([text, r]) => { const c = { text, effects: {}, affection: {}, after: [] }; c.onPick = () => { c.after = [...lines(k, r), ...tail()]; return ""; }; return c; }), end, opt);
+    showDialogue(L, e.p.map(([text, r], i) => { const c = { text, effects: {}, affection: {}, after: [] }; c.onPick = () => { c.after = [...picP(lines(k, r), i), ...tail()]; return ""; }; return c; }), end, opt);
   }
   function playBirthday(k, w, done) {   // 角色的生日（女主角已答應邀約）
     const L = log(), y = yearOfW(w); if (L.includes(`${k}_y${y}`)) { done(); return; }
     const v = selfVer(k); L.push(`${k}_y${y}`, `${k}_${v}`);
-    playScene(k, BDAY[k][v], [{ speaker: "🎂 生日", text: `${B[k][0]} 月 ${B[k][1]} 日，${nm(k)}的生日。` }], v === "close" && dating(k) ? BDAY[k].close.love : "", done);
+    playScene(k, BDAY[k][v], [{ speaker: "🎂 生日", text: `${B[k][0]} 月 ${B[k][1]} 日，${nm(k)}的生日。` }], v === "close" && dating(k) ? BDAY[k].close.love : "", done, `self_${k}_${v}`);
   }
   const wishOf = (k) => BD2[k].wish[close(k) ? 2 : near(k) ? 1 : 0];
   function playHero(w, done) {   // 女主角的生日：先收祝福，再赴約
@@ -621,7 +644,7 @@ const BD_BOSS = {
     if (window.playSfx) window.playSfx("gift");
     if (!host) { showDialogue(open, null, done, { hideFx: true }); return; }
     const v = heroVer(host); L.push(`hero_${host}_${v}`);
-    const D = host === "boss" ? BD_BOSS : BD2[host].hero, main = () => playScene(host, D[v], [], "", done);
+    const D = host === "boss" ? BD_BOSS : BD2[host].hero, main = () => playScene(host, D[v], [], "", done, `hero_${host}_${v}`);
     showDialogue(open, null, () => v === "love" && D.pre ? playScene(host, D.pre, [], "", main) : main(), { hideFx: true });
   }
   function ask(k, w, t, md, done) {   // 傳訊息來約；沒有聯絡方式就請公司轉達
@@ -685,7 +708,7 @@ const FESTIVALS = {
   },
   shenYao: {
     val: { id: "sy_valentine_chocolate", t: "不太甜的巧克力", bg: "f_home2",
-      l: [["N", "妳來了？"], ["H", "嗯。你今天怎麼這麼早下班？"], ["N", "把工作提前處理完了。"], ["S", "桌上放著一盒包裝簡單的巧克力。"], ["H", "這是給我的？"], ["N", "不然妳覺得我買來自己吃？", "shy"], ["H", "你也喜歡巧克力？"], ["N", "還可以。這盒是挑給妳的。"], ["S", "妳打開盒子。"], ["H", "怎麼都是黑巧克力？"], ["N", "妳不是說過不喜歡太甜的？"], ["H", "你還記得喔。"], ["N", "這種事情又不難記。", "shy"]],
+      l: [["N", "妳來了？"], ["H", "嗯。你今天怎麼這麼早下班？"], ["N", "把工作提前處理完了。"], ["S", "桌上放著一盒包裝簡單的巧克力。"], ["H", "這是給我的？"], ["N", "不然妳覺得我買來自己吃？", "shy"], ["H", "你也喜歡巧克力？"], ["N", "還可以。這盒是挑給妳的。"], ["S", "妳打開盒子，拿起其中一顆愛心形狀的。"], ["H", "這顆是愛心耶！"], ["N", "……店員配的。", "shy"], ["H", "那怎麼幾乎都是黑巧克力？"], ["N", "妳不是說過不喜歡太甜的？"], ["H", "你還記得喔。"], ["N", "這種事情又不難記。", "shy"]],
       p: [["那你有沒有收到別人的巧克力？", [["N", "有。"], ["H", "很多嗎？"], ["N", "還好。"], ["H", "你怎麼回答得這麼平靜？"], ["N", "不然要怎麼回答？"], ["H", "我還以為你會很得意。"], ["N", "我比較在意妳手上那盒吃不吃得完。"]]], ["我也準備了禮物給你。", [["N", "給我的？"], ["H", "對啊，情人節快樂。"], ["S", "沈曜接過禮物，仔細看了看。"], ["N", "謝謝。"], ["H", "你不拆開嗎？"], ["N", "等一下。"], ["S", "他將禮物放在桌上。"], ["N", "我想晚點再慢慢看。", "shy"]]]] },
     xmas: { id: "sy_christmas_tree", t: "一起挑聖誕樹", bg: "f_store",
       l: [["H", "這棵好可愛！"], ["N", "太大了。", "frown"], ["H", "那這棵呢？"], ["N", "顏色太亮。", "frown"], ["H", "你怎麼每一棵都有意見？"], ["N", "妳不是叫我一起挑？"], ["H", "好，那你選。"], ["S", "沈曜看了一圈，最後拿起一棵小巧的聖誕樹。"], ["N", "這個。"], ["H", "這麼小？"], ["N", "放家裡剛好，不會佔太多空間。"], ["H", "那裝飾呢？"], ["N", "妳挑。"], ["H", "你不參與？"], ["N", "我負責付錢，這樣分工可以嗎？"], ["H", "不可以！"], ["S", "沈曜笑了一聲。"], ["N", "好，妳挑，我陪妳。", "happy"]],
@@ -788,9 +811,9 @@ const FEST_ASK = {
     byId("loc-title").innerHTML = `<span>${D.icon} ${D.name}・${nm(k)}</span><small>${ASSETS.backgrounds[E.bg].label}</small>`;
     byId("loc-chips").innerHTML = `<span>📅 第 ${yearOfW(w)} 年 ${D.md}</span>`;
     const tail = () => { const fx = { stress: -5 }; applyEffects(fx, {}); return [{ speaker: "系統", text: `（${formatEffectsText(fx, 0, {})}）` }]; };
-    const end = () => { if (locState.open) locLeave(); renderTopBar(); saveGame(false); done(); }, opt = { npc: k, hideFx: true };
+    const end = () => { if (locState.open) locLeave(); renderTopBar(); saveGame(false); done(); }, opt = { npc: k, hideFx: true }, [pic, picP] = dayCg(`${t}_${k}`, E.bg);
     if (short) { showDialogue([...lines(k, short), ...tail()], null, end, opt); return; }
-    showDialogue(lines(k, E.l), E.p.map(([text, r]) => { const c = { text, effects: {}, affection: {}, after: [] }; c.onPick = () => { c.after = [...lines(k, r), ...tail()]; return ""; }; return c; }), end, opt);
+    showDialogue(pic(lines(k, E.l)), E.p.map(([text, r], i) => { const c = { text, effects: {}, affection: {}, after: [] }; c.onPick = () => { c.after = [...picP(lines(k, r), i), ...tail()]; return ""; }; return c; }), end, opt);
   }
   function ask(t, y, done) {
     const D = DAY[t], w = weekOf(t, y), key = `ask_${t}_y${y}`, who = hosts();
