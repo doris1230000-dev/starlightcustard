@@ -3111,12 +3111,18 @@ const STAR_EVENTS = [
       [STAR_H, "（……難道？）"],
       ["旁白", "紙張受過潮，字暈開了一點。{heroName}把雜誌拿近，一筆一畫，又看了一次。"],
       [STAR_H, "（是媽媽的名字。）"],
+      ["旁白", "{heroName}站在書架前，好一會兒都沒有動。"],
       [STAR_H, "（不會吧。媽媽從來沒有跟我說過，她寫過歌。）"],
-      [STAR_H, "（應該只是同名同姓。叫這個名字的人，又不是只有她一個……）"],
-      [STAR_H, "（可是第一次錄音那天，那段旋律，我明明覺得在哪裡聽過。）"],
+      [STAR_H, "（……冷靜一點。也可能只是同名同姓。）"],
+      [STAR_H, "（叫這個名字的人，又不是只有她一個。）"],
       ["旁白", "那一頁沒有照片，也沒有其他介紹。只有一個名字，和「中止」兩個字。"],
-      [STAR_H, "（現在什麼都還不能確定，先不要跟別人說。）"],
-      [STAR_H, "（但是我想知道，這首歌當年到底發生了什麼事。）"],
+      [STAR_H, "（可是第一次錄音那天，那段旋律，我明明覺得在哪裡聽過。）"],
+      [STAR_H, "（如果真的是她，為什麼從來不告訴我？）"],
+      [STAR_H, "（好想直接問她。……可是，已經沒辦法問了。）"],
+      ["旁白", "{heroName}深吸一口氣，把雜誌闔上。"],
+      [STAR_H, "（一個人在這裡亂猜也沒有用。這首歌當年到底發生了什麼事，誰會知道呢？）"],
+      [STAR_H, "（對了，阿寶跑娛樂新聞，說不定看過以前的報導。問看看阿寶好了。）"],
+      [STAR_H, "（不過，名字的事先不要說。也許真的只是巧合。）"],
       ["旁白", "{heroName}把雜誌輕輕放回書架。走到門口，她又回頭看了一眼。"]
     ],
     choices: [],
@@ -3166,13 +3172,13 @@ const STAR_EVENTS = [
     ],
     lines: [
       ["旁白", "這幾天，{heroName}一直想著阿寶給她的那張舊照片。"],
-      [STAR_H, "（第一個發現這首歌不對勁的人，是沈老師。）"],
+      [STAR_H, "（第一個發現這首歌不對勁的人，是沈曜。）"],
       [STAR_H, "（照片裡有鋼琴，也有樂譜。我看不出什麼，可是他說不定看得出來。）"],
-      [STAR_H, "（阿寶提醒過我，先不要急著跟別人說。但是沈老師，我想應該可以相信。）"],
+      [STAR_H, "（阿寶提醒過我，先不要急著跟別人說。但是沈曜，我想應該可以相信。）"],
       ["旁白", "這天忙完，她去了錄音室。"],
       ["旁白", "門半開著。沈曜一個人坐在控制台前，正在整理音軌。"],
       ["沈曜", "這麼晚了，還沒回去？"],
-      [STAR_H, "沈老師，你現在有空嗎？"],
+      [STAR_H, "你現在有空嗎？"],
       [STAR_H, "上次你說，想再確認這首歌的原始資料。我好像找到一點東西了。"],
       ["旁白", "沈曜停下手上的工作，把耳機掛回脖子上。"],
       ["沈曜", "拿來我看看。"],
@@ -3188,9 +3194,9 @@ const STAR_EVENTS = [
       ["沈曜", "有可能。但光憑這張照片，還不能下結論。"],
       [STAR_H, "那要怎麼確認？"],
       ["沈曜", "找到原始音檔，或當年完整的製作資料。", "off"],
-      [STAR_H, "（當年的製作資料……公司的舊檔案，顧總應該會知道。）"],
+      [STAR_H, "（當年的製作資料……公司的舊檔案，顧廷宇應該會知道。）"],
       ["沈曜", "有消息再告訴我。"],
-      [STAR_H, "好。謝謝沈老師。"]
+      [STAR_H, "好，謝謝你。"]
     ],
     fx: { effects: { wisdom: 1 }, affection: { shenYao: 2 } }
   },
@@ -3203,7 +3209,7 @@ const STAR_EVENTS = [
     ],
     lines: [
       ["旁白", "過了幾天，晚上。{heroName}坐在房間裡，又把那張舊照片看了一遍。"],
-      [STAR_H, "（沈老師說，要找到當年的製作資料才能確認。）"],
+      [STAR_H, "（沈曜說，要找到當年的製作資料才能確認。）"],
       [STAR_H, "（而且這次，不能再只靠猜的了。）"],
       ["旁白", "她把照片傳給顧廷宇，附上一句：「顧總，這張照片可能和公司以前的企劃有關，想請你看看。」"],
       [STAR_H, "（沒多久，就收到了回覆。）", "phone"],
@@ -3821,14 +3827,15 @@ function starPortraitShow(src, key) {
 function starPortraitHide() {
   const por = byId("cg-portrait"); if (por) por.hidden = true;
 }
-// 依說話者顯示立繪：阿寶／沈曜／顧廷宇／林茉莉用各自立繪，女主角（旁白）用主角立繪，其他角色不顯示
+// 依說話者顯示立繪：阿寶／沈曜／顧廷宇／林茉莉用各自立繪；女主角說話、內心話、旁白都不放女主立繪
 function starPortraitFor(speaker) {
   if (((activeDialogueQueue || {}).starEv || {}).call) return starPortraitHide();   // 講電話：兩邊都不放立繪
   const key = SPEAKER_CHAR[speaker];
   if (key) return starPortraitShow(ASSETS.characters[key], key);
   const only = ((activeDialogueQueue || {}).starEv || {}).noHero;   // 這個事件不放女主立繪：她說話時，對方留在畫面上
   if (only) return starPortraitShow(ASSETS.characters[only], only);
-  if (speaker === "{heroName}" || speaker === state.heroName) return starPortraitShow(heroPortraitSrc(), "hero");
+  const q = activeDialogueQueue || {}, L = (q.starEv || {}).lines || [];   // 有其他角色的事件都不放女主立繪：她說話或旁白時，剛才說話的人留在畫面上（手機訊息裡的人不算在場）
+  if (L.some((l) => SPEAKER_CHAR[l[0]])) { for (let i = Math.min(q.index, L.length - 1); i >= 0; i--) if (SPEAKER_CHAR[L[i][0]] && L[i][2] !== "phone") return starPortraitShow(ASSETS.characters[SPEAKER_CHAR[L[i][0]]], SPEAKER_CHAR[L[i][0]]); return starPortraitHide(); }
   starPortraitHide();
 }
 function starPhoneHide() { const ph = byId("cg-phone"); if (ph) ph.hidden = true; }
