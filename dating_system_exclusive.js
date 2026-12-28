@@ -256,93 +256,53 @@ const EXCLUSIVE_DATE_SCRIPTS = {
       preferred: false,
       cgMinAffection: 28,
       cg: "images/cg_gty_shopping_street.jpg",
-      lines: [
-        { speaker: "顧廷宇", text: "很少看你在工作之外這麼專注地挑東西。" },
-        { speaker: "夏雨澄", text: "因為平常都是別人幫我決定要穿什麼、拿什麼。" },
-        { speaker: "顧廷宇", text: "那今天，完全照你的喜好來。" }
-      ],
+      lines: [{ speaker: "顧廷宇", text: "很少看妳這麼專心挑東西。" }, { speaker: "夏雨澄", text: "因為平常的衣服，都是造型師幫我選的嘛。" }, { speaker: "顧廷宇", text: "那今天，就照妳的喜好來。" }, { speaker: "夏雨澄", text: "那你要有耐心喔，我會逛很久。" }],
       choices: [
-        {
-          label: "請他幫你挑一件適合出席典禮的配件眼光",
-          internalEffects: { charm: 3, stress: -5, affection: { guTingYu: 6 } },
-          reply: "顧廷宇指了指簡約的銀飾：『低調，但足夠讓人記住。』"
-        },
-        {
-          label: "買兩份現烤點心，坐在騎樓邊聊邊吃",
-          internalEffects: { stress: -6, affection: { guTingYu: 5 } },
-          reply: "顧廷宇笑說這比董事會的下午茶有溫度得多。"
-        }
+        { label: "請他幫我選一件配件", internalEffects: { charm: 3, stress: -5, affection: { guTingYu: 6 } },
+          after: [{ speaker: "系統", text: "顧廷宇看了一圈，拿起一條最簡單的銀色手鍊。" }, { speaker: "顧廷宇", text: "這條。不會太搶眼，但是看得到。" }, { speaker: "夏雨澄", text: "你選東西好快！" }] },
+        { label: "買兩份點心，坐著邊聊邊吃", internalEffects: { stress: -6, affection: { guTingYu: 5 } },
+          after: [{ speaker: "夏雨澄", text: "小心燙！" }, { speaker: "顧廷宇", text: "比公司下午茶的點心好吃。" }, { speaker: "夏雨澄", text: "你該不會想把老闆挖角過來吧？" }, { speaker: "顧廷宇", text: "有想過。" }] }
       ],
-      closing: "離開商店街時，顧廷宇替你擋住擦身而過的人潮，節奏始終從容。"
+      closing: "離開商店街時，人潮很多，顧廷宇走在外側，替她擋開擦身而過的人。"
     },
     park: {
       preferred: true,
       cgMinAffection: 20,
       cg: "images/cg_gty_park_walk.jpg",
-      lines: [
-        { speaker: "顧廷宇", text: "這裡沒有報表，也沒有必須立刻回覆的訊息。" },
-        { speaker: "夏雨澄", text: "有時候我會怕，如果停下來，大家就會忘記我。" },
-        { speaker: "顧廷宇", text: "真正值得被記住的人，不需要靠焦慮來證明存在。" }
-      ],
+      lines: [{ speaker: "顧廷宇", text: "這裡沒有報表，也沒有急著要回的訊息。" }, { speaker: "夏雨澄", text: "有時候我會怕，如果停下來，大家就會忘記我。" }, { speaker: "顧廷宇", text: "休息幾天，不會有人忘記妳。" }, { speaker: "顧廷宇", text: "妳的作品都還在。" }],
       choices: [
-        {
-          label: "坦白說出對未來星途與選角的猶豫",
-          internalEffects: { acting: 2, stress: -8, affection: { guTingYu: 7 } },
-          reply: "顧廷宇聽完後只說：『你比自己想得更有底氣。』"
-        },
-        {
-          label: "陪他繞湖走一圈，聊彼此小時候最喜歡的季節",
-          internalEffects: { stress: -9, affection: { guTingYu: 6 } },
-          reply: "湖面波光粼粼，你們的對話比平常少了幾分距離。"
-        }
+        { label: "說出最近對選角的猶豫", internalEffects: { acting: 2, stress: -8, affection: { guTingYu: 7 } },
+          after: [{ speaker: "夏雨澄", text: "有一個角色我很想演，可是怕自己演不好。" }, { speaker: "顧廷宇", text: "會怕，表示妳很在意。" }, { speaker: "顧廷宇", text: "先去試鏡，有結果了再來擔心。" }] },
+        { label: "問他小時候喜歡什麼季節", internalEffects: { stress: -9, affection: { guTingYu: 6 } },
+          after: [{ speaker: "顧廷宇", text: "夏天。可以放長假。" }, { speaker: "夏雨澄", text: "原來你也喜歡放假！" }, { speaker: "顧廷宇", text: "現在也喜歡，只是比較少。" }] }
       ],
-      closing: "暮色漸濃，顧廷宇確認你搭上車後才轉身離開。"
+      closing: "天色暗了下來，顧廷宇陪她走到路口，確認她上車了才離開。"
     },
     spa: {
       preferred: true,
       cgMinAffection: 24,
       cg: "images/cg_gty_spa_lounge.jpg",
-      lines: [
-        { speaker: "顧廷宇", text: "你最近眉頭鎖得太緊了，這趟行程算我替你補課。" },
-        { speaker: "夏雨澄", text: "大老闆也懂得安排 SPA 嗎？" },
-        { speaker: "顧廷宇", text: "懂得維護核心資產，才算合格的合夥人。" }
-      ],
+      lines: [{ speaker: "顧廷宇", text: "妳最近一直皺著眉頭，今天先好好休息。" }, { speaker: "夏雨澄", text: "顧總平常也會來 SPA 館嗎？" }, { speaker: "顧廷宇", text: "很少。剛才櫃檯問我要哪一種精油，我想了五分鐘。" }, { speaker: "夏雨澄", text: "那你最後選了什麼？" }, { speaker: "顧廷宇", text: "菜單上的第一種。" }],
       choices: [
-        {
-          label: "在休息區跟他一起喝草本茶，安靜放空",
-          internalEffects: { stress: -12, affection: { guTingYu: 7 } },
-          reply: "顧廷宇把茶杯推近你：『今天不用扮演任何人。』"
-        },
-        {
-          label: "開玩笑問他下次是不是要投資芳療館",
-          internalEffects: { charm: 2, stress: -10, affection: { guTingYu: 5 } },
-          reply: "顧廷宇低笑出聲：『如果股東都是你，我會考慮。』"
-        }
+        { label: "一起喝茶，安靜放空", internalEffects: { stress: -12, affection: { guTingYu: 7 } },
+          after: [{ speaker: "系統", text: "兩人捧著茶杯，誰也沒有說話。" }, { speaker: "顧廷宇", text: "這樣也不錯。" }, { speaker: "夏雨澄", text: "嗯，什麼都不用想。" }] },
+        { label: "問他要不要在公司也開一間", internalEffects: { charm: 2, stress: -10, affection: { guTingYu: 5 } },
+          after: [{ speaker: "顧廷宇", text: "開了以後，妳會來公司嗎？" }, { speaker: "夏雨澄", text: "會！我每天都來！" }, { speaker: "顧廷宇", text: "那先不開。妳會沒有時間錄音。" }] }
       ],
-      closing: "走出 SPA 館時，你感覺連呼吸都變得柔軟。"
+      closing: "走出 SPA 館時，{heroName} 覺得連肩膀都輕了。"
     },
     cinema: {
       preferred: false,
       cgMinAffection: 30,
       cg: "images/cg_gty_cinema_seat.jpg",
-      lines: [
-        { speaker: "顧廷宇", text: "我挑了最後排靠走道的位置，方便也安靜。" },
-        { speaker: "夏雨澄", text: "你連看電影都像在算風險評估耶。" },
-        { speaker: "顧廷宇", text: "不，這叫把最好的視線留給你。" }
-      ],
+      lines: [{ speaker: "顧廷宇", text: "我選了最後一排，靠走道的位置。" }, { speaker: "夏雨澄", text: "為什麼選那裡？" }, { speaker: "顧廷宇", text: "比較不會有人認出妳，散場也好離開。" }, { speaker: "夏雨澄", text: "你連這個都想到了！" }],
       choices: [
-        {
-          label: "散場後請他評價片中角色的情感轉折",
-          internalEffects: { acting: 3, stress: -6, affection: { guTingYu: 6 } },
-          reply: "顧廷宇點出幾個細節，讓你對表演有了新靈感。"
-        },
-        {
-          label: "小聲謝謝他抽空陪自己看這部冷門片",
-          internalEffects: { stress: -7, affection: { guTingYu: 6 } },
-          reply: "顧廷宇溫和地說：『能陪你看，就不算冷門。』"
-        }
+        { label: "散場後，問他喜歡哪一段", internalEffects: { acting: 3, stress: -6, affection: { guTingYu: 6 } },
+          after: [{ speaker: "顧廷宇", text: "最後她一個人走回家那一段。" }, { speaker: "夏雨澄", text: "我也是！她都沒哭，我卻哭了。" }, { speaker: "顧廷宇", text: "我有看到。面紙在妳左邊的口袋。" }] },
+        { label: "謝謝他陪我來看", internalEffects: { stress: -7, affection: { guTingYu: 6 } },
+          after: [{ speaker: "夏雨澄", text: "這部片好像沒什麼人看，謝謝你陪我來。" }, { speaker: "顧廷宇", text: "我覺得很好看。" }, { speaker: "顧廷宇", text: "人少，也比較安靜。" }] }
       ],
-      closing: "電影散場後，你們在街角多聊了幾句才各自返家。"
+      closing: "電影散場後，兩人在街角又聊了幾句才各自回家。"
     }
   },
 
@@ -1024,7 +984,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
     choices: session.choices.map((c, i) => {
       const fx = splitFx(c.internalEffects || {});
       return { text: heroText(c.label), effects: fx.effects, affection: fx.affection,
-        after: c.after ? c.after.map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })) : null,
+        after: c.after ? c.after.concat(session.closing ? [{ speaker: "系統", text: session.closing }] : []).map((l) => ({ speaker: l.speaker === "夏雨澄" ? "{heroName}" : l.speaker, text: heroText(l.text) })) : null,
         onPick: () => {
           state.dateHistory.push({ week: state.week, charId: ch, venueId: session.venueId, showedCG: session.showCG, cgPath: session.cgPath, choice: i });
           return (c.reply ? heroText(c.reply) + "\n\n" : "") + heroText(session.closing);
@@ -1107,6 +1067,7 @@ function addVenue(ch, id, name, bg, ready) {
   (ADDED_VENUES[ch] = ADDED_VENUES[ch] || []).push({ id, name, bg, ready });
 }
 const addedVenues = (ch) => (ADDED_VENUES[ch] || []).filter((v) => v.ready());
+window.dateVenuesLocked = (ch) => (ADDED_VENUES[ch] || []).filter((v) => !v.ready()).map((v) => v.name);   // 還不能約的地點：選單裡列出來說明
 const _venuesFor = window.dateVenuesFor;
 window.dateVenuesFor = function (ch) { return _venuesFor(ch).concat(addedVenues(ch).map((v) => ({ id: v.id, label: v.name, bg: v.bg, exclusive: true }))); };
 window.DatingExclusive = { addVenue, DATE_CG_READY, RANDOM_ENCOUNTER_CONFIG, ALLOWED_DATE_VENUE_WHITELIST, canTriggerRandomCharacterAppearance, filterEncounterEventsForKnownCharacters, executeInviteAndDateFlow, renderDateVenueSelect, setCgThrottleConfig, resolveCgThrottleConfig, checkCgThrottle, pickExclusiveCG, canInviteCharacter, rollProactiveInvite, getConfig: () => ({ ...CG_THROTTLE_CONFIG }) };
@@ -1762,84 +1723,48 @@ const YEAR2_DATE_SCRIPTS_COMPLETE = {
   },
   guTingYu: {
     shopping_street: {
-      title: "櫥窗前的從容選物",
-      lines: [
-        { speaker: "顧廷宇", text: "第二年的你，看東西不再只問價格，而是先問適不適合自己。" },
-        { speaker: "夏雨澄", text: "都是顧先生平常幫我把關，我才學得會。" }
-      ],
+      title: "項鍊",
+      lines: [{ speaker: "顧廷宇", text: "這條怎麼樣？" }, { speaker: "系統", text: "顧廷宇拿起一條項鍊，遞到 {heroName} 面前。燈光下，墜子輕輕晃了一下。" }, { speaker: "夏雨澄", text: "哇，好漂亮！你什麼時候看到的？" }, { speaker: "顧廷宇", text: "剛進門的時候。" }, { speaker: "夏雨澄", text: "那你怎麼現在才說？" }, { speaker: "顧廷宇", text: "想先看看，妳自己會不會發現。" }],
       choices: [
-        {
-          label: "請他挑一款典禮用袖扣／胸針眼光",
-          internalEffects: { affection: { guTingYu: 7 }, charm: 3, stress: -5 },
-          resultText: "顧廷宇指了指簡約款式：『低調卻有分量，就像你現在的舞台。』"
-        },
-        {
-          label: "買兩份點心在騎樓邊歇腳",
-          internalEffects: { affection: { guTingYu: 6 }, stress: -6 },
-          resultText: "顧廷宇微笑接過紙袋：『比董事會的下午茶有溫度得多。』"
-        }
+        { label: "請他幫我戴戴看", internalEffects: { affection: { guTingYu: 7 }, charm: 3, stress: -5 },
+          after: [{ speaker: "系統", text: "顧廷宇繞到她身後，動作很慢，深怕扯到她的頭髮。" }, { speaker: "夏雨澄", text: "好了嗎？" }, { speaker: "顧廷宇", text: "好了。……很適合妳。" }] },
+        { label: "看了價錢，趕快放回去", internalEffects: { affection: { guTingYu: 6 }, stress: -6 },
+          after: [{ speaker: "夏雨澄", text: "太貴了啦！我看看就好。" }, { speaker: "顧廷宇", text: "好，那先記下來。" }, { speaker: "夏雨澄", text: "我不用記啦，我又不買。" }, { speaker: "顧廷宇", text: "不是妳記，是我記。" }] }
       ],
-      closing: "離開商店街時，顧廷宇替你擋住擦身而過的人潮，節奏始終從容。"
+      closing: "離開商店街時，人潮很多，顧廷宇一直走在她的外側。"
     },
     park: {
-      title: "湖畔的坦白與退路",
-      lines: [
-        { speaker: "顧廷宇", text: "如果有一天風向變了，你願意讓我站在你這邊，而不是只當顧問？" },
-        { speaker: "夏雨澄", text: "只要你不是為了算計，我就敢。" }
-      ],
+      title: "週末的理由",
+      lines: [{ speaker: "顧廷宇", text: "最近有人問我，為什麼週末都不加班了。" }, { speaker: "夏雨澄", text: "那你怎麼回答？" }, { speaker: "顧廷宇", text: "我說，有更重要的事。" }, { speaker: "夏雨澄", text: "什麼事啊？" }, { speaker: "顧廷宇", text: "散步。" }, { speaker: "夏雨澄", text: "就只是散步？" }, { speaker: "顧廷宇", text: "要看是跟誰一起。" }],
       choices: [
-        {
-          label: "直視他：我信你這一次。",
-          internalEffects: { affection: { guTingYu: 9 }, stress: -7 },
-          resultText: "顧廷宇眼底的克制微微鬆開：『那我會守住這份信任，不會讓你失望。』"
-        },
-        {
-          label: "笑著反問：那算不算違規？",
-          internalEffects: { affection: { guTingYu: 7 }, stress: -8 },
-          resultText: "顧廷宇輕笑：『對你，我一向願意承擔違規的代價。』"
-        }
+        { label: "那我以後週末都來找你", internalEffects: { affection: { guTingYu: 9 }, stress: -7 },
+          after: [{ speaker: "顧廷宇", text: "好，我把時間留著。" }, { speaker: "夏雨澄", text: "你不怕工作做不完嗎？" }, { speaker: "顧廷宇", text: "平日做完就好。" }] },
+        { label: "問他：那以前週末都在做什麼？", internalEffects: { affection: { guTingYu: 7 }, stress: -8 },
+          after: [{ speaker: "顧廷宇", text: "上班。" }, { speaker: "夏雨澄", text: "每個週末都上班？" }, { speaker: "顧廷宇", text: "嗯。以前沒有人找我散步。" }] }
       ],
-      closing: "暮色漸濃，湖面波光粼粼，兩人的距離比平常少了幾分客套。"
+      closing: "天色暗了下來，兩個人走得很慢，誰也沒有先說要回去。"
     },
     spa: {
-      title: "茶香裡的卸防",
-      lines: [
-        { speaker: "顧廷宇", text: "今天沒有會議紀錄，也沒有投資報酬率，只談夏雨澄。" },
-        { speaker: "夏雨澄", text: "這樣的顧廷宇，比西裝筆挺時更讓人心跳快一點。" }
-      ],
+      title: "不談工作",
+      lines: [{ speaker: "顧廷宇", text: "今天不談工作。" }, { speaker: "夏雨澄", text: "真的？一個字都不談？" }, { speaker: "顧廷宇", text: "真的。妳可以考我。" }, { speaker: "夏雨澄", text: "那……下禮拜的會議是幾點？" }, { speaker: "顧廷宇", text: "忘了。" }, { speaker: "夏雨澄", text: "騙人！你才不會忘記！" }, { speaker: "顧廷宇", text: "被妳發現了。可是今天，我不想記得。" }],
       choices: [
-        {
-          label: "陪他喝完草本茶，安靜休息",
-          internalEffects: { affection: { guTingYu: 8 }, stress: -12 },
-          resultText: "顧廷宇把茶杯推近你：『今天不用扮演任何人，好好喘口氣。』"
-        },
-        {
-          label: "問他最近最想放假去哪裡",
-          internalEffects: { affection: { guTingYu: 6 }, stress: -10 },
-          resultText: "顧廷宇沉吟片刻：『只要有空陪你，哪裡都算假期。』"
-        }
+        { label: "陪他把茶喝完", internalEffects: { affection: { guTingYu: 8 }, stress: -12 },
+          after: [{ speaker: "系統", text: "茶喝完了，兩個人都沒有站起來。" }, { speaker: "夏雨澄", text: "還要坐嗎？" }, { speaker: "顧廷宇", text: "再坐一下。" }] },
+        { label: "問他放假想去哪裡", internalEffects: { affection: { guTingYu: 6 }, stress: -10 },
+          after: [{ speaker: "顧廷宇", text: "還沒有想過。" }, { speaker: "夏雨澄", text: "那你現在想！" }, { speaker: "顧廷宇", text: "妳想去哪裡？" }, { speaker: "夏雨澄", text: "我是在問你耶。" }, { speaker: "顧廷宇", text: "我知道。我想去妳想去的地方。" }] }
       ],
-      closing: "走出 SPA 館時，你感覺連呼吸都變得柔軟。"
+      closing: "走出 SPA 館時，顧廷宇的腳步，比來的時候慢了很多。"
     },
     cinema: {
-      title: "最後排的安靜陪伴",
-      lines: [
-        { speaker: "顧廷宇", text: "片子裡那句『留下的才是選擇』，我記得很清楚。" },
-        { speaker: "夏雨澄", text: "那你現在的選擇呢？" }
-      ],
+      title: "不敢看的那一段",
+      lines: [{ speaker: "夏雨澄", text: "這一段好緊張，我不敢看！" }, { speaker: "系統", text: "顧廷宇靠過來，在她耳邊小聲地說。" }, { speaker: "顧廷宇", text: "沒事，他等一下會回來。" }, { speaker: "夏雨澄", text: "你怎麼可以先說！" }, { speaker: "顧廷宇", text: "妳不是不敢看嗎？" }, { speaker: "夏雨澄", text: "可是你靠這麼近，我更緊張了。" }],
       choices: [
-        {
-          label: "散場後與他討論劇本張力",
-          internalEffects: { affection: { guTingYu: 7 }, acting: 3, stress: -6 },
-          resultText: "顧廷宇點出幾個細節：『你對角色的敏銳度，比我想像中更深。』"
-        },
-        {
-          label: "小聲說謝謝他今晚的陪伴",
-          internalEffects: { affection: { guTingYu: 7 }, stress: -7 },
-          resultText: "顧廷宇溫和地說：『能陪你看完這場戲，是我的榮幸。』"
-        }
+        { label: "小聲說：你可以先不用坐回去", internalEffects: { affection: { guTingYu: 7 }, acting: 3, stress: -6 },
+          after: [{ speaker: "系統", text: "顧廷宇停了一下。" }, { speaker: "顧廷宇", text: "好。" }, { speaker: "系統", text: "電影演完以前，他都沒有坐回去。" }] },
+        { label: "遞爆米花給他", internalEffects: { affection: { guTingYu: 7 }, stress: -7 },
+          after: [{ speaker: "系統", text: "顧廷宇接了過去，眼睛卻還看著她。" }, { speaker: "顧廷宇", text: "現在還緊張嗎？" }, { speaker: "夏雨澄", text: "……不是因為電影。" }] }
       ],
-      closing: "電影散場後，你們在街角多聊了幾句才各自返家。"
+      closing: "電影散場後，兩人在街角又站了一會兒，才說再見。"
     }
   },
   linMoLi: {
@@ -2084,7 +2009,7 @@ buildAlignedDateSession = function (s, charId, venueId) {
   if (!y2) return session;
   return { ...session, title: y2.title, lines: y2.lines,
     closing: resolveYear2DateChoice(charId, session.venueId).closing,
-    choices: y2.choices.map((c, i) => ({ label: c.label, internalEffects: c.internalEffects, reply: resolveYear2DateChoice(charId, session.venueId, i).resultText || c.resultText || "" })) };
+    choices: y2.choices.map((c, i) => ({ label: c.label, internalEffects: c.internalEffects, reply: resolveYear2DateChoice(charId, session.venueId, i).resultText || c.resultText || "", after: c.after || null })) };
 };
 
 window.Year2Pack = { YEAR2_STORY_AND_OTHER_EVENTS, YEAR2_DATE_SCRIPTS, YEAR2_DATE_SCRIPTS_COMPLETE, resolveYear2DateChoice, pickYear2Event: (w) => pickYear2Event(w ?? state.week) };
@@ -4733,21 +4658,21 @@ const SY_STAGE_DATES = {
 };
 /* 顧廷宇約會：f＝朋友、g＝曖昧、p＝交往後（格式同 SY_STAGE_DATES） */
 const GT_STAGE_DATES = {
-  shopping_street: { closing: "離開飾品店時，顧廷宇很自然地接過了她手上的紙袋。", s: {
-    f0: { cg: ["cg_gt_date_street.jpg", 2, 5], l: [["S", "傍晚的飾品店裡，{heroName} 在玻璃櫃前來回看了三遍。"], ["N", "還在選？"], ["H", "等一下，這枚星星胸針好可愛！你看！"], ["N", "看到了。妳進門第一眼看的就是它。"], ["H", "真的嗎？那我剛剛繞那三圈在幹嘛？"], ["N", "確認其他的都沒有它好。這樣買，不會後悔。"]],
-      c: [["那就決定是它了", [["N", "很好。做決定的速度，比上次選劇本快多了。"], ["H", "劇本又不能別在衣服上。"], ["S", "顧廷宇想了想，竟然點了點頭。"]]], ["問他平常都怎麼挑東西", [["N", "先問需不需要，再問會不會用。"], ["H", "那喜不喜歡呢？"], ["N", "……通常排在第三。"], ["H", "下次把它排第一個試試看！"]]]] },
-    f1: { cg: ["cg_gt_date_street.jpg", 0, 5], l: [["H", "這枚跟櫃子裡那枚，你覺得哪個好？"], ["N", "妳要我給意見，還是要我附和？"], ["H", "有差嗎？"], ["N", "有。妳拿著這枚的時候，笑得比較開心。"], ["S", "{heroName} 低頭看了看手上的星星胸針，忍不住又笑了。"], ["N", "就像現在這樣。"]],
-      c: [["你觀察力也太好了吧", [["N", "談合約的時候，對方的表情比條款誠實。"], ["H", "那我現在的表情寫了什麼？"], ["N", "寫著「想買，但是在看價錢」。"]]], ["我還是再逛一下好了", [["N", "可以。今天的行程，只有這一項。"], ["H", "你把逛街也寫進行程表喔？"], ["N", "寫了兩個小時。還有一小時四十分。"]]]] },
+  shopping_street: { closing: "離開商店街時，顧廷宇很自然地接過了她手上的紙袋。", s: {
+    f0: { cg: ["cg_gt_date_street.jpg", 1, 5], close: "離開飾品店時，顧廷宇很自然地替她拿著紙袋，讓她先把吊飾掛上包包。", l: [["S", "傍晚的飾品店裡，{heroName} 想幫自己的包包挑一個吊飾。"], ["H", "你看，這個星星的好可愛！"], ["N", "妳剛才進門，第一眼看的就是它。"], ["H", "真的嗎？那我剛剛繞那三圈在幹嘛？"], ["N", "確認其他的都沒有它好。"], ["N", "這樣買，不會後悔。"]],
+      c: [["那就決定是它了", [["N", "很好。比妳選午餐的時候快多了。"], ["H", "午餐比較難選啊！"], ["S", "顧廷宇想了想，竟然點了點頭。"]]], ["問他平常都怎麼挑東西", [["N", "先問需不需要，再問會不會用。"], ["H", "那喜不喜歡呢？"], ["N", "……通常排在第三。"], ["H", "下次把它排第一個試試看！"]]]] },
+    f3: { close: "離開商店街時，兩人手上都還有烤玉米的味道。", l: [["S", "商店街飄著香味，{heroName} 在一攤烤玉米前面停了下來。"], ["H", "顧總，你吃過這個嗎？"], ["N", "沒有。平常經過都是在趕時間。"], ["H", "那今天一定要吃！老闆，兩支！"], ["S", "顧廷宇接過玉米，看了很久，似乎在想要從哪裡開始吃。"], ["H", "直接咬就好了啦！"], ["N", "我穿的是白襯衫。"], ["H", "那你要小心一點喔。"]],
+      c: [["拿紙巾幫他圍在領口", [["S", "顧廷宇低頭看了看胸前的紙巾，沒有拿下來。"], ["N", "這樣很奇怪嗎？"], ["H", "很可愛！我可以拍照嗎？"], ["N", "……只能拍一張。"]]], ["示範一次給他看", [["S", "{heroName} 用力咬了一大口，醬汁沾到了鼻尖。"], ["N", "我學會了。"], ["N", "也學會了要先拿紙巾。"]]]] },
     g0: { cg: ["cg_gt_date_street_love.jpg", 2, 6], l: [["H", "這枚星星胸針，別在哪裡比較好看呀？"], ["N", "我來。"], ["S", "顧廷宇微微彎下身，把胸針別在她的外套上。動作很慢，像在處理一份不能出錯的文件。"], ["H", "……還沒好嗎？"], ["N", "別動，會扎到。"], ["S", "兩人靠得很近，{heroName} 連呼吸都不敢太大聲。"], ["N", "好了。很適合妳。"]],
       c: [["問他：有沒有歪掉？", [["S", "顧廷宇看著她，過了一會兒，才把視線移回胸針上。"], ["N", "沒有。"], ["H", "你剛剛看的，不是胸針吧？"], ["N", "……再確認一次而已。"]]], ["小聲說：那我今天都不拿下來了", [["N", "那就別拿下來。"], ["S", "他說得很平靜，付帳的時候，卻把卡片拿反了。"], ["H", "你的卡片反了喔。"], ["N", "……我知道。"]]]] },
-    g1: { cg: ["cg_gt_date_street_love.jpg", 1, 5], l: [["N", "等一下，妳的胸針鬆了。"], ["S", "他伸手替 {heroName} 重新別好。鏡子裡，兩個人的距離比平常近了很多。"], ["H", "這種事，你對每個藝人都會做嗎？"], ["N", "其他人的，我會請造型師處理。"], ["H", "那我的呢？"], ["N", "……我剛好在旁邊。"]],
-      c: [["那你以後要常常在旁邊", [["N", "好。"], ["S", "他答得太快，兩個人都愣了一下。"], ["N", "……我是說，行程允許的話。"]]], ["笑他別了三次才別好", [["N", "這款別針的設計，不太合理。"], ["H", "是別針的問題喔？"], ["N", "……應該是。"]]]] },
+    g3: { close: "離開文具店時，顧廷宇買了兩支一樣的筆，一支給了她。", l: [["S", "兩人走進商店街的一間文具店。{heroName} 要買新的筆，站在試寫的紙前面，一支一支地試。"], ["H", "這支好寫，這支也好寫……好難選喔。"], ["N", "我也試試看。"], ["S", "顧廷宇拿起一支筆，在紙上寫了幾個字，寫完卻馬上用手蓋住。"], ["H", "你寫了什麼？"], ["N", "沒什麼。"], ["H", "給我看啦！"], ["S", "{heroName} 拉開他的手。紙上端端正正，寫的是她的名字。"]],
+      c: [["問他：為什麼寫我的名字？", [["N", "要試筆，總要寫點什麼。"], ["H", "一般人都是畫圈圈耶。"], ["N", "……我一拿起筆，就先想到這個。"]]], ["在旁邊寫上他的名字", [["S", "{heroName} 在自己的名字旁邊，寫下「顧廷宇」三個字。"], ["N", "這張紙，可以跟店員要嗎？"], ["H", "你要拿去做什麼？"], ["N", "留著。"]]]] },
     p0: { cg: ["cg_gt_date_street_pair.jpg", 0, 6], l: [["S", "夜晚的商店街亮起了燈串。{heroName} 牽著顧廷宇的手，另一隻手也挽了上去。"], ["H", "袋子給我拿一個嘛。"], ["N", "不用。妳現在兩隻手都很忙。"], ["H", "你是說我挽得太緊嗎？"], ["N", "我是說，這樣剛好。"], ["H", "那要是被認出來怎麼辦？"], ["N", "那明天請公關部早點上班。"]],
       c: [["那今天要一起逛到打烊", [["N", "好。"], ["H", "你明天不是有早會嗎？"], ["N", "出門之前，已經改到下午了。"], ["H", "原來你早就打算好了！"]]], ["從包包裡拿出剛買的小禮物", [["H", "其實，這個是買給你的！"], ["S", "盒子裡是一條深藍色的領帶。"], ["N", "……什麼時候買的？"], ["H", "你去結帳的時候啊。"], ["N", "明天開會，我就繫這條。"]]]] },
-    p1: { cg: ["cg_gt_date_street_love.jpg", 1, 5], l: [["H", "男朋友，幫我別一下！"], ["S", "顧廷宇接過胸針，熟練地替她別在外套上。"], ["H", "你現在動作好快喔。"], ["N", "練習過了。"], ["H", "練習？你拿什麼練習？"], ["N", "我的西裝。上面多了兩個洞。"]],
-      c: [["笑到停不下來", [["N", "很好笑嗎？"], ["H", "你該不會穿那件去開會吧？"], ["N", "穿了。沒有人敢問。"]]], ["那我也買一枚給你", [["N", "妳幫我別？"], ["H", "當然啊。"], ["N", "那我每天都要戴。"]]]] },
-    p2: { cg: ["cg_gt_date_street_love.jpg", 2, 6], l: [["H", "這枚別在這裡，會不會太高？"], ["N", "我看看。"], ["S", "顧廷宇彎下身，調整了一下胸針的位置，指尖停在她的外套上。"], ["H", "你對著我的外套，看好久喔。"], ["N", "在確認有沒有歪。"], ["H", "結果呢？"], ["N", "沒有歪。只是還不想放手。"]],
-      c: [["那就先不要放手", [["N", "店員在看。"], ["H", "你會在意喔？"], ["S", "顧廷宇想了一下，還是沒有把手收回來。"], ["N", "……不會。"]]], ["害羞地轉過去照鏡子", [["H", "我、我照一下鏡子！"], ["N", "臉很紅。"], ["H", "是燈光啦！"], ["N", "嗯。這裡的燈光很好。"]]]] } } },
+    p4: { close: "離開時，顧廷宇把其中一張大頭貼，收進了皮夾裡。", l: [["S", "商店街的角落，有一台拍大頭貼的機器。{heroName} 拉著顧廷宇的手，直接鑽了進去。"], ["N", "這裡面，會不會太小了？"], ["H", "就是要小啊！快點，要拍了！"], ["S", "倒數三秒，顧廷宇還在整理領子，第一張就拍完了。"], ["H", "廷宇，你怎麼像在拍證件照！"], ["N", "我沒有準備好。"], ["H", "那下一張，你要靠近一點喔。"], ["N", "多近？"]],
+      c: [["把臉貼到他的臉旁邊", [["S", "快門響起的時候，顧廷宇看的不是鏡頭，是她。"], ["H", "你又沒有看鏡頭！"], ["N", "這張拍得很好。我要這張。"]]], ["教他比愛心", [["S", "顧廷宇照著她的手勢，比得非常認真。"], ["H", "手指再彎一點！對，就是這樣！"], ["N", "這張不要給公司的人看到。"], ["H", "來不及了，我要設成桌布！"]]]] },
+    p5: { close: "結帳的時候，顧廷宇請店員把兩個杯子包在同一個盒子裡。", l: [["S", "兩人在商店街的生活用品店，看見一整排馬克杯。"], ["H", "廷宇，我們買一對杯子好不好？"], ["N", "好。妳要哪一種？"], ["H", "貓咪的！你用這個胖胖的，我用這個瘦瘦的。"], ["N", "為什麼我是胖的？"], ["H", "因為胖的比較可愛啊。"], ["N", "那應該給妳。"], ["H", "……你是在稱讚我，還是在說我胖？"]],
+      c: [["假裝生氣，轉頭就走", [["S", "才走了兩步，手就被牽住了。"], ["N", "我是說，妳比較可愛。"], ["H", "這句還可以。原諒你了。"]]], ["問他：杯子要放在哪裡？", [["N", "我辦公室。"], ["H", "不怕同事看到嗎？"], ["N", "看到更好。這樣就不用解釋，我為什麼準時下班。"]]]] } } },
   park: { closing: "離開公園時，顧廷宇放慢了腳步，兩人又多走了一段路。", s: {
     f0: { cg: ["cg_gt_date_park.jpg", 1, 5], l: [["S", "午後的湖邊步道，陽光從樹葉間灑下來。顧廷宇難得沒有穿西裝。"], ["H", "然後導演就喊卡，結果我的鞋子還黏在地板上！"], ["N", "後來呢？"], ["H", "後來整個劇組都來幫我拔鞋子！你都不知道那個畫面有多好笑。"], ["N", "現在知道了。"], ["N", "難怪那天的拍攝報告上，寫著「因鞋子延誤十分鐘」。"]],
       c: [["那種事也會寫進報告？", [["N", "會。我當時還以為是錯字。"], ["H", "拜託你把那一頁撕掉！"], ["N", "不行。我打算留著。"]]], ["換你說一件好笑的事", [["S", "顧廷宇認真想了很久，久到兩人又走過了一座小橋。"], ["N", "我第一次主持會議，說錯了自己的名字。"], ["H", "真的假的！"], ["N", "真的。這件事沒有寫進報告。"]]]] },
@@ -4810,7 +4735,7 @@ const syLine = ([w, t], n) => ({ speaker: w === "S" ? "系統" : w === "H" ? "{h
 function syStageEvent(ev, venue, id) {   // 保留原事件的好感、紀錄與放鬆效果，只換台詞和圖
   const n = CHARACTERS_META[ev.character].name, D = STAGE_DATES[ev.character][venue], x = D.s[id], [file, f, t] = x.cg || [null, 0, -1], src = "assets/" + file, bg = { shopping_street: "street" }[venue] || venue; if (file) new Image().src = src;
   return { ...ev, cg: null, lines: x.l.map((l, i) => ({ ...syLine(l, n), ...(i >= f && i <= t ? { endCg: src, endCgBg: bg } : {}) })),
-    choices: ev.choices.slice(0, x.c.length).map((c, i) => ({ ...c, text: x.c[i][0], after: x.c[i][1].map((l) => syLine(l, n)), onPick: () => { c.onPick(); return x.close || D.closing; } })) };
+    choices: ev.choices.slice(0, x.c.length).map((c, i) => ({ ...c, text: x.c[i][0], after: x.c[i][1].concat(x.close || D.closing ? [["S", x.close || D.closing]] : []).map((l) => syLine(l, n)), onPick: () => { c.onPick(); return x.close || D.closing; } })) };
 }
 // 朋友階段（原本的約會台詞）：圖只配給台詞對得上的句子；[開頭, 從第幾句, 到第幾句]
 const SY_FRIEND_CG = { shopping_street: [["商店街人擠", 1, 2], ["兩人沿著商店街", 6, 6]], park: [["總算有點像", 1, 2], ["兩人坐在公園", 4, 5]], cinema: [["爆米花買這麼大桶", 0, 2], ["片尾名單", 0, 4]] };

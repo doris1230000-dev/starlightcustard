@@ -4057,11 +4057,15 @@
         lines: [{ speaker: "林茉莉", text: "這首我超喜歡的！{heroName} 我們一起合唱，最後一句要一起比愛心喔！" }, { speaker: "系統", text: "歡快的歌聲迴盪在 KTV 包廂裡，兩人的默契讓氣氛一下子熱絡起來。" }],
         internalEffects: { singing: 2, stress: -6, affection: { linMoLi: 6 } } },
       { id: "gt_ev_ferris_view", target: "guTingYu", title: "摩天輪上的從容對話", venue: "amusement_park", mood: "idle",
-        lines: [{ speaker: "顧廷宇", text: "難得脫離合約與會議室，站在摩天輪上俯瞰整座城市，視角確實很不一樣。" }, { speaker: "系統", text: "顧廷宇語氣溫和沉穩，看著 {heroName} 的眼神帶著幾分難得的放鬆。" }],
-        internalEffects: { stress: -8, affection: { guTingYu: 7 } } },
+        lines: [{ speaker: "系統", text: "遊樂園的摩天輪慢慢升高，整座城市的燈都在腳下。" }, { speaker: "{heroName}", text: "好漂亮！從這裡看得到公司嗎？" }, { speaker: "顧廷宇", text: "看得到。那一棟，倒數第二層還亮著的，是我的辦公室。" }, { speaker: "{heroName}", text: "怎麼還亮著？有人在加班嗎？" }, { speaker: "顧廷宇", text: "應該是我忘了關燈。" }, { speaker: "{heroName}", text: "顧總也會忘記關燈喔？" }, { speaker: "顧廷宇", text: "偶爾。今天出門比較急。" }, { speaker: "{heroName}", text: "為什麼急？" }, { speaker: "顧廷宇", text: "跟妳約好的時間快到了。" }],
+        choices: [
+          { text: "那下次你慢慢來，我會等你", internalEffects: { stress: -8, affection: { guTingYu: 7 } }, after: [{ speaker: "顧廷宇", text: "好。不過，我不太喜歡讓別人等。" }, { speaker: "{heroName}", text: "那我們都早一點到！" }, { speaker: "系統", text: "顧廷宇笑了一下，沒有反對。" }] },
+          { text: "我幫你保密，不跟同事說", internalEffects: { stress: -8, affection: { guTingYu: 7 } }, after: [{ speaker: "顧廷宇", text: "謝謝。不過，明天早上大家就會發現了。" }, { speaker: "{heroName}", text: "那怎麼辦？" }, { speaker: "顧廷宇", text: "我會說，是為了給加班的人留一盞燈。" }, { speaker: "{heroName}", text: "顧總，你好會喔。" }] }] },
       { id: "gt_ev_ktv_surprise", target: "guTingYu", title: "意料之外的包廂邀約", venue: "ktv", mood: "idle",
-        lines: [{ speaker: "顧廷宇", text: "聽說 {heroName} 最近常來這裡練歌，剛好路過就過來看看。……放心，我今天只是聽眾。" }],
-        internalEffects: { singing: 2, affection: { guTingYu: 6 } } },
+        lines: [{ speaker: "系統", text: "KTV 包廂裡，顧廷宇坐得很端正，像在等會議開始。" }, { speaker: "顧廷宇", text: "先說好，我今天只是聽眾。" }, { speaker: "{heroName}", text: "來 KTV 怎麼可以不唱歌！" }, { speaker: "顧廷宇", text: "我在公司尾牙唱過一次。之後，就沒有人再請我唱了。" }, { speaker: "{heroName}", text: "有那麼誇張嗎？" }, { speaker: "顧廷宇", text: "妳可以問同事。" }, { speaker: "{heroName}", text: "那我更想聽了！" }],
+        choices: [
+          { text: "把麥克風塞給他", internalEffects: { singing: 2, affection: { guTingYu: 6 } }, after: [{ speaker: "系統", text: "顧廷宇看著麥克風很久，最後還是唱了半首。" }, { speaker: "{heroName}", text: "沒有很難聽啊！只是每一句都慢半拍。" }, { speaker: "顧廷宇", text: "原來問題在這裡。難怪那天沒有人敢告訴我。" }] },
+          { text: "那你點歌，我唱給你聽", internalEffects: { singing: 2, affection: { guTingYu: 6 } }, after: [{ speaker: "顧廷宇", text: "那就唱妳最近在練的那首。" }, { speaker: "{heroName}", text: "你怎麼知道我在練歌？" }, { speaker: "顧廷宇", text: "練唱室的登記表，每天都有妳的名字。" }, { speaker: "系統", text: "{heroName} 唱完的時候，顧廷宇很認真地鼓了掌。" }] }] },
       { id: "ab_ev_amusement_scoop", target: "aBao", title: "遊樂園裡的非正式採訪", venue: "amusement_park", mood: "happy",
         lines: [{ speaker: "阿寶", text: "喂喂 {heroName}，坐上摩天輪前先讓我拍一張『超級大明星放風照』！保證不上新聞，只留給你看！" }],
         internalEffects: { stress: -9, affection: { aBao: 7 } } },
@@ -4428,7 +4432,7 @@
       box.innerHTML = romanceCardHtml(ch) + `<div class="interact-card"><div class="interact-card-desc">選好日子和地點，到了那天就會自動赴約。</div>
         <div class="proj-step"><select id="dp-week" onchange="refreshDpDays()">${weeks.join("")}</select>
         <select id="dp-day">${DAYS.map((d, i) => `<option value="${i}" ${i === 5 ? "selected" : ""}>${d}（${dayDateLabel(state.week, i)}）</option>`).join("")}</select></div>
-        <div class="proj-step"><select id="dp-venue">${venues.map(v => `<option value="${v.id}">${v.label}</option>`).join("")}</select>
+        <div class="proj-step"><select id="dp-venue">${venues.map(v => `<option value="${v.id}">${v.label}</option>`).join("")}${(window.dateVenuesLocked ? dateVenuesLocked(ch) : []).map(n => `<option disabled>🔒 ${n}（到「親近」就能約）</option>`).join("")}</select>
         <button onclick="confirmDatePlan()">📅 約定</button></div></div>` +
         mine.map(d => `<div class="interact-card"><div class="interact-card-top"><span>💞 第 ${d.targetWeek} 週 ${DAYS[d.targetDayIndex]}（${dayDateLabel(d.targetWeek, d.targetDayIndex)}）・${d.venueName}</span>
           <button onclick="cancelDatePlan('${d.id}')">取消</button></div></div>`).join("");
