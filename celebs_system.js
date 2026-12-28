@@ -1292,6 +1292,40 @@ add("jiangYiChen", "E", [
   ["V|0:10|（輕輕哼了一小段即興的旋律）……專屬演唱會，只有一個觀眾！", ["這位觀眾非常滿意！", "那我每天都開給你聽！"], ["我想聽完整版！", "好！不過要先收取一個笑容當門票！"]],
   ["今天有沒有想我！", ["有啊，從早上想到現在。", "真的假的！我要開心到睡不著了！"], ["你猜猜看！", "一定有！而且比我想你的時間還長！"]]
 ]); }
+/* ---------- 女主按讚後，角色偶爾傳來的訊息：[關係, 訊息, [[女主回, 角色回], …]]（關係：0=有聯絡方式、near=很熟、love=交往中） ---------- */
+const LIKE_MSG = {
+  shenYao: [
+    [0, "妳按讚按得很快。……沒在練唱？", [["剛練完！真的！", "嗯。那休息一下，喝水。"], ["被你抓到了……", "十分鐘。滑完就回去練。"]]],
+    [0, "謝謝按讚。那則其實打錯一個字，妳有發現嗎？", [["沒有耶，哪一個字？", "那就好。我改掉了，當作沒發生過。"], ["有，但是我不敢說。", "下次直接說。我不會生氣。"]]],
+    ["near", "發完就看到妳的讚。……心情不錯。", [["那我以後都第一個按。", "不用趕。看到就好。"], ["你還會看是誰按讚喔？", "平常不看。妳的會看到。"]]],
+    ["love", "那則是寫給妳看的。按讚就算收到了。", [["收到了，我看了五遍。", "嗯。那就不用當面說了。……晚點還是會說。"], ["那我要不要留言？", "不用。回家跟我說。"]]]],
+  guTingYu: [
+    [0, "謝謝妳的讚。我平常很少發文，還不太習慣。", [["很好看啊，可以多發一點！", "好。妳這樣說，我就有信心了。"], ["我覺得你寫得很認真。", "寫了二十分鐘，刪掉三次。別告訴同事。"]]],
+    [0, "看到妳按讚了。這麼晚，還沒休息嗎？", [["正要睡了！", "好，那我不打擾。晚安。"], ["你不是也還沒睡？", "說得也是。那我們都把手機放下吧。"]]],
+    ["near", "那則貼文，我本來在想妳會不會看到。", [["當然會，我有開通知。", "……那我以後發文，得更用心一點了。"], ["你可以直接傳給我看啊。", "好。下次先給妳看，再發出去。"]]],
+    ["love", "同事問我，為什麼發完文一直看手機。我沒有告訴他們，是在等妳的讚。", [["那我下次按快一點！", "不用快。等的時候，也滿開心的。"], ["你也會這樣喔？", "只有對妳會。"]]]],
+  linMoLi: [
+    [0, "妳按我讚！！我看到了！！妳是第幾個妳知道嗎！", [["第一個？", "第三百二十七個！可是在我心裡是第一個！"], ["不知道，幾個？", "不重要！重點是妳按了！"]]],
+    [0, "那張照片我拍了四十幾張才選出來的！妳覺得好看嗎？", [["超好看！", "嘿嘿！那另外四十張我也傳給妳！"], ["剩下的我也想看！", "不行！有一張我翻白眼！……好啦，只給妳看。"]]],
+    ["near", "今天心情有一點點不好，看到妳按讚就好一點了。", [["怎麼了？跟我說。", "練舞一直錯同一個地方啦……可是現在沒事了！真的！"], ["那我每一則都去按！", "哈哈哈妳真的在按！通知一直跳！我愛妳！"]]]],
+  aBao: [
+    [0, "妳按我讚！大明星按我讚！我要截圖給我媽看！", [["你媽會說什麼？", "她說：「那你什麼時候帶人家回來吃飯？」朋友也可以吃飯的那種！"], ["不用截圖啦！", "來不及了，她已經傳到家族群組了！"]]],
+    [0, "欸，我那則本來只有三個讚。妳按完，變成八百個了。", [["不客氣！", "我現在好緊張，不知道下一則要發什麼！"], ["八百個人都想看你寫的東西。", "真的假的……那我要認真寫了！"]]],
+    ["near", "我發現每次我發很冷的笑話，只有妳會按讚。", [["因為真的很好笑啊。", "妳是不是工作壓力太大了？……謝啦，兄弟。"], ["我是同情你。", "同情的讚也是讚！我收下了！"]]]],
+  luChengQian: [
+    [0, "看到妳按讚了。謝謝。", [["你還特地來說謝謝！", "嗯。按讚的功能，我還不太會用。"], ["那則我很喜歡。", "那就好。本來想刪掉的。"]]],
+    ["near", "剛才也幫妳按了一個讚。經紀人馬上打電話來了。", [["會怎麼樣嗎？", "不會。只是很驚訝，我會按讚。"], ["哈哈哈，辛苦了！", "沒關係。按了就按了。"]]],
+    ["near", "妳每一則都有按。", [["被發現了。", "嗯。所以我最近發得比較多。"], ["因為每一則都很好看。", "……今天的雲也不錯。晚點發。"]]],
+    ["love", "發文以後，先看到妳的名字。其他的就不看了。", [["那大家的留言呢？", "晚一點看。先回妳。"], ["我也是先看你的。", "嗯。那我們扯平。"]]]],
+  jiangYiChen: [
+    [0, "妳按讚了！！我剛剛一直在重新整理，就看到妳的名字跳出來！", [["你也會一直重新整理喔？", "會啊！發完文前十分鐘最緊張了！"], ["那則真的很好笑！", "耶！！本來經紀人叫我不要發的！我要給她看！"]]],
+    [0, "欸，妳按讚的時候，手機有沒有震動？我想說會不會有特效！", [["沒有啦！", "可惜！那我自己配音：叮！"], ["有！心跳了一下。", "……欸？真的假的？妳不要亂講，我會當真喔！"]]],
+    ["near", "有好幾萬個讚，可是我看到妳那個，笑了好久。", [["為什麼？", "不知道耶！就是覺得，啊，她今天也有看到我。"], ["那我明天也按。", "好！那我明天也發！說好了！"]]],
+    ["love", "妳按讚！我要按妳的讚！全部！從第一則開始！", [["會被大家發現啦！", "啊。……已經按了十二則了。怎麼辦！"], ["快去睡覺！", "好！再按三則就睡！最後三則！"]]]],
+  yeZhiXia: [
+    [0, "謝謝妳的讚。那張照片，妳最先看到哪裡？", [["光。", "那就對了。我也是為了那道光才停下來的。"], ["妳的笑容。", "妳真會說話。那我今天多笑一會兒。"]]],
+    ["near", "看到妳按讚，就知道妳今天有空喘口氣了。", [["剛收工，躺在沙發上。", "很好。什麼都不用做，再躺一會兒。"], ["其實是偷滑的……", "那我當作沒看到。快回去工作吧。"]]]]
+};
 /* =====================================================================
  * 三位藝人（接線）：行程與偶遇／聊天／送禮／約會／訊息／同場事件／個人結局
  *   - 所有紀錄放在 state.celebs，不混入原本四位角色的好感與初見名單
@@ -1304,7 +1338,7 @@ const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": 
 const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
 function C() {
   const c = state.celebs = state.celebs && typeof state.celebs === "object" ? state.celebs : {};
-  for (const k of ["aff", "msgs", "lastEnc", "chat", "greet", "giftWeek", "giftLog", "topicSeen", "talked", "openDay", "msgWeek", "msgGain", "dateSeen", "dateWeek", "dateLog", "gain", "route", "routeSince", "routeWait"]) if (!c[k] || typeof c[k] !== "object") c[k] = {};
+  for (const k of ["aff", "msgs", "lastEnc", "chat", "greet", "giftWeek", "giftLog", "topicSeen", "talked", "openDay", "msgWeek", "msgGain", "dateSeen", "dateWeek", "dateLog", "gain", "route", "routeSince", "routeWait", "likeAt"]) if (!c[k] || typeof c[k] !== "object") c[k] = {};
   for (const k of ["met", "contact", "seen"]) if (!Array.isArray(c[k])) c[k] = [];
   if (!c.renamed) {   // 改名前的舊存檔：訊息與月曆裡已存下來的名字一併換新
     const fix = (o) => { for (const k in o) { if (typeof o[k] === "string") o[k] = o[k].replace(/\u9678?\u627f\u8b19/g, (m) => m.length > 2 ? "韓瑞俊" : "瑞俊").replace(/\u6c5f\u4ee5\u8fb0/g, "亞特"); else if (o[k] && typeof o[k] === "object") fix(o[k]); } };
@@ -1682,6 +1716,17 @@ function weeklyMessages() {
   if (got.length) toast(`💬 ${got.map((k) => who(k).name).join("、")} 傳來了訊息`);
   badge();
 }
+/* 女主在社群按讚後，角色偶爾傳訊息來：整體每週最多一位、同一位隔四週；按讚本身不加好感 */
+const datingAny = (k) => isCeleb(k) ? C().partner === k : ["shenYao", "guTingYu"].includes(k) && getRelationshipStage(state, k) === "dating";
+function likeMsg(ch, force) {
+  const c = C(), L = LIKE_MSG[ch]; if (!L || !hasContact(ch) || pendingReply(ch) || state.ended) return false;
+  if (!force && (c.likeWeek === state.week || state.week - (c.likeAt[ch] ?? -99) < 4 || Math.random() >= 0.4)) return false;
+  const men = ["shenYao", "guTingYu", "luChengQian", "jiangYiChen"], taken = men.includes(ch) && men.some((k) => k !== ch && datingAny(k)), key = (i) => `${ch}_l${i}`;
+  const fit = L.map((x, i) => i).filter((i) => L[i][0] === "love" ? datingAny(ch) : L[i][0] === "near" ? closeTo(ch) && !taken : true); let P = fit.filter((i) => !c.seen.includes(key(i)));
+  if (!P.length) { c.seen = c.seen.filter((k) => !fit.some((i) => key(i) === k)); P = fit; }
+  const top = P.filter((i) => L[i][0] === "love"), i = pickOne(top.length ? top : P); c.seen.push(key(i)); c.likeWeek = c.likeAt[ch] = state.week;
+  pushMsg(ch, "them", L[i][1], { reply: "like", li: i }); badge(); toast(`💬 ${who(ch).name} 傳來了訊息`); if (window.playSfx) window.playSfx("msg"); return true;
+}
 const replyGain = (ch) => { const c = C(); if (c.msgWeek[ch] === state.week) return; c.msgWeek[ch] = state.week;
   if (isCeleb(ch)) { gain(ch, 1); return; }
   if (state.week - (c.msgGain[ch] || -99) >= 4) { c.msgGain[ch] = state.week; applySafeAffectionDelta(state, ch, 1, "chat"); } };   // 原本四位：四週最多一次，不影響既有節奏
@@ -1696,7 +1741,7 @@ function celebReply(ch, i) {
     for (const [f, t] of [["me", r[0]], ["them", r[1]], ...ROUTE_CALL.rest]) { pushMsg(ch, f, t); fresh++; }
     gain(ch, 3, "special"); refresh(); celebPanel("thread", ch); fresh = 0; return;
   } else {
-    const r = (m.reply === "after" ? d.afterMsg : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i]; delete m.reply;
+    const r = (m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? d.afterMsg : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i]; delete m.reply;
     pushMsg(ch, "me", r[0]); pushMsg(ch, "them", r[1]); replyGain(ch);
   }
   refresh(); celebPanel("thread", ch);
@@ -1747,7 +1792,7 @@ function celebPanel(view, ch) {
       const t = esc(fmtText(m.t)), sep = m.w !== w ? `<div class="cb-sep">第 ${w = m.w} 週</div>` : "";
       return sep + `<div class="cb-b ${m.from}"${n >= all.length - fresh ? ` style="animation:cbin .3s ${((n - all.length + fresh) * 0.7).toFixed(1)}s both"` : ""}>${m.k === "voice" ? `<details><summary>▶ 🎙️ 語音訊息 ${m.len}</summary>${t}</details>` : m.k === "photo" ? `<div class="cb-photo">📷 ${t}</div>` : t}</div>`;
     }).join("");
-    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "call" ? ROUTE_CALL.opts : pend.reply === "after" ? d.afterMsg[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
+    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "call" ? ROUTE_CALL.opts : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? d.afterMsg[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
     box.innerHTML = `<div class="cb-top">${back("list")}<b>${d.name}</b><button class="ghost" onclick="celebPanel('profile','${ch}')">檔案</button></div><div class="cb-log" id="cb-log">${body}</div>
       <div class="cb-acts">${inviteOpen(ch) ? `<button class="cb-topic" onclick="celebMenu('${ch}','date')">📅 選約會的日子</button>` : ""}${opts ? opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(fmtText(t))}</button>`).join("")
         : opened ? `<div class="interact-card-desc">今天已經傳過訊息了。</div>` : chatTopics(ch).map(({ t, i }) => `<button class="cb-topic" onclick="celebTopicMsg('${ch}',${i})">${esc(fmtText(t[1]))}</button>`).join("") + [["hi", "☀️ 道早安"], ["care", "💗 關心一下"], ["share", "📷 分享工作"]].map(([k, l]) => `<button onclick="celebOpen('${ch}','${k}')">${l}</button>`).join("")}</div>
@@ -1898,7 +1943,7 @@ const modal = document.createElement("div"); modal.className = "modal-backdrop";
 byId("interact-modal").after(modal);
 
 Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply, celebOpen, celebTopicMsg,
-  Celebs: { ROUTES, ROUTE_DAILY, ROUTE_DAYS, canMeet, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, lineFits, LINE_RULES, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
+  LIKE_MSG, Celebs: { likeMsg, ROUTES, ROUTE_DAILY, ROUTE_DAYS, canMeet, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, lineFits, LINE_RULES, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
 /* =====================================================================
  * 對話表情與半身立繪
  *   EXPR：角色 → 表情圖；之後其他角色有表情圖時，照樣加一行即可
