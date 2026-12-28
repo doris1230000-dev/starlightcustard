@@ -1234,6 +1234,7 @@
       <div class="top-actions">
         <button class="ghost" onclick="openSetupModal()">✨ 新局設定</button>
         <button class="ghost" onclick="openCluesModal()">🔍 線索筆記</button>
+        <button class="ghost" onclick="StarMemoir.open()">📖 回憶錄</button>
         <button class="ghost" onclick="openSaves('save')">💾 存檔</button>
         <button class="ghost" onclick="openSaves('load')">📂 讀檔</button>
         <button class="ghost" onclick="askRestart(resetGame)">↺ 重來</button>
@@ -2407,7 +2408,7 @@
         (gifts.length ? gifts.map(g => { const gf = GIFTS_DATA.find(x => x.id === g.giftId);
           return `<div class="nb-line"><span>第 ${g.week} 週・${CHARACTERS_META[g.characterId]?.name || ""}</span><span>${gf ? gf.icon + " " + gf.name : ""}</span></div>`; }).join("")
           : `<div class="interact-card-desc">還沒有送過禮物。</div>`) +
-        `<div style="margin-top:12px"><button class="pill" onclick="closePlanner();openCluesModal()">🔍 打開線索筆記</button></div>`;
+        `<div style="margin-top:12px"><button class="pill" onclick="closePlanner();openCluesModal()">🔍 打開線索筆記</button> <button class="pill" onclick="closePlanner();StarMemoir.open()">📖 回憶錄</button></div>`;
     }
 
     function selectDay(idx) {

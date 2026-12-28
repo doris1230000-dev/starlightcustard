@@ -3494,7 +3494,7 @@ const STAR_ENDINGS = {
     lines: [
       ["顧廷宇", "（過了幾個月，一份新的署名文件放在你面前）原始創作者的欄位，已經補回去了。"],
       ["沈曜", "正式版本我保留了原始編排，只動了必要的混音。尾端那段清唱，也留下來了。"],
-      [STAR_H, "（作品發行的那天，我站在舞台上唱到副歌。台下有人，跟著我一起唱了起來。）", "star_e16_final_ending"],
+      [STAR_H, "（作品發行的那天，我站在舞台上唱到副歌。台下有人，跟著我一起唱了起來。）", "bg:stage"],
       [STAR_H, "（媽媽，妳寫的歌，終於被聽見了。）"]
     ]
   },
@@ -3502,7 +3502,7 @@ const STAR_ENDINGS = {
     lines: [
       ["顧廷宇", "（把一份封存清單推到你面前）Demo、筆記和權利文件都保管好了。需要的時候，隨時可以打開。"],
       ["沈曜", "正式錄音我照原始編排做了。先不對外說明來源，但這首歌的每一個音，都是它原本的樣子。"],
-      [STAR_H, "（作品低調地上架了。沒有宣傳，也沒有故事，只有一首歌。）", "star_e16_final_ending"],
+      [STAR_H, "（作品低調地上架了。沒有宣傳，也沒有故事，只有一首歌。）", "star_e16_final_recording"],
       [STAR_H, "（等我準備好了，我會告訴所有人，這首歌是誰寫的。）"]
     ]
   }
@@ -3809,7 +3809,7 @@ function starCgShow(id, speaker) {
     if (k >= exts.length) { if (!sure) starCgMissing.add(id); cgState.starFail = id; showPh(); return; }
     const url = STAR_CG_DIR + id + exts[k++];
     const t = new Image();
-    t.onload = () => { if (cgState.starCur !== id) return; starImgOn = true; cgStarShown(); starPortraitHide(); ph.hidden = true; img.style.display = ""; const z = byId("cg-zoom"); if (z) z.style.display = ""; img.src = url; img.style.aspectRatio = ""; starRestartFade(img); };
+    t.onload = () => { if (cgState.starCur !== id) return; starImgOn = true; if (!(activeDialogueQueue || {}).memoir) cgStarShown(); starPortraitHide(); ph.hidden = true; img.style.display = ""; const z = byId("cg-zoom"); if (z) z.style.display = ""; img.src = url; img.style.aspectRatio = ""; starRestartFade(img); };
     t.onerror = () => (sure ? setTimeout(tryNext, 400 * k) : tryNext()); t.src = url;
   };
   tryNext();
@@ -3834,7 +3834,7 @@ function starPortraitFor(speaker) {
   if (key) return starPortraitShow(ASSETS.characters[key], key);
   const only = ((activeDialogueQueue || {}).starEv || {}).noHero;   // 這個事件不放女主立繪：她說話時，對方留在畫面上
   if (only) return starPortraitShow(ASSETS.characters[only], only);
-  const q = activeDialogueQueue || {}, L = (q.starEv || {}).lines || [];   // 有其他角色的事件都不放女主立繪：她說話或旁白時，剛才說話的人留在畫面上（手機訊息裡的人不算在場）
+  const q = activeDialogueQueue || {}, L = (q.lines || []).map((l) => [l.speaker, l.text, l.cg]);   // 有其他角色的事件都不放女主立繪：她說話或旁白時，剛才說話的人留在畫面上（手機訊息裡的人不算在場）
   if (L.some((l) => SPEAKER_CHAR[l[0]])) { for (let i = Math.min(q.index, L.length - 1); i >= 0; i--) if (SPEAKER_CHAR[L[i][0]] && L[i][2] !== "phone") return starPortraitShow(ASSETS.characters[SPEAKER_CHAR[L[i][0]]], SPEAKER_CHAR[L[i][0]]); return starPortraitHide(); }
   starPortraitHide();
 }
@@ -3862,6 +3862,10 @@ window.renderDialogueStep = function () {
       const line = q.lines[q.index];
       if (line.cg === "phone") starPhoneRender(q);                   // 手機訊息畫面
       else if (line.cg === "off") { starPhoneHide(); cgState.starCur = null; starImgOn = false; byId("cg-img").style.display = "none"; starZoomHide(); starPortraitFor(line.speaker); }   // 收起圖片，回到立繪
+      else if (/^bg:/.test(line.cg || "") || (!line.cg && /^bg:/.test((q.lines.slice(0, q.index).reverse().find((l) => l.cg) || {}).cg || ""))) {   // 換場景、不放人物
+        const b = ASSETS.backgrounds[(line.cg || q.lines.slice(0, q.index).reverse().find((l) => l.cg).cg).slice(3)]; starPhoneHide(); starPortraitHide(); cgState.starCur = null; starImgOn = false; byId("cg-img").style.display = "none"; starZoomHide();
+        if (b) byId("cg-stage").style.backgroundImage = `url(${b.src})`; byId("cg-stage").classList.add("call");
+      }
       else if (line.cg) { starPhoneHide(); starPortraitHide(); starCgShow(line.cg, line.speaker); }
       else if (starImgOn) { starPhoneHide(); starPortraitHide(); }                       // 延續目前顯示中的 CG
       else { starPhoneHide(); starPortraitFor(line.speaker); }
@@ -3888,17 +3892,21 @@ function starFinishEvent(ev, done) {
   }
   end();
 }
+const starCall = (t, named) => { for (const [ch, a, b] of [["guTingYu", "顧總", "廷宇"], ["shenYao", "沈老師", "沈曜"]]) if (named.includes(ch)) t = t.split(a).join(b); return t; };   // 交往後改叫名字
+function starStage(ev) {
+  cgState.open = true; cgState.full = false; cgState.starCur = null; starImgOn = false;
+  const bg = ASSETS.backgrounds[ev.bg], stage = byId("cg-stage");
+  stage.style.backgroundImage = bg ? `url(${bg.src})` : "";
+  stage.classList.toggle("call", Boolean(ev.call)); stage.classList.remove("full"); byId("cg-img").style.display = "none"; { starZoomHide(); } byId("cg-ph").hidden = true; starPhoneHide(); stage.hidden = false;
+}
 function starPlay(ev, done) {
   const S = starS();
   if (!S.done.includes(ev.id)) S.done.push(ev.id);
   state.seenEvents = state.seenEvents || []; state.seenEvents.push(ev.id);
-  cgState.open = true; cgState.full = false; cgState.starCur = null;
-  const bg = ASSETS.backgrounds[ev.bg];
-  const stage = byId("cg-stage");
-  stage.style.backgroundImage = bg ? `url(${bg.src})` : "";
-  stage.classList.toggle("call", Boolean(ev.call)); stage.classList.remove("full"); byId("cg-img").style.display = "none"; { starZoomHide(); } byId("cg-ph").hidden = true; starPhoneHide(); stage.hidden = false;
-  const call = (t) => { for (const [ch, a, b] of [["guTingYu", "顧總", "廷宇"], ["shenYao", "沈老師", "沈曜"]]) if (getRelationshipStage(state, ch) === "dating") t = t.split(a).join(b); return t; };   // 交往後改叫名字
-  const lines = ev.lines.map(([speaker, text, cg]) => ({ speaker, text: call(text), cg }));
+  const named = ["guTingYu", "shenYao"].filter((c) => getRelationshipStage(state, c) === "dating");
+  (S.log = S.log || {})[ev.id] = { w: state.week, n: named };   // 回憶錄用：第幾週、當時怎麼稱呼
+  starStage(ev);
+  const lines = ev.lines.map(([speaker, text, cg]) => ({ speaker, text: starCall(text, named), cg }));
   const choices = (ev.choices || []).map((c) => ({
     text: c.text, effects: c.effects || {}, affection: c.affection || {}, resultText: c.result,
     onPick: () => {
@@ -3952,11 +3960,65 @@ const _starAfterWeek = window.afterWeekSequence;
 window.afterWeekSequence = function (cgs, encs, dates, done) {
   return _starAfterWeek(cgs, encs, dates, () => starTick(done));
 };
-window.STAR_DEBUG = { play: starPlay, starProjectDone, starStatusHtml, starS, starStatus, starPick, starReady, STAR_EVENTS, STAR_CG_INDEX };
+window.STAR_DEBUG = { play: starPlay, setFlag: starSetFlag, starProjectDone, starStatusHtml, starS, starStatus, starPick, starReady, STAR_EVENTS, STAR_CG_INDEX };
 
 /* 講電話的場景：沒有立繪，背景調亮一點，房間才看得清楚 */
 { const st = document.createElement("style"); st.textContent = "#cg-stage.call::before{background:rgba(10,5,3,.28)}"; document.head.appendChild(st); }
 { const f = window.closeCg; window.closeCg = function () { byId("cg-stage").classList.remove("call"); return f.apply(this, arguments); }; }
+/* =====================================================================
+ * 《未完成的星光》回憶錄：看過的舊案事件可以重看
+ *   只重播台詞和圖：不加數值、不動劇情進度、不影響約會圖的出現頻率；當時選的選項照原樣播出
+ *   還沒發生的事件不列標題，避免劇透
+ * ===================================================================== */
+{ const face = (ev) => {   // 封面：這段的第一張圖；沒有圖就用在場的人，電話用阿寶，再沒有就用場景
+    const id = ev.lines.map((l) => l[2]).find((c) => STAR_CG_READY.has(c)); if (id) return [STAR_CG_DIR + id + ".jpg", "pic"];
+    const k = ev.lines.map((l) => SPEAKER_CHAR[l[0]]).find(Boolean); return k ? [ASSETS.characters[k], "who"] : [(ASSETS.backgrounds[ev.bg] || {}).src || "", "pic"];
+  };
+  const endKey = () => (starHas("star_ending_original") ? "star_ending_original" : starHas("star_ending_steady") ? "star_ending_steady" : null);
+  const list = () => STAR_EVENTS.filter((e) => starS().done.includes(e.id));
+  const pickOf = (ev) => (ev.choices || []).find((c) => (c.action === "accept" && starAccepted()) || (c.action === "end_original" && endKey() === "star_ending_original") || (c.action === "end_steady" && endKey() === "star_ending_steady"));
+  let box = null, top = 0;
+  const close = () => { if (box) box.hidden = true; };
+  function open() {
+    const m = byId("menu-modal"); if (m) m.hidden = true;
+    if (!box) { box = document.createElement("div"); box.id = "memoir-modal"; box.className = "modal-backdrop"; document.body.appendChild(box); }
+    const L = list(), log = starS().log || {}, over = Boolean(endKey());
+    box.innerHTML = `<div class="modal-box"><h3>📖 《未完成的星光》回憶錄</h3><p class="mm-tip">${L.length ? "點一下就能重看那天的事。重看不會影響遊戲進度。" : "還沒有回憶。接下《未完成的星光》之後，發生過的事會收在這裡。"}</p>
+      <div class="mm-list">${L.map((e) => { const [src, k] = face(e), w = log[e.id] && log[e.id].w; return `<button class="mm-item" data-id="${e.id}"><span class="mm-pic ${k}"><img src="${src}" alt="" loading="lazy"></span><span class="mm-txt"><b>${e.title}</b><small>${e.call ? "📞 電話" : e.lines.some((l) => l[2] === "phone") ? "💬 訊息" : "📍 " + ({ training: "錄音室", office: "公司", street: "老商店街", home: "家裡" }[e.bg] || "")}${w ? `・第 ${w} 週` : ""}</small></span><i>▶</i></button>`; }).join("")}</div>
+      ${L.length ? `<p class="mm-tip">${over ? "🌟 這首歌的故事，已經完整了。" : "🔒 後面的故事還沒發生。"}</p>` : ""}
+      <div class="mm-foot"><button data-x="1">關閉</button></div></div>`;
+    box.onclick = (e) => { if (e.target === box || e.target.closest("[data-x]")) return close(); const b = e.target.closest(".mm-item"); if (b) play(b.dataset.id); };
+    box.hidden = false; box.firstElementChild.scrollTop = top;
+  }
+  const quit = byId("memoir-quit") || document.createElement("button");
+  quit.id = "memoir-quit"; quit.className = "ghost"; quit.textContent = "✕ 結束回憶"; quit.hidden = true; byId("cg-stage").appendChild(quit);
+  function end() {
+    if (window.ReadSkip) ReadSkip.stop(); activeDialogueQueue = null; quit.hidden = true; cgState.starCur = null; const z = byId("cg-zoom"); if (z) z.style.display = "";
+    byId("cg-stage").classList.remove("full"); cgState.full = false; closeCg(); renderDialogueStep(); open();
+  }
+  quit.onclick = end;
+  function play(id) {
+    const ev = list().find((e) => e.id === id); if (!ev) return;
+    if (activeDialogueQueue || cgState.open || runnerState.running) { box.querySelector(".mm-tip").textContent = "先把現在的對話看完，再來重看回憶。"; box.firstElementChild.scrollTop = 0; return; }
+    top = box.firstElementChild.scrollTop; close();
+    const named = ((starS().log || {})[id] || {}).n || [], c = pickOf(ev), ek = id === "star_e16_the_choice" ? endKey() : null;
+    const src = ev.lines.concat(c ? [["旁白", `當時的選擇：${c.text}`], ["旁白", c.result]] : [], ek ? STAR_ENDINGS[ek].lines : []);
+    starStage(ev); quit.hidden = false;
+    showDialogue(src.map(([speaker, text, cg]) => ({ speaker, text: starCall(text, named), cg })), null, end, { hideFx: true });
+    Object.assign(activeDialogueQueue, { starEv: ev, memoir: true }); renderDialogueStep();
+  }
+  window.StarMemoir = { open, close, play, list };
+  const st = document.createElement("style"); st.textContent = `#memoir-modal .mm-tip{font-size:13px;color:var(--muted);margin:4px 0 10px;line-height:1.6}
+#memoir-modal .mm-list{display:grid;gap:8px}
+#memoir-modal .mm-item{display:flex;align-items:center;gap:12px;width:100%;padding:8px;text-align:left;background:#f9eed7;color:var(--tx);border:1.5px solid var(--br);border-radius:12px;box-shadow:none}
+#memoir-modal .mm-pic{flex:none;width:64px;height:64px;border-radius:8px;overflow:hidden;background:#e9dcc0}
+#memoir-modal .mm-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+#memoir-modal .mm-pic.who img{height:260%;object-position:50% 0}
+#memoir-modal .mm-txt{flex:1;min-width:0}#memoir-modal .mm-txt b{display:block;font-size:15px;line-height:1.4}#memoir-modal .mm-txt small{font-size:12px;color:var(--muted);font-weight:400}
+#memoir-modal .mm-item i{font-style:normal;opacity:.6;padding-right:4px}
+#memoir-modal .mm-foot{display:flex;justify-content:flex-end;position:sticky;bottom:-18px;margin:10px -18px -18px;padding:10px 18px 14px;background:var(--card);border-top:1px solid var(--br)}
+#memoir-quit{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:4;background:rgba(255,250,240,.95);font-size:12px;padding:4px 10px}#memoir-quit[hidden],#cg-stage.full #memoir-quit{display:none}`; document.head.appendChild(st);
+}
 // ===== 《星光卡士達》沈曜線：事件與對話更新版 =====
 // 範圍：工作與熟識（5）、第 2 年約會（4）、心動曖昧（5，另 1 則併入原心動門檻事件）、告白（沿用原門檻）、交往後專屬（8）
 // 規則：UI 不顯示好感數字；沈曜不涉入《未完成的星光》舊案；與顧廷宇線互不觸發
