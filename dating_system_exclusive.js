@@ -1360,11 +1360,11 @@ window.checkAndTriggerEvent = function () {
   return true;
 };
 
-// 購物中心 KTV／遊樂園：角色事件隨機觸發（8 段，每段一次）
+// 購物中心 KTV／遊樂園：角色事件隨機觸發（6 段，每段一次；顧廷宇那兩段是約好才去的，只在約會時演）
 //   - 只會遇到已認識的角色；與其他隨機碰面共用「每週 1 次、同角冷卻」節流
 //   - 觸發後角色留在現場，可接著聊天、送禮或約時間
 const VENUE_EVENT_CHANCE = 0.4;
-const VENUE_EVENT_IDS = ["sy_ev_ktv_duet", "sy_ev_ferris_wheel", "lm_ev_amusement_cotton_candy", "lm_ev_ktv_encore", "gt_ev_ferris_view", "gt_ev_ktv_surprise", "ab_ev_amusement_scoop", "ab_ev_ktv_hype"];
+const VENUE_EVENT_IDS = ["sy_ev_ktv_duet", "sy_ev_ferris_wheel", "lm_ev_amusement_cotton_candy", "lm_ev_ktv_encore", "ab_ev_amusement_scoop", "ab_ev_ktv_hype"];
 (function () {   // 沈曜摩天輪原台詞像是事先約好，改成巧遇的語氣
   const ev = CHARACTER_AND_HERO_EVENTS.find((e) => e.id === "sy_ev_ferris_wheel");
   if (ev && ev.lines[1]) ev.lines[1].text = "……排隊的人太多，只好跟你擠同一個座艙。別往下看，會暈。既然碰上了，我就陪你坐完這一圈。";
@@ -4776,7 +4776,7 @@ const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melo
  * ===================================================================== */
 const CG_GAP = { stretch: 3, quiet: 4, near: 2, event: 2, hold: 3,   // 單位：週。stretch＝主線圖後幾週內算密集；near＝事件圖與約會圖彼此的間隔；event＝兩個角色事件的間隔；hold＝角色事件最多往後挪幾週
   busy: { fresh: 6, replay: 8, again: 26 }, calm: { fresh: 3, replay: 5, again: 12 } };
-const CG_MINOR = new Set(["sy_cg_03_rain_piano", "sy_cg_04_ktv_duet", "sy_cg_05_ferris_wheel", "sy_cg_06_recording_booth", "gt_y1_w18_contract_handoff", "gt_y1_w33_risk_briefing", "gt_elevator_familiar_check", "gt_friend_office_tea", "gt_reconcile_after_reject"]);   // 初見、年度回顧、戀愛階段不在這裡：一定有圖
+const CG_MINOR = new Set(["sy_cg_03_rain_piano", "sy_cg_04_ktv_duet", "sy_cg_05_ferris_wheel", "sy_cg_06_recording_booth", "gt_y1_w18_contract_handoff", "gt_y1_w33_risk_briefing", "gt_elevator_familiar_check", "gt_friend_office_tea", "gt_reconcile_after_reject", "gt_ev_ferris_view", "gt_ev_ktv_surprise"]);   // 初見、年度回顧、戀愛階段不在這裡：一定有圖
 const cgOrdinary = new Set();   // 這次放行的一般約會圖；其餘走 openCg 的都算主線
 function cgLog() { const L = (state.cgLog = state.cgLog || {}); L.at = L.at || {}; return L; }
 const cgSince = (w) => (w == null || w > state.week ? 999 : state.week - w);
