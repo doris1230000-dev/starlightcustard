@@ -17,7 +17,7 @@ const CELEBS = {
     name: "韓瑞俊", icon: "🎞️", role: "實力派影帝", img: "assets/lu_chengqian_idle.png",
     profile: { 年齡: "32 歲", 身高: "186 cm", 出道: "12 年", MBTI: "INTJ", 定位: "電影影帝", 主要粉絲: "成熟、作品派", 公開行程: "週一、週三 電影拍攝" },
     quote: "比起別人怎麼看我，我更在意妳真正怎麼想。",
-    unlock: (s) => s.week >= 20 || s.stats.fame >= 20 || (s.jobCounts && (s.jobCounts.movie || 0) + (s.jobCounts.drama || 0) >= 1),
+    unlock: (s) => s.week >= 10 || s.stats.fame >= 15 || (s.jobCounts && (s.jobCounts.movie || 0) + (s.jobCounts.drama || 0) >= 1),
     fixed: { 0: ["film"], 2: ["film"] }, weekend: ["park", "park", "movie", "street", null], free: ["movie", "spa", "street", null, null],
     workFx: { acting: 1 }, farewell: "時間差不多了。……回去路上小心。",
     meet: {
@@ -1704,6 +1704,7 @@ function placeOf(ch, week, day) {
   return list[hash(`${ch}|${week}|${day}`) % list.length];
 }
 const unlocked = (ch) => met(ch) || Boolean(CELEBS[ch].unlock(state));
+const giftMin = (ch) => (ROUTES[ch] ? 8 : TIER.chat2), dateMin = (ch) => (ROUTES[ch] ? 15 : TIER.invite);   // 韓瑞俊／亞特：認識後聊過兩三次就能送禮、約行程
 const cooldown = (ch) => aff(ch) >= TIER.invite ? 2 : 3;
 // 韓瑞俊／亞特：第二次見面（認出彼此、交換聯絡方式）之後，才會一般偶遇、聊天、送禮、約行程
 function canMeet(ch) { const c = C(); return unlocked(ch) && (!ROUTES[ch] || (met(ch) && stepDone(ch, 2))) && c.lastAny !== state.week && state.week - (c.lastEnc[ch] || -99) >= cooldown(ch); }
@@ -1712,7 +1713,12 @@ const MEET_CHANCE = { leisure: 0.75, work: 0.6 };
 function rollMeet(places, week, day, kind) {
   const r = routeAt(places); if (r) return { ch: r.ch, route: r };   // 感情線事件優先
   const list = places.flatMap((p) => whoIsAt(p, week, day).map((ch) => ({ ch, place: p })));
-  return list.length && Math.random() < MEET_CHANCE[kind] ? pickOne(list) : null;
+  // 韓瑞俊／亞特：冷卻結束後，只要去他常去的地方就找得到人，不必剛好猜中哪一天
+  const near = IDS.filter((ch) => ROUTES[ch] && !list.some((x) => x.ch === ch) && canMeet(ch)).flatMap((ch) => { const d = CELEBS[ch], own = [...d.weekend, ...d.free, ...Object.values(d.fixed).flat()], p = places.find((x) => own.includes(x)); return p ? [{ ch, place: p }] : []; });
+  const lost = [...list, ...near].filter((x) => ROUTES[x.ch] && state.week - Math.max(C().lastEnc[x.ch] || 0, 0) >= 4);   // 四週沒見：這一趟一定遇得到
+  if (lost.length) return pickOne(lost);
+  if (list.length && Math.random() < MEET_CHANCE[kind]) return pickOne(list);
+  return near.length && Math.random() < 0.4 ? pickOne(near) : null;
 }
 
 /* ---------- 對話小工具 ---------- */
@@ -1843,7 +1849,7 @@ window.renderChatTab = function () {
 const _giftTab = window.renderGiftTab;
 window.renderGiftTab = function () {
   const ch = state.selectedChar, r = _giftTab.apply(this, arguments); if (!isCeleb(ch)) return r;
-  const box = byId("interact-content"), reach = isHere(ch) || hasContact(ch), low = aff(ch) < TIER.chat2, used = giftedThisWeek(ch);
+  const box = byId("interact-content"), reach = isHere(ch) || hasContact(ch), low = aff(ch) < giftMin(ch), used = giftedThisWeek(ch);
   box.querySelectorAll("button").forEach((b) => { b.disabled = used || low || !reach; if (low) b.textContent = "還不夠熟悉"; });
   const note = low ? "再熟一點，對方才會收下禮物。" : !reach ? `${CELEBS[ch].name} 現在不在這裡，遇到時再送吧。` : used ? "這週已經送過東西了。" : "";
   if (box.firstElementChild && /已經送過/.test(box.firstElementChild.textContent)) box.firstElementChild.remove();
@@ -1855,7 +1861,7 @@ window.renderDateTab = function () {
   const ch = state.selectedChar, r = _dateTab.apply(this, arguments);
   if (!isCeleb(ch)) { if (phoneWith) byId("interact-content").querySelectorAll('button[onclick^="romanceAction"]').forEach((b) => { const card = b.closest(".interact-card"); if (card) card.remove(); }); return r; }
   const plan = datePlanOf(ch), last = C().dateWeek[ch], wait = last != null && !plan ? (aff(ch) >= TIER.active ? 2 : 3) - (state.week - last) : 0;
-  const note = plan ? "已經約好了，期待那天到來吧。" : aff(ch) < TIER.invite || !C().talked[ch] ? "先多聊聊、再熟一點，才好開口約對方。"
+  const note = plan ? "已經約好了，期待那天到來吧。" : aff(ch) < dateMin(ch) || !C().talked[ch] ? "先多聊聊、再熟一點，才好開口約對方。"
     : wait > 0 ? `前陣子才約過，對方最近行程滿檔，過 ${wait} 週再約吧。` : !(isHere(ch) || hasContact(ch)) ? `${CELEBS[ch].name} 現在不在這裡，遇到時再約吧。` : "";
   if (note) { const box = byId("interact-content"); box.querySelector('button[onclick="confirmDatePlan()"]').disabled = true; box.insertAdjacentHTML("afterbegin", `<div class="interact-card-desc">${note}</div>`); }
   return r;
@@ -2071,7 +2077,7 @@ function celebClose() { byId("celeb-modal").hidden = true; if (locState.open && 
 /* ---------- 送禮：非常喜歡／喜歡／普通／不喜歡；短期內重複送同一樣效果打折 ---------- */
 function celebGift(ch, id) {
   const c = C(), g = GIFTS_DATA.find((x) => x.id === id), d = CELEBS[ch];
-  if (!g || c.giftWeek[ch] === state.week || !(giftStock()[id] > 0) || activeDialogueQueue || aff(ch) < TIER.chat2 || !(isHere(ch) || hasContact(ch))) return;
+  if (!g || c.giftWeek[ch] === state.week || !(giftStock()[id] > 0) || activeDialogueQueue || aff(ch) < giftMin(ch) || !(isHere(ch) || hasContact(ch))) return;
   const [kind, line] = d.gifts[g.key] || ["ok", "謝謝，我會好好收著。"], [tier, mood, v] = TIER_OF[kind], log = c.giftLog[ch] = c.giftLog[ch] || {}, again = log[id] != null && state.week - log[id] < 8;
   giftStock()[id] -= 1; c.giftWeek[ch] = state.week; log[id] = state.week;
   gain(ch, again ? Math.min(1, v) : v, "special");
@@ -2085,7 +2091,7 @@ function celebGift(ch, id) {
 /* ---------- 約會 ---------- */
 const datePlanOf = (ch) => (state.scheduledDates || []).find((p) => p.characterId === ch && !p.completed);
 function celebBook(ch) {
-  const w = +byId("dp-week").value, day = +byId("dp-day").value, vn = dateVenuesFor(ch).find((x) => x.id === byId("dp-venue").value), d = CELEBS[ch]; if (!vn || datePlanOf(ch) || activeDialogueQueue || aff(ch) < TIER.invite) return;
+  const w = +byId("dp-week").value, day = +byId("dp-day").value, vn = dateVenuesFor(ch).find((x) => x.id === byId("dp-venue").value), d = CELEBS[ch]; if (!vn || datePlanOf(ch) || activeDialogueQueue || aff(ch) < dateMin(ch)) return;
   const input = { characterId: ch, venueId: vn.id, venueName: vn.name, venueBg: vn.bg, targetWeek: w, targetDayIndex: day };
   const inPerson = isHere(ch);
   const book = (res) => {
