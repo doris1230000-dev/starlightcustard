@@ -1704,7 +1704,7 @@ function placeOf(ch, week, day) {
   return list[hash(`${ch}|${week}|${day}`) % list.length];
 }
 const unlocked = (ch) => met(ch) || Boolean(CELEBS[ch].unlock(state));
-const giftMin = (ch) => (ROUTES[ch] ? 8 : TIER.chat2), dateMin = (ch) => (ROUTES[ch] ? 15 : TIER.invite);   // 韓瑞俊／亞特：認識後聊過兩三次就能送禮、約行程
+const giftMin = () => 8, dateMin = () => 15;   // 三位藝人：認識後聊過兩三次就能送禮、約行程
 const cooldown = (ch) => aff(ch) >= TIER.invite ? 2 : 3;
 // 韓瑞俊／亞特：第二次見面（認出彼此、交換聯絡方式）之後，才會一般偶遇、聊天、送禮、約行程
 function canMeet(ch) { const c = C(); return unlocked(ch) && (!ROUTES[ch] || (met(ch) && stepDone(ch, 2))) && c.lastAny !== state.week && state.week - (c.lastEnc[ch] || -99) >= cooldown(ch); }
@@ -1713,9 +1713,9 @@ const MEET_CHANCE = { leisure: 0.75, work: 0.6 };
 function rollMeet(places, week, day, kind) {
   const r = routeAt(places); if (r) return { ch: r.ch, route: r };   // 感情線事件優先
   const list = places.flatMap((p) => whoIsAt(p, week, day).map((ch) => ({ ch, place: p })));
-  // 韓瑞俊／亞特：冷卻結束後，只要去他常去的地方就找得到人，不必剛好猜中哪一天
-  const near = IDS.filter((ch) => ROUTES[ch] && !list.some((x) => x.ch === ch) && canMeet(ch)).flatMap((ch) => { const d = CELEBS[ch], own = [...d.weekend, ...d.free, ...Object.values(d.fixed).flat()], p = places.find((x) => own.includes(x)); return p ? [{ ch, place: p }] : []; });
-  const lost = [...list, ...near].filter((x) => ROUTES[x.ch] && state.week - Math.max(C().lastEnc[x.ch] || 0, 0) >= 4);   // 四週沒見：這一趟一定遇得到
+  // 三位藝人：冷卻結束後，只要去對方常去的地方就找得到人，不必剛好猜中哪一天
+  const near = IDS.filter((ch) => !list.some((x) => x.ch === ch) && canMeet(ch)).flatMap((ch) => { const d = CELEBS[ch], own = [...d.weekend, ...d.free, ...Object.values(d.fixed).flat()], p = places.find((x) => own.includes(x)); return p ? [{ ch, place: p }] : []; });
+  const lost = [...list, ...near].filter((x) => met(x.ch) && state.week - Math.max(C().lastEnc[x.ch] || 0, 0) >= 4);   // 四週沒見：這一趟一定遇得到
   if (lost.length) return pickOne(lost);
   if (list.length && Math.random() < MEET_CHANCE[kind]) return pickOne(list);
   return near.length && Math.random() < 0.4 ? pickOne(near) : null;
@@ -1898,7 +1898,7 @@ const knows = (ch) => isCeleb(ch) ? met(ch) : _isMet(ch);
 const closeTo = (ch) => affOf(ch) >= (isCeleb(ch) ? 40 : 20);
 const stageOf = (ch) => isCeleb(ch) ? "" : getRelationshipStage(state, ch);
 const relText = (ch) => isCeleb(ch) ? word(ch) : stageOf(ch) === "dating" ? "戀人" : relWord(affOf(ch));
-const canSwap = (ch) => !ROUTES[ch] && knows(ch) && !hasContact(ch) && affOf(ch) >= (isCeleb(ch) ? TIER.chat2 : 5);
+const canSwap = (ch) => !ROUTES[ch] && knows(ch) && !hasContact(ch) && affOf(ch) >= (isCeleb(ch) ? giftMin(ch) : 5);
 function msgFits(ch, min) {
   if (min === "partner") return C().partner === ch;
   if (typeof min === "string" && min[0] === "@") return stepDone(ch, +min.slice(1));
@@ -2062,7 +2062,7 @@ function celebPanel(view, ch) {
     const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "call" ? ROUTE_CALL.opts : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? d.afterMsg[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
     box.innerHTML = `<div class="cb-top">${back("list")}<b>${d.name}</b><button class="ghost" onclick="celebPanel('profile','${ch}')">檔案</button></div><div class="cb-log" id="cb-log">${body}</div>
       <div class="cb-acts">${inviteOpen(ch) ? `<button class="cb-topic" onclick="celebMenu('${ch}','date')">📅 選約會的日子</button>` : ""}${opts ? opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(fmtText(t))}</button>`).join("")
-        : opened ? `<div class="interact-card-desc">今天已經傳過訊息了。</div>` : chatTopics(ch).map(({ t, i }) => `<button class="cb-topic" onclick="celebTopicMsg('${ch}',${i})">${esc(fmtText(t[1]))}</button>`).join("") + [["hi", "☀️ 道早安"], ["care", "💗 關心一下"], ["share", "📷 分享工作"]].map(([k, l]) => `<button onclick="celebOpen('${ch}','${k}')">${l}</button>`).join("")}</div>
+        : opened ? `<div class="interact-card-desc">今天已經傳過訊息了。</div>` : chatTopics(ch).map(({ t, i }) => `<button class="cb-topic" onclick="celebTopicMsg('${ch}',${i})">${esc(fmtText(t[1]))}</button>`).join("") + [["hi", "☀️ 道早安"], ["care", "💗 關心一下"], ["share", "📷 分享工作"]].map(([k, l]) => `<button onclick="celebOpen('${ch}','${k}')">${l}</button>`).join("")}</div>${phoneDateBtn(ch)}
       <div class="cb-foot"><button onclick="celebClose()">關閉</button></div>`;
     const log = byId("cb-log"); log.scrollTop = log.scrollHeight;
   } else if (view === "profile") {
@@ -2106,6 +2106,19 @@ function celebBook(ch) {
   const cf = checkDateScheduleConflict(state, w, day), ans = { speaker: d.name, text: d.inviteMsg[1] };
   if (!cf.hasConflict) say([ans, { speaker: "系統", text: book("overwrite") }], null, end);
   else say([ans, { speaker: "系統", text: `那一天已經有「${cf.label}」的安排了，要怎麼處理？` }], cf.options.map((o) => ({ text: o.label.replace("男主碎念工作", "收工後再赴約"), effects: {}, affection: {}, onPick: () => book(o.id) })), end);
+}
+/* 從「訊息」約行程：每週只能約成一個人（對方主動來約、答應後選日子的不算）；見面時約的不受限 */
+let phoneAsk = null;
+const phoneUsed = () => { const p = C().phoneDate; return p && p.w === state.week ? p.ch : null; };
+function phoneDateBtn(ch) {
+  if (inviteOpen(ch)) return "";
+  const pl = datePlanOf(ch), u = phoneUsed(), t = pl ? `📅 已經約好第 ${pl.targetWeek} 週${DAYS[pl.targetDayIndex]}了` : u ? `📅 這週已經約了${who(u).name}，下週再約` : "";
+  return `<button class="cb-date" ${t ? "disabled" : `onclick="celebMenu('${ch}','date')"`}>${t || "📅 約行程日期（每週限約一人）"}</button>`;
+}
+{ const cf = window.confirmDatePlan, ap = window.applyDateWithConflictResolution, cx = window.cancelDatePlan;
+  window.confirmDatePlan = function () { const ch = state.selectedChar; phoneAsk = null; if (phoneWith === ch && !inviteOpen(ch)) { if (phoneUsed()) return; phoneAsk = ch; } return cf.apply(this, arguments); };
+  window.applyDateWithConflictResolution = function (s, input) { const r = ap.apply(this, arguments); if (phoneAsk && input && input.characterId === phoneAsk && datePlanOf(phoneAsk)) C().phoneDate = { w: state.week, ch: phoneAsk }; phoneAsk = null; return r; };
+  window.cancelDatePlan = function (id) { const p = (state.scheduledDates || []).find((x) => x.id === id), u = C().phoneDate; if (p && u && u.ch === p.characterId) delete C().phoneDate; return cx.apply(this, arguments); };
 }
 const _playDates = window.playDates;
 window.playDates = function (list, done) {
@@ -2198,7 +2211,7 @@ css.textContent = `.mode-tabs button{white-space:nowrap;font-size:14px;padding-l
 .cb-face img.f-luChengQian{width:125px;max-width:none;left:-32px;top:-2px;transform:none}.cb-face img.f-shenYao{width:183px;max-width:none;left:-109px;top:-22px;transform:none}.cb-prof>img.f-shenYao{height:210px;object-fit:cover;object-position:100% 0}.cb-face img.f-guTingYu{width:268px;max-width:none;left:-109px;top:-5px;transform:none}.cb-prof>img.f-guTingYu{height:210px;object-fit:cover;object-position:49% 0}.cb-face img.f-linMoLi{width:218px;max-width:none;left:-87px;top:-21px;transform:none}.cb-prof>img.f-linMoLi{height:210px;object-fit:cover;object-position:52% 0}.cb-face img.f-aBao{width:207px;max-width:none;left:-84px;top:-5px;transform:none}.cb-prof>img.f-aBao{height:210px;object-fit:cover;object-position:56% 0}.cb-b summary{list-style:none}.cb-b summary::-webkit-details-marker{display:none}.cb-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}.cb-top b{text-align:center}
 .cb-log{height:min(36dvh,380px);overflow-y:auto;background:#efe4d2;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}.cb-sep{align-self:center;font-size:11px;color:#7b6552}
 .cb-b{max-width:82%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.55;color:#3c2b1e;background:#fff;align-self:flex-start;border-bottom-left-radius:4px;white-space:pre-line}.cb-b.me{align-self:flex-end;background:#f5d27a;border-radius:14px 14px 4px 14px}.cb-b summary{cursor:pointer;font-weight:700}.cb-photo{border:2px dashed #cdb48c;border-radius:10px;padding:12px;text-align:center}
-#char-selector[hidden]{display:none}.cb-acts{display:flex;flex-wrap:wrap;gap:6px}.cb-acts button{flex:1 1 auto}.cb-acts .cb-topic{flex:1 1 100%;text-align:left;background:#fff3d1;color:var(--tx);font-size:14px}@keyframes cbin{from{opacity:0;transform:translateY(8px)}}.cb-foot{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+#char-selector[hidden]{display:none}.cb-acts{display:flex;flex-wrap:wrap;gap:6px}.cb-acts button{flex:1 1 auto}.cb-date{width:100%;margin:8px 0;background:#fde3e0;color:var(--tx);font-size:14px}.cb-acts .cb-topic{flex:1 1 100%;text-align:left;background:#fff3d1;color:var(--tx);font-size:14px}@keyframes cbin{from{opacity:0;transform:translateY(8px)}}.cb-foot{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .cb-prof{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start}.cb-prof>img{width:96px;height:290px;object-fit:contain}.cb-prof .nb-line{font-size:13px;gap:8px}.cb-prof .nb-line span:first-child{white-space:nowrap}.cb-prof .nb-line span:last-child{text-align:right}.cb-prof small{display:block;margin:2px 0 6px}
 #celeb-toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);background:rgba(60,43,30,.94);color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:86vw}#celeb-toast.on{opacity:1;transform:translate(-50%,0)}`;
 css.textContent += `#loc-bg{transition:filter .3s}.fx-night #loc-bg{filter:brightness(.42) saturate(.75) hue-rotate(12deg)}.fx-night #loc-portrait{filter:brightness(.88) drop-shadow(0 8px 14px rgba(0,0,0,.45))}#loc-rain{display:none;position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:repeating-linear-gradient(100deg,transparent 0 17px,rgba(210,230,255,.45) 17px 18px,transparent 18px 41px);-webkit-mask-image:repeating-linear-gradient(8deg,#000 0 26px,transparent 26px 60px);mask-image:repeating-linear-gradient(8deg,#000 0 26px,transparent 26px 60px);animation:locrain .5s linear infinite}.fx-rain #loc-rain{display:block}@keyframes locrain{to{transform:translate(-8px,60px)}}@media(prefers-reduced-motion:reduce){#loc-rain{animation:none}}`;
