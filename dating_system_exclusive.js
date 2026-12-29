@@ -4816,7 +4816,7 @@ pickExclusiveCG = function (s, ch, script, config) {
 };
 window.cgTrim = function (ev) {   // 約會事件：放行就原樣，不放行就拿掉圖、保留台詞
   if (!ev) return ev;
-  const src = ev.cg || (ev.lines.find((l) => l.endCg) || {}).endCg; if (!src) return ev;
+  const src = ev.cg || (ev.lines.find((l) => l.endCg) || (ev.choices || []).flatMap((c) => c.after || []).find((l) => l.endCg) || {}).endCg; if (!src) return ev;   // 也認得選了選項才出現的圖
   if (cgRoom(src)) { cgOrdinary.add(src); return ev; }
   const cut = (l) => (l.endCg ? { ...l, endCg: null, endCgBg: null } : l);
   return { ...ev, cg: null, lines: ev.lines.map(cut), choices: (ev.choices || []).map((c) => (c.after ? { ...c, after: c.after.map(cut) } : c)) };
