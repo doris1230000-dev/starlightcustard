@@ -447,8 +447,8 @@ const DAY_CG = {
   self_luChengQian_close: { src: "cg_day_hr_bday_close", at: "我的第一部戲", p: [true, true] },
   self_luChengQian_love: { src: "cg_day_hr_bday_love", at: "他放下外套", p: [true, false] },
   val_luChengQian: { src: "cg_day_hr_val", at: "他一手端著巧克力", p: [false, false] },
-  xmas_luChengQian: { src: "cg_day_hr_xmas", at: "他靠到妳身旁", p: [false, true] },
-  nye_luChengQian: { src: "cg_day_hr_nye", at: "韓瑞俊牽住妳的手", p: [true, true] },
+  xmas_luChengQian: { src: ["cg_day_hr_xmas", "cg_day_hr_xmas_kiss"], at: "他靠到妳身旁", more: { cg_day_hr_xmas_kiss: [["系統", "妳還在看照片，他已經低下頭，輕輕吻了妳。"], ["韓瑞俊", "……這張就不用拍了。", "shy"]] }, atBy: { cg_day_hr_xmas_kiss: "妳還在看照片" }, pBy: { cg_day_hr_xmas_kiss: [false, false] }, p: [false, true] },
+  nye_luChengQian: { src: ["cg_day_hr_nye", "cg_day_hr_nye_kiss"], at: "韓瑞俊牽住妳的手", more: { cg_day_hr_nye_kiss: [["{heroName}", "嗯，說好了。"], ["系統", "他低下頭，在滿天的煙火裡吻了妳。"], ["韓瑞俊", "……這樣，就算約好了。", "shy"]] }, atBy: { cg_day_hr_nye_kiss: "他低下頭，在滿天" }, p: [true, true] },
   hero_jiangYiChen_friend: { src: ["cg_day_at_herobday", "cg_day_at_herobday2"], at: "怎麼了？不好看嗎", p: [true, false] },
   hero_jiangYiChen_love: { src: "cg_day_at_herobday_love", at: "他把臉埋進", p: [true, false] },
   self_jiangYiChen_first: { src: "cg_day_at_bday", at: "他笑得太用力", p: [true, false] },
@@ -473,8 +473,9 @@ const DAY_CG = {
 function dayCg(key, bg) {   // 回傳 [正文加圖, 回應加圖]
   const d = DAY_CG[key]; if (!d) return [(l) => l, (l) => l];
   const f = [].concat(d.src), one = f[Math.floor(Math.random() * f.length)], at = (d.atBy || {})[one] || d.at, src = `assets/${one}.jpg`, on = (l, s) => ({ ...l, endCg: s || src, endCgBg: bg }), src2 = d.next && `assets/${d.next[0]}.jpg`; new Image().src = src; if (src2) new Image().src = src2;
-  return [(ls) => { const i = ls.findIndex((l) => l.text.startsWith(at)); const z = d.to ? ls.findIndex((l) => l.text.startsWith(d.to)) : ls.length; const j = src2 ? ls.findIndex((l) => l.text.startsWith(d.next[1])) : -1; return i < 0 ? ls : ls.map((l, n) => (n >= i && n < z ? on(l, j >= 0 && n >= j && src2) : l)); },
-    (ls, c) => { const k = d.p[c], e = k === true ? ls.length : k ? ls.findIndex((l) => l.text.startsWith(k)) : 0; return ls.map((l, n) => (n < e ? on(l) : l)); }];
+  const more = ((d.more || {})[one] || []).map(([speaker, text, face]) => ({ speaker, text, ...(face ? { face } : {}) })), P = (d.pBy || {})[one] || d.p;   // more：抽到這張圖才多出來的台詞
+  return [(ls0) => { const ls = ls0.concat(more), i = ls.findIndex((l) => l.text.startsWith(at)); const z = d.to ? ls.findIndex((l) => l.text.startsWith(d.to)) : ls.length; const j = src2 ? ls.findIndex((l) => l.text.startsWith(d.next[1])) : -1; return i < 0 ? ls : ls.map((l, n) => (n >= i && n < z ? on(l, j >= 0 && n >= j && src2) : l)); },
+    (ls, c) => { const k = P[c], e = k === true ? ls.length : k ? ls.findIndex((l) => l.text.startsWith(k)) : 0; return ls.map((l, n) => (n < e ? on(l) : l)); }];
 }
 window.DAY_CG = DAY_CG; window.dayCg = dayCg;
 /* ---------- 生日邀約與女主角慶生：文字資料 ----------
