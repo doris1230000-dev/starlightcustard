@@ -3902,38 +3902,44 @@ window.STAR_DEBUG = { play: starPlay, setFlag: starSetFlag, starProjectDone, sta
   const endKey = () => (starHas("star_ending_original") ? "star_ending_original" : starHas("star_ending_steady") ? "star_ending_steady" : null);
   const list = () => STAR_EVENTS.filter((e) => starS().done.includes(e.id));
   const pickOf = (ev) => (ev.choices || []).find((c) => (c.action === "accept" && starAccepted()) || (c.action === "end_original" && endKey() === "star_ending_original") || (c.action === "end_steady" && endKey() === "star_ending_steady"));
-  let box = null, top = 0;
+  let box = null, top = 0, tab = "star";   // 分頁：star 舊案；其他分頁由 day_memoir.js 加進 StarMemoir.pages
   const close = () => { if (box) box.hidden = true; };
-  function open() {
+  function open(back) {
     const m = byId("menu-modal"); if (m) m.hidden = true;
     if (!box) { box = document.createElement("div"); box.id = "memoir-modal"; box.className = "modal-backdrop"; document.body.appendChild(box); }
-    const L = list(), log = starS().log || {}, over = Boolean(endKey());
-    box.innerHTML = `<div class="modal-box"><h3>📖 《未完成的星光》回憶錄</h3><p class="mm-tip">${L.length ? "點一下就能重看那天的事。重看不會影響遊戲進度。" : "還沒有回憶。接下《未完成的星光》之後，發生過的事會收在這裡。"}</p>
-      <div class="mm-list">${L.map((e) => { const [src, k] = face(e), w = log[e.id] && log[e.id].w; return `<button class="mm-item" data-id="${e.id}"><span class="mm-pic ${k}"><img src="${src}" alt="" loading="lazy"></span><span class="mm-txt"><b>${e.title}</b><small>${e.call ? "📞 電話" : e.lines.some((l) => l[2] === "phone") ? "💬 訊息" : "📍 " + ({ training: "錄音室", office: "公司", street: "老商店街", home: "家裡" }[e.bg] || "")}${w ? `・第 ${w} 週` : ""}</small></span><i>▶</i></button>`; }).join("")}</div>
-      ${L.length ? `<p class="mm-tip">${over ? "🌟 這首歌的故事，已經完整了。" : "🔒 後面的故事還沒發生。"}</p>` : ""}
+    const L = list(), log = starS().log || {}, over = Boolean(endKey()), P = window.StarMemoir.pages, full = P.filter((x) => x.list().length);
+    if (!back) { top = 0; tab = L.length || !full.length ? "star" : full[0].id; }
+    const cur = P.find((x) => x.id === tab), bar = `<div class="mm-tabs">${[{ id: "star", name: "🌟 舊案", n: L.length }, ...P.map((x) => ({ id: x.id, name: x.name, n: x.list().length }))].map((x) => `<button data-tab="${x.id}" class="${x.id === tab ? "on" : ""}">${x.name}${x.n ? ` ${x.n}` : ""}</button>`).join("")}</div>`;
+    const item = (id, src, k, title, sub) => `<button class="mm-item" data-id="${id}"><span class="mm-pic ${k}"><img src="${src}" alt="" loading="lazy"></span><span class="mm-txt"><b>${title}</b><small>${sub}</small></span><i>▶</i></button>`;
+    box.innerHTML = `<div class="modal-box"><h3>📖 回憶錄</h3>${bar}${cur ? `<p class="mm-tip">${cur.list().length ? "點一下就能重看那天的事，也可以改選另一個回答。重看不會影響遊戲進度。" : cur.empty}</p><div class="mm-list">${cur.list().map((x, i, A) => (x.group && (!i || A[i - 1].group !== x.group) ? `<h4 class="mm-h">${x.group}</h4>` : "") + item(x.id, x.src, x.kind, x.title, x.sub)).join("")}</div>` : `<p class="mm-tip">${L.length ? "點一下就能重看那天的事。重看不會影響遊戲進度。" : "還沒有回憶。接下《未完成的星光》之後，發生過的事會收在這裡。"}</p>
+      <div class="mm-list">${L.map((e) => { const [src, k] = face(e), w = log[e.id] && log[e.id].w; return item(e.id, src, k, e.title, `${e.call ? "📞 電話" : e.lines.some((l) => l[2] === "phone") ? "💬 訊息" : "📍 " + ({ training: "錄音室", office: "公司", street: "老商店街", home: "家裡" }[e.bg] || "")}${w ? `・第 ${w} 週` : ""}`); }).join("")}</div>
+      ${L.length ? `<p class="mm-tip">${over ? "🌟 這首歌的故事，已經完整了。" : "🔒 後面的故事還沒發生。"}</p>` : ""}`}
       <div class="mm-foot"><button data-x="1">關閉</button></div></div>`;
-    box.onclick = (e) => { if (e.target === box || e.target.closest("[data-x]")) return close(); const b = e.target.closest(".mm-item"); if (b) play(b.dataset.id); };
+    box.onclick = (e) => { if (e.target === box || e.target.closest("[data-x]")) return close(); const b = e.target.closest(".mm-item"); if (b) return play(b.dataset.id); const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; top = 0; open(true); } };
     box.hidden = false; box.firstElementChild.scrollTop = top;
   }
   const quit = byId("memoir-quit") || document.createElement("button");
   quit.id = "memoir-quit"; quit.className = "ghost"; quit.textContent = "✕ 結束回憶"; quit.hidden = true; byId("cg-stage").appendChild(quit);
   function end() {
     if (window.ReadSkip) ReadSkip.stop(); activeDialogueQueue = null; quit.hidden = true; cgState.starCur = null; const z = byId("cg-zoom"); if (z) z.style.display = "";
-    byId("cg-stage").classList.remove("full"); cgState.full = false; closeCg(); renderDialogueStep(); open();
+    byId("cg-stage").classList.remove("full"); cgState.full = false; closeCg(); renderDialogueStep(); open(true);
   }
   quit.onclick = end;
   function play(id) {
-    const ev = list().find((e) => e.id === id); if (!ev) return;
-    if (activeDialogueQueue || cgState.open || runnerState.running) { box.querySelector(".mm-tip").textContent = "先把現在的對話看完，再來重看回憶。"; box.firstElementChild.scrollTop = 0; return; }
-    top = box.firstElementChild.scrollTop; close();
+    const day = window.StarMemoir.pages.flatMap((x) => x.list()).find((x) => x.id === id), ev = day || list().find((e) => e.id === id); if (!ev) return;
+    if (activeDialogueQueue || cgState.open || runnerState.running || (day && locState.open)) { box.querySelector(".mm-tip").textContent = "先把現在的對話看完，再來重看回憶。"; box.firstElementChild.scrollTop = 0; return; }
+    if (box) top = box.firstElementChild.scrollTop; close();
+    if (day) { day.play(() => open(true)); return; }
     const named = ((starS().log || {})[id] || {}).n || [], c = pickOf(ev), ek = id === "star_e16_the_choice" ? endKey() : null;
     const src = ev.lines.concat(c ? [["旁白", `當時的選擇：${c.text}`], ["旁白", c.result]] : [], ek ? STAR_ENDINGS[ek].lines : []);
     starStage(ev); quit.hidden = false;
     showDialogue(src.map(([speaker, text, cg]) => ({ speaker, text: starCall(text, named), cg })), null, end, { hideFx: true });
     Object.assign(activeDialogueQueue, { starEv: ev, memoir: true }); renderDialogueStep();
   }
-  window.StarMemoir = { open, close, play, list };
+  window.StarMemoir = { open: () => open(), close, play, list, pages: [] };
   const st = document.createElement("style"); st.textContent = `#memoir-modal .mm-tip{font-size:13px;color:var(--muted);margin:4px 0 10px;line-height:1.6}
+#memoir-modal .mm-h{margin:8px 0 0;font-size:15px}
+#memoir-modal .mm-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#memoir-modal .mm-tabs button{flex:1 1 40%;padding:8px 4px;font-size:14px;background:#f9eed7;color:var(--tx);border:1.5px solid var(--br);border-radius:10px;box-shadow:none;white-space:nowrap}#memoir-modal .mm-tabs button.on{background:#7a5236;color:#fff}
 #memoir-modal .mm-list{display:grid;gap:8px}
 #memoir-modal .mm-item{display:flex;align-items:center;gap:12px;width:100%;padding:8px;text-align:left;background:#f9eed7;color:var(--tx);border:1.5px solid var(--br);border-radius:12px;box-shadow:none}
 #memoir-modal .mm-pic{flex:none;width:64px;height:64px;border-radius:8px;overflow:hidden;background:#e9dcc0}
@@ -4610,7 +4616,7 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
     playSyStory(ev, done);
   });
 };
-window.SY_DEBUG = { pickSyStory, playSyStory, SY_FLIRT_EVENTS, SY_LOVE_EVENTS, syStore };
+window.SY_DEBUG = { syMap, heroText, cgFrom: (r, l, bg) => cgFromLine(r, l, bg), pickSyStory, playSyStory, SY_FLIRT_EVENTS, SY_LOVE_EVENTS, syStore };
 /* =====================================================================
  * 沈曜約會：曖昧以後（flirt／confession）與交往後的專屬台詞＋約會圖
  *   朋友階段沿用原本的約會台詞與圖；g＝曖昧、p＝交往後
@@ -4743,10 +4749,14 @@ function syFriendCg(ev, venue) {
   const r = ev && ev.cg && (SY_FRIEND_CG[venue] || []).find(([t]) => ev.lines[0].text.startsWith(t)); if (!r) return ev;
   new Image().src = ev.cg; return { ...ev, cg: null, lines: ev.lines.map((l, i) => (i >= r[1] && i <= r[2] ? { ...l, endCg: ev.cg, endCgBg: ev.bg } : l)) };
 }
+function stageDraw(ids, n, cg) {   // 沒看過的先演。交往後順序隨機；都看過以後，從現在放得出圖的段落隨機挑，同地點的照片輪流出現
+  const min = Math.min(...ids.map(n)), low = ids.filter((k) => n(k) === min); if (ids[0][0] !== "p") return low[0];
+  const pic = min ? ids.filter((k) => cg(k) && cgRoom("assets/" + cg(k)[0])) : [], from = pic.length ? pic : low; return from[Math.floor(Math.random() * from.length)];
+}
 function gtStagePick(ev, venue) {   // 顧廷宇：三個階段都有專屬台詞；都看過之後，第一年朋友／第二年以後曖昧偶爾回到原本的短台詞（曖昧用舊的約會圖）
   const D = GT_STAGE_DATES[venue], st = syStage("guTingYu") || "f", log = (state.syStageLog = state.syStageLog || {}), ids = Object.keys(D.s).filter((k) => k[0] === st && (state.affection.guTingYu || 0) >= (D.s[k].min || 0)), n = (k) => log["gt_" + venue + "_" + k] || 0;
   if (ids.every(n) && (st === "f" ? state.week <= 52 : st === "g" && state.week > 52) && Math.random() < 1 / 3) return st === "g" ? ev : { ...ev, cg: null };
-  const min = Math.min(...ids.map(n)), id = ids.find((k) => n(k) === min); log["gt_" + venue + "_" + id] = min + 1;
+  const id = stageDraw(ids, n, (k) => D.s[k].cg), min = n(id); log["gt_" + venue + "_" + id] = min + 1;
   return syStageEvent(ev, venue, id);
 }
 const _pickCharSyStage = window.pickCharEvent;
@@ -4759,7 +4769,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
   const log = (state.syStageLog = state.syStageLog || {}), ids = Object.keys(D.s).filter((k) => k[0] === st); if (!ids.length) return ev;
   const n = (k) => log[ctx.venue + "_" + k] || 0, fresh = ids.filter((k) => !n(k));
   if (!fresh.length && ctx.venue !== "amusement_park" && Math.random() < 1 / 3) return { ...ev, cg: null };   // 都看過之後，偶爾回到原本的約會台詞
-  const min = Math.min(...ids.map(n)), id = fresh[0] || ids.filter((k) => n(k) === min)[0]; log[ctx.venue + "_" + id] = n(id) + 1;
+  const id = stageDraw(ids, n, (k) => D.s[k].cg); log[ctx.venue + "_" + id] = n(id) + 1;
   return syStageEvent(ev, ctx.venue, id);
 };
 Object.assign(window, { EXCLUSIVE_DATE_SCRIPTS, SY_STAGE_DATES, GT_STAGE_DATES, ROMANCE_EVENT_CG, romanceCgLines, romanceCgAfter, syStageEvent, syFriendCg, gtStage: () => syStage("guTingYu") || "f" });
@@ -4831,7 +4841,7 @@ function cgShuffle(ev) {
 }
 const _openCgBudget = window.openCg;
 window.openCg = function (ev) {
-  if (ev && ev.cg && !state.ended) { const L = cgLog(), src = cgBase(ev.cg), ord = cgOrdinary.has(src); L[ord ? "date" : CG_MINOR.has(ev.id) || /cg_day_/.test(src) ? "event" : "main"] = state.week; L.at[src] = state.week; cgOrdinary.delete(src); }
+  if (ev && ev.cg && !state.ended && !window.MEMOIR_ON) { const L = cgLog(), src = cgBase(ev.cg), ord = cgOrdinary.has(src); L[ord ? "date" : CG_MINOR.has(ev.id) || /cg_day_/.test(src) ? "event" : "main"] = state.week; L.at[src] = state.week; cgOrdinary.delete(src); }
   return _openCgBudget.apply(this, arguments);
 };
 window.cgStarShown = function () { cgLog().main = state.week; };

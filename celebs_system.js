@@ -1630,14 +1630,17 @@ function routeDue() {   // 沒走到觸發地點：過幾週後在週末補上�
 }
 function sceneFx(fx) { const s = byId("loc-screen"); s.classList.toggle("fx-night", fx === "night" || fx === "rain"); s.classList.toggle("fx-rain", fx === "rain"); }
 for (const f of ["enterScene", "openLocation", "locReset", "locLeave"]) { const o = window[f]; window[f] = function () { sceneFx(null); return o.apply(this, arguments); }; }
+function routeLines(ch, ev, known) {
+  const at = ev.cg ? ev.l.findIndex((x) => x[1].startsWith(ev.cg.from)) : -1; if (at >= 0) new Image().src = ev.cg.src;
+  return L(ch, known ? ev.l.map(([s, t, f]) => [s, ev.known[t] || t, f]) : ev.l).map((x, i) => at >= 0 && i >= at ? { ...x, endCg: ev.cg.src, endCgBg: ev.bg } : x);
+}
 function playRoute({ ch, n, ev }, done) {
   const c = C(), end = () => { if (locState.open) locLeave(); refresh(); if (done) done(); };
   (c.route[ch] = c.route[ch] || {})[n] = state.week; c.lastRoute = c.lastAny = c.lastEnc[ch] = state.week; state.selectedChar = ch;
   if (!met(ch)) c.met.push(ch);
   enterScene(ev.bg, ch, "scene", null); sceneFx(ev.fx);
   const tail = [...L(ch, ev.end || []), ...(ev.swap && !hasContact(ch) ? swapLines(ch).map((x) => ({ ...x, text: x.text.replace("臨走前，", "") })).concat(SWAP_TIP) : []), ...(ev.tip ? [{ speaker: "系統", text: ev.tip }] : [])];
-  const at = ev.cg ? ev.l.findIndex((x) => x[1].startsWith(ev.cg.from)) : -1, known = ev.known && (c.talked[ch] || 0) > 0, body = L(ch, known ? ev.l.map(([s, t, f]) => [s, ev.known[t] || t, f]) : ev.l).map((x, i) => at >= 0 && i >= at ? { ...x, endCg: ev.cg.src, endCgBg: ev.bg } : x);
-  if (at >= 0) new Image().src = ev.cg.src;
+  const body = routeLines(ch, ev, ev.known && (c.talked[ch] || 0) > 0);
   if (!ev.p) { gain(ch, n >= 3 ? 3 : 2, "special"); say([...body, ...tail], null, end); return; }
   say(body, ev.p.map(([t, g, r, sp]) => ({ text: t, effects: {}, affection: {}, after: [...L(ch, r), ...tail, ...(sp === "love" ? [{ speaker: "系統", text: `{heroName} 和 ${CELEBS[ch].name} 開始交往了。` }] : [])], onPick: () => {
     gain(ch, g, "special");
@@ -2201,7 +2204,7 @@ const modal = document.createElement("div"); modal.className = "modal-backdrop";
 byId("interact-modal").after(modal);
 
 Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply, celebOpen, celebTopicMsg,
-  LIKE_MSG, Celebs: { likeMsg, ROUTES, ROUTE_DAILY, ROUTE_DAYS, canMeet, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, lineFits, LINE_RULES, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
+  LIKE_MSG, Celebs: { likeMsg, L, routeLines, ROUTES, ROUTE_DAILY, ROUTE_DAYS, canMeet, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, lineFits, LINE_RULES, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
 /* =====================================================================
  * 對話表情與半身立繪
  *   EXPR：角色 → 表情圖；之後其他角色有表情圖時，照樣加一行即可
@@ -2615,8 +2618,8 @@ const STAGE_DATES = {
   yeZhiXia: {
     park: [
       [["N", "今天天氣真好，偶爾離開攝影棚也不錯。"], ["H", "妳平常很少有時間出來吧？"], ["N", "是啊，所以我很珍惜這樣的午後。"]],
-      [["N", "妳知道嗎？跟妳在一起，我不需要一直維持完美的樣子。"], ["H", "妳本來就不用啊。"], ["N", "所以我才喜歡跟妳相處。"]],
-      [["N", "今天的風很舒服。"], ["H", "妳看起來心情很好。"], ["N", "因為身邊的人是妳。"]]],
+      [["S", "葉知夏脫下高跟鞋提在手上，踩著草地慢慢走。"], ["N", "妳知道嗎？跟妳在一起，我不需要一直維持完美的樣子。"], ["H", "妳本來就不用啊。"], ["N", "所以我才喜歡跟妳相處。"]],
+      [["S", "葉知夏一手提著高跟鞋，一手撥開被風吹亂的長髮。"], ["N", "今天的風很舒服。"], ["H", "妳看起來心情很好。"], ["N", "因為身邊的人是妳。"]]],
     street: [
       [["N", "這家店的設計很有意思，妳喜歡哪一個？"], ["H", "我比較喜歡簡單一點的。"], ["N", "很好，妳很清楚自己喜歡什麼。"]],
       [["N", "這條項鍊很適合妳。"], ["H", "可是好像很貴。"], ["N", "不是因為價格，是因為我覺得妳戴起來會很好看。"]],
@@ -2800,7 +2803,7 @@ const STAGE_SCRIPT = { jiangYiChen: {
     g0: [["S", "泡完澡，兩人換上浴衣，坐在點著蠟燭的休息區。"], ["H", "你穿浴衣還滿好看的。"], ["N", "……妳、妳突然說這個幹嘛！"], ["S", "他抓了抓後頸，笑著把臉別開，耳朵比燭光還紅。"], ["H", "領子歪了，別動。"], ["N", "喔……好。妳慢慢弄，不急。"]],
     g1: [["H", "你剛剛是不是一直在看我？"], ["N", "沒有！我是在看……蠟燭！"], ["H", "蠟燭在你後面。"], ["S", "亞特回頭看了一眼，又慢慢轉回來，自己先笑了出來。"], ["N", "好啦，被妳抓到了。那……可以再看一下嗎？"]],
     p1: [["S", "窗外的庭院亮起了燈籠，兩人披著同一條毯子，{heroName} 雙手捧著熱茶。"], ["N", "會冷嗎？毯子再分妳一點。"], ["H", "你那邊都快沒有了啦。"], ["N", "沒關係，妳靠過來，我就不冷了。"], ["H", "原來你是在打這個主意。"], ["N", "被發現了！……那妳要不要配合一下？"]],
-    p0: [["S", "{heroName} 靠在亞特身上，他整個人立刻坐得筆直。"], ["H", "都交往了，你怎麼還會緊張？"], ["N", "會啊！心臟又不知道我們交往多久了！"], ["N", "再靠一下。今天沒有行程，也沒有攝影機，只有我女朋友。"]] },
+    p0: [["S", "兩人披著同一條毯子，{heroName} 捧著熱茶靠在亞特身上，他整個人立刻坐得筆直。"], ["H", "都交往了，你怎麼還會緊張？"], ["N", "會啊！心臟又不知道我們交往多久了！"], ["S", "{heroName} 忍不住笑了，湊過去輕輕親了他一下。"], ["N", "……妳這樣，它會跳得更快啦！"], ["H", "那我不親了？"], ["N", "不行！再一下。今天沒有行程，也沒有攝影機，只有我女朋友。"]] },
   fun: { g0: [["S", "人潮忽然變多，{heroName} 怕走散，順手挽住了亞特的手臂。"], ["H", "你走慢一點，我會跟丟。"], ["N", "喔、好……慢一點。"], ["S", "他抓著後頸，走得比旋轉木馬還慢，臉越來越紅。"], ["H", "也不用這麼慢啦！"], ["N", "不行。走太快的話，一下子就到了。"]],
     g1: [["H", "下一個去坐摩天輪好不好？"], ["S", "{heroName} 拉著他的手臂晃了晃，亞特張開嘴，過了好幾秒才發出聲音。"], ["N", "……妳剛剛說什麼？"], ["H", "摩天輪！你有沒有在聽啊？"], ["N", "有！只是妳突然靠過來，我的腦袋先去排隊了。"]],
     p1: [["S", "兩個人戴著一樣的小熊耳朵，站在亮晶晶的旋轉木馬前面。亞特高高舉起手機。"], ["N", "靠近一點！再近一點！小熊耳朵被切掉了！"], ["H", "這樣可以嗎？"], ["S", "{heroName} 靠著他的臉頰，用兩隻手比了一個大大的愛心。"], ["N", "可以可以！三、二、一！"], ["H", "你怎麼連拍了這麼多張？"], ["N", "因為每一張，我女朋友都好可愛，我選不出來啊！"]],
@@ -2859,7 +2862,7 @@ const DATE_CG = { jiangYiChen: {
   friend: { park: { a: 1, f0: 1, f1: 1 }, street: { a: [4, 5], b: 1, s0: 1 }, spa: { b: 1, f0: 1 }, fun: { a: [4, 9], s0: 1 }, movie: { a: [4, 4], s0: [2, 3] },
     cafe: { x0: [3, 3], x1: [2, 3], s0: 1 }, aquarium: { x0: 1, x1: 1, s0: 1 }, bowling: { x0: [2, 3], x1: [1, 3], s0: 1 }, board: { x0: 1, x1: 1, s0: [2, 3] } },
   love: { street: { g0: [1, 7], g1: [0, 6] }, board: { g0: [2, 7], g1: [0, 6] }, park: { g0: [0, 2], g1: 1, p0: [0, 1] }, spa: { a: 1, g0: 1, g1: 1 }, fun: { g0: 1, g1: 1, p0: 1 }, movie: { g0: 1, g1: 1, p0: 1 }, cafe: { g0: 1, g1: 1, s1: 1 }, aquarium: { g0: [1, 5], g1: 1, s1: [1, 9] }, bowling: { g0: 1, g1: 1, p0: 1 } },
-  pair: { park: { p1: [1, 7] }, fun: { p1: [1, 6] }, movie: { p1: [0, 7] }, street: { p1: [1, 7] }, board: { p1: [1, 7] }, spa: { p1: 1, p0: 1 }, bowling: { p1: 1, s2: [2, 3] }, cafe: { p1: 1, p0: [2, 3], s2: 1 }, aquarium: { p1: 1, p0: [0, 99, 2], s2: [0, 99, 2] } } } };   // pair＝交往後專用；第三個數字＝第幾張，沒有專用圖的地點沿用 love
+  pair: { park: { p1: [1, 7] }, fun: { p1: [1, 6] }, movie: { p1: [0, 7] }, street: { p1: [1, 7] }, board: { p1: [1, 7] }, spa: { p1: 1, p0: [3, 6, 2] }, bowling: { p1: 1, s2: [2, 3] }, cafe: { p1: 1, p0: [2, 3], s2: 1 }, aquarium: { p1: 1, p0: [0, 99, 2], s2: [0, 99, 2] } } } };   // pair＝交往後專用；第三個數字＝第幾張，沒有專用圖的地點沿用 love
 const DATE_CG_SRC = { jiangYiChen: (v, kind) => `assets/cg_at_${v}${kind}.jpg` };
 function dateCgLines(ch, v, id, lines) {
   const D = DATE_CG[ch]; if (!D) return lines;
@@ -2937,6 +2940,10 @@ EXPR_LINES.luChengQian.happy.push("但想聽妳唸", "那，再一口", "這一�
 const PICK_CG = { luChengQian: {
   park: [1, "cg_rj_park_pick.jpg", [["S", "{heroName} 指著湖面，眼睛亮亮的。"], ["H", "你猜，那是什麼鳥？"], ["S", "韓瑞俊靠近了一點，摸著下巴，認真看了很久。"], ["N", "……鴨子。"], ["H", "答對了！可是你怎麼想那麼久？"], ["N", "怕有陷阱。"], ["S", "他說完，自己先笑了。"]], 6],
   street: [0, "cg_rj_street_pick.jpg", [["S", "{heroName} 踮起腳，把帽子戴到韓瑞俊頭上。"], ["H", "別動，歪了一點點。"], ["S", "他真的沒有動，只是低頭看著她。"], ["N", "好看嗎？"], ["H", "好看！你自己照鏡子看看。"], ["N", "不用。妳說好看，就好。"], ["S", "他拿著帽子，直接走去結帳。"], ["N", "以後出門，就戴這頂。"]], 5] } };
+/* 葉知夏：提著高跟鞋走草地 */
+DATE_CG.yeZhiXia = { friend: { park: { s1: 1, s2: 1 } }, love: {} }; DATE_CG_SRC.yeZhiXia = (v, kind) => `assets/cg_yz_${v}${kind}.jpg`;
+PICK_CG.yeZhiXia = { park: [0, "cg_yz_park.jpg", [["S", "她左右看了看，真的脫下高跟鞋，提在手上。"], ["N", "……原來草是涼的。"], ["H", "很舒服吧！"], ["N", "嗯。我都忘了，上一次光著腳走路是什麼時候。"], ["S", "她笑起來，像個小女孩。"]], 4] };
+{ const bad = DATE_PICK.yeZhiXia.park[2], S = [["陪她在草地上多走一圈", [["N", "再一圈？好啊，今天沒有人在趕我。"], ["S", "兩人走得很慢，說的都是一些不重要的小事。"]]], ["幫她提一隻鞋", [["N", "一人一隻？好，那妳不可以先跑掉。"]]], bad]; SEG_PICK.yeZhiXia = { park_s1: S, park_s2: S }; }
 const dateStage = (ch) => {   // 0 初期、1 熟悉後、2 交往後（葉知夏為摯友）
   if (ch === "yeZhiXia") return aff(ch) >= TIER.exclusive ? 2 : aff(ch) >= TIER.active ? 1 : 0;
   if (ROUTES[ch]) return C().partner === ch ? 2 : !taken() && stepDone(ch, 5) ? 1 : 0;
@@ -2949,15 +2956,17 @@ function dateBit(ch, always, v) {   // 隨機小插曲
   const st = dateStage(ch); return lead.concat(drawOne(ch + "_bit", DATE_BITS[ch].map(([m, l], i) => [i, l, false, m]).filter((x) => x[3] <= (ch === "yeZhiXia" ? 0 : st) && (always !== 2 || x[3] === 2)))[1]);
 }
 // 藝人約會：回傳 { lines, choices }
-function celebDateScript(ch, v, only) {   // only：指定段落（預覽用）
-  const d = CELEBS[ch].dates[v], st = dateStage(ch), key = ch + "_" + v, sd = (STAGE_DATES[ch] || {})[v], c = C();
+const dateCgSrc = (ch, v, id) => { const D = DATE_CG[ch] || {}, pr = ((D.pair || {})[v] || {})[id]; return pr ? DATE_CG_SRC[ch](v, "_pair" + (pr[2] || "")) : ((D.love || {})[v] || {})[id] ? DATE_CG_SRC[ch](v, "_love") : null; };   // 曖昧、交往後的圖
+function celebDateScript(ch, v, only, memo) {   // only：指定段落（預覽、回憶錄用）；memo：回憶錄重播，不加隨機小插曲
+  const d = CELEBS[ch].dates[v], st = only && only[0] === "s" ? +only[1] : dateStage(ch), key = ch + "_" + v, sd = (STAGE_DATES[ch] || {})[v], c = C();
   if (!c.dateLog[key] && c.dateSeen[key]) c.dateLog[key] = { n: { a: 1, ...(c.dateSeen[key] > 1 ? { b: 1 } : {}) }, last: c.dateSeen[key] % 2 ? "a" : "b" };   // 舊存檔：看過的先不重播
   const own = Object.entries((STAGE_SCRIPT[ch] || {})[v] || {}).filter(([id]) => only || id[0] === "fgp"[st]), okIds = (st ? LOVE_OK : FRIEND_OK)[ch], allow = okIds && okIds[v];
   let list = [...(d.a ? [["a", d.a, true], ["b", d.b]] : []), ...(d.x || []).map((x, i) => ["x" + i, x]), ...(sd && only ? sd.map((x, i) => ["s" + i, x]) : sd ? [["s" + st, sd[st], st === 0]] : [])];
   if (allow && !only) list = list.filter((x) => x[0][0] === "s" || allow.includes(x[0]));
   list.push(...own); const seenN = (c.dateLog[key] || { n: {} }).n, fresh = own.filter(([id]) => !seenN[id]);
-  const first = fresh.length ? fresh.slice(0, 1) : sd && !d.a && !seenN["s" + st] ? list.filter((x) => x[0] === "s" + st) : list;   // 該階段專屬的先演，再來是文件台詞，之後輪替
-  const [id, lines] = only ? list.find((x) => x[0] === only) : drawOne(key, first), pal = only ? id[0] === "f" : st === 0, S = SEG_PICK[ch] || {}, seg = S[`${v}_${id}`] || S[`${v}@${only ? { f: 0, g: 1, p: 2 }[id[0]] ?? st : st}`], [fit0, ok, bad] = seg || DATE_PICK[ch][v] || DATE_PICK[ch].park, fit = (!seg && pal && (FRIEND_PICK[ch] || {})[v]) || fit0, bit = dateBit(ch, false, v);
+  const pics = st === 2 && !only && !fresh.length ? list.filter(([id]) => { const s = /^(p|s2)/.test(id) && dateCgSrc(ch, v, id); return s && window.cgRoom && cgRoom(s); }) : [];   // 交往後都看過了：從現在放得出圖的段落隨機挑，同地點的照片輪流出現
+  const first = fresh.length ? [st === 2 ? pickOne(fresh) : fresh[0]] : pics.length ? pics : sd && !d.a && !seenN["s" + st] ? list.filter((x) => x[0] === "s" + st) : list;   // 該階段專屬的先演，再來是文件台詞，之後輪替
+  const [id, lines] = only ? list.find((x) => x[0] === only) : drawOne(key, first), pal = only ? id[0] === "f" : st === 0, S = SEG_PICK[ch] || {}, seg = S[`${v}_${id}`] || S[`${v}@${only ? { f: 0, g: 1, p: 2 }[id[0]] ?? st : st}`], [fit0, ok, bad] = seg || DATE_PICK[ch][v] || DATE_PICK[ch].park, fit = (!seg && pal && (FRIEND_PICK[ch] || {})[v]) || fit0, bit = memo ? [] : dateBit(ch, false, v);
   const pick = (t, g, r) => ({ text: t, effects: {}, affection: {}, after: L(ch, [...r, ...bit]), onPick: () => { if (g) gain(ch, 4 + g, "special"); return ""; } });
   const good = id === "a" && !(pal && ch === "jiangYiChen") ? d.c.map(([t, g, r], i) => {
     const P = (PICK_CG[ch] || {})[v]; if (!P || P[0] !== i) return pick(t, g, [["S", r]]);
@@ -2998,7 +3007,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
 EXPR_LINES.shenYao.shy.push("……前面還會有", "……燈照的", "走路，看前面", "我，跟妳。", "……那就再坐一下", "我在聽。", "……這副就很好", "……只有副歌", "後面那段，是寫給妳的", "……嗯。我說的", "……以前會說是", "……這個方法可以", "帶了，就聽不到妳說話了", "……忘掉。", "我沒這麼說。", "用聽的就夠了", "看電影，別說話", "放著吧。", "……下次再看一次", "妳說想看的。", "是等妳放上來", "這樣才對。", "目前看起來，是好結局");
 EXPR_LINES.shenYao.happy.push("妳笑成這樣，走音就走音吧", "難得今天不用錄音", "那也是真的。兩件事不衝突", "因為我想聽。");
 EXPR_LINES.luChengQian.shy.push("我想跟妳多走一會兒", "因為我一直有在注意妳", "只對女朋友這樣", "只記得妳靠過來的時候", "嗯……大部分時間", "這件大衣，口袋夠大", "這一段，劇本裡沒有", "不是台詞。沒有人寫給我", "捨不得。", "手，先不用還我");
-Object.assign(window.Celebs, { OUT_SCRIPT, OUT_SMALL, OUT_PLACES, STAGE_DATES, DATE_PICK, DATE_BITS, dateStage, celebDateScript, outEvent, drawOne, DATE_CG, PICK_CG, FRIEND_OK, STAGE_SCRIPT });
+Object.assign(window.Celebs, { OUT_SCRIPT, OUT_SMALL, OUT_PLACES, STAGE_DATES, DATE_PICK, DATE_BITS, dateCgSrc, dateStage, celebDateScript, outEvent, drawOne, DATE_CG, PICK_CG, FRIEND_OK, STAGE_SCRIPT });
 /* =====================================================================
  * 顧廷宇約會｜編劇稿 15 篇＋動物園曖昧 1 篇
  *   f 朋友、g 曖昧、p 交往後；min：好感到「熟悉」才出現；cg 沒寫＝還沒有合適的圖，用立繪演

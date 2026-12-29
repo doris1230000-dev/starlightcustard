@@ -437,12 +437,14 @@ const DAY_CG = {
   hero_shenYao_love: { src: "cg_day_sy_herobday_love", at: "你把手輕輕", p: ["他把臉", true] },
   self_shenYao_first: { src: "cg_day_sy_bday", at: "他嘴上這麼說", p: [true, "他按下錄音鍵"] },
   val_shenYao: { src: "cg_day_sy_val", at: "妳打開盒子", p: [true, "沈曜接過禮物"] },
+  self_shenYao_close: { src: "cg_day_sy_bday_close", at: "聽。", p: [true, true] },
   self_shenYao_love: { src: "cg_day_sy_bday_love", at: "他在你旁邊坐下", p: ["他握住你按錯音", true] },
   xmas_shenYao: { src: "cg_day_sy_xmas_pick", at: "他一手抱著小樹", next: ["cg_day_sy_xmas", "沈曜抱著那棵小樹"], p: [false, false] },
   nye_shenYao: { src: "cg_day_sy_nye", at: "妳靠在他的肩上", next: ["cg_day_sy_nye_kiss", "他說完，低下頭"], p: [true, true] },
   hero_luChengQian_friend: { src: "cg_day_hr_herobday", at: "畫面一換", p: [true, true] },
   hero_luChengQian_love: { src: "cg_day_hr_herobday_love", at: "晚上的公園長椅上", p: [true, true] },
   self_luChengQian_first: { src: "cg_day_hr_bday", at: "他往旁邊挪了挪", p: [true, true] },
+  self_luChengQian_close: { src: "cg_day_hr_bday_close", at: "我的第一部戲", p: [true, true] },
   self_luChengQian_love: { src: "cg_day_hr_bday_love", at: "他放下外套", p: [true, false] },
   val_luChengQian: { src: "cg_day_hr_val", at: "他一手端著巧克力", p: [false, false] },
   xmas_luChengQian: { src: "cg_day_hr_xmas", at: "他靠到妳身旁", p: [false, true] },
@@ -451,7 +453,8 @@ const DAY_CG = {
   hero_jiangYiChen_love: { src: "cg_day_at_herobday_love", at: "他把臉埋進", p: [true, false] },
   self_jiangYiChen_first: { src: "cg_day_at_bday", at: "他笑得太用力", p: [true, false] },
   val_jiangYiChen: { src: "cg_day_at_val", at: "他把那一大束玫瑰", p: [false, false] },
-  self_jiangYiChen_love: { src: "cg_day_at_bday_love", at: "你把手作的紙皇冠", p: [true, true] },
+  self_jiangYiChen_close: { src: "cg_day_at_bday_close", at: "（選了選項才出現）", p: [true, true] },
+  self_jiangYiChen_love: { src: ["cg_day_at_bday_love", "cg_day_at_bday_love2", "cg_day_at_bday_love3"], at: "你把手作的紙皇冠", atBy: { cg_day_at_bday_love2: "他笑著吸了吸鼻子", cg_day_at_bday_love3: "他笑著吸了吸鼻子" }, p: [true, true] },
   xmas_jiangYiChen: { src: "cg_day_at_xmas", at: "妳打開門", to: "他從袋子裡", p: [false, false] },
   nye_jiangYiChen: { src: "cg_day_at_nye", at: "煙火升起", p: [true, true] },
   hero_linMoLi_friend: { src: ["cg_day_lm_herobday", "cg_day_lm_herobday2"], at: "桌上排滿了", p: [true, true] },
@@ -461,6 +464,7 @@ const DAY_CG = {
   hero_boss_first: { src: "cg_day_gt_herobday", at: "下一個會議在", p: [true, false] },
   hero_guTingYu_love: { src: "cg_day_gt_herobday_love", at: "他把車停在", p: [false, true] },
   self_guTingYu_first: { src: "cg_day_gt_bday", at: "你從身後端出", p: [true, true] },
+  self_guTingYu_close: { src: "cg_day_gt_bday_close", at: "下午的行程", p: [false, true] },
   self_guTingYu_love: { src: "cg_day_gt_bday_love", at: "他也沾了一點奶油", p: ["平常都是我", false] },
   val_guTingYu: { src: "cg_day_gt_val", at: "妳打開信封", p: [true, "他把空信封"] },
   xmas_guTingYu: { src: "cg_day_gt_xmas", at: "服務人員送上", p: [true, true] },
@@ -468,11 +472,11 @@ const DAY_CG = {
 };
 function dayCg(key, bg) {   // 回傳 [正文加圖, 回應加圖]
   const d = DAY_CG[key]; if (!d) return [(l) => l, (l) => l];
-  const f = [].concat(d.src), src = `assets/${f[Math.floor(Math.random() * f.length)]}.jpg`, on = (l, s) => ({ ...l, endCg: s || src, endCgBg: bg }), src2 = d.next && `assets/${d.next[0]}.jpg`; new Image().src = src; if (src2) new Image().src = src2;
-  return [(ls) => { const i = ls.findIndex((l) => l.text.startsWith(d.at)); const z = d.to ? ls.findIndex((l) => l.text.startsWith(d.to)) : ls.length; const j = src2 ? ls.findIndex((l) => l.text.startsWith(d.next[1])) : -1; return i < 0 ? ls : ls.map((l, n) => (n >= i && n < z ? on(l, j >= 0 && n >= j && src2) : l)); },
+  const f = [].concat(d.src), one = f[Math.floor(Math.random() * f.length)], at = (d.atBy || {})[one] || d.at, src = `assets/${one}.jpg`, on = (l, s) => ({ ...l, endCg: s || src, endCgBg: bg }), src2 = d.next && `assets/${d.next[0]}.jpg`; new Image().src = src; if (src2) new Image().src = src2;
+  return [(ls) => { const i = ls.findIndex((l) => l.text.startsWith(at)); const z = d.to ? ls.findIndex((l) => l.text.startsWith(d.to)) : ls.length; const j = src2 ? ls.findIndex((l) => l.text.startsWith(d.next[1])) : -1; return i < 0 ? ls : ls.map((l, n) => (n >= i && n < z ? on(l, j >= 0 && n >= j && src2) : l)); },
     (ls, c) => { const k = d.p[c], e = k === true ? ls.length : k ? ls.findIndex((l) => l.text.startsWith(k)) : 0; return ls.map((l, n) => (n < e ? on(l) : l)); }];
 }
-window.DAY_CG = DAY_CG;
+window.DAY_CG = DAY_CG; window.dayCg = dayCg;
 /* ---------- 生日邀約與女主角慶生：文字資料 ----------
  * ask：角色自己的生日約女主角（first／close／again）｜yes／no：答應、婉拒後的回覆
  * wish：女主角生日的祝福，依好感度三段｜inv：約女主角慶生（friend／love／again）
@@ -620,8 +624,8 @@ const BD_BOSS = {
       first: { bg: "stage", l: [[N, "電視台後台貼滿了氣球，亞特頂著一頂歪掉的紙皇冠朝你跑來。"], [T, "妳來了！壽星規定，今天見到我的人都要說一句好話！"], [H, "一定要嗎？"], [T, "一定！我已經收集四十七句了！"], [N, "他笑得太用力，皇冠滑了下來，你伸手幫他扶住。"]],
         p: [["你今天的皇冠，歪得很帥。", [[T, "第四十八句！等等，歪掉也算稱讚嗎？……算！"]]], ["你每次上台，都讓人覺得明天會更好。", [[N, "他愣了一下，伸手把皇冠拉低，遮住了耳朵。"], [T, "……犯規。這句我要放第一名。"]]]] },
       close: { bg: "stage", l: [[N, "生日直播結束，亞特關掉鏡頭，整個人趴在桌上。"], [T, "我小時候以為，長大以後過生日會比較不寂寞。"], [H, "今天有好多人陪你過耶。"], [T, "對啊，所以我很開心，真的！……只是鏡頭一關，房間就變得好大。"]],
-        p: [["把剩下的蛋糕端過來，坐到他對面", [[T, "那現在，房間剛剛好。"]]], ["那就再唱一次，這次只唱給自己聽。", [[N, "他小聲地唱完整首歌。最後一句，你也跟著唱了。"], [T, "這次不算表演。"]]]], love: "以後關掉鏡頭，第一個就看到妳，好不好？" },
-      love: { bg: "home", l: [[N, "亞特一走進你家，燈忽然亮了。牆上掛滿星星燈串，桌上有一個歪歪的蛋糕，蠟燭已經點好了。"], [H, "生日快樂！蛋糕是我自己做的，有一點歪。"], [T, "……妳做的？全部都是妳弄的？"], [H, "還有這個，今年的皇冠我幫你戴。"], [N, "你把手作的紙皇冠戴到他頭上，上面畫滿了小星星。"], [T, "慘了，我今天明明說好不哭的。"], [H, "今天不用逗大家笑，你想怎麼樣都可以。"], [N, "他笑著吸了吸鼻子，低下頭，輕輕靠上你的額頭。"], [T, "那我想先這樣，待一下下。"]],
+        p: [["把剩下的蛋糕端過來，坐到他旁邊", [[N, "亞特撐起下巴看著你，拿起叉子，終於又笑了。"], [T, "那現在，房間剛剛好。"], [H, "蛋糕也剛剛好，一人一半。"], [T, "那草莓給妳！"]]], ["那就再唱一次，這次只唱給自己聽。", [[N, "他小聲地唱完整首歌。最後一句，你也跟著唱了。"], [T, "這次不算表演。"]]]], love: "以後關掉鏡頭，第一個就看到妳，好不好？" },
+      love: { bg: "home", l: [[N, "亞特一走進你家，燈忽然亮了。牆上掛滿星星燈串，桌上有一個歪歪的蛋糕，蠟燭已經點好了。"], [H, "生日快樂！蛋糕是我自己做的，有一點歪。"], [T, "……妳做的？全部都是妳弄的？"], [H, "還有這個，今年的皇冠我幫你戴。"], [N, "你把手作的紙皇冠戴到他頭上，上面畫滿了小星星。"], [T, "慘了，我今天明明說好不哭的。"], [H, "今天不用逗大家笑，你想怎麼樣都可以。"], [N, "他笑著吸了吸鼻子，低下頭，輕輕靠上你的額頭。"], [T, "那我想先這樣，待一下下。"], [N, "你捧住他的臉，輕輕吻了他一下。"], [T, "……那我要再待久一點。"]],
         p: [["快許願，蠟燭要融化了！", [[T, "我的願望，現在就在我面前啊。"], [H, "不行，要許一個新的！"], [T, "那我希望，明年的蛋糕也是歪的！"]]], ["你最想收到什麼禮物？", [[T, "我想聽妳說那句話。"], [H, "……我喜歡你。"], [T, "再一次！今天是我生日，可以聽兩次！"]]]] },
       again: { bg: "stage", l: [[T, "今年的好話大賽開始！上次的冠軍也是妳喔！"], [H, "那我今年要衛冕。"], [T, "來吧，我準備好了！"]] } },
     yeZhiXia: {
@@ -1933,6 +1937,64 @@ const THEATER = [
 .gl-bar{display:block;height:8px;border-radius:5px;background:#f6e6da;margin:6px 0 3px;overflow:hidden}.gl-bar em{display:block;height:100%;background:#e3a82f;border-radius:5px}.gl-tip{text-align:center;font-size:13px;color:#94705d;margin:10px 0 0}
 .gl-types{display:flex;gap:5px;margin-bottom:10px}#gl-body .gl-types button{flex:1;padding:8px 0;border-radius:12px;background:#fdeedd;font-size:13.5px;font-weight:700}#gl-body .gl-row{display:flex;width:100%;text-align:left;gap:8px;background:#fff;border-radius:16px;padding:11px 13px;margin-bottom:7px}.gl-row span{flex:1;min-width:0}.gl-row b{display:block;font-size:14.5px}.gl-row small{font-size:12.5px;color:#94705d;font-weight:500}.gl-row em{font-style:normal;color:#c98a12}#gl-body .gl-back{display:block;margin:8px auto 0;padding:8px 14px;font-size:14px}`;
   document.head.appendChild(st); try { badge(); } catch (e) {}
+}
+
+/* ---------- 回憶錄：戀愛、生日、節日 ----------
+ * 直接讀 bdayLog／festLog（舊存檔也有），所以不用另外記錄；補了新圖會自動換成封面
+ * 只重播台詞和圖：不加減數值、不寫紀錄、不影響約會圖的出現頻率。節日同一位角色只列第一次的完整版 */
+{ const B = window.Birthdays, F = window.Festivals, CB = window.CalendarV1.BIRTHDAYS, nm = (k) => CHARACTERS_META[k === "boss" ? "guTingYu" : k].name;
+  const cover = (key, k) => { const d = DAY_CG[key]; return d ? [`assets/${[].concat(d.src)[0]}.jpg`, "pic"] : [ASSETS.characters[k === "boss" ? "guTingYu" : k], "who"]; };
+  const SELF = { first: "第一次一起過", close: "又一起過了一年", love: "交往以後", again: "每年的約定", again2: "每年的約定" }, HERO = { friend: "一起慶生", first: "公司的小蛋糕", love: "交往以後", again: "每年的約定", again2: "每年的約定" };
+  const line = (k, l) => l.map(([s, text, face]) => ({ speaker: s === "H" ? "{heroName}" : s === "S" || (s === "N" && k[0] === "b") ? "系統" : s === "T" || s === "N" ? nm(k.slice(2)) : s, text, ...(face ? { face } : {}) }));   // b:生日（N 旁白、T 角色）、f:節日（N 角色、S 旁白）
+  const btn = document.createElement("button"); btn.id = "daymem-quit"; btn.className = "ghost"; btn.textContent = "✕ 結束回憶"; btn.hidden = true; document.body.appendChild(btn);
+  function replay(tag, k, key, scenes, back, title, when) {
+    const sess = state.sessions && JSON.parse(JSON.stringify(state.sessions)); window.MEMOIR_ON = true; btn.hidden = false; let over = false;
+    const end = () => { if (over) return; over = true; if (window.ReadSkip) ReadSkip.stop(); activeDialogueQueue = null; renderDialogueStep(); if (cgState.open) closeCg(); if (locState.open) locLeave(); btn.hidden = true; window.MEMOIR_ON = false; if (sess) state.sessions = sess; else delete state.sessions; back(); };
+    btn.onclick = end; const who = k === "boss" ? "guTingYu" : k, id = tag + k;
+    const step = (i) => { if (over) return; const e = scenes[i]; if (!e) { end(); return; }
+      enterScene(e.bg, who, "scene", null); byId("loc-title").innerHTML = `<span>📖 ${title}</span><small>${(ASSETS.backgrounds[e.bg] || {}).label || ""}</small>`; byId("loc-chips").innerHTML = `<span>📅 ${when}</span>`; const [pic, picP] = e.raw ? [] : i === scenes.length - 1 ? dayCg(key, e.bg) : [(l) => l, (l) => l], opt = { npc: who, hideFx: true };
+      if (e.raw) { const r = e.raw(); showDialogue(r.lines, r.choices && r.choices.length ? r.choices.map((c) => ({ text: c.text, effects: {}, affection: {}, after: c.after || null, onPick: () => c.end || "" })) : null, () => step(i + 1), opt); return; }
+      showDialogue(pic(line(id, e.l)), e.p ? e.p.map(([text, r], n) => ({ text, effects: {}, affection: {}, after: picP(line(id, r), n), onPick: () => "" })) : null, () => step(i + 1), opt); };
+    step(0);
+  }
+  function bdays() {
+    const L = Array.isArray(state.bdayLog) ? state.bdayLog : [], out = [], has = new Set(); let y = 0;
+    L.forEach((x) => { const m = /_y(\d+)$/.exec(x); if (m) { if (!/^(r|hero|heroask)_/.test(x)) y = +m[1]; return; }
+      const h = /^hero_(\w+?)_(\w+)$/.exec(x), g = h || /^(\w+?)_(\w+)$/.exec(x); if (!g || has.has(x)) return; const [, k, v] = g, D = h ? (k === "boss" ? B.BD_BOSS : (B.BD2[k] || {}).hero) : B.BDAY[k], e = D && D[v]; if (!e || !e.l || !(k === "boss" || CB[k])) return;
+      const key = `${h ? "hero" : "self"}_${k}_${v}`; if (/^again/.test(v) && !DAY_CG[key]) return;   // 每年的短劇情沒有圖就不列
+      has.add(x); const [src, kind] = cover(key, k), md = h ? [state.birthMonth, state.birthDay] : CB[k];
+      const yr = `${y ? `第 ${y} 年 ` : ""}${md.join("/")}`; out.push({ id: key, src, kind, title: h ? `我的生日・${nm(k)}` : `${nm(k)}的生日`, sub: `${(h ? HERO : SELF)[v] || ""}${y ? `・第 ${y} 年` : ""} ${md.join("/")}`, play: (back) => replay("b:", k, key, h && D.pre && v === "love" ? [D.pre, e] : [e], back, h ? `我的生日・${nm(k)}` : `${nm(k)}的生日`, yr) }); });
+    return out;
+  }
+  function fests() {
+    const has = new Set(), out = []; (Array.isArray(state.festLog) ? state.festLog : []).forEach((x) => { const m = /^(\w+)_(val|xmas|nye)_y(\d+)$/.exec(x); if (!m || m[1] === "ask") return; const [, k, t, y] = m, e = (F.FESTIVALS[k] || {})[t], key = `${t}_${k}`; if (!e || has.has(key)) return; has.add(key);
+      const [src, kind] = cover(key, k); out.push({ id: key, src, kind, title: `${F.DAY[t].icon} ${F.DAY[t].name}・${nm(k)}`, sub: `${e.t}・第 ${y} 年 ${F.DAY[t].md}`, play: (back) => replay("f:", k, key, [e], back, `${F.DAY[t].name}・${nm(k)}`, `第 ${y} 年 ${F.DAY[t].md}`) }); });
+    return out;
+  }
+  /* 戀愛：心動、告白、交往後的事件，以及曖昧以後有圖的約會；讀的都是原本就有的紀錄 */
+  function loves() {
+    const out = [], seen = state.seenEvents || [], trig = state.triggeredRomanceEvents || [], rw = state.romanceEventWeek || {}, S = window.SY_DEBUG, R = window.romanceKit, c = Celebs.C(), slog = state.syStageLog || {};
+    const add = (k, id, src, title, sub, bg, raw) => out.push({ id: `love_${id}`, group: `💕 ${nm(k)}`, src: src || ASSETS.characters[k], kind: src ? "pic" : "who", title, sub, play: (back) => replay("l:", k, "", [{ bg, raw }], back, `${nm(k)}・${title}`, sub) });
+    const spot = (bg) => { const l = (ASSETS.backgrounds[bg] || {}).label; return l ? "・" + l : ""; };
+    const wk = (w, t) => (w ? `第 ${w} 週` : t), when = (id) => (id[0] === "p" || id === "s2" ? "交往後" : "曖昧的時候");
+    const rom = (k) => ["tension", "confession"].forEach((g) => ROMANCE_THRESHOLD_EVENTS.filter((e) => e.character === k && e.stage === g && (trig.includes(e.id) || seen.includes(e.id))).forEach((e) => add(k, e.id, (ROMANCE_EVENT_CG[e.id] || {}).src, g === "tension" ? "心動" : "告白", wk(rw[e.id], "重要的那一天"), R.bg[e.id] || "street", () => ({ lines: romanceCgLines(e.id, R.text(e.dialogue)), choices: e.choices.map((x) => ({ text: R.one(x.label), after: x.after ? romanceCgAfter(e.id, R.text(x.after)) : null, end: R.one(x.resultText || "") })) }))));
+    const syEv = (L, t) => L.filter((e) => seen.includes(e.id)).forEach((e) => add("shenYao", e.id, (e.cgAt || ((e.choices || []).find((x) => x.cgAt) || {}).cgAt || {}).src, e.title, t, e.bg, () => ({ lines: S.cgFrom(e.cgAt, S.syMap(e.lines), (e.cgAt || {}).bg || e.bg), choices: (e.choices || []).map((x) => ({ text: S.heroText(x.text), after: S.cgFrom(x.cgAt, S.syMap(x.after), e.bg) })) })));
+    const PL = { shopping_street: ["商店街", "street"], amusement_park: ["遊樂園"], zoo: ["動物園", "v_zoo"], botanic: ["植物園", "v_botanic"], street: ["商店街"], park: ["公園"], spa: ["SPA 館"], cinema: ["電影院"], movie: ["電影院", "cinema"], fun: ["遊樂園", "amusement_park"], dinner: ["夜晚餐廳", "v_dinner"], cafe: ["甜點咖啡廳", "v_cafe"], aquarium: ["水族館", "v_aquarium"], bowling: ["保齡球館", "v_bowling"], board: ["桌遊店", "v_board"] };
+    const dates = (k, L) => { const cnt = {}; L.sort((a, b) => (when(a.id) === "交往後") - (when(b.id) === "交往後")).forEach((x) => { const [name, bg] = PL[x.v] || ["兩個人的"], n = (cnt[x.v] = (cnt[x.v] || 0) + 1); add(k, `${k}_${x.v}_${x.id}`, x.src, `${name}約會${n > 1 ? ` ${n}` : ""}`, when(x.id), bg || x.v, x.raw); }); };
+    const lead = (k, D) => dates(k, Object.keys(slog).map((key) => { const m = /^(gt_)?(\w+)_([gp]\d)$/.exec(key), s = m && Boolean(m[1]) === (k === "guTingYu") && D[m[2]] && D[m[2]].s[m[3]]; if (!s || !s.cg) return null;
+      return { v: m[2], id: m[3], src: "assets/" + s.cg[0], raw: () => { const e = syStageEvent({ character: k, choices: s.c.map(() => ({ onPick: () => "" })) }, m[2], m[3]); return { lines: e.lines, choices: e.choices }; } }; }).filter(Boolean));
+    syEv(S.SY_FLIRT_EVENTS, "曖昧的時候"); rom("shenYao"); syEv(S.SY_LOVE_EVENTS, "交往後"); lead("shenYao", SY_STAGE_DATES);
+    rom("guTingYu"); GU_LOVE_EVENTS.filter((e) => seen.includes(e.id)).forEach((e) => add("guTingYu", e.id, (e.cgAt || {}).src, e.title, "交往後", e.bg, () => ({ lines: S.cgFrom(e.cgAt, R.text(e.l.map(([speaker, text]) => ({ speaker, text }))), e.bg) }))); lead("guTingYu", GT_STAGE_DATES);
+    for (const k of Object.keys(Celebs.ROUTES)) {
+      Celebs.ROUTES[k].forEach((e, i) => { const w = (c.route[k] || {})[i + 1]; if (!w || e.phone) return; add(k, `${k}_r${i + 1}`, (e.cg || {}).src, { 0: "第一次見面", 6: "告白", 7: "第一次約會" }[i] || "慢慢靠近的日子", wk(w, "") + spot(e.bg), e.bg, () => ({ lines: [...Celebs.routeLines(k, e), ...(e.p ? [] : Celebs.L(k, e.end || []))], choices: (e.p || []).map(([text, , r]) => ({ text, after: Celebs.L(k, [...r, ...(e.end || [])]) })) })); });
+      Celebs.ROUTE_DAILY[k].forEach((e, i) => { if (c.seen.includes(`${k}_d${i}`)) add(k, `${k}_d${i}`, null, "交往後的日常", "交往後" + spot(e.bg), e.bg, () => ({ lines: Celebs.L(k, e.l) })); });
+      Celebs.ROUTE_DAYS[k].forEach(([d, e]) => { if (c.seen.includes(`${k}_day${d}`)) add(k, `${k}_day${d}`, null, "交往紀念日", `交往第 ${d} 週`, e.bg, () => ({ lines: Celebs.L(k, e.l) })); });
+      dates(k, Object.entries(c.dateLog || {}).flatMap(([key, g]) => { if (!key.startsWith(k + "_") || key === k + "_bit") return []; const v = key.slice(k.length + 1), fr = (Celebs.FRIEND_OK[k] || {})[v] || []; return Object.keys(g.n || {}).filter((id) => /^(g|p|s[12])/.test(id) || !(/^[fs]/.test(id) || fr.includes(id))).map((id) => ({ v, id, src: Celebs.dateCgSrc(k, v, id), raw: () => Celebs.celebDateScript(k, v, id, true) })).filter((x) => x.src); }));
+    }
+    return out;
+  }
+  StarMemoir.pages.push({ id: "love", name: "💕 戀愛", list: loves, empty: "還沒有回憶。心動、告白，還有兩個人的約會，會收在這裡。" }, { id: "bday", name: "🎂 生日", list: bdays, empty: "還沒有回憶。和大家一起過的生日，會收在這裡。" }, { id: "fest", name: "🎉 節日", list: fests, empty: "還沒有回憶。一起過的情人節、聖誕節和跨年，會收在這裡。" });
+  const st = document.createElement("style"); st.textContent = `#daymem-quit{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:9999;background:rgba(255,250,240,.95);font-size:12px;padding:4px 10px}#daymem-quit[hidden],body:has(#cg-stage.full) #daymem-quit{display:none}body:has(#cg-stage:not([hidden])) #daymem-quit{right:auto;left:10px}`; document.head.appendChild(st);
 }
 /* ---------- 等圖出現再繼續：CG、殺青照、得獎照還沒載好時，按鈕先鎖住；圖出現就能按，最多等 10 秒，斷網也不會卡死 ---------- */
 {

@@ -1234,6 +1234,7 @@ function afterRomanceResolve() {
   renderTopBar(); renderStage(); saveGame(false);
 }
 
+window.romanceKit = { bg: ROMANCE_EVENT_BG, text: (l) => l.map((x) => ({ speaker: x.speaker === "夏雨澄" ? "{heroName}" : x.speaker, text: heroText2(x.text) })), one: heroText2 };   // 回憶錄用
 function playRomanceThresholdEvent(ev, done) {
   const ch = ev.character, bg = ROMANCE_EVENT_BG[ev.id] || "street";
   const cg = typeof window.dateCgImage === "function" ? window.dateCgImage(ch, ev.cg) : null;
