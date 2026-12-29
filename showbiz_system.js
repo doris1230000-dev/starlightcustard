@@ -456,6 +456,7 @@ const DAY_CG = {
   nye_jiangYiChen: { src: "cg_day_at_nye", at: "煙火升起", p: [true, true] },
   hero_linMoLi_friend: { src: ["cg_day_lm_herobday", "cg_day_lm_herobday2"], at: "桌上排滿了", p: [true, true] },
   self_linMoLi_first: { src: "cg_day_lm_bday", at: "她切下第一口", p: [false, false] },
+  self_linMoLi_again: { src: "cg_day_lm_bday", at: "第一口給妳", p: [false, false] },
   hero_guTingYu_friend: { src: "cg_day_gt_herobday", at: "顧廷宇的辦公桌上", p: [true, true] },
   hero_boss_first: { src: "cg_day_gt_herobday", at: "下一個會議在", p: [true, false] },
   hero_guTingYu_love: { src: "cg_day_gt_herobday_love", at: "他把車停在", p: [false, true] },
@@ -568,7 +569,7 @@ const BD_BOSS = {
 };
 /* ---------- 角色生日 ----------
  * 生日那週一開始：月曆提醒；熟到一定程度的角色會主動約女主角，答應才有生日劇情（不加好感，只降一點壓力）
- * 角色生日：first＝普通熟、close＝很親近（love＝正在交往時多一句）、love＝交往版、again／self2＝之後每年
+ * 角色生日：first＝第一次一起過（有圖的話，不管多熟都先演這段）、close＝很親近（love＝正在交往時多一句）、love＝交往版、again／self2＝之後每年
  * 女主角生日：交往對象或關係最好的人來約，其他認識的人依好感度給不同祝福；沒有熟的人就由老闆顧廷宇慶生 */
 {
   const B = window.CalendarV1.BIRTHDAYS, H = "H", N = "N", T = "T";   // H 女主角、N 旁白、T 壽星
@@ -646,7 +647,7 @@ const BD_BOSS = {
   const near = (k) => dating(k) || val(k) >= NEAR, close = (k) => dating(k) || val(k) >= CLOSE;
   const lines = (k, l) => l.map(([s, text]) => ({ speaker: s === H ? "{heroName}" : s === N ? "系統" : nm(k), text }));
   const planOf = (w, t, k) => plans().find((p) => p.w === w && p.t === t && (!k || p.k === k));
-  const selfVer = (k) => { const L = log(), h = (v) => L.includes(`${k}_${v}`); return BDAY[k].love && dating(k) && !h("love") ? "love" : close(k) && !h("close") ? "close" : !h("first") && !h("close") && !h("love") ? "first" : !h("again") ? "again" : "again2"; };
+  const selfVer = (k) => { const L = log(), h = (v) => L.includes(`${k}_${v}`); return BDAY[k].love && dating(k) && !h("love") ? "love" : !dating(k) && DAY_CG[`self_${k}_first`] && !h("first") && !h("close") && !h("love") ? "first" : close(k) && !h("close") ? "close" : !h("first") && !h("close") && !h("love") ? "first" : !h("again") ? "again" : "again2"; };
   const heroVer = (k) => { const L = log(), h = (v) => L.includes(`hero_${k}_${v}`), D = k === "boss" ? BD_BOSS : BD2[k].hero; return k === "boss" ? (!known("guTingYu") ? "card" : !h("first") ? "first" : !h("again") ? "again" : "again2") : D.love && dating(k) && !h("love") ? "love" : !h("friend") && !h("love") ? "friend" : !h("again") ? "again" : "again2"; };
   // 誰來約女主角：交往對象優先，其次是關係最好的人
   const heroHost = () => { const l = everyone().filter(near).sort((a, b) => (dating(b) - dating(a)) || val(b) - val(a)); return l[0] || null; };
