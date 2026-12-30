@@ -4746,6 +4746,7 @@ const syStage = (ch = "shenYao") => {   // p 交往後、g 曖昧、"" 朋友
   return !other && !hurt && (ch === "shenYao" ? syTensionDone() : (state.triggeredRomanceEvents || []).includes("gt_tension_office")) && (s === "flirt" || s === "confession") ? "g" : "";   // 看過心動事件、沒有其他對象、沒有剛被婉拒，才算曖昧
 };
 const syLine = ([w, t], n) => ({ speaker: w === "S" ? "系統" : w === "H" ? "{heroName}" : n, text: t });
+window.leadStage = syStage;   // 節日邀約用：判斷沈曜／顧廷宇是不是正在曖昧
 function syStageEvent(ev, venue, id) {   // 保留原事件的好感、紀錄與放鬆效果，只換台詞和圖
   const n = CHARACTERS_META[ev.character].name, D = STAGE_DATES[ev.character][venue], x = D.s[id], [file, f, t] = x.cg || [null, 0, -1], src = "assets/" + file, bg = { shopping_street: "street", zoo: "v_zoo", botanic: "v_botanic", gallery: "v_gallery" }[venue] || venue; if (file) new Image().src = src;
   return { ...ev, cg: null, lines: x.l.map((l, i) => ({ ...syLine(l, n), ...(i >= f && i <= t ? { endCg: src, endCgBg: bg } : {}) })),

@@ -2968,6 +2968,7 @@ const dateStage = (ch) => {   // 0 初期、1 熟悉後、2 交往後（葉知�
   if (ROUTES[ch]) return C().partner === ch ? 2 : !taken() && stepDone(ch, 5) ? 1 : 0;
   const r = state.relationships && state.relationships[ch]; return r && r.status === "dating" ? 2 : 0;
 };
+window.celebStage = dateStage;   // 節日邀約用：1＝韓瑞俊／亞特正在曖昧
 const OPEN_AIR = ["park", "street", "fun", "market", "zoo", "botanic"];   // 其他是室內：插曲都發生在離開之後
 function dateBit(ch, always, v) {   // 隨機小插曲
   if (!always && Math.random() >= 0.55) return [];
