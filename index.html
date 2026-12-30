@@ -2321,7 +2321,7 @@
       if (past) {
         const h = (state.planHistory || {})[vw];
         grid.innerHTML = h ? DAYS.map((d, i) => { const t = findTaskById(h[i]);
-          return `<div class="day-row past"><div class="dn">${d}<small>${DAYS_EN[i]}</small></div><div class="ic">${t.icon || "🍮"}</div><div class="nm">${t.name}</div><div class="tg">${dayStatTag(t)}</div></div>`; }).join("")
+          return `<div class="day-row past"><div class="dn">${d}<small>${DAYS_EN[i]}</small></div><div class="ic">${t.icon || "🍮"}</div><div class="nm">${t.name}${window.dayPlanHtml ? dayPlanHtml(vw, i) : ""}</div><div class="tg">${dayStatTag(t)}</div></div>`; }).join("")
           : `<div class="interact-card-desc">這一週沒有留下行程紀錄。</div>`;
         return;
       }
@@ -2331,11 +2331,12 @@
         const m = task.rewardMoney ? task.rewardMoney : -(task.costMoney || 0);
         const moneyTag = `<span class="money-tag ${m > 0 ? "plus" : m === 0 ? "zero" : ""}">${m > 0 ? "+" : m < 0 ? "-" : ""}$${Math.abs(m)}</span>`;
         const isRunningDay = runnerState.running && runnerState.dayIndex === idx;
+        const special = state.weekPlan[idx] === "rest_home" && window.dayPlans ? dayPlans(vw, idx)[0] : null;   // 休假日有節日或生日之約：直接當成那天的主要行程
         return `
           <div class="day-row ${state.selectedDay === idx && !runnerState.running ? "selected" : ""} ${isRunningDay ? "running" : ""}" onclick="selectDay(${idx})">
             <div class="dn">${dayName}<small>${DAYS_EN[idx]}</small></div>
-            <div class="ic">${task.icon || "🍮"}</div>
-            <div class="nm">${task.isDate ? `和${dateWho(state.scheduledDates.find(p => p.id === task.planId))}約會<small class="eve">${task.name.replace("約會：", "")}</small>` : task.name}${eveningDates(vw, idx, state.weekPlan[idx]).map(p => `<small class="eve">💞 晚上：和${dateWho(p)}約會・${p.venueName}</small>`).join("")}</div>
+            <div class="ic">${special ? special[0] : task.icon || "🍮"}</div>
+            <div class="nm">${special ? `${special[1]}<small class="eve">白天：${task.name}</small>` : task.isDate ? `和${dateWho(state.scheduledDates.find(p => p.id === task.planId))}約會<small class="eve">${task.name.replace("約會：", "")}</small>` : task.name}${eveningDates(vw, idx, state.weekPlan[idx]).map(p => `<small class="eve">💞 晚上：和${dateWho(p)}約會・${p.venueName}</small>`).join("")}${window.dayPlanHtml ? dayPlanHtml(vw, idx, !!special) : ""}</div>
             <div class="tg">${moneyTag}<br>${dayStatTag(task)}</div>
           </div>
         `;
@@ -2918,6 +2919,7 @@
     }
 
     function saveGame(notify = true) {
+      if (!notify && runnerState.running) return;   // 一週跑到一半不存檔，避免重開後同一天重複結算
       let ok = true;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { ok = false; }
       if (notify) {

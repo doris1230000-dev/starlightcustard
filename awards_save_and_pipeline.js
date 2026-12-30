@@ -101,7 +101,7 @@ const MAJOR_AWARDS_CRITERIA = [
       );
     },
     getWorks: (works) => works.titlesByType.ad,
-    reward: { charm: 3, fame: 6, money: 3500 }
+    reward: { charm: 3, fame: 15, money: 50000 }
   },
   {
     id: "award_best_music",
@@ -116,7 +116,7 @@ const MAJOR_AWARDS_CRITERIA = [
       return (s.singing || 0) >= 48 && (s.fame || 0) >= 35 && works.music >= 4;
     },
     getWorks: (works) => works.titlesByType.music,
-    reward: { singing: 4, fame: 7, money: 4500 }
+    reward: { singing: 4, fame: 18, money: 60000 }
   },
   {
     id: "award_best_acting",
@@ -135,7 +135,7 @@ const MAJOR_AWARDS_CRITERIA = [
       );
     },
     getWorks: (works) => works.titlesByType.screen,
-    reward: { acting: 4, charm: 2, fame: 8, money: 6000 }
+    reward: { acting: 4, charm: 2, fame: 20, money: 80000 }
   },
   {
     id: "award_starlight_queen",
@@ -158,7 +158,7 @@ const MAJOR_AWARDS_CRITERIA = [
       );
     },
     getWorks: (works) => works.wrappedTitles,
-    reward: { fame: 10, money: 9000 }
+    reward: { fame: 30, money: 150000 }
   }
 ];
 
@@ -606,7 +606,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   function ceremonyHtml(c) {
     const crit = Object.fromEntries(MAJOR_AWARDS_CRITERIA.map((a) => [a.id, a]));
     const cards = c.results.length ? c.results.map((r) => {
-      const reward = r.won ? `<div class="aw-works">🎁 ${esc((({ money = 0, ...rest }) => formatEffectsText(rest, money))(crit[r.awardId].reward))}</div>` : "";
+      const reward = r.won ? `<div class="aw-works">🎁 ${esc((({ money = 0, ...rest }) => formatEffectsText(rest, money, {}, true))(crit[r.awardId].reward))}</div>` : "";
       return `<div class="aw-card ${r.won ? "won" : ""}"><div class="aw-row"><span>${esc(r.name)}</span><span class="aw-tag">${r.won ? (r.alreadyWon ? "🏆 再度得獎" : "🏆 得獎") : "✨ 入圍"}</span></div>${worksLine(r, c.worksSummary)}${reward}</div>`;
     }).join("") : `<div class="aw-card miss">本場頒發「${esc((MAJOR_AWARDS_CRITERIA.find((a) => a.slot === c.slot) || {}).name || "")}」，這次沒有入圍。多累積殺青作品與實力，明年再挑戰！</div>`;
     return `<h3>🏆 ${esc(c.label)}</h3><div class="aw-sub">第 ${c.year} 年・第 ${c.slot} 場頒獎典禮（第 ${c.week} 週）</div>${cards}`;
@@ -1090,8 +1090,10 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     if (won) {
       if (!s.earnedAwards.includes(inst.id)) s.earnedAwards.push(inst.id);
       s.awardWinCounts[inst.id] = (s.awardWinCounts[inst.id] || 0) + 1;
-      const { money = 0, ...rest } = reward;
+      const { money = 0, fame = 0, ...rest } = reward;
       applyEffects({ ...rest, money });
+      s.stats.fame = Math.min(STAT_CAPS.fame, (s.stats.fame || 0) + fame);   // 得獎的知名度直接給滿，不因為已經很紅而打折
+      try { if (window.awardCheer) window.awardCheer(inst.name); } catch (e) { console.error(e); }
     }
     const works = getWrappedWorksSummary(s);
     s.awardHistory.push({ instanceId: inst.instanceId, year: inst.year, week: inst.week, slot: inst.slot, label: inst.ceremony, worksSummary: works,
@@ -1103,7 +1105,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
   function rewardHtml(reward) {
     if (!reward) return "";
     const { money = 0, ...rest } = reward;
-    return `<div class="aw-card won"><div class="aw-row"><span>🎁 得獎獎勵</span></div><div class="aw-works">${esc(formatEffectsText(rest, money))}</div></div>`;
+    return `<div class="aw-card won"><div class="aw-row"><span>🎁 得獎獎勵</span></div><div class="aw-works">${esc(formatEffectsText(rest, money, {}, true))}</div></div>`;
   }
   function playCeremony(inst, done) {
     const s = state, comp = companionLine(s, inst);
@@ -1134,7 +1136,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
         const afterReveal = () => {
           locLeave(); renderTopBar(); saveGame(false);
           pushPopup(renderNewspaper(resultEdition(s, inst, r.won, r.winnerIdx, r.firstWin)) + rewardHtml(r.reward));
-          whenPopupsClosed(done);
+          whenPopupsClosed(() => { if (window.awardCheerToast) window.awardCheerToast(); done(); });
         };
         // 得獎：先播得獎紀念 CG（主角捧獎特寫），關閉後才出現號外
         if (r.won && typeof showWrapCgQueue === "function") { cgAwardShown();
@@ -1165,6 +1167,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
       const r = resolveCeremony(s, inst);
       logs.push(`🏆 ${inst.ceremony}：${r.won ? "榮獲" + inst.name : "入圍" + inst.name}`);
       pushPopup(renderNewspaper(resultEdition(s, inst, r.won, r.winnerIdx, r.firstWin)) + rewardHtml(r.reward));
+      if (r.won && window.awardCheerToast) window.awardCheerToast();
     }
     announceDue(s, week, logs);
     if (MILESTONE_WEEKS.includes(week)) showMilestone(week);
@@ -1190,6 +1193,8 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     if (!task.isCeremony) return _execDayCer(idx);
     runnerState.ceremonies = runnerState.ceremonies || [];
     runnerState.ceremonies.push(task.instanceId);
+    const inst = instById(state, task.instanceId);   // 典禮當天就演，不等到週末
+    if (runnerState.running && inst) (runnerState.dateScenes = runnerState.dateScenes || []).push({ __day: (d) => (state.awardsV2.resolved[inst.instanceId] ? d() : playCeremony(inst, d)) });
     const dayName = DAYS[idx];
     runnerState.logs.push(`${dayName}【${task.name}】${task.desc}`);
     state.bg = "stage"; state.mood = "happy";
