@@ -3356,7 +3356,6 @@ const STAR_EVENTS = [
       { id: "star_e15_mother_piano", type: "portrait", desc: "年輕的母親坐在鋼琴前彈琴（回憶）" },
       { id: "star_e15_mother_writing_song", type: "portrait", desc: "母親在筆記本上寫歌詞（回憶）" },
       { id: "star_e15_mother_and_baby", type: "portrait", desc: "母親抱著嬰兒（回憶）" },
-      { id: "star_e15_yucheng_emotional_scene", type: "portrait", desc: "雨澄聽完之後安靜的情緒畫面" },
       { id: "star_hero_notebook_calm", type: "portrait", desc: "雨澄抱著媽媽的筆記本（個人圖）" },
       { id: "star_hero_notebook_tears", type: "portrait", desc: "雨澄抱著筆記本流淚（個人圖）" }
     ],
@@ -3413,7 +3412,7 @@ const STAR_EVENTS = [
       ["沈曜", "今天不用談工作。", "off"],
       ["沈曜", "（把一杯溫水放在桌上）想哭就哭，我不看。"],
       [STAR_H, "（他說到做到，真的轉過身去。）"],
-      ["旁白", "過了一陣子，{heroName}走到外面的走廊坐下。顧廷宇跟了出來，安靜地坐在她旁邊。", "star_e15_yucheng_emotional_scene"],
+      ["旁白", "過了一陣子，{heroName}慢慢擦乾眼淚。一直站在旁邊的顧廷宇，這才開口。"],
       ["顧廷宇", "當年停掉這首歌，是我舅舅簽的字。他後悔，不代表他沒有責任。"],
       ["顧廷宇", "他說過，每一個決定，最後會由誰承擔。當年承擔的人，不是他。"],
       [STAR_H, "……是我媽媽。"],
@@ -4825,7 +4824,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
 };
 Object.assign(window, { EXCLUSIVE_DATE_SCRIPTS, SY_STAGE_DATES, GT_STAGE_DATES, ROMANCE_EVENT_CG, romanceCgLines, romanceCgAfter, syStageEvent, syFriendCg, gtStage: () => syStage("guTingYu") || "f" });
 
-const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melody","star_cg_melody_anomaly","star_cg_score_check","star_cg_shenyao_console","star_cg_yucheng_listening","star_cg_yucheng_recording","star_e01_project_notice","star_e06_old_photo_back","star_e06_old_photo_closeup","star_e07_gu_tingyu_archive","star_e08_gu_tingyu_office","star_e09_archive_box","star_e10_old_news_report","star_e12_gu_tingyu_listening","star_e15_mother_and_baby","star_e15_mother_piano","star_e15_mother_writing_song","star_e15_yucheng_emotional_scene","star_e16_final_recording","star_hero_listen_headphones","star_hero_notebook_calm","star_hero_notebook_tears","star_hero_reading_magazine","star_hero_sing_cream","star_hero_sing_open"]);
+const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melody","star_cg_melody_anomaly","star_cg_score_check","star_cg_shenyao_console","star_cg_yucheng_listening","star_cg_yucheng_recording","star_e01_project_notice","star_e06_old_photo_back","star_e06_old_photo_closeup","star_e07_gu_tingyu_archive","star_e08_gu_tingyu_office","star_e09_archive_box","star_e10_old_news_report","star_e12_gu_tingyu_listening","star_e15_mother_and_baby","star_e15_mother_piano","star_e15_mother_writing_song","star_e16_final_recording","star_hero_listen_headphones","star_hero_notebook_calm","star_hero_notebook_tears","star_hero_reading_magazine","star_hero_sing_cream","star_hero_sing_open"]);
 
 /* =====================================================================
  * 【CG 出現頻率】主線《未完成的星光》＞戀愛主線（心動、告白、第一次約會、角色主線）、得獎、殺青＞一般角色事件＞一般約會
