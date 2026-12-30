@@ -431,7 +431,7 @@ after("renderDialogueStep", { done: () => {
 }
 /* ---------- 生日、節日的圖 ----------
  * 只在台詞對得上畫面的句子出現：at＝正文從哪一句開始（開頭文字）；p＝兩個選項的回應，true 整段留著、文字＝唸到那一句就收起、false 不放
- * to＝正文唸到哪一句收起；src 有兩張時隨機一張；next＝同一段的第二張圖和它開始的句子。補圖時照格式加一行即可。這些圖不受約會圖的頻率限制，每次演都有 */
+ * to＝正文唸到哪一句收起；src 有兩張時隨機一張；next＝同一段的第二張圖和它開始的句子；pSrc＝某個選項的回應換用另一張圖。補圖時照格式加一行即可。這些圖不受約會圖的頻率限制，每次演都有 */
 const DAY_CG = {
   hero_shenYao_friend: { src: "cg_day_sy_herobday", at: "控制台上擺著", p: ["他把沾著", false] },
   hero_shenYao_love: { src: "cg_day_sy_herobday_love", at: "你把手輕輕", p: ["他把臉", true] },
@@ -472,6 +472,10 @@ const DAY_CG = {
   hero_linMoLi_friend: { src: ["cg_day_lm_herobday", "cg_day_lm_herobday2"], at: "桌上排滿了", p: [true, true] },
   self_linMoLi_first: { src: "cg_day_lm_bday", at: "她切下第一口", p: [false, false] },
   self_linMoLi_again: { src: "cg_day_lm_bday", at: "第一口給妳", p: [false, false] },
+  self_linMoLi_close: { src: "cg_day_lm_bday_close", at: "今天的見面會", p: [true, "她笑了出來"], pSrc: { 1: "cg_day_lm_bday_close2" } },
+  hero_yeZhiXia_friend: { src: "cg_day_yz_herobday", at: "葉知夏在一排衣架前", p: [false, false] },
+  self_yeZhiXia_first: { src: "cg_day_yz_bday", at: "我猜妳會來", p: [true, false] },
+  self_yeZhiXia_close: { src: "cg_day_yz_bday_close", at: "午後的公園裡", p: [true, false], pSrc: { 0: "cg_day_yz_bday_close2" } },
   hero_guTingYu_friend: { src: "cg_day_gt_herobday", at: "顧廷宇的辦公桌上", p: [true, true] },
   hero_boss_first: { src: "cg_day_gt_herobday", at: "下一個會議在", p: [true, false] },
   hero_guTingYu_love: { src: "cg_day_gt_herobday_love", at: "他把車停在", p: [false, true] },
@@ -487,7 +491,7 @@ function dayCg(key, bg) {   // 回傳 [正文加圖, 回應加圖]
   const f = [].concat(d.src), one = f[Math.floor(Math.random() * f.length)], at = (d.atBy || {})[one] || d.at, src = `assets/${one}.jpg`, on = (l, s) => ({ ...l, endCg: s || src, endCgBg: bg }), src2 = d.next && `assets/${d.next[0]}.jpg`; new Image().src = src; if (src2) new Image().src = src2;
   const more = ((d.more || {})[one] || []).map(([speaker, text, face]) => ({ speaker, text, ...(face ? { face } : {}) })), P = (d.pBy || {})[one] || d.p;   // more：抽到這張圖才多出來的台詞
   return [(ls0) => { const ls = ls0.concat(more), i = ls.findIndex((l) => l.text.startsWith(at)); const z = d.to ? ls.findIndex((l) => l.text.startsWith(d.to)) : ls.length; const j = src2 ? ls.findIndex((l) => l.text.startsWith(d.next[1])) : -1; return i < 0 ? ls : ls.map((l, n) => (n >= i && n < z ? on(l, j >= 0 && n >= j && src2) : l)); },
-    (ls, c) => { const k = P[c], e = k === true ? ls.length : k ? ls.findIndex((l) => l.text.startsWith(k)) : 0; return ls.map((l, n) => (n < e ? on(l) : l)); }];
+    (ls, c) => { const k = P[c], e = k === true ? ls.length : k ? ls.findIndex((l) => l.text.startsWith(k)) : 0; const s = (d.pSrc || {})[c]; return ls.map((l, n) => (n < e ? on(l, s && `assets/${s}.jpg`) : l)); }];
 }
 window.DAY_CG = DAY_CG; window.dayCg = dayCg;
 /* ---------- 生日邀約與女主角慶生：文字資料 ----------

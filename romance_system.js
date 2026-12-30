@@ -221,11 +221,16 @@ const ROMANCE_THRESHOLD_EVENTS = [
     cg: "images/cg_lml_tension_room.jpg",
     dialogue: [
       { speaker: "系統", text: "活動結束後的休息室安靜下來，林茉莉卸掉妝容，卻還坐在鏡子前沒動。" },
-      { speaker: "林茉莉", text: "以前我以為只要夠甜、夠聽話，就不會被拋下。直到遇見你，我才敢承認自己其實也會怕。" }
+      { speaker: "林茉莉", text: "以前我以為，只要夠甜、夠聽話，就不會被拋下。" },
+      { speaker: "夏雨澄", text: "妳今天在台上，其實很累吧？" },
+      { speaker: "林茉莉", text: "……嗯。跟妳當朋友以後，我才敢說，其實我也會怕。" },
+      { speaker: "夏雨澄", text: "怕什麼？" },
+      { speaker: "林茉莉", text: "怕有一天我不笑了，大家就不喜歡我了。" },
+      { speaker: "夏雨澄", text: "我認識的茉莉，又不是只有笑的時候。" }
     ],
     choices: [
       {
-        label: "走過去抱住她：不用一直笑，在我面前你可以當個普通人。",
+        label: "輕輕抱住她：不用一直笑，在我面前妳可以當個普通人。",
         internalEffects: { affection: { linMoLi: 10 }, stress: -6 },
         resultText: "林茉莉靠在夏雨澄肩上，輕輕呼出一口長氣。"
       },

@@ -2562,7 +2562,7 @@ const OUT_SCRIPT = {
       talk: [
         ["妳覺得我適合什麼風格？", [["N", "讓我想想……"], ["S", "她仔細打量妳。"], ["N", "妳其實很適合簡單又有氣質的穿搭！"], ["H", "那妳自己呢？"], ["N", "我喜歡甜美一點的，最好還有一點小設計。"], ["H", "我們喜歡的好像不太一樣。"], ["N", "這樣才好啊！下次我們可以互相幫對方挑衣服。"], ["H", "我怕妳挑一堆粉紅色給我。"], ["N", "粉紅色很可愛耶！"]]],
         ["要不要一起買同款？", [["H", "這個小飾品好像不錯，我們買同款好不好？"], ["N", "真的嗎？！"], ["H", "妳不是很喜歡這種東西？"], ["N", "喜歡！這樣以後看到它，就會想到今天一起逛街。"], ["H", "那就決定了。"], ["N", "我要拍照！等一下我們拿著它一起拍！"]]]] },
-    florist: { open: [["S", "桌上擺滿各種花材，林茉莉正興奮地挑選顏色。"], ["N", "我想做一個粉白色的花束！"], ["H", "妳是不是每次都選粉紅色？"], ["N", "因為真的很漂亮啊！"], ["H", "那我想做不一樣的。"], ["N", "好啊！我們等一下交換看誰做得比較好！"], ["H", "這也要比？"], ["N", "當然！這是友情的小小競賽！"]],
+    florist: { open: [["S", "桌上擺滿各種花材，林茉莉正興奮地挑選顏色。"], ["N", "我想做一個粉白色的花束！"], ["H", "妳是不是每次都選粉紅色？"], ["N", "因為真的很漂亮啊！"], ["H", "那我想做不一樣的。"], ["N", "好啊！我們等一下交換看誰做得比較好！"], ["H", "這也要比？"], ["N", "當然！這是友情的小小競賽！"], ["S", "半個小時後，兩束花都完成了。"], ["N", "妳看！粉白色的，是不是超好看？"], ["H", "我這束向日葵也不差啊。"]],
       talk: [
         ["妳最喜歡什麼花？", [["H", "茉莉，妳最喜歡什麼花？"], ["N", "滿天星！"], ["H", "為什麼？"], ["N", "小小的、很多朵，放在一起就很漂亮。"], ["H", "很像妳會喜歡的東西。"], ["N", "那妳呢？"], ["H", "我喜歡向日葵。"], ["N", "好有精神的感覺！很適合妳！"]]],
         ["這束花想送給誰？", [["H", "妳做這束花，是想送給誰嗎？"], ["N", "本來想說送給自己。"], ["H", "送給自己？"], ["N", "對啊！每天工作已經夠忙了，偶爾也要送自己一點小禮物。"], ["H", "這個想法不錯。"], ["N", "那妳呢？要送給誰？"], ["H", "我還沒想好。"], ["N", "那就先留給自己吧！喜歡的東西不用一定要有理由才能擁有。"]]]] },
@@ -3011,7 +3011,8 @@ const OUT_CLOSE = {
 const outReady = (ch) => ch !== "guTingYu" || !window.guFriendMilestoneDone || guFriendMilestoneDone() || (state.affection.guTingYu || 0) >= 15;   // 顧廷宇：關係到「親近」（或看過年底里程碑）就能約去這些地方；告白、主動邀約仍照原本的里程碑
 const isOut = (ch, v) => Boolean(OUT_SCRIPT[ch] && OUT_SCRIPT[ch][v]);
 for (const ch of Object.keys(OUT_SCRIPT)) for (const v of Object.keys(OUT_SCRIPT[ch])) DatingExclusive.addVenue(ch, v, OUT_PLACES[v][0], "v_" + v, () => outReady(ch));
-const OUT_CG = { guTingYu: { gallery: ["cg_gt_date_gallery.jpg", { o: [4, 7], r: [3, 3] }], dinner: ["cg_gt_date_dinner.jpg", { o: [3, 5] }] } };   // 哪段開場、從第幾句到第幾句放圖；接著聊這個地點的話題時圖留著
+const OUT_CG = { guTingYu: { gallery: ["cg_gt_date_gallery.jpg", { o: [4, 7], r: [3, 3] }], dinner: ["cg_gt_date_dinner.jpg", { o: [3, 5] }] },
+  linMoLi: { dept: ["cg_lml_dept.jpg", { o: [2, 6] }, false], florist: ["cg_lml_florist.jpg", { o: [9, 10] }], baking: ["cg_lml_baking.jpg", { o: [2, 6] }, false] } };   // 哪段開場、從第幾句到第幾句放圖；接著聊這個地點的話題時圖留著，第三項 false＝聊話題時收起
 function outEvent(ch, v) {
   const o = OUT_SCRIPT[ch][v], key = ch + "_" + v, name = CHARACTERS_META[ch].name, c = C(), st = dateStage(ch);
   const LN = (l) => l.map(([s, t]) => ({ speaker: s === "S" ? "系統" : s === "H" ? "{heroName}" : name, text: t }));
@@ -3023,7 +3024,7 @@ function outEvent(ch, v) {
   const G = (OUT_CG[ch] || {})[v], R = G && G[1][op === o.open ? "o" : "r"], src = R && "assets/" + G[0], pic = (l) => ({ ...l, endCg: src, endCgBg: "v_" + v }); if (src) new Image().src = src;
   const bit = dateBit(ch, st === 2 ? 2 : false, v), end = drawOne(ch + "_end", [["d", OUT_END[ch]], ...OUT_CLOSE[ch].map((x, i) => [i, x])])[1];
   const ev = { id: `out_${key}_${state.week}`, character: ch, title: `${name}・${OUT_PLACES[v][0]}`, cg: null, bg: "v_" + v, mood: "happy", venue: v, location: null, matchTag: null, minAff: 0, unlockClue: null, endFx: { stress: -8 },
-    lines: LN(op).map((l, i) => (R && i >= R[0] && i <= R[1] ? pic(l) : l)), choices: opts.map(({ id, x }) => ({ text: x[0], effects: {}, affection: { [ch]: 5 }, after: [...LN(x[1]).map((l) => (R && String(id).startsWith(v) ? pic(l) : l)), ...LN([...bit, ...end])], onPick: () => { log.n[id] = (log.n[id] || 0) + 1; return ""; } })) };
+    lines: LN(op).map((l, i) => (R && i >= R[0] && i <= R[1] ? pic(l) : l)), choices: opts.map(({ id, x }) => ({ text: x[0], effects: {}, affection: { [ch]: 5 }, after: [...LN(x[1]).map((l) => (R && G[2] !== false && String(id).startsWith(v) ? pic(l) : l)), ...LN([...bit, ...end])], onPick: () => { log.n[id] = (log.n[id] || 0) + 1; return ""; } })) };
   return open || !src ? ev : cgTrim(ev);   // 第一次去一定有圖，之後照一般約會圖的頻率
 }
 const _pickCharOut = window.pickCharEvent;

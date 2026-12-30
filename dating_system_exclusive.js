@@ -4733,7 +4733,7 @@ const GT_STAGE_DATES = {
 };
 const STAGE_DATES = { shenYao: SY_STAGE_DATES, guTingYu: GT_STAGE_DATES };
 // 重要劇情的 CG：從 from 開頭的那句開始出現，到選項為止
-const ROMANCE_EVENT_CG = { gt_confession_park: { src: "assets/cg_gt_confess_park.jpg", from: "他低頭看著妳", bg: "park" }, gt_tension_office: { src: "assets/cg_gt_tension_office.jpg", from: "他靠坐在辦公桌邊", bg: "office", after: true }, sy_tension_studio: { src: "assets/cg_sy_studio_piano.jpg", from: "他坐在鋼琴前", bg: "training", after: true }, sy_confession_ferris: { src: "assets/cg_sy_confess.jpg", from: "他重新看向妳" } };
+const ROMANCE_EVENT_CG = { lml_tension_dressing: { src: "assets/cg_lml_tension_room.jpg", from: "妳今天在台上", bg: "stage" }, gt_confession_park: { src: "assets/cg_gt_confess_park.jpg", from: "他低頭看著妳", bg: "park" }, gt_tension_office: { src: "assets/cg_gt_tension_office.jpg", from: "他靠坐在辦公桌邊", bg: "office", after: true }, sy_tension_studio: { src: "assets/cg_sy_studio_piano.jpg", from: "他坐在鋼琴前", bg: "training", after: true }, sy_confession_ferris: { src: "assets/cg_sy_confess.jpg", from: "他重新看向妳" } };
 function cgFromLine(r, lines, bg) {
   const at = r ? lines.findIndex((l) => l.text.startsWith(r.from)) : -1; if (at < 0) return lines;
   new Image().src = r.src; return lines.map((l, i) => (i >= at ? { ...l, endCg: r.src, endCgBg: bg } : l));
