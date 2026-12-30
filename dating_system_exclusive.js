@@ -2912,7 +2912,7 @@ playYear2Event = function (done) { const ev = pickFameStory(); if (ev) { playFam
 Object.assign(window, { FAME_STORY, pickFameStory, playFameStory });
 // ===== 《星光卡士達》主懸疑《未完成的星光》事件資料庫（E01～E16）=====
 // 規則：UI 不顯示好感數字與加減幅度；CG 一律為獨立檔案，放在 assets/cg/star-project/，缺圖時顯示佔位畫面。
-// 時程：E08 起於第二年第一週（第 53 週），之後每件至少間隔 2 週，E16 最早約在第 69 週完成。
+// 時程：每件至少間隔 2 週，一段接一段，中間不設固定週數（E08 以前鎖第 53 週，會空等二十多週，已取消）。
 // 事件欄位：id / no / title / bg / minWeek / gap / prereq / needFlags / setFlags / clue / cgs / lines / choices / fx
 //   gap      ＝ 與上一個主懸疑事件至少相隔幾週（避免連續播放）
 //   lines    ＝ [說話者, 台詞, 切換到的 CG id（可省略）]
@@ -3156,7 +3156,7 @@ const STAR_EVENTS = [
     fx: { effects: { wisdom: 1 }, affection: { guTingYu: 2 } }
   },
   {
-    id: "star_e08_unsent_files", no: "E08", title: "沒有寄出的資料", bg: "office", minWeek: 53, gap: 2, prereq: ["star_e07b_photo_to_gu"],
+    id: "star_e08_unsent_files", no: "E08", title: "沒有寄出的資料", bg: "office", gap: 2, prereq: ["star_e07b_photo_to_gu"],
     needFlags: ["gu_tingyu_old_archive_investigating"], needMet: ["guTingYu"], setFlags: ["star_archive_discussed"],
     cgs: [
       { id: "star_e08_gu_tingyu_office", type: "portrait", desc: "顧廷宇在辦公室桌前" },

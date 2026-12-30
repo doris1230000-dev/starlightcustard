@@ -2099,13 +2099,13 @@ function celebBook(ch) {
     if (plan && plan.hasWorkConflictNag) { state.dateNagFlags = state.dateNagFlags || {}; state.dateNagFlags[plan.id] = { luChengQian: "妳剛下工？先坐下喘口氣，不急。", jiangYiChen: "妳終於來了！我還以為妳被工作抓走了！", yeZhiXia: "收工直接過來的？辛苦了。先喝口水。" }[ch]; }
     if (C().inviteOk) delete C().inviteOk[ch];
     refresh(); renderPlanner(); renderStage(); const p = plan || input;
-    return `已和 ${d.name} 約好第 ${p.targetWeek} 週${DAYS[p.targetDayIndex]}去「${vn.name}」。到了那天會自動赴約。`;
+    return `已和 ${d.name} 約好第 ${p.targetWeek} 週${DAYS[p.targetDayIndex]}去「${vn.name}」。${p.hasWorkConflictNag ? "那天先忙完原本的行程，收工後再赴約。" : "到了那天會自動赴約。"}`;
   };
   const end = () => { if (inPerson) locRender(); };
   closeInteractModal();
   const cf = checkDateScheduleConflict(state, w, day), ans = { speaker: d.name, text: d.inviteMsg[1] };
   if (!cf.hasConflict) say([ans, { speaker: "系統", text: book("overwrite") }], null, end);
-  else say([ans, { speaker: "系統", text: `那一天已經有「${cf.label}」的安排了，要怎麼處理？` }], cf.options.map((o) => ({ text: o.label.replace("男主碎念工作", "收工後再赴約"), effects: {}, affection: {}, onPick: () => book(o.id) })), end);
+  else say([ans, { speaker: "系統", text: `那一天已經有「${cf.label}」的安排了，要怎麼處理？` }], cf.options.map((o) => ({ text: o.label, effects: {}, affection: {}, onPick: () => book(o.id) })), end);
 }
 /* 從「訊息」約行程：每週只能約成一個人（對方主動來約、答應後選日子的不算）；見面時約的不受限 */
 let phoneAsk = null;
