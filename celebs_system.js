@@ -3021,10 +3021,13 @@ function outEvent(ch, v) {
 }
 const _pickCharOut = window.pickCharEvent;
 window.pickCharEvent = function (ch, ctx = {}) {
-  return ctx.venue && isOut(ch, ctx.venue) ? outEvent(ch, ctx.venue) : _pickCharOut(ch, ctx);
+  if (!ctx.venue || !isOut(ch, ctx.venue)) return _pickCharOut(ch, ctx);
+  return outEvent(ch, ctx.venue);
 };
 EXPR_LINES.shenYao.shy.push("……前面還會有", "……燈照的", "走路，看前面", "我，跟妳。", "……那就再坐一下", "我在聽。", "……這副就很好", "……只有副歌", "後面那段，是寫給妳的", "……嗯。我說的", "……以前會說是", "……這個方法可以", "帶了，就聽不到妳說話了", "……忘掉。", "我沒這麼說。", "用聽的就夠了", "看電影，別說話", "放著吧。", "……下次再看一次", "妳說想看的。", "是等妳放上來", "這樣才對。", "目前看起來，是好結局");
 EXPR_LINES.shenYao.happy.push("妳笑成這樣，走音就走音吧", "難得今天不用錄音", "那也是真的。兩件事不衝突", "因為我想聽。");
+EXPR_LINES.shenYao.shy.push("……這種話，先講一聲", "重也可以。", "……沒有。", "充電。", "……不知道。我也沒在看", "……妳還是睡吧");
+EXPR_LINES.shenYao.happy.push("就是要變長。", "剛好湊成一首歌的長度", "很安靜。可是有妳");
 EXPR_LINES.luChengQian.shy.push("我想跟妳多走一會兒", "因為我一直有在注意妳", "只對女朋友這樣", "只記得妳靠過來的時候", "嗯……大部分時間", "這件大衣，口袋夠大", "這一段，劇本裡沒有", "不是台詞。沒有人寫給我", "捨不得。", "手，先不用還我");
 Object.assign(window.Celebs, { OUT_SCRIPT, OUT_SMALL, OUT_PLACES, STAGE_DATES, DATE_PICK, DATE_BITS, dateCgSrc, dateStage, celebDateScript, outEvent, drawOne, DATE_CG, PICK_CG, FRIEND_OK, STAGE_SCRIPT });
 /* =====================================================================
