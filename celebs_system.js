@@ -1962,6 +1962,7 @@ function toast(t) {
   let e = byId("celeb-toast"); if (!e) { e = document.createElement("div"); e.id = "celeb-toast"; document.body.appendChild(e); }
   e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 3200);
 }
+window.celebToast = toast;
 // 每週結算後：角色依熟悉程度主動傳訊息／邀約
 function weeklyMessages() {
   const c = C(), got = [], added = PHONE.filter(canSwap);
@@ -2007,7 +2008,7 @@ function celebReply(ch, i) {
     for (const [f, t] of [["me", r[0]], ["them", r[1]], ...ROUTE_CALL.rest]) { pushMsg(ch, f, t); fresh++; }
     gain(ch, 3, "special"); refresh(); celebPanel("thread", ch); fresh = 0; return;
   } else {
-    const r = (m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? d.afterMsg : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i]; delete m.reply;
+    const r = (m.reply === "award" ? [0, window.AWARD_MSG[ch][m.ai][2]] : m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? d.afterMsg : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i]; delete m.reply;
     pushMsg(ch, "me", r[0]); pushMsg(ch, "them", r[1]); replyGain(ch);
   }
   refresh(); celebPanel("thread", ch);
@@ -2059,7 +2060,7 @@ function celebPanel(view, ch) {
       const t = esc(fmtText(m.t)), sep = m.w !== w ? `<div class="cb-sep">第 ${w = m.w} 週</div>` : "";
       return sep + `<div class="cb-b ${m.from}"${n >= all.length - fresh ? ` style="animation:cbin .3s ${((n - all.length + fresh) * 0.7).toFixed(1)}s both"` : ""}>${m.k === "voice" ? `<details><summary>▶ 🎙️ 語音訊息 ${m.len}</summary>${t}</details>` : m.k === "photo" ? `<div class="cb-photo">📷 ${t}</div>` : t}</div>`;
     }).join("");
-    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "call" ? ROUTE_CALL.opts : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? d.afterMsg[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
+    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "call" ? ROUTE_CALL.opts : pend.reply === "award" ? window.AWARD_MSG[ch][pend.ai][2] : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? d.afterMsg[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
     box.innerHTML = `<div class="cb-top">${back("list")}<b>${d.name}</b><button class="ghost" onclick="celebPanel('profile','${ch}')">檔案</button></div><div class="cb-log" id="cb-log">${body}</div>
       <div class="cb-acts">${inviteOpen(ch) ? `<button class="cb-topic" onclick="celebMenu('${ch}','date')">📅 選約會的日子</button>` : ""}${opts ? opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(fmtText(t))}</button>`).join("")
         : opened ? `<div class="interact-card-desc">今天已經傳過訊息了。</div>` : chatTopics(ch).map(({ t, i }) => `<button class="cb-topic" onclick="celebTopicMsg('${ch}',${i})">${esc(fmtText(t[1]))}</button>`).join("") + [["hi", "☀️ 道早安"], ["care", "💗 關心一下"], ["share", "📷 分享工作"]].map(([k, l]) => `<button onclick="celebOpen('${ch}','${k}')">${l}</button>`).join("")}</div>${phoneDateBtn(ch)}

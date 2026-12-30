@@ -700,7 +700,7 @@ const BD_BOSS = {
   function ask(k, w, t, md, done) {   // 傳訊息來約；沒有聯絡方式就請公司轉達
     const D = BD2[k], v = t === "self" ? selfVer(k) : heroVer(k), say = (t === "self" ? D.ask[v] || D.ask.again : D.inv[v] || D.inv.again).replace("{day}", dayText(...md, w));
     const has = Celebs.hasContact(k), who = has ? `💬 ${nm(k)}` : `${nm(k)}（請公司轉達）`, rec = (from, x) => { if (has) Celebs.pushMsg(k, from, x, { unread: false }); }; rec("them", say);
-    showDialogue([{ speaker: who, text: say }], [["好，我會去。", D.yes, true], ["那天可能沒辦法。", D.no, false]].map(([text, r, ok]) => { const c = { text, effects: {}, affection: {}, after: [] }; c.onPick = () => { rec("me", text); rec("them", r); if (ok) plans().push({ w, a: (w - 1) * 7 + inWeek(...md, w), k, t }); c.after = [{ speaker: who, text: r }, ...(ok ? [{ speaker: "📅 月曆", text: "已經記到月曆上了。生日之約不會佔用當天的行程。" }] : [])]; return ""; }; return c; }), done, { hideFx: true });
+    showDialogue([{ speaker: who, text: say }], [["好，我會去。", D.yes, true], ["那天可能沒辦法。", D.no, false]].map(([text, r, ok]) => { const c = { text, effects: {}, affection: {}, after: [] }; c.onPick = () => { rec("me", text); rec("them", r); if (ok) plans().push({ w, a: (w - 1) * 7 + inWeek(...md, w), k, t }); c.after = [{ speaker: who, text: r }, ...(ok ? [{ speaker: "📅 月曆", text: "已經記到月曆和行程表了。當天的行程照常進行，晚上再赴約。" }] : [])]; return ""; }; return c; }), done, { hideFx: true });
   }
   function weekStart(w, done) {
     const L = log(), y = yearOfW(w), out = [], asks = []; if (state.ended || w > state.maxWeeks) { done(); return; }
@@ -726,7 +726,7 @@ const BD_BOSS = {
   window.birthdayGiftLine = (k) => BDAY[k] && inWeek(...B[k], state.week) >= 0 ? BDAY[k].gift : "";
   const _gift = window.applyGiftReaction;
   window.applyGiftReaction = function (s, ss, ch) { const r = _gift.apply(this, arguments), x = window.birthdayGiftLine(ch); return x && r && r.line ? { ...r, line: r.line + x } : r; };
-  window.Birthdays = { known, dating, BDAY, BD2, BD_BOSS, playBirthday, playHero, ofWeek, weekStart, heroHost, wishOf, selfVer, heroVer };
+  window.Birthdays = { heroDay, known, dating, BDAY, BD2, BD_BOSS, playBirthday, playHero, ofWeek, weekStart, heroHost, wishOf, selfVer, heroVer };
 }
 /* =====================================================================
  * 節日限定事件（使用者文本）：情人節 2/14、聖誕節 12/25、跨年 12/31
@@ -953,7 +953,7 @@ const FEST_FLIRT = {
     who.forEach((k) => { if (Celebs.hasContact(k)) push(k, "them", says(k, t, t)); });
     const pick = (k) => { const c = { text: k ? `${D.icon} 和${nm(k)}一起過` : "今年想自己過", effects: {}, affection: {}, after: [] };
       c.onPick = () => { if (k) plans().push({ w, a: (y - 1) * 364 + D.doy, k, t }); who.forEach((x) => { if (Celebs.hasContact(x)) { push(x, "me", [reply(x, t, x === k)]); push(x, "them", says(x, t, x === k ? "yes" : "no")); } });
-        c.after = [...who.filter((x) => x === k), ...who.filter((x) => x !== k)].map((x) => ({ speaker: `💬 ${nm(x)}`, text: says(x, t, x === k ? "yes" : "no").join("") })).concat(k ? [{ speaker: "📅 月曆", text: `已記下：${D.md}${D.name}，和${nm(k)}一起過。` }] : []); return ""; }; return c; };
+        c.after = [...who.filter((x) => x === k), ...who.filter((x) => x !== k)].map((x) => ({ speaker: `💬 ${nm(x)}`, text: says(x, t, x === k ? "yes" : "no").join("") })).concat(k ? [{ speaker: "📅 月曆", text: `已記下：${D.md}${D.name}，和${nm(k)}一起過。月曆和行程表都看得到。` }] : []); return ""; }; return c; };
     if (window.playSfx) window.playSfx("msg");
     showDialogue([{ speaker: "📅 月曆", text: `${D.icon} ${when}（${D.md}）是${D.name}！` }, ...who.map((k) => ({ speaker: `💬 ${nm(k)}`, text: says(k, t, t).join("") }))], [...who.map(pick), pick(null)], () => { renderTopBar(); saveGame(false); done(); }, { hideFx: true });
   }
@@ -962,8 +962,9 @@ const FEST_FLIRT = {
     if (state.ended || w > state.maxWeeks) { done(); return; }
     const q = Object.keys(DAY).filter((t) => w + DAY[t].ask === weekOf(t, yearOfW(w))), step = () => { const t = q.shift(); if (t) ask(t, yearOfW(w), step); else done(); }; step();
   }
-  const scenes = (w) => plans().filter((p) => p.w === w && !log().some((x) => x === `${p.k}_${p.t}_y${yearOfW(w)}` || x === `${p.k}_${p.t}_g_y${yearOfW(w)}`) && (PALS.includes(p.k) || B.dating(p.k) || (flirting(p.k) && script(p.k, p.t)))).map((p) => [p.a, (d) => play(p.k, p.t, w, d)]);
-  window.Festivals = { DAY, FEST_FLIRT, flirting, FESTIVALS, FEST_AGAIN, FEST_ASK, hosts, play, ask, weekStart, scenes, weekOf };
+  const live = (p) => !!(PALS.includes(p.k) || B.dating(p.k) || (flirting(p.k) && script(p.k, p.t)));   // 這個約還算數
+  const scenes = (w) => plans().filter((p) => p.w === w && !log().some((x) => x === `${p.k}_${p.t}_y${yearOfW(w)}` || x === `${p.k}_${p.t}_g_y${yearOfW(w)}`) && live(p)).map((p) => [p.a, (d) => play(p.k, p.t, w, d), p]);
+  window.Festivals = { live, DAY, FEST_FLIRT, flirting, FESTIVALS, FEST_AGAIN, FEST_ASK, hosts, play, ask, weekStart, scenes, weekOf };
 }
 /* ---------- 快轉看過的對話：看過的台詞記在這台裝置（重新開始也有效），遇到沒看過的台詞或選項自動停下 ---------- */
 {
@@ -1779,7 +1780,7 @@ Object.entries({"work": [["今天拍《{t}》，在雨裡跑了一整天。收�
     (state.completedProjects || []).forEach((c) => { const k = keyOf(c); if (s.done[k]) return; if (window.starAwardHold && window.starAwardHold(c.id)) return; s.done[k] = 1; onWrap(c); });
     Object.values(((state.showbiz || {}).rel) || {}).forEach((r) => { if (s.rel[r.id] || r.power == null || !r.wk) return; s.rel[r.id] = 1; const d = { t: r.title, n: r.best }, k = r.best === 1 ? "one" : r.best <= KIND[r.kind].top ? "on" : "off";
       post({ kind: "rel", text: fill(POST_REL[r.kind][0], d), cm: comments([fresh("r_" + r.kind, CM_REL[r.kind]), fresh("k_" + k, CM_RANK[k]), fresh("r_" + r.kind, CM_REL[r.kind])], d) }); grow(k === "one" ? 6 : k === "on" ? 3 : 1); });
-    (state.awardHistory || []).forEach((a) => { if (!a || s.aw[awKey(a)]) return; s.aw[awKey(a)] = 1; const won = (a.results || []).filter((r) => r.won); if (!won.length) return; const t = won[0].name || a.name || "大獎"; post({ kind: "award", text: fresh("aw", POST_AWARD), cm: comments([fresh("caw", CM_AWARD), fresh("caw", CM_AWARD), fresh("caw", CM_AWARD)], { t }) }); grow(8); });
+    (state.awardHistory || []).forEach((a) => { if (!a || s.aw[awKey(a)]) return; s.aw[awKey(a)] = 1; const won = (a.results || []).filter((r) => r.won); if (!won.length) return; const t = won[0].name || a.name || "大獎"; post({ kind: "award", text: fresh("aw", POST_AWARD), t, base: s.fans * 2.5, cm: window.awardComments(t) }); grow(8); });
     const who = [], people = Object.keys(NPC_POSTS).filter(known).length, times = (people >= 6 ? 2 : 1) + (R() < 0.4 ? 1 : 0); for (let i = 0; i < times; i++) { const k = npcPost(w, who); if (k) who.push(k); }   // 認識的人越多，社群越熱鬧
     const gap = fanBase() - s.fans; s.fans += gap > 0 ? Math.round(gap * 0.12) : Math.round(gap * 0.02);
     if (s.bounce > 0) { s.bounce -= 1; grow(1.4); }
@@ -1806,8 +1807,8 @@ Object.entries({"work": [["今天拍《{t}》，在雨裡跑了一整天。收�
   function talkOpts(p) { if (p.kind !== "npc" || p.said || !talkable(p) || !SO_TALK[p.who]) return null; const a = SO_TALK[p.who][npcList(p.who).indexOf(p.text)]; return a ? two(a).map((x) => x.map((y) => fill(y, {}))) : null; }
   const MINE_BY = {}; for (const T of Object.values(SO_MINE)) for (const P of T) for (const [k, c, ...o] of P) MINE_BY[k + c] = o;
   function replyOpts(p, i) {
-    const c = p.cm[i]; if (!c || !c.k || c.re || c.to || c.me || !talkable(p) || !["mine", "wrap"].includes(p.kind)) return null;
-    const m = (c.t + p.text).match(/《([^》]+)》/), t = m ? m[1] : "", hit = (tpl) => fill(tpl, { t }) === c.t;
+    const c = p.cm[i]; if (!c || !c.k || c.re || c.to || c.me || !talkable(p) || !["mine", "wrap", "award"].includes(p.kind)) return null;
+    const m = (c.t + p.text).match(/《([^》]+)》/), t = p.t || (m ? m[1] : ""), hit = (tpl) => fill(tpl, { t }) === c.t;
     const a = Object.entries(SO_WRAP).find(([x]) => hit(x)), b = a ? a[1] : (Object.entries(MINE_BY).find(([x]) => x.startsWith(c.k) && hit(x.slice(c.k.length))) || [])[1]; return b ? two(b).map((x) => x.map((y) => fill(y, { t }))) : null;
   }
   let asking = null, typing = null;   // asking＝正在選留言的地方 [貼文, 第幾則留言（-1＝貼文本身）]；typing＝角色正在輸入
@@ -1912,6 +1913,132 @@ Object.entries({"work": [["今天拍《{t}》，在雨裡跑了一整天。收�
       Social.add({ kind: "news", text: `【獨家】${state.heroName}與${n}同遊！${id === "admit" ? "本人大方承認戀情。" : id === "quiet" || id === "silent" ? "本人至今沒有回應。" : "本人親自回應了。"}`, cm: Social.comments([0, 1].map(() => Social.fresh("sc_" + id, SCN_CM[id])), {}) });
       if (SCN_POST[id]) Social.add({ kind: "own", text: SCN_POST[id], cm: Social.comments([0, 1].map(() => Social.fresh("sc_" + id, SCN_CM[id])), {}) });
       return ""; } })), () => { if (locState.open) locLeave(); renderTopBar(); done(); }, { hideFx: true });
+  };
+}
+/* ---------- 得獎後的祝賀：有聯絡方式的人當天傳訊息；得獎貼文下面大家來留言 ----------
+ * AWARD_MSG[角色]：[關係, 訊息, [[女主回, 角色回]×2]]（0=一般，love=交往中）；AWARD_CM[角色]：[留言, "女主回|角色回", "女主回|角色回"]；{t}＝獎項名稱 */
+const AWARD_MSG = {
+  shenYao: [
+    [0, "看到了。{t}。……恭喜。", [["就這樣？", "嗯。講太多妳會驕傲。……拿得很漂亮。"], ["謝謝，都是你平常嚴格。", "是妳自己撐過來的。我只負責念妳。"]]],
+    [0, "致詞的時候聲音有點抖。不過沒有走音。恭喜。", [["你連這個都在聽！", "職業病。……今天不扣分。"], ["我真的好緊張。", "看得出來。但是妳有好好說完。"]]],
+    [0, "獎盃放穩一點，別摔了。恭喜妳。", [["我抱著它睡覺可以嗎？", "會壓到臉。放床頭就好。"], ["我會好好收著的。", "嗯。旁邊留個位置，下次還會用到。"]]],
+    [0, "今天放妳一天假。明天再練。", [["得獎的人不能多放一天嗎？", "……那就兩天。不能再多了。"], ["明天我會準時到！", "不用太早。睡飽再來。"]]],
+    ["love", "我看了轉播。唸到妳名字的時候，我比妳還早站起來。", [["真的嗎？好想看！", "沒有錄影。妳自己想像。……恭喜，我很高興。"], ["我在台上就好想見你。", "嗯。我也是。回來的路上慢慢走，我等妳。"]]],
+    ["love", "V|0:09|……恭喜。今天的妳，很好看。這句只說一次，自己存起來。", [["我已經存了！", "……動作真快。"], ["可以再說一次嗎？", "回來再說。當面說。"]]]],
+  guTingYu: [
+    [0, "恭喜妳拿下{t}。這是妳應得的，請好好享受今晚。", [["謝謝你一直相信我。", "我只是比別人早一點看見。以後，大家都會看見的。"], ["我還有點不敢相信。", "沒關係，慢慢來。明天醒來，獎盃還會在。"]]],
+    [0, "公司的電話從剛才就沒有停過。我請他們都明天再打，今天是妳的時間。", [["這樣沒關係嗎？", "沒關係。值得合作的人，願意多等一天。"], ["你想得好周到。", "妳專心開心就好，其他的交給我。"]]],
+    [0, "恭喜。我把妳致詞的那一段，看了兩次。", [["有哪裡說不好嗎？", "沒有。第二次，只是單純想再看一次。"], ["看兩次也太多了！", "其實是三次。我少說了一次。"]]],
+    [0, "大廳的展示櫃空出了一格。如果妳願意，我們想把獎盃的照片放在那裡。", [["當然願意！", "謝謝。那是整個大廳，光線最好的位置。"], ["會不會太招搖？", "不會。讓大家知道努力有結果，是件好事。"]]],
+    ["love", "恭喜妳。今天在別人面前，我只能鼓掌。其實，我很想過去抱妳。", [["那等一下補給我。", "好。車已經在門口了，我在裡面等妳。"], ["我有看到你在鼓掌。", "那就好。我怕自己拍得太用力了。"]]],
+    ["love", "家裡的櫃子我整理好了，給獎盃留了位置。旁邊，也留了一點空間。", [["旁邊要放什麼？", "放我們的合照。今天拍一張，好嗎？"], ["你怎麼知道我會得獎？", "不知道。不管有沒有，今天都值得紀念。"]]]],
+  luChengQian: [
+    [0, "恭喜。{t}，很重的一座獎。", [["真的很重，我手好痠。", "我說的是意思。……手痠的話，熱敷一下。"], ["謝謝前輩！", "嗯。妳拿得起。"]]],
+    [0, "看到新聞了。照片拍得不錯，獎盃沒有拿反。", [["怎麼可能拿反！", "我拿反過一次。別告訴別人。"], ["你怎麼會注意這個？", "經驗。"]]],
+    [0, "第一天會睡不著。喝點熱的，別一直看手機。恭喜。", [["你怎麼知道我睡不著？", "我也是這樣過來的。"], ["好，我放下手機了。", "……妳還在回我。快去睡。"]]],
+    [0, "我以前拿獎的時候，沒有人可以說。妳今天有嗎？", [["有啊，我正在跟你說。", "……嗯。那就好。"], ["那我以後都陪你說。", "好。先說妳的，今天是妳的日子。"]]],
+    ["love", "恭喜。我把電視音量開到最大，怕漏掉妳說的話。", [["你有聽清楚嗎？", "每一句。最後那句謝謝，我也收到了。"], ["鄰居沒有抗議嗎？", "有。我跟他道歉，然後又開大了一點。"]]],
+    ["love", "湯在爐子上，熱的。獎盃帶回來給我看。", [["你只想看獎盃嗎？", "順便看妳。……說反了。"], ["我馬上回去！", "不急。路上小心，我等妳。"]]]],
+  jiangYiChen: [
+    [0, "啊啊啊啊啊恭喜！！！{t}！！！我在保母車上叫太大聲，司機差點停車！", [["幫我跟司機說對不起！", "他說沒關係！他也有鼓掌！"], ["你冷靜一點啦！", "我冷靜不了！是妳耶！是我認識的妳耶！"]]],
+    [0, "妳今天超帥！我把妳致詞的影片傳給全團看，叫他們學習一下！", [["不要啦，很丟臉！", "來不及了！隊長說妳講得比他好！"], ["他們說什麼？", "他們問我，為什麼是我在哭。"]]],
+    [0, "P|一個歪歪的蛋糕，上面用巧克力寫著「恭喜」，但是「喜」字寫到掉下去了", [["這是你做的嗎！", "對！字寫太大了，寫到桌子上去了！味道是好的！我保證！"], ["好可愛，謝謝你！", "妳喜歡就好！下次我會先量好再寫！"]]],
+    [0, "欸，獎盃重不重？可以借我摸一下嗎？就一下！我會先洗手！", [["可以啊，下次帶去給你看！", "真的嗎！那我現在就去洗手！先預備！"], ["要排隊喔。", "我排第一個！我現在就站好了！"]]],
+    ["love", "恭喜！！我現在好想昭告全世界！……可是不行，所以我對著枕頭喊了十分鐘。", [["枕頭還好嗎？", "它已經知道妳有多厲害了！它記住了！"], ["那你見面再對我喊。", "好！我會喊得很小聲！只給妳聽的那種！"]]],
+    ["love", "V|0:14|恭喜！……我本來準備了好多話，可是一看到妳在台上笑，全部忘光了。我好喜歡今天的妳。昨天的也是。", [["那明天的呢？", "明天的也先喜歡起來放！"], ["我聽了三次。", "那我再錄一個！不對，我直接去找妳！"]]]],
+  yeZhiXia: [
+    [0, "恭喜妳，{t}。今天的妳，連走上台階的樣子都很好看。", [["我差點踩到裙子！", "我看見了。妳接得很自然，沒有人會發現。"], ["被妳稱讚，好開心。", "我很少稱讚人的。妳可以多開心一點。"]]],
+    [0, "明天開始，跟妳說好話的人會變多。今天先聽我這一句：妳做得很好。", [["我會記得這一句的。", "嗯。以後聽到不好聽的話，就拿出來用。"], ["妳以前也是這樣嗎？", "是啊。所以才想先告訴妳。"]]],
+    [0, "卸妝要仔細，睡前喝一杯水。明天的照片，會比今天還多。恭喜。", [["好專業的提醒！", "拿獎的隔天腫著臉上新聞，我試過一次就夠了。"], ["我好想直接睡喔。", "不行。起來，先卸妝。我陪妳聊到卸完。"]]],
+    [0, "花明天會送到。是我自己挑的，不是助理。", [["是什麼花？", "白色的。跟妳今天的樣子很配，到了就知道。"], ["謝謝妳，我會好好插的！", "記得剪斜口。……算了，我下次去教妳。"]]]],
+  linMoLi: [
+    [0, "妳得獎了！！！我哭到假睫毛都掉了！恭喜恭喜恭喜！！", [["睫毛找到了嗎？", "找到了！黏在我的手機上！"], ["妳害我也想哭了！", "一起哭！今天哭都是開心的，不會水腫！"]]],
+    [0, "我跟全部的人說，那是我好朋友！連便利商店的店員都知道了！", [["妳也太誇張了！", "店員說恭喜，還送我一張貼紙！我貼給妳！"], ["有妳真好。", "我也是！所以宵夜妳請！得獎的人請客！"]]],
+    [0, "{t}耶！我們說好要一起變厲害的，妳跑好快喔！等等我！", [["我會等妳的。", "不用真的停下來啦！我會追上去的！妳看著！"], ["下一個就是妳了。", "好！那下次換我在台上喊妳的名字！"]]],
+    [0, "V|0:06|（尖叫聲）……對不起，太大聲了。我只是想說，恭喜妳！我好驕傲！", [["我的耳朵！", "對不起對不起！我傳一個小聲版的！"], ["這個我要存起來。", "可是都是尖叫耶……好啦，妳開心就好！"]]]],
+  aBao: [
+    [0, "恭喜！！頭條我已經寫好了！標題就叫「她終於站上去了」！", [["寫好一點喔！", "放心！我改了七次，總編說我從來沒有這麼認真過！"], ["不要寫太誇張啦。", "我已經很克制了！原本的標題有十二個驚嘆號！"]]],
+    [0, "我剛剛在記者區，按快門的手一直抖。整整六十張，五十張是糊的。", [["剩下十張呢？", "超好看！最好的那張，我洗出來送妳！"], ["糊的也傳給我吧。", "妳要糊的幹嘛！……好啦，那是我最激動的證據。"]]],
+    [0, "還記得第一次見到妳的時候，根本沒有人在拍妳。現在我連位置都搶不到了。", [["我記得，你還幫我拍照。", "對啊！所以我是第一個！以後要記得幫我留位置！"], ["以後我都先看你的鏡頭。", "說好了喔！我會舉高高的！"]]],
+    [0, "我媽叫我跟妳說恭喜，還叫我問妳有沒有吃飯。", [["跟阿姨說謝謝！", "她說不用謝，她燉了雞湯，叫我拿去給妳！"], ["得獎了，可是還沒吃飯。", "我就知道！等我，十分鐘！滷肉飯加蛋！"]]]]
+};
+const AWARD_CM = {
+  shenYao: [["恭喜。唱歌的、演戲的，都別忘了喝水。", "謝謝沈老師！我正在喝！|嗯。慢慢喝。", "這是祝賀嗎？|是。我的版本。"],
+    ["不意外。", "你早就知道了嗎？|看妳練習就知道了。", "這三個字我要裱起來！|隨妳。"],
+    ["獎拿了，明天的進度還是一樣。……恭喜。", "可以先讓我開心一天嗎？|可以。一天。", "收到，明天見！|帶獎盃來。看一下。"]],
+  guTingYu: [["恭喜。公司全體同仁，都為妳感到驕傲。", "謝謝顧總，謝謝大家！|辛苦了。今天請好好休息。", "同事們還在加班嗎？|沒有。大家看完轉播，就準時下班了。"],
+    ["實至名歸。這一路的努力，我們都看在眼裡。", "謝謝公司一直支持我！|是妳先證明了自己。", "我會繼續加油的！|不急。先慶祝，再出發。"],
+    ["{t}，恭喜。慶功的蛋糕，已經請人準備了。", "有草莓的嗎？|有。也有卡士達的。", "可以邀請大家一起吃嗎？|當然。訂的是最大的那一種。"]],
+  luChengQian: [["恭喜。", "謝謝前輩！|嗯。", "好簡短！|重要的事，兩個字就夠了。"],
+    ["作品說話了。恭喜。", "聽前輩這麼說，好感動。|是實話。", "我還會繼續努力的！|我知道。期待下一部。"],
+    ["{t}。以後，要改叫妳前輩了。", "千萬不要！！|開玩笑的。難得一次。", "那學弟，請多指教。|……是。請多指教。"]],
+  jiangYiChen: [["恭喜！！！我按讚按到手機當掉了！！", "手機還好嗎！|重開機了！我又回來按了！", "一次就夠了啦！|不夠！這個獎值得一百個讚！"],
+    ["{t}！！！我宣布今天是國定假日！！", "你沒有這個權力吧！|我在我們團裡有！大家都放假了！", "那我要放三天！|准了！！"],
+    ["好帥好帥好帥！我也要更努力才行！", "一起加油！|好！！下次頒獎典禮見！", "你已經很厲害了！|妳這樣說，我今天要多練兩個小時！"]],
+  yeZhiXia: [["恭喜。禮服很美，笑容更美。", "謝謝知夏姐！|下次紅毯，我們一起走。", "妳的稱讚我收下了！|好好收著，我很少給的。"],
+    ["這座獎，選對人了。", "聽到妳這麼說，好想哭。|別哭。妝花了可惜。", "我會努力配得上它的！|妳已經配得上了。"],
+    ["{t}，恭喜妳。今晚的鏡頭，都是妳的。", "我還是很不習慣鏡頭。|看不出來。那就是最好的狀態。", "下次換妳了！|好啊。那妳要來幫我鼓掌。"]],
+  linMoLi: [["那是我朋友！！大家看到了嗎！！那是我朋友！！！", "大家都看到了啦！|不夠！我要再說一次！那是我朋友！！", "妳的驚嘆號好多！|因為開心都裝不下了！"],
+    ["恭喜恭喜！獎盃借我抱一下嘛～", "來啊，兩個人一起抱！|好！！順便拍一百張照片！", "要先請我吃蛋糕。|成交！我現在就去買！"],
+    ["我剛剛把這則念給我媽聽，念到一半就哭了", "不要哭啦！|是開心的哭！我媽也哭了！", "幫我跟阿姨問好！|她說妳好漂亮！叫妳多吃一點！"]],
+  aBao: [["獨家！本記者證實：她真的超級努力！", "這算新聞嗎？|當然算！而且是頭條！", "謝謝記者大人！|不客氣！照片等一下傳給妳！"],
+    ["現場最大聲的歡呼就是我！喉嚨已經沒有聲音了！", "我有聽到！|真的嗎！那喉嚨壞掉也值得了！", "快去喝蜂蜜水！|正在喝！打字不用喉嚨，我還可以再喊！恭喜！！"],
+    ["{t}！！底片都用光了！（我用的是數位相機，但是心情上用光了！）", "你好好笑！|我是認真的！記憶卡真的滿了！", "記得傳照片給我！|沒問題！有三百張，妳慢慢選！"]],
+  suWanQing: [["恭喜妳。這一次我輸得很服氣。下一次，我會更努力。", "妳的歌我每天都在聽！|……那我更不能輸了。", "下一屆再一起加油！|好。說定了。"],
+    ["{t}，恭喜。能和妳站在同一個時代，很幸運。", "我也這麼覺得！|那，請繼續往前走。我會跟上的。", "這句話好美。|本來想寫成歌的，先送給妳。"]],
+  heYuTong: [["恭喜。我把妳的作品又看了一遍，做了四頁筆記。", "筆記可以借我看嗎？|可以。有兩頁是在稱讚妳。", "四頁！也太認真了！|要贏妳，當然要認真。"],
+    ["恭喜得獎。下次入圍名單，我會排在妳旁邊。", "我等妳！|好。我不會讓妳等太久。", "那我也不能鬆懈了。|請務必不要鬆懈。贏得太輕鬆，沒有意思。"]]
+};
+const AWARD_FAN = ["唸到名字的那一秒，我尖叫到樓上來敲門", "我家的狗被我嚇到了，但是牠也很開心", "從第一支廣告就開始追，今天真的值得了", "【{t}】！！！明天要穿最好看的衣服去上班", "致詞那段我已經看二十遍了", "剛剛在捷運上看到新聞，直接哭出來，旁邊阿姨遞衛生紙給我", "得獎的人是妳，請客的人是我！今天全班喝飲料！", "妳的努力，我們都知道", "媽媽問我為什麼在哭，我說我們家的孩子得獎了", "今晚的星星有名字了", "這是我今年聽過最好的消息", "獎盃好亮，可是妳更亮（我是認真的）"];
+{
+  const MEN = ["shenYao", "guTingYu", "luChengQian", "jiangYiChen"], fillT = (x, t) => x.replace(/\{t\}/g, t);
+  const dating = (k) => (window.Celebs && Celebs.CELEBS[k] ? Celebs.C().partner === k : MEN.includes(k) && getRelationshipStage(state, k) === "dating");
+  // 交往後不再叫「顧總」「沈老師」：公開貼文本來就保持客氣，所以只換訊息，不換留言
+  let who = [];
+  window.awardCheer = (name) => {   // 得獎當天：有聯絡方式的人都傳訊息來；正在等回覆的對話只送祝賀、不蓋掉原本的回覆選項
+    if (!window.Celebs || state.ended) return; who = [];
+    for (const k of Object.keys(AWARD_MSG)) { if (!Celebs.hasContact(k)) continue; const L = AWARD_MSG[k], love = dating(k), P = L.filter((m) => (m[0] === "love") === love), m = Social.fresh(`am_${k}${love ? "_l" : ""}`, P), i = L.indexOf(m);
+      Celebs.pushMsg(k, "them", fillT(m[1], name), Celebs.pendingReply(k) ? {} : { reply: "award", ai: i }); who.push(k); }
+  };
+  window.awardCheerToast = () => { if (!who.length) return; const n = who.map((k) => CHARACTERS_META[k].name); who = []; if (window.celebToast) celebToast(`💬 ${n.slice(0, 3).join("、")}${n.length > 3 ? ` 等 ${n.length} 人` : ""} 傳來了祝賀訊息`); if (window.playSfx) window.playSfx("msg"); };
+  // 得獎貼文的留言：認識的人全部都來，競爭對手也會來，前後夾著粉絲
+  window.awardComments = (t) => {
+    const F = Object.keys(AWARD_CM).filter((k) => Social.metAny(k) || (ACTS[k] || {}).rival).sort(() => Math.random() - 0.5).map((k) => { const c = Social.fresh("ac_" + k, AWARD_CM[k]); return [k, c[0]]; });
+    const fans = Social.comments([0, 1, 2, 3, 4].map(() => Social.fresh("af", AWARD_FAN)).concat(Social.fresh("caw", CM_AWARD)), { t }), vip = F.flatMap((f) => Social.comments([], { t }, [f])), out = [];
+    while (vip.length || fans.length) { if (vip.length) out.push(vip.shift()); if (vip.length && Math.random() < 0.5) out.push(vip.shift()); if (fans.length) out.push(fans.shift()); } return out;
+  };
+  for (const L of Object.values(AWARD_CM)) for (const [c, ...o] of L) SO_WRAP[c] = o;
+  Object.assign(window, { AWARD_MSG, AWARD_CM });
+}
+/* ---------- 節日、生日、頒獎典禮：當天就演，行程表也看得到 ----------
+ * 行程跑到那一天，當天的工作結束後立刻播放（和一般約會相同），不再等到週末；沒演到的（舊存檔）週末仍會補上 */
+{
+  const nm = (k) => (CHARACTERS_META[k] || {}).name || "", dayOf = (w, i) => (w - 1) * 7 + i;
+  // 某週某天的安排：[圖示, 說明, 當天要演的劇情]
+  function dayPlans(w, i) {
+    if (!state || !window.Birthdays) return [];
+    const a = dayOf(w, i), out = [], B = state.bdayPlans || [], hero = B.find((p) => p.a === a && p.t === "hero");
+    if (Birthdays.heroDay(w) === i) out.push(["🎂", hero ? `你的生日・和${nm(hero.k)}一起過` : "你的生日", (d) => Birthdays.playHero(w, d)]);
+    B.filter((p) => p.a === a && p.t === "self").forEach((p) => out.push(["🎂", `陪${nm(p.k)}過生日`, (d) => Birthdays.playBirthday(p.k, w, d)]));
+    (state.festPlans || []).filter((p) => p.a === a && (w < state.week || Festivals.live(p))).forEach((p) => { const D = Festivals.DAY[p.t]; out.push([D.icon, p.t === "nye" ? `和${nm(p.k)}跨年` : `和${nm(p.k)}過${D.name}`, (d) => { if (Festivals.scenes(w).some((x) => x[2] === p)) Festivals.play(p.k, p.t, w, d); else d(); }]); });
+    return out;
+  }
+  window.dayPlans = dayPlans;
+  window.dayPlanHtml = (w, i, rest) => dayPlans(w, i).slice(rest ? 1 : 0).map(([ic, t]) => `<small class="eve">${ic} 晚上：${esc(t)}</small>`).join("");
+  const _ex = window.executeDay;
+  window.executeDay = function (idx) {
+    const w = state.week, L = runnerState.running ? dayPlans(w, idx) : [], r = _ex.apply(this, arguments);
+    if (!L.length || state.ended) return r;
+    runnerState.dateScenes = runnerState.dateScenes || [];
+    L.forEach(([ic, t, f]) => { runnerState.dateScenes.push({ __day: f }); runnerState.logs.push(`${DAYS[idx]}（晚間）${ic} ${t}`); });
+    return { ...r, desc: `${r.desc || ""}\n${L.map(([ic, t]) => `${ic} 晚上：${t}`).join("\n")}` };
+  };
+  const _pd = window.playDates;
+  window.playDates = function (list, done) {
+    const days = (list || []).filter((p) => p.__day), rest = (list || []).filter((p) => !p.__day);
+    if (!days.length) return _pd.apply(this, arguments);
+    const step = () => { const p = days.shift(); if (!p) { done(); return; } if (locState.open) locLeave(); p.__day(step); };
+    return rest.length ? _pd(rest, step) : step();
   };
 }
 /* ---------- 小劇場：跟主線、感情線無關的日常短篇。H=女主角 S=旁白 G=顧廷宇 Y=沈曜 M=林茉莉 B=阿寶 R=韓瑞俊 A=亞特 Z=葉知夏 ---------- */
