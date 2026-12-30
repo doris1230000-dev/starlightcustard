@@ -3260,6 +3260,7 @@
       { id: "outfit_galaxy_gown", name: "星河銀月薄紗晚禮服", icon: "🌌", price: 68000, img: "assets/hero_outfit_galaxy_idle.png", portraits: { idle: "assets/hero_outfit_galaxy_idle.png", shy: "assets/hero_outfit_galaxy_shy.png", happy: "assets/hero_outfit_galaxy_happy.png", tired: "assets/hero_outfit_galaxy_tired.png" }, pay: { music: 0.2, drama: 0.1 }, desc: "音樂／錄音酬勞 +20%、戲劇／電視 +10%。" },
       { id: "outfit_gold_gown", name: "金葉流光刺繡禮服", icon: "🌟", price: 72000, img: "assets/hero_outfit_gold_idle.png", portraits: { idle: "assets/hero_outfit_gold_idle.png", shy: "assets/hero_outfit_gold_shy.png", happy: "assets/hero_outfit_gold_happy.png", tired: "assets/hero_outfit_gold_shy.png" }, pay: { movie: 0.2, ad: 0.1 }, desc: "電影酬勞 +20%、廣告 +10%。" },
       { id: "outfit_champagne_gown", name: "香檳星綴蕾絲禮服", icon: "✨", price: 75000, img: "assets/hero_outfit_champagne_idle.png", portraits: { idle: "assets/hero_outfit_champagne_idle.png", shy: "assets/hero_outfit_champagne_shy.png", happy: "assets/hero_outfit_champagne_happy.png", tired: "assets/hero_outfit_champagne_shy.png" }, pay: { music: 0.2, movie: 0.15 }, desc: "音樂／錄音酬勞 +20%、電影 +15%。" },
+      { id: "outfit_moonnight_gown", name: "月夜星座曳地禮服", icon: "🌙", price: 88000, img: "assets/hero_outfit_moonnight_idle.png", portraits: { idle: "assets/hero_outfit_moonnight_idle.png", shy: "assets/hero_outfit_moonnight_shy.png", happy: "assets/hero_outfit_moonnight_happy.png", tired: "assets/hero_outfit_moonnight_shy.png" }, pay: { drama: 0.2, music: 0.2 }, desc: "戲劇／電視與音樂／錄音酬勞各 +20%。" },
       { id: "outfit_blossom_gown", name: "星願花漾薄紗禮服", icon: "🌸", price: 58000, img: "assets/hero_outfit_blossom_idle.png", portraits: { idle: "assets/hero_outfit_blossom_idle.png", shy: "assets/hero_outfit_blossom_shy.png", happy: "assets/hero_outfit_blossom_happy.png", tired: "assets/hero_outfit_blossom_tired.png" }, pay: { drama: 0.2, ad: 0.1 }, desc: "戲劇／電視酬勞 +20%、廣告 +10%。" },
       { id: "outfit_lolita", name: "珍珠蕾絲蘿莉塔洋裝", icon: "🎀", price: 36000, img: "assets/hero_outfit_lolita_idle.png", portraits: { idle: "assets/hero_outfit_lolita_idle.png", shy: "assets/hero_outfit_lolita_shy.png", happy: "assets/hero_outfit_lolita_happy.png", tired: "assets/hero_outfit_lolita_shy.png" }, pay: { ad: 0.2, music: 0.1 }, desc: "廣告酬勞 +20%、音樂／錄音 +10%。" },
       { id: "outfit_gothic", name: "緋夜薔薇哥德洋裝", icon: "🥀", price: 38000, img: "assets/hero_outfit_gothic_idle.png", portraits: { idle: "assets/hero_outfit_gothic_idle.png", shy: "assets/hero_outfit_gothic_shy.png", happy: "assets/hero_outfit_gothic_happy.png", tired: "assets/hero_outfit_gothic_shy.png" }, pay: { music: 0.2, movie: 0.1 }, desc: "音樂／錄音酬勞 +20%、電影 +10%。" },
@@ -3393,12 +3394,15 @@
       const here = (id) => (getProject(id) || {}).location === loc, m = getCurrentMonthIndex(state.week);
       return !(state.activeProjects || []).some(a => a.renew && here(a.id)) && !(state.completedProjects || []).some(c => c.renew && here(c.id) && getCurrentMonthIndex(c.week || 1) === m);
     }
+    /* 知名度片酬加成：每 10 點知名度，日薪與尾款 +5%，最多 +100%（知名度 200）；進行中的通告也會跟著調整 */
+    function famePayBonus() { return Math.max(0, Math.min(1, Math.floor((state.stats.fame || 0) / 10) * 0.05)); }
     function jobTerms(p, ap) {
+      const up = (v, k = 1) => Math.round(v * k * (1 + famePayBonus()) / 10) * 10;
       const n = ap ? ap.renew || 0 : renewTimes(p), fx = (p.completion && p.completion.effects) || {};
-      if (!n) return { renew: 0, day: p.dayMoney, final: p.finalMoney, fx };
+      if (!n) return { renew: 0, day: up(p.dayMoney), final: up(p.finalMoney), fx };
       const cut = {};
       for (const [k, v] of Object.entries(fx)) cut[k] = v > 0 ? Math.max(1, Math.round(v * RENEW_RULE.fx)) : v;
-      return { renew: n, day: Math.round(p.dayMoney * RENEW_RULE.pay / 10) * 10, final: Math.round(p.finalMoney * RENEW_RULE.pay / 10) * 10, fx: cut };
+      return { renew: n, day: up(p.dayMoney, RENEW_RULE.pay), final: up(p.finalMoney, RENEW_RULE.pay), fx: cut };
     }
 
     /* 購物中心：換裝與道具 */
@@ -3447,7 +3451,7 @@
       const c = state.jobCounts, o = OUTFITS_DATA.find(x => x.id === state.equippedOutfit);
       const ach = JOB_ACHIEVEMENTS_DATA.filter(a => state.unlockedAchievements.includes(a.id)).map(a => a.name);
       const aw = MAJOR_AWARDS_DATA.filter(a => state.earnedAwards.includes(a.id)).map(a => a.name);
-      byId("stats-bars").innerHTML += `<div class="interact-card-desc" style="margin-top:6px">👗 ${o ? o.name : "未換裝"}<br>🎬 通告 ${c.total}（廣告${c.ad}・音樂${c.music}・戲劇${c.drama}・電影${c.movie}）<br>🏅 成就 ${ach.length}/${JOB_ACHIEVEMENTS_DATA.length}${ach.length ? "：" + ach.join("、") : ""}<br>🏆 獎項 ${aw.length}/${MAJOR_AWARDS_DATA.length}${aw.length ? "：" + aw.join("、") : ""}</div>`;
+      byId("stats-bars").innerHTML += `<div class="interact-card-desc" style="margin-top:6px">👗 ${o ? o.name : "未換裝"}<br>⭐ 知名度片酬加成 +${Math.round(famePayBonus() * 100)}%（每 10 點知名度 +5%，最多 +100%）<br>🎬 通告 ${c.total}（廣告${c.ad}・音樂${c.music}・戲劇${c.drama}・電影${c.movie}）<br>🏅 成就 ${ach.length}/${JOB_ACHIEVEMENTS_DATA.length}${ach.length ? "：" + ach.join("、") : ""}<br>🏆 獎項 ${aw.length}/${MAJOR_AWARDS_DATA.length}${aw.length ? "：" + aw.join("、") : ""}</div>`;
     };
 
     const getProject = (id) => PROJECTS_DATA.find(p => p.id === id);
@@ -3591,7 +3595,7 @@
       const T = jobTerms(p, ap);
       const done = !p.repeatable && !T.renew && (state.completedProjects || []).some(c => c.id === p.id);
       const st = checkGigRequirement(p);
-      const rules = `總需求 ${p.totalDays} 天・每週 ${p.daysPerWeek.min}~${p.daysPerWeek.max} 天・日薪 $${T.day.toLocaleString()}＋尾款 $${T.final.toLocaleString()}`;
+      const rules = `總需求 ${p.totalDays} 天・每週 ${p.daysPerWeek.min}~${p.daysPerWeek.max} 天・日薪 $${T.day.toLocaleString()}＋尾款 $${T.final.toLocaleString()}${famePayBonus() ? `<br>⭐ 知名度片酬加成 +${Math.round(famePayBonus() * 100)}%（已計入）` : ""}`;
       const head = `<div class="interact-card-top"><span>${p.icon} ${p.name}${T.renew ? ` <span class="star-badge renew">🔁 續約</span>` : p.starred ? ` <span class="star-badge">${p.starBadge || "★ 特別事件"}</span>` : ""}</span></div><div class="interact-card-desc">${rules}<br>門檻：${reqText(p)}</div>${done ? "" : gradeHtml(p, ap)}`;
       if (ap) {
         const left = p.totalDays - ap.completedDays;
@@ -4836,7 +4840,7 @@
     let shopTab = "gift", shopMode = "mall", bagSel = null;
     const SHOP_TABS = { mall: [["gift", "🎁 禮品店"], ["outfit", "👗 服飾店"], ["bag", "🎒 背包"]], home: [["bag", "🎒 背包"], ["wardrobe", "👗 衣櫃"]] };
     const GIFT_USE = { care: "保養類", office: "文具類", gear: "器材類", food: "點心類", music: "音樂類", fashion: "時尚類" };
-    const OUTFIT_TAGS = { outfit_gothic: "神祕・暗夜薔薇", outfit_lolita: "甜美・古典娃娃", outfit_blossom_gown: "浪漫・花漾星願", outfit_gold_gown: "華麗・金葉女神", outfit_champagne_gown: "閃耀・香檳星夜", outfit_racing: "帥氣・賽道街頭", outfit_galaxy_gown: "璀璨・星河銀月", outfit_purple_gown: "夢幻・紫晶星砂", outfit_blue_gown: "夢幻・星砂純淨", outfit_mermaid_gown: "優雅・冰藍流光", outfit_black_gown: "成熟・高貴優雅", outfit_leather: "酷颯・叛逆帥氣", outfit_red_gown: "熱情・璀璨奪目", outfit_camellia_tux: "紳雅・山茶珍珠", outfit_wedding: "純白・夢幻誓言", outfit_longcoat: "沉靜・知性冬日", outfit_cream_suit: "俐落・奶油職場", outfit_knit_cardigan: "溫柔・粉杏針織", outfit_trench: "成熟・俐落知性", outfit_denim: "活潑・清爽甜心", outfit_lace: "夢幻・甜美典雅", outfit_tweed: "名媛・精緻優雅", outfit_bomber: "青春・元氣街頭", outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
+    const OUTFIT_TAGS = { outfit_gothic: "神祕・暗夜薔薇", outfit_lolita: "甜美・古典娃娃", outfit_blossom_gown: "浪漫・花漾星願", outfit_gold_gown: "華麗・金葉女神", outfit_champagne_gown: "閃耀・香檳星夜", outfit_moonnight_gown: "夢幻・月夜星座", outfit_racing: "帥氣・賽道街頭", outfit_galaxy_gown: "璀璨・星河銀月", outfit_purple_gown: "夢幻・紫晶星砂", outfit_blue_gown: "夢幻・星砂純淨", outfit_mermaid_gown: "優雅・冰藍流光", outfit_black_gown: "成熟・高貴優雅", outfit_leather: "酷颯・叛逆帥氣", outfit_red_gown: "熱情・璀璨奪目", outfit_camellia_tux: "紳雅・山茶珍珠", outfit_wedding: "純白・夢幻誓言", outfit_longcoat: "沉靜・知性冬日", outfit_cream_suit: "俐落・奶油職場", outfit_knit_cardigan: "溫柔・粉杏針織", outfit_trench: "成熟・俐落知性", outfit_denim: "活潑・清爽甜心", outfit_lace: "夢幻・甜美典雅", outfit_tweed: "名媛・精緻優雅", outfit_bomber: "青春・元氣街頭", outfit_casual: "日常・輕便舒適", outfit_cute: "廣告・甜美可愛", outfit_stage: "舞台・璀璨華麗", outfit_gown: "典禮・優雅星光" };
     function openShop(tab = "gift", mode = "mall") { if (activeDialogueQueue) return; shopTab = tab; shopMode = mode; bagSel = null; byId("shop-toast").textContent = ""; byId("shop-modal").hidden = false; renderShop(); }
     function closeShop() { byId("shop-modal").hidden = true; if (typeof locRender === "function") locRender(); renderTopBar(); }
     function switchShopTab(t) { shopTab = t; bagSel = null; byId("shop-toast").textContent = ""; renderShop(); }
