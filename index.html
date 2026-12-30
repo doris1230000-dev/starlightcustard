@@ -3394,8 +3394,13 @@
       const here = (id) => (getProject(id) || {}).location === loc, m = getCurrentMonthIndex(state.week);
       return !(state.activeProjects || []).some(a => a.renew && here(a.id)) && !(state.completedProjects || []).some(c => c.renew && here(c.id) && getCurrentMonthIndex(c.week || 1) === m);
     }
-    /* 知名度片酬加成：每 10 點知名度，日薪與尾款 +5%，最多 +100%（知名度 200）；進行中的通告也會跟著調整 */
-    function famePayBonus() { return Math.max(0, Math.min(1, Math.floor((state.stats.fame || 0) / 10) * 0.05)); }
+    /* 知名度片酬加成：每 10 點知名度提升一級，越紅漲得越快；進行中的通告也會跟著調整
+     * 每級：50 以下 +5%、50~100 +15%、100~150 +25%、150~200 +35%（50→+25%、100→+100%、150→+225%、200→+400%） */
+    const FAME_PAY_STEPS = [[0, 5], [50, 15], [100, 25], [150, 35]];
+    function famePayBonus() {
+      const f = Math.max(0, Math.min(200, state.stats.fame || 0));
+      return FAME_PAY_STEPS.reduce((sum, [from, pct]) => sum + Math.max(0, Math.min(5, Math.floor((f - from) / 10))) * pct, 0) / 100;
+    }
     function jobTerms(p, ap) {
       const up = (v, k = 1) => Math.round(v * k * (1 + famePayBonus()) / 10) * 10;
       const n = ap ? ap.renew || 0 : renewTimes(p), fx = (p.completion && p.completion.effects) || {};
@@ -3451,7 +3456,7 @@
       const c = state.jobCounts, o = OUTFITS_DATA.find(x => x.id === state.equippedOutfit);
       const ach = JOB_ACHIEVEMENTS_DATA.filter(a => state.unlockedAchievements.includes(a.id)).map(a => a.name);
       const aw = MAJOR_AWARDS_DATA.filter(a => state.earnedAwards.includes(a.id)).map(a => a.name);
-      byId("stats-bars").innerHTML += `<div class="interact-card-desc" style="margin-top:6px">👗 ${o ? o.name : "未換裝"}<br>⭐ 知名度片酬加成 +${Math.round(famePayBonus() * 100)}%（每 10 點知名度 +5%，最多 +100%）<br>🎬 通告 ${c.total}（廣告${c.ad}・音樂${c.music}・戲劇${c.drama}・電影${c.movie}）<br>🏅 成就 ${ach.length}/${JOB_ACHIEVEMENTS_DATA.length}${ach.length ? "：" + ach.join("、") : ""}<br>🏆 獎項 ${aw.length}/${MAJOR_AWARDS_DATA.length}${aw.length ? "：" + aw.join("、") : ""}</div>`;
+      byId("stats-bars").innerHTML += `<div class="interact-card-desc" style="margin-top:6px">👗 ${o ? o.name : "未換裝"}<br>⭐ 知名度片酬加成 +${Math.round(famePayBonus() * 100)}%（每 10 點知名度提升一級，越紅漲越多，最多 +400%）<br>🎬 通告 ${c.total}（廣告${c.ad}・音樂${c.music}・戲劇${c.drama}・電影${c.movie}）<br>🏅 成就 ${ach.length}/${JOB_ACHIEVEMENTS_DATA.length}${ach.length ? "：" + ach.join("、") : ""}<br>🏆 獎項 ${aw.length}/${MAJOR_AWARDS_DATA.length}${aw.length ? "：" + aw.join("、") : ""}</div>`;
     };
 
     const getProject = (id) => PROJECTS_DATA.find(p => p.id === id);
