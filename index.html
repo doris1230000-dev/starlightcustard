@@ -1019,6 +1019,7 @@
     .day-row .dn small{display:block;font-weight:600;font-size:12px;color:var(--muted)}
     .day-row .ic{font-size:24px;text-align:center}
     .day-row .nm{font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis}
+    .day-row .nm .eve{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#b8505a;line-height:1.35}
     .day-row .tg{text-align:right;font-size:12px;color:var(--muted)}
     .money-tag{display:inline-block;font-weight:900;font-size:14px;padding:1px 8px;border-radius:7px;border:1px solid #e6b9a0;background:#fde3d6;color:#b54a2f}
     .money-tag.plus{background:#eef3cf;border-color:#c6cf8a;color:#55701e}
@@ -2303,6 +2304,11 @@
       if (!k) return task.isDate ? "心動約會" : "";
       const v = e[k]; return `${STAT_LABELS[k]} ${v > 0 ? "+" : ""}${v}`;
     }
+    /* 這天有約、但格子裡排的是別的事（保留工作、排了課）→ 收工後赴約；行程表一定要看得到 */
+    function eveningDates(w, idx, cell) {
+      return (state.scheduledDates || []).filter(p => !p.completed && !p.__cer && p.targetWeek === w && p.targetDayIndex === idx && "date:" + p.id !== cell);
+    }
+    const dateWho = (p) => (CHARACTERS_META[p.characterId] || {}).name || "";
     function renderPlanner() {
       const grid = document.getElementById("week-grid");
       const vw = viewWeek(), past = vw < state.week;
@@ -2329,7 +2335,7 @@
           <div class="day-row ${state.selectedDay === idx && !runnerState.running ? "selected" : ""} ${isRunningDay ? "running" : ""}" onclick="selectDay(${idx})">
             <div class="dn">${dayName}<small>${DAYS_EN[idx]}</small></div>
             <div class="ic">${task.icon || "🍮"}</div>
-            <div class="nm">${task.name}</div>
+            <div class="nm">${task.isDate ? `和${dateWho(state.scheduledDates.find(p => p.id === task.planId))}約會<small class="eve">${task.name.replace("約會：", "")}</small>` : task.name}${eveningDates(vw, idx, state.weekPlan[idx]).map(p => `<small class="eve">💞 晚上：和${dateWho(p)}約會・${p.venueName}</small>`).join("")}</div>
             <div class="tg">${moneyTag}<br>${dayStatTag(task)}</div>
           </div>
         `;
@@ -2432,7 +2438,7 @@
         jobs: ["gig_street_busk", "rest_cafe", "gig_street_busk", "rest_cafe", "gig_street_busk", "rest_cafe", "rest_home"],
         rest: ["rest_home", "rest_cafe", "rest_home", "train_vocal", "rest_cafe", "rest_home", "rest_home"]
       };
-      state.weekPlan = [...(presets[mode] || presets.balanced)];
+      state.weekPlan = (presets[mode] || presets.balanced).map((t, i) => String(state.weekPlan[i]).startsWith("date:") ? state.weekPlan[i] : t);   // 約好的約會不被快速排程蓋掉
       const firstTask = findTaskById(state.weekPlan[0]);
       state.bg = firstTask.bg;
       state.mood = firstTask.mood;
@@ -3707,6 +3713,7 @@
           }
         }
       }
+      (state.scheduledDates || []).filter(d => !d.completed && d.targetWeek === state.week && d.hasWorkConflictNag && !plan[d.targetDayIndex]).forEach(d => { plan[d.targetDayIndex] = "date:" + d.id; d.hasWorkConflictNag = false; });
       state.weekPlan = plan.map(t => t || "rest_home");
       renderPlanner(); renderStage();
       if (notify && locState.open) locRender();
@@ -3737,6 +3744,8 @@
         const cur = state.weekPlan[state.selectedDay] === taskId ? 1 : 0;
         if ((c[id] || 0) - cur >= p.daysPerWeek.max) { plannerMsg = `「${p.short}」每週最多排 ${p.daysPerWeek.max} 天。`; renderPlanner(); return; }
       }
+      const was = String(state.weekPlan[state.selectedDay]), kept = was.startsWith("date:") && (state.scheduledDates || []).find(p => "date:" + p.id === was && !p.completed);
+      if (kept) { kept.hasWorkConflictNag = true; plannerMsg = `${DAYS[state.selectedDay]}和${dateWho(kept)}的約會還在，當天晚上會赴約。`; }
       state.weekPlan[state.selectedDay] = taskId;
       const task = findTaskById(taskId);
       state.bg = task.bg || state.bg;
@@ -3811,8 +3820,7 @@
       runnerState.logs.push(`${dayName}【${shown.name}】${desc}（${deltaStr}）`);
       state.bg = shown.bg || state.bg;
       state.mood = state.stats.stress >= 75 ? "tired" : (shown.mood || "idle");
-      const nagPlan = (state.scheduledDates || []).find(pl => !pl.completed && pl.hasWorkConflictNag && pl.targetWeek === state.week && pl.targetDayIndex === idx);
-      if (nagPlan) {   // 保留原行程：當天照常工作，收工後赴約（男主會碎念）
+      for (const nagPlan of eveningDates(state.week, idx, null)) {   // 保留原行程：當天照常工作，收工後赴約（男主會碎念）
         nagPlan.completed = true; runnerState.dateScenes.push({ ...nagPlan });
         const vsc = MALL_SUB_SCENES[nagPlan.venueId]; if (vsc) applyInternal(vsc.internalEffects);
         runnerState.logs.push(`${dayName}（晚間）與 ${CHARACTERS_META[nagPlan.characterId].name} 赴約：${nagPlan.venueName}`);
@@ -4500,6 +4508,10 @@
       const desc = `今天與 ${name} 約好去「${plan.venueName}」。`;
       runnerState.logs.push(`${dayName}【約會：${plan.venueName}】${desc}`);
       state.bg = task.bg; state.mood = "happy";
+      for (const p of eveningDates(state.week, idx, null)) {   // 同一天還有另一個約
+        p.completed = true; p.hasWorkConflictNag = false; runnerState.dateScenes.push({ ...p });
+        runnerState.logs.push(`${dayName}（晚間）與 ${dateWho(p)} 赴約：${p.venueName}`);
+      }
       return { idx, dayName, shown: task, deltaStr: "", desc };
     }
 
@@ -4668,17 +4680,18 @@
       } else if ((s.scheduledDates || []).some(p => !p.completed && p.targetWeek === w && p.targetDayIndex === d)) label = "另一場約會";
       if (!label) return { hasConflict: false };
       return { hasConflict: true, label, options: [
-        { id: "overwrite", label: "覆蓋原行程" }, { id: "postpone", label: "延後原行程至下一個空檔" }, { id: "keep_and_nag", label: "保留原行程（約會時男主碎念工作）" }] };
+        { id: "overwrite", label: "覆蓋原行程" }, { id: "postpone", label: "延後原行程至下一個空檔" }, { id: "keep_and_nag", label: "保留原行程（收工後再赴約）" }] };
     }
     function applyDateWithConflictResolution(s, input, resolution = "overwrite") {
       const { characterId, targetWeek, targetDayIndex } = input;
       const cf = checkDateScheduleConflict(s, targetWeek, targetDayIndex);
       if (cf.hasConflict && targetWeek === s.week) {
-        const old = s.weekPlan[targetDayIndex];
+        const old = s.weekPlan[targetDayIndex], oldDate = (s.scheduledDates || []).find(p => "date:" + p.id === old && !p.completed);
+        if (resolution === "overwrite" && oldDate) cancelDatePlan(oldDate.id);
         if (resolution === "postpone") {
           const order = [...Array(7).keys()].filter(i => i !== targetDayIndex).sort((a, b) => ((a - targetDayIndex + 7) % 7) - ((b - targetDayIndex + 7) % 7));
           const free = order.find(i => findTaskById(s.weekPlan[i]).category === "rest");
-          if (free !== undefined) s.weekPlan[free] = old;
+          if (free !== undefined) { s.weekPlan[free] = old; if (oldDate) oldDate.targetDayIndex = free; }
           return scheduleDatePlan(s, input);
         }
         if (resolution === "keep_and_nag") {
@@ -4686,12 +4699,12 @@
           const plan = scheduleDatePlan(s, input);
           s.weekPlan[targetDayIndex] = old;
           plan.hasWorkConflictNag = true;
-          s.dateNagFlags[plan.id] = "你那天不是有工作嗎？差點以為你放我鴿子了。";
+          s.dateNagFlags[plan.id] = "妳今天不是還有事嗎？差點以為妳不來了。";
           return plan;
         }
       } else if (cf.hasConflict && resolution === "keep_and_nag") {
         const plan = scheduleDatePlan(s, input); plan.hasWorkConflictNag = true;
-        s.dateNagFlags = s.dateNagFlags || {}; s.dateNagFlags[plan.id] = "你那天不是有工作嗎？差點以為你放我鴿子了。";
+        s.dateNagFlags = s.dateNagFlags || {}; s.dateNagFlags[plan.id] = "妳今天不是還有事嗎？差點以為妳不來了。";
         return plan;
       }
       return scheduleDatePlan(s, input);
@@ -4702,9 +4715,9 @@
       const input = { characterId: ch, venueId: v.id, venueName: v.label, venueBg: v.bg, targetWeek: w, targetDayIndex: d };
       const cf = checkDateScheduleConflict(state, w, d);
       const done = (res) => {
-        applyDateWithConflictResolution(state, input, res);
+        const pl = applyDateWithConflictResolution(state, input, res) || input;
         saveGame(false); renderPlanner(); renderStage();
-        return `已和 ${CHARACTERS_META[ch].name} 約好第 ${w} 週${DAYS[d]}去「${v.label}」。到了那天會自動赴約。`;
+        return `已和 ${CHARACTERS_META[ch].name} 約好第 ${w} 週${DAYS[pl.targetDayIndex]}去「${v.label}」。${pl.hasWorkConflictNag ? "那天先忙完原本的行程，收工後再赴約。" : "到了那天會自動赴約。"}`;
       };
       closeInteractModal();
       if (!cf.hasConflict) { showDialogue([{ speaker: "系統", text: done("overwrite") }], null, null, { npc: ch, hideFx: true }); return; }
@@ -4958,6 +4971,7 @@
     function clearCurrentWeekSchedule() {
       if (runnerState.running) return;
       state.weekPlan = state.weekPlan.map(t => (String(t).startsWith("date:") ? t : "rest_home"));
+      (state.scheduledDates || []).filter(p => !p.completed && p.targetWeek === viewWeek() && !String(state.weekPlan[p.targetDayIndex]).startsWith("date:")).forEach(p => { state.weekPlan[p.targetDayIndex] = "date:" + p.id; p.hasWorkConflictNag = false; });
       plannerMsg = ""; renderPlanner(); renderStage(); saveGame(false);
     }
     function copyPreviousWeekSchedule() {
@@ -5049,7 +5063,7 @@
               : normEvent({ id: "date_generic_" + plan.id, character: ch, bg: plan.venueBg, lines: [{ speaker: "系統", text: `{heroName} 與 ${name} 一起來到「${plan.venueName}」，度過了輕鬆又愉快的一天。` }], internalEffects: { stress: -6, affection: { [ch]: 3 } } });
           }
         }
-        if (plan.hasWorkConflictNag) ev = { ...ev, lines: [{ speaker: name, text: (state.dateNagFlags && state.dateNagFlags[plan.id]) || "你那天不是有工作嗎？差點以為你放我鴿子了。" }, ...ev.lines] };
+        if (plan.hasWorkConflictNag) ev = { ...ev, lines: [{ speaker: name, text: (state.dateNagFlags && state.dateNagFlags[plan.id]) || "妳今天不是還有事嗎？差點以為妳不來了。" }, ...ev.lines] };
         enterScene(plan.venueBg, ch, "scene", null);
         dateAffActive = !plan.isConfession;
         playStoryEvent(ev, plan.venueBg, () => {
