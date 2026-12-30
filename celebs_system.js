@@ -2357,10 +2357,10 @@ window.playStoryEvent = function (ev, bgKey, done) {
  *   love_* 只在和對方交往時出現（第一次優先）；不加好感、不加數值
  *   [說話者, 台詞, 表情]：N 角色、H 女主角、S 旁白；{c}＝禮服的顏色
  * ===================================================================== */
-const OUTFIT_STYLE = { gown: "gown", blue_gown: "gown", mermaid_gown: "gown", black_gown: "gown", red_gown: "gown", purple_gown: "gown", galaxy_gown: "gown", gold_gown: "gown", blossom_gown: "gown",
+const OUTFIT_STYLE = { gown: "gown", blue_gown: "gown", mermaid_gown: "gown", black_gown: "gown", red_gown: "gown", purple_gown: "gown", galaxy_gown: "gown", gold_gown: "gown", champagne_gown: "gown", blossom_gown: "gown",
   cute: "sweet", lace: "sweet", lolita: "lolita", gothic: "gothic", leather: "leather", racing: "racing", trench: "coat", longcoat: "coat", cream_suit: "suit", tweed: "suit",
   casual: "casual", denim: "casual", bomber: "casual", knit_cardigan: "casual", stage: "stage", camellia_tux: "tux", wedding: "wedding" };
-const GOWN_COLOR = { gown: "星光色", blue_gown: "星砂藍", mermaid_gown: "冰藍色", black_gown: "黑絲絨", red_gown: "緋紅色", purple_gown: "紫晶色", galaxy_gown: "星河銀", gold_gown: "金葉色", blossom_gown: "花漾粉" };
+const GOWN_COLOR = { gown: "星光色", blue_gown: "星砂藍", mermaid_gown: "冰藍色", black_gown: "黑絲絨", red_gown: "緋紅色", purple_gown: "紫晶色", galaxy_gown: "星河銀", gold_gown: "金葉色", champagne_gown: "香檳金", blossom_gown: "花漾粉" };
 const OUTFIT_TALK = {
   shenYao: {
     gown: [[["N", "……今天有頒獎典禮？"], ["H", "沒有，只是想穿穿看。"], ["N", "站直。難得穿成這樣，別駝背。"], ["N", "很好看。……我說裙子。", "shy"]],
