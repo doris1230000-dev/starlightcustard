@@ -1259,12 +1259,34 @@ const ROMANCE_INVITE_LINES = {
   ab_tension_photo: ["這週陪我去街上拍一輪？", "搭檔專屬外拍，不收錢。"]
 };
 const ROMANCE_VENUE_LABEL = { training: "錄音室", ktv: "KTV 包廂", amusement_park: "有摩天輪的遊樂園", park: "公園", cinema: "電影院", office: "公司辦公室", stage: "後台化妝間", street: "街角" };
+// 女主可以答應或改天：[答應, 對方回應, 婉拒, 對方回應]；婉拒不影響關係，過幾週會再來約一次
+const ROMANCE_INVITE_PICK = {
+  sy_tension_studio: ["好，我想聽。", "嗯。我等妳。", "今晚有點累，改天好嗎？", "好。那段旋律不會跑掉，妳先休息。"],
+  sy_confession_ferris: ["好啊，去哪裡都可以。", "……嗯。那到時候見。", "這週可能不太行，下次好嗎？", "沒關係。等妳有空，我再跟妳說。"],
+  gt_tension_office: ["好，我會過去。", "嗯。我等妳。", "這週有點忙，改天可以嗎？", "可以。不急，妳先忙妳的。"],
+  gt_confession_park: ["好，我們去走走。", "那就說好了。", "這週可能不方便，下次好嗎？", "好。等妳方便的時候，我再約妳。"],
+  lml_tension_dressing: ["好，我一定去！", "太好了！我等妳喔！", "這週不行耶，下次好不好？", "好吧……那下次一定要來喔！"],
+  ab_tension_photo: ["好啊，把我拍漂亮一點！", "收到！保證拍得超好看！", "這週不行，下次再拍吧。", "沒問題！底片我先幫妳留著！"]
+};
+const ROMANCE_INVITE_REST = 3;
 const pendingConfessionPlan = (id) => (state.scheduledDates || []).find((p) => !p.completed && p.romanceEventId === id);
 const hasRomancePlan = (ch) => (state.scheduledDates || []).some((p) => !p.completed && p.romanceEventId && p.characterId === ch);
 window.hasRomanceInvitePending = hasRomancePlan;
 function inviteForConfession(ev, done) {
   const ch = ev.character, vid = ROMANCE_EVENT_BG[ev.id] || "park";
   const venue = { id: vid, label: ROMANCE_VENUE_LABEL[vid] || vid, bg: vid };
+  const free = [5, 6, 4, 3, 2, 1, 0].filter((i) => !(state.scheduledDates || []).some((p) => !p.completed && p.targetWeek === state.week && p.targetDayIndex === i && p.characterId !== ch));
+  if (!free.length) { done(); return; }
+  const m = CHARACTERS_META[ch], K = ROMANCE_INVITE_PICK[ev.id] || ["好，我會去。", "那就說好了。", "這週可能不行，下次好嗎？", "好，那下次再約。"], end = () => { locLeave(); done(); };
+  const lines = (ROMANCE_INVITE_LINES[ev.id] || ["這週，陪我出去一趟吧。"]).map((t) => ({ speaker: m.name, text: t }));
+  enterScene("office", ch, "scene", null);
+  const yes = [{ speaker: m.name, text: K[1] }];
+  showDialogue(lines, [
+    { text: K[0], effects: {}, affection: {}, after: yes, onPick: () => { const t = bookRomance(ev, ch, venue); if (t) yes.push({ speaker: "系統", text: t }); return ""; } },
+    { text: K[2], effects: {}, affection: {}, after: [{ speaker: m.name, text: K[3] }], onPick: () => { (state.romanceInviteRest = state.romanceInviteRest || {})[ev.id] = state.week; saveGame(false); return ""; } }
+  ], end, { npc: ch, hideFx: true });
+}
+function bookRomance(ev, ch, venue) {   // 答應之後才排進行程
   // 同一週已排的其他約會（同一角色）取消，避免一週約兩次
   const dup = (state.scheduledDates || []).filter((p) => !p.completed && p.characterId === ch && p.targetWeek === state.week && !p.romanceEventId);
   if (dup.length) {
@@ -1274,14 +1296,12 @@ function inviteForConfession(ev, done) {
   }
   const taken = (state.scheduledDates || []).filter((p) => !p.completed && p.targetWeek === state.week).map((p) => p.targetDayIndex);
   const day = [5, 6, 4, 3, 2, 1, 0].find((i) => !taken.includes(i));
-  if (day === undefined) { done(); return; }
+  if (day === undefined) return "";
   const plan = scheduleDatePlan(state, { characterId: ch, venueId: venue.id, venueName: venue.label, venueBg: venue.bg, targetWeek: state.week, targetDayIndex: day });
-  if (!plan || !plan.id) { done(); return; }
+  if (!plan || !plan.id) return "";
   plan.isConfession = true; plan.romanceEventId = ev.id;
   saveGame(false); renderPlanner(); renderStage();
-  const m = CHARACTERS_META[ch], lines = (ROMANCE_INVITE_LINES[ev.id] || ["這週，陪我出去一趟吧。"]).map((t) => ({ speaker: m.name, text: t }));
-  enterScene("office", ch, "scene", null);
-  showDialogue([...lines, { speaker: "系統", text: `${m.name} 約你本週${DAYS[day]}（${dayDateLabel(state.week, day)}）在「${venue.label}」見面。` }], null, () => { locLeave(); done(); }, { npc: ch, hideFx: true });
+  return `和 ${CHARACTERS_META[ch].name} 約好了：本週${DAYS[day]}（${dayDateLabel(state.week, day)}）在「${venue.label}」見面。到了那天會自動赴約。`;
 }
 const _confessionEvent = window.confessionEvent;
 window.confessionEvent = function (ch, plan) {
@@ -1307,7 +1327,7 @@ window.romanceTick = function (done) {
   const list = eligibleRomanceEventsNow();
   // 同一週已播過顧廷宇的補充／暗線事件：他的心動／告白邀約順延到下週，避免同週疊兩段
   const guBusy = (e) => e.character === "guTingYu" && state.guExtra && state.guExtra.lastWeek === state.week;
-  const ev = list.find((e) => !pendingConfessionPlan(e.id) && !hasRomancePlan(e.character) && !guBusy(e));
+  const ev = list.find((e) => !pendingConfessionPlan(e.id) && !hasRomancePlan(e.character) && !guBusy(e) && !(state.week - ((state.romanceInviteRest || {})[e.id] ?? -99) < ROMANCE_INVITE_REST));
   if (!ev) { done(); return; }
   inviteForConfession(ev, done);
 };
