@@ -4869,9 +4869,9 @@ function syFriendCg(ev, venue) {
   const r = ev && ev.cg && (SY_FRIEND_CG[venue] || []).find(([t]) => ev.lines[0].text.startsWith(t)); if (!r) return ev;
   new Image().src = ev.cg; return { ...ev, cg: null, lines: ev.lines.map((l, i) => (i >= r[1] && i <= r[2] ? { ...l, endCg: ev.cg, endCgBg: ev.bg } : l)) };
 }
-function stageDraw(ids, n, cg) {   // 沒看過的先演。交往後順序隨機；都看過以後，從現在放得出圖的段落隨機挑，同地點的照片輪流出現
+function stageDraw(ids, n, cg) {   // 沒看過的先演。交往後順序隨機；都看過以後，只挑有圖的段落，同地點的照片輪流出現
   const min = Math.min(...ids.map(n)), low = ids.filter((k) => n(k) === min); if (ids[0][0] !== "p") return low[0];
-  const pic = min ? ids.filter((k) => cg(k) && cgRoom("assets/" + cg(k)[0])) : [], from = pic.length ? pic : low; return from[Math.floor(Math.random() * from.length)];
+  const all = min ? ids.filter((k) => cg(k)) : [], pic = all.length ? cgOldest(all, (k) => "assets/" + cg(k)[0]) : [], from = pic.length ? pic : low; return from[Math.floor(Math.random() * from.length)];
 }
 function gtStagePick(ev, venue) {   // 顧廷宇：三個階段都有專屬台詞；都看過之後，第一年朋友／第二年以後曖昧偶爾回到原本的短台詞（曖昧用舊的約會圖）
   const D = GT_STAGE_DATES[venue], st = syStage("guTingYu") || "f", log = (state.syStageLog = state.syStageLog || {}), ids = Object.keys(D.s).filter((k) => k[0] === st && (state.affection.guTingYu || 0) >= (D.s[k].min || 0)), n = (k) => log["gt_" + venue + "_" + k] || 0;
@@ -4888,7 +4888,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
   if (!st) return D && ev && String(ev.id).startsWith("xdate_") ? syFriendCg(ev, ctx.venue) : ev;
   const log = (state.syStageLog = state.syStageLog || {}), ids = Object.keys(D.s).filter((k) => k[0] === st); if (!ids.length) return ev;
   const n = (k) => log[ctx.venue + "_" + k] || 0, fresh = ids.filter((k) => !n(k));
-  if (!fresh.length && ctx.venue !== "amusement_park" && Math.random() < 1 / 3) return { ...ev, cg: null };   // 都看過之後，偶爾回到原本的約會台詞
+  if (st !== "p" && !fresh.length && ctx.venue !== "amusement_park" && Math.random() < 1 / 3) return { ...ev, cg: null };   // 都看過之後，偶爾回到原本的約會台詞
   const id = stageDraw(ids, n, (k) => D.s[k].cg); log[ctx.venue + "_" + id] = n(id) + 1;
   return syStageEvent(ev, ctx.venue, id);
 };
@@ -4902,6 +4902,7 @@ const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melo
  *   - 沈曜、顧廷宇的單次事件：一局只演一次，演出時一定有圖；撞到主線圖或別的事件圖時往後挪（最多等 3 週），不拿掉圖
  *   - 主線密集的那幾週：一般約會圖拉開；當週有主線圖就不放
  *   - 主線安靜的時候：放寬；超過 4 週都沒有圖，下一次約會一定有，當作驚喜
+ *   - 交往中的對象：約會圖不受以上限制，每次約會都放；都看過以後，最久沒出現的照片先輪
  *   - 沒放圖的那次改用立繪演，對話、選項、好感都一樣
  * ===================================================================== */
 const CG_GAP = { stretch: 3, quiet: 4, near: 2, event: 2, hold: 3,   // 單位：週。stretch＝主線圖後幾週內算密集；near＝事件圖與約會圖彼此的間隔；event＝兩個角色事件的間隔；hold＝角色事件最多往後挪幾週
@@ -4933,6 +4934,10 @@ function cgStoryDue() {   // 這一週還有主線／戀愛主線的圖要出現
   const x = pickGuExtraEvent(); if (x && x.cg) return true;
   const r = window.Celebs && Celebs.routeDue && Celebs.routeDue(); return Boolean(r && r.ev.cg);
 }
+const cgLove = (ch) => Boolean(ch && ch !== "yeZhiXia" && (getRelationshipStage(state, ch) === "dating" || (window.Celebs && Celebs.C().partner === ch)));   // 交往中：約會圖不限次數
+function cgOldest(list, src) {   // 最久沒出現的照片先輪
+  const at = (x) => cgLog().at[cgBase(src(x))] ?? -1, m = Math.min(...list.map(at)); return list.filter((x) => at(x) === m);
+}
 function cgRoom(src) {   // 一般約會這次能不能放圖
   const L = cgLog(), g = cgLevel();
   if (cgMainNow() || cgSince(L.event) < CG_GAP.near || cgSince(L.date) < (L.at[src] != null ? g.replay : g.fresh)) return false;
@@ -4942,13 +4947,14 @@ function cgRoom(src) {   // 一般約會這次能不能放圖
 const cgSurprise = () => { const L = cgLog(); return cgLevel() === CG_GAP.calm && Math.min(cgSince(L.main), cgSince(L.date), cgSince(L.event)) >= CG_GAP.quiet; };
 const _pickExclusiveBudget = pickExclusiveCG;
 pickExclusiveCG = function (s, ch, script, config) {
+  if (script && script.cg && cgLove(ch)) return script.cg;
   if (script && script.cg && cgSurprise() && (s.affection[ch] || 0) >= (script.cgMinAffection ?? CG_THROTTLE_CONFIG.defaultCgMinAffection)) return script.cg;
   return _pickExclusiveBudget(s, ch, script, config);
 };
-window.cgTrim = function (ev) {   // 約會事件：放行就原樣，不放行就拿掉圖、保留台詞
+window.cgTrim = function (ev, ch) {   // 約會事件：放行就原樣，不放行就拿掉圖、保留台詞
   if (!ev) return ev;
   const src = ev.cg || (ev.lines.find((l) => l.endCg) || (ev.choices || []).flatMap((c) => c.after || []).find((l) => l.endCg) || {}).endCg; if (!src) return ev;   // 也認得選了選項才出現的圖
-  if (cgRoom(src)) { cgOrdinary.add(src); return ev; }
+  if (cgLove(ch || ev.character) || cgRoom(src)) { cgOrdinary.add(src); return ev; }
   const cut = (l) => (l.endCg ? { ...l, endCg: null, endCgBg: null } : l);
   return { ...ev, cg: null, lines: ev.lines.map(cut), choices: (ev.choices || []).map((c) => (c.after ? { ...c, after: c.after.map(cut) } : c)) };
 };
@@ -4982,5 +4988,5 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
   window.__weekDates = (dates || []).slice();
   return _afterWeekBudget(cgs, encs, dates, function () { window.__weekDates = []; return done.apply(this, arguments); });
 };
-Object.assign(window, { STAR_CG_READY, cgLog, cgRoom, cgEventRoom, cgHold, CG_MINOR, cgStoryDue, cgSurprise, CG_GAP, cgOrdinary, CG_ALT, cgShuffle });
+Object.assign(window, { STAR_CG_READY, cgLog, cgRoom, cgEventRoom, cgHold, CG_MINOR, cgStoryDue, cgSurprise, cgLove, cgOldest, CG_GAP, cgOrdinary, CG_ALT, cgShuffle });
 })();

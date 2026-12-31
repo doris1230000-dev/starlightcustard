@@ -2302,7 +2302,7 @@ const DINNER_ALT = { luChengQian: "v_ryotei", guTingYu: "v_garden" };
 const dinnerBg = (ch, v, lines) => (v === "dinner" && DINNER_ALT[ch] && !lines.some((l) => l.endCg || /窗|夜景|椅|莓果/.test(l.text)) ? DINNER_ALT[ch] : null);
 function playCelebDate(plan, done) {
   const ch = plan.characterId, d = CELEBS[ch], c = C(), v0 = plan.venueId === "amusement_park" ? "fun" : plan.venueId, v = d.dates[v0] ? v0 : "park";
-  const key = ch + "_" + v, sc = cgTrim(celebDateScript(ch, v)); c.dateSeen[key] = (c.dateSeen[key] || 0) + 1; c.dateWeek[ch] = state.week; c.dates = (c.dates || 0) + 1;
+  const key = ch + "_" + v, sc = cgTrim(celebDateScript(ch, v), ch); c.dateSeen[key] = (c.dateSeen[key] || 0) + 1; c.dateWeek[ch] = state.week; c.dates = (c.dates || 0) + 1;
   const total = (c.dateSeen[ch] = (c.dateSeen[ch] || 0) + 1), lines = sc.lines;
   if (plan.hasWorkConflictNag && state.dateNagFlags && state.dateNagFlags[plan.id]) lines.unshift({ speaker: d.name, text: state.dateNagFlags[plan.id] });
   applyEffects({ stress: -6 }, {});
@@ -3188,7 +3188,7 @@ function celebDateScript(ch, v, only, memo) {   // only：指定段落（預覽�
   let list = [...(d.a ? [["a", d.a, true], ["b", d.b]] : []), ...(d.x || []).map((x, i) => ["x" + i, x]), ...(sd && only ? sd.map((x, i) => ["s" + i, x]) : sd ? [["s" + st, sd[st], st === 0]] : [])];
   if (allow && !only) list = list.filter((x) => x[0][0] === "s" || allow.includes(x[0]));
   list.push(...own); const seenN = (c.dateLog[key] || { n: {} }).n, fresh = own.filter(([id]) => !seenN[id]);
-  const pics = st === 2 && !only && !fresh.length ? list.filter(([id]) => { const s = /^(p|s2)/.test(id) && dateCgSrc(ch, v, id); return s && window.cgRoom && cgRoom(s); }) : [];   // 交往後都看過了：從現在放得出圖的段落隨機挑，同地點的照片輪流出現
+  const free = !only && window.cgLove && cgLove(ch), shot = st === 2 && !only && !fresh.length && window.cgRoom ? list.filter(([id]) => { const s = /^(p|s2)/.test(id) && dateCgSrc(ch, v, id); return s && (free || cgRoom(s)); }) : [], pics = free && shot.length ? cgOldest(shot, ([id]) => dateCgSrc(ch, v, id)) : shot;   // 交往後都看過了：只挑有圖的段落，最久沒出現的照片先輪
   const first = fresh.length ? [st === 2 ? pickOne(fresh) : fresh[0]] : pics.length ? pics : sd && !d.a && !seenN["s" + st] ? list.filter((x) => x[0] === "s" + st) : list;   // 該階段專屬的先演，再來是文件台詞，之後輪替
   const [id, lines] = only ? list.find((x) => x[0] === only) : drawOne(key, first), pal = only ? id[0] === "f" : st === 0, S = SEG_PICK[ch] || {}, seg = S[`${v}_${id}`] || S[`${v}@${only ? { f: 0, g: 1, p: 2 }[id[0]] ?? st : st}`], [fit0, ok, bad] = seg || DATE_PICK[ch][v] || DATE_PICK[ch].park, fit = (!seg && pal && (FRIEND_PICK[ch] || {})[v]) || fit0, bit = memo ? [] : dateBit(ch, false, v);
   const pick = (t, g, r) => ({ text: t, effects: {}, affection: {}, after: L(ch, [...r, ...bit]), onPick: () => { if (g) gain(ch, 4 + g, "special"); return ""; } });
@@ -3287,7 +3287,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
   const v = ctx.venue, orig = () => _pickGtWriter(ch, ctx); if (ch !== "guTingYu" || !BG[v] || !outReady(ch)) return orig();
   const ev = v === "amusement_park" ? orig() : null; if (ev && !String(ev.id).startsWith("date_")) return ev;   // 遊樂園的單次事件優先
   const st = gtStage(), id = st + "0", x = G[v].s[id], log = (state.syStageLog = state.syStageLog || {}), k = `gt_${v}_${id}`;
-  if ((x.min || 0) > (state.affection[ch] || 0) || (v === "botanic" && log[k] && log.gt_botanic_last === id)) { if (v === "botanic") log.gt_botanic_last = ""; return ev || orig(); }
+  if ((x.min || 0) > (state.affection[ch] || 0) || (v === "botanic" && st !== "p" && log[k] && log.gt_botanic_last === id)) { if (v === "botanic") log.gt_botanic_last = ""; return ev || orig(); }
   log[k] = (log[k] || 0) + 1; if (v === "botanic") log.gt_botanic_last = id;
   return syStageEvent({ id: `gtw_${v}_${state.week}`, character: ch, title: `顧廷宇・${v === "amusement_park" ? "遊樂園" : OUT_PLACES[v][0]}`, bg: BG[v], mood: "happy", cg: null, venue: v, location: null, matchTag: null, minAff: 0, unlockClue: null, endFx: { stress: -8 }, lines: [],
     choices: [0, 1].map(() => ({ effects: {}, affection: { guTingYu: 5 }, onPick: () => "" })) }, v, id);
