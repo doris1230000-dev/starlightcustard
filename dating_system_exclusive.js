@@ -2493,6 +2493,60 @@ playGuY1Event = function (done) {
   return _playGuLoveBase(done);
 };
 Object.assign(window, { GU_LOVE_EVENTS, pickGuLove, playGuLove });
+/* ---------- 曖昧時的心動事件：「深夜的辦公室」之後、告白之前，依序播放 ----------
+ *   只在正和他曖昧時出現；告白後還沒看過的，週末會問要不要補看（不影響好感） */
+ASSETS.backgrounds.x_corridor_dusk = { label: "公司走廊", src: "assets/scene_corridor_dusk.jpg" };
+const GU_FLIRT_EVENTS = [
+  { id: "gt_flirt_painting", title: "他留下來的那幅畫", bg: "x_corridor_dusk", cgAt: { src: "assets/cg_gt_x_painting.jpg", from: "因為妳經過的時候，會停下來。" },
+    l: [[GU_N, "傍晚，妳抱著資料經過公司走廊，在一幅畫前面停了下來。"], [GU_N, "畫裡是一片灰藍色的海，天空壓得很低。"], [GU_G, "又在看它？"], [GU_N, "顧廷宇剛開完會，手裡拿著文件夾，走到妳旁邊。"], [GU_H, "顧總！我每次經過，都會忍不住看一下。"], [GU_G, "我知道。"], [GU_H, "這幅畫是你選的吧？"], [GU_G, "嗯。掛了三年，大家都說看不懂。"], [GU_H, "會嗎？我覺得很好懂啊。"], [GU_G, "妳說過，它像下雨前的海。"], [GU_H, "我說過嗎？我自己都忘了。"], [GU_G, "妳說完，還在這裡站了很久。"], [GU_N, "妳湊近看，畫框旁邊的牆上，留著一小截沒撕乾淨的膠帶。"], [GU_H, "這裡怎麼有膠帶？"], [GU_G, "上個月走廊要重新布置，原本打算把它換掉。"], [GU_H, "那怎麼還在？"], [GU_G, "我請他們留下來了。"], [GU_H, "因為你很喜歡這幅畫？"], [GU_N, "顧廷宇看著畫，過了一會兒，才轉過頭看妳。"], [GU_G, "因為妳經過的時候，會停下來。"]],
+    p: [
+      { text: "你的記性真的很好", l: [[GU_H, "連我隨口說的話，你都記得。"], [GU_G, "也不是每件事都記得。"], [GU_H, "那怎麼記得這一句？"], [GU_G, "妳說的話，我比較容易記住。"], [GU_N, "他說完，低頭翻開文件夾，翻了兩頁，又闔上。"], [GU_H, "顧總，那兩頁是空白的喔。"], [GU_G, "……謝謝。"]] },
+      { text: "那我以後要多停一下", l: [[GU_H, "不然他們又要把它換掉了。"], [GU_G, "不用勉強。妳有空再看就好。"], [GU_H, "那你呢？你也常常來看嗎？"], [GU_G, "最近比較常。"], [GU_H, "最近也喜歡上看海了？"], [GU_G, "算是。這裡的風景，比以前好。", "happy"]] }] },
+  { id: "gt_flirt_tea", title: "今天換我提醒你", bg: "x_tvlounge", cgAt: { src: "assets/cg_gt_x_tea.jpg", from: "……原來被人惦記著，是這種感覺。" },
+    l: [[GU_N, "錄影結束後，妳回到休息室拿包包。"], [GU_N, "顧廷宇坐在沙發上看文件，桌上的那杯茶，一口都沒動。"], [GU_H, "顧總？你怎麼在這裡？"], [GU_G, "和製作單位開會，借這裡把合約看完。"], [GU_G, "錄影還順利嗎？"], [GU_H, "很順利！你呢？看多久了？"], [GU_G, "沒有很久。"], [GU_H, "可是你的茶都涼了。"], [GU_N, "顧廷宇看了一眼杯子，像是現在才想起它。"], [GU_G, "……看來是有一點久。"], [GU_N, "妳把涼掉的茶端走，重新倒了一杯熱的，放到他手邊。"], [GU_H, "先喝茶，文件等一下再看。"], [GU_G, "還剩三頁。"], [GU_H, "你上次也這樣跟我說。後來呢？"], [GU_G, "後來，多看了一份。"], [GU_H, "所以現在就要休息！"], [GU_N, "顧廷宇闔上文件，拿起茶杯。妳在他旁邊坐下，看著他喝。"], [GU_G, "平常都是我提醒別人。"], [GU_H, "那今天換我提醒你。"], [GU_G, "……原來被人惦記著，是這種感覺。"]],
+    p: [
+      { text: "是什麼感覺？", l: [[GU_G, "有點不習慣。"], [GU_H, "不喜歡嗎？"], [GU_G, "不是。是怕自己太快習慣。"], [GU_N, "他說得很平靜，低頭又喝了一口茶。"], [GU_H, "習慣也沒關係啊。"], [GU_G, "好。那我就不客氣了。", "happy"]] },
+      { text: "那你要休息滿十分鐘喔", l: [[GU_G, "好。從現在開始算？"], [GU_H, "嗯，我幫你看時間。"], [GU_N, "妳看著牆上的時鐘，他看著妳。"], [GU_H, "……你怎麼一直看我？"], [GU_G, "妳請我休息。沒有說，不能看哪裡。"], [GU_H, "還有八分鐘！請你看茶！"]] }] },
+  { id: "gt_flirt_coffee", title: "那家店的咖啡", bg: "x_roof", cgAt: { src: "assets/cg_gt_x_coffee.jpg", from: "是真的。只是，我也是真的有一點在意。" },
+    l: [[GU_N, "練習結束後，妳到公司頂樓吹風，顧廷宇已經站在欄杆旁邊。"], [GU_H, "顧總！你也上來透氣？"], [GU_G, "嗯。剛開完會，想安靜一下。"], [GU_N, "妳走到他旁邊，手機剛好響了一聲。"], [GU_G, "不用在意我，妳先回。"], [GU_H, "沒關係，不急。是之前一起錄影的前輩，約我喝咖啡。"], [GU_G, "這樣啊。"], [GU_H, "他說車站旁邊有一家店，很有名。"], [GU_G, "那家的咖啡，普通。"], [GU_H, "你去過喔？"], [GU_N, "顧廷宇停了一下，看向遠處的大樓。"], [GU_G, "……沒有。"], [GU_H, "沒去過，怎麼知道普通？"], [GU_G, "妳說得對。是我說得太早了。"], [GU_H, "顧總，你今天有點奇怪喔。"], [GU_G, "妳想去就去，不用顧慮我。多認識一些人，也是好事。"], [GU_H, "你是真的這樣想嗎？"], [GU_N, "顧廷宇轉過頭，看著妳，沒有移開視線。"], [GU_G, "是真的。只是，我也是真的有一點在意。"]],
+    p: [
+      { text: "你是在吃醋嗎？", l: [[GU_G, "……應該是。"], [GU_H, "你就這樣承認了？"], [GU_G, "剛才已經說錯一次，不想再說第二次。"], [GU_N, "他整理了一下袖口。那裡本來就很整齊。"], [GU_H, "袖口沒有亂喔。"], [GU_G, "我知道。"]] },
+      { text: "去不去，我自己會決定喔", l: [[GU_G, "當然。這是妳的自由。"], [GU_G, "我是老闆，這種話更應該說清楚。"], [GU_H, "那你剛才還說在意？"], [GU_G, "那一句，不是用老闆的身分說的。"], [GU_N, "風把妳的頭髮吹亂了。妳轉頭看夕陽，沒有讓他看見妳在笑。"], [GU_H, "……我聽到了。"]] }] }
+];
+const guFlirtLeft = () => GU_FLIRT_EVENTS.filter((e) => !(state.seenEvents || []).includes(e.id));
+function pickGuFlirt() {
+  if (!canTalkTo("guTingYu") || leadStage("guTingYu") !== "g" || state.week - Math.max(guLastWeek(), (state.romanceEventWeek || {}).gt_tension_office || 0) < GU_EXTRA_GAP) return null;
+  if ((state.scheduledDates || []).some((p) => !p.completed && p.characterId === "guTingYu" && p.romanceEventId && p.targetWeek === state.week)) return null;
+  return guFlirtLeft()[0] || null;
+}
+const guFlirtLines = (l) => l.map(([s, t, face]) => ({ speaker: s === GU_H ? "{heroName}" : s, text: heroText(t), ...(face ? { face } : {}) }));
+function playGuFlirt(ev, done, memory) {
+  playStoryEvent({ id: ev.id, title: memory ? "💓 心動回憶" : "💓 心動時刻", character: "guTingYu", cg: null, bg: ev.bg, unlockClue: null, lines: cgFromLine(ev.cgAt, guFlirtLines(ev.l), ev.bg),
+    choices: ev.p.map((c) => ({ text: c.text, effects: memory ? {} : { stress: -5 }, affection: memory ? {} : { guTingYu: 5 }, resultText: "", after: guFlirtLines(c.l) })) }, ev.bg, () => {
+    if (!memory) guMark(ev.id);
+    if (locState.open) locLeave(); renderTopBar(); saveGame(false); done();
+  });
+}
+function guMemoryDue() {
+  const g = state.guExtra || {}, r = (state.relationships || {}).guTingYu || {};
+  return guIsDevoted() && guFlirtLeft().length > 0 && !g.memNo && state.week - (r.partnerSinceWeek || 0) >= 3 && state.week - (g.memAsk == null ? -99 : g.memAsk) >= 4;
+}
+function guMemoryAsk(done) {
+  const g = state.guExtra = state.guExtra || {}; g.memAsk = state.week;
+  const ask = (lines, opts, f) => { let v; showDialogue(lines.map((text) => ({ speaker: "系統", text: heroText(text) })), opts.map(([text, x]) => ({ text, effects: {}, affection: {}, after: [], onPick: () => { v = x; return ""; } })), () => f(v), { hideFx: true }); };
+  const next = () => playGuFlirt(guFlirtLeft()[0], () => { const n = guFlirtLeft().length; if (!n) { done(); return; }
+    ask([`還有 ${n} 段和顧廷宇的回憶。`], [["再想一段", 1], ["今天先到這裡", 0]], (v) => { if (v) next(); else done(); }); }, true);
+  ask(["睡前，{heroName} 忽然想起和顧廷宇交往前的那段日子。", `有 ${guFlirtLeft().length} 段和顧廷宇的心動回憶還沒有看過。要現在看嗎？（不影響好感與進度）`], [["想起那些日子", 1], ["下次再說", 0], ["不用再問我了", -1]], (v) => { if (v === 1) { next(); return; } if (v === -1) g.memNo = 1; saveGame(false); done(); });
+}
+const _playGuFlirtBase = playGuY1Event;
+playGuY1Event = function (done) {
+  const ev = state.ended || pickGuLove() ? null : pickGuFlirt();
+  if (ev) { playGuFlirt(ev, done); return; }
+  if (!state.ended && !pickGuLove() && guMemoryDue()) { guMemoryAsk(done); return; }
+  return _playGuFlirtBase(done);
+};
+Object.assign(window, { GU_FLIRT_EVENTS, pickGuFlirt, playGuFlirt, guMemoryDue, guFlirtLines });
+
 
 // ===== 《星光卡士達》林茉莉 & 阿寶 第 1 年（第 1～52 週）完整事件腳本 =====
 // 路線：皆為摯友線（不寫入戀愛鎖定、不進告白池）
@@ -4872,7 +4926,7 @@ function cgStoryDue() {   // 這一週還有主線／戀愛主線的圖要出現
   if ((window.__weekDates || []).some((p) => p.isConfession || p.romanceEventId)) return true;
   if (!cgState.open) { const e = starPick(); if (e && (e.lines || []).some((l) => STAR_CG_READY.has(l[2]))) return true; }
   const g = pickGuY1Event(); if (g && GU_Y1_CG[g.id]) return true;
-  const v = pickGuLove(); if (v && v.cgAt) return true;
+  const v = pickGuLove(); if (v && v.cgAt) return true; if (pickGuFlirt()) return true;
   const y = pickSyStory(); if (y && (y.cgAt || (y.choices || []).some((c) => c.cgAt))) return true;
   const x = pickGuExtraEvent(); if (x && x.cg) return true;
   const r = window.Celebs && Celebs.routeDue && Celebs.routeDue(); return Boolean(r && r.ev.cg);
