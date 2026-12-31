@@ -2260,7 +2260,8 @@ for (const [k, name, src] of [["suWanQing", "蘇晚晴", "assets/su_wanqing_idle
 const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png", shy: "assets/shen_yao_shy.png", worry: "assets/shen_yao_worry.png" },
   guTingYu: { happy: "assets/gu_tingyu_happy.png", frown: "assets/gu_tingyu_frown.png", worry: "assets/gu_tingyu_worry.png" },
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
-  luChengQian: { happy: "assets/lu_chengqian_happy.png", laugh: "assets/lu_chengqian_laugh.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png" },
+  luChengQian: { happy: "assets/lu_chengqian_happy.png", laugh: "assets/lu_chengqian_laugh.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png",
+    waiter: "assets/lu_chengqian_waiter.png", waiter_shy: "assets/lu_chengqian_waiter_shy.png" },
   jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png", disguise: "assets/jiang_yichen_disguise.png" },
   aBao: { serious: "assets/abao_serious.png", worry: "assets/abao_worry.png", shock: "assets/abao_shock.png" },
   yeZhiXia: { happy: "assets/ye_zhixia_happy.png", worry: "assets/ye_zhixia_worry.png", serious: "assets/ye_zhixia_serious.png" },
@@ -2372,7 +2373,7 @@ window.renderDialogueStep = function () {
   if (!line || !locState.open) onStage = null;
   const keep = narr || (line && SPEAKER_CHAR[line.speaker]) ? null : stageKeep(line);
   const ch = narr ? NARR_FACE[narr] : keep ? keep.ch : line ? SPEAKER_CHAR[line.speaker] : null;
-  for (const k of Object.keys(EXPR)) { let e = k === ch ? (line.speaker === HAT_MAN ? "disguise" : line.face && EXPR[k][line.face] ? line.face : exprOf(k, line.text || "")) : null; if (k === ch) { if (keep) { if (line.speaker !== "結果" && !e) e = keep.e; } else onStage = { ch, e, nm: narr || line.speaker }; } ASSETS.characters[k] = e ? EXPR[k][e] : BASE_IMG[k]; }
+  for (const k of Object.keys(EXPR)) { let e = k === ch ? (line.speaker === HAT_MAN ? "disguise" : line.face && EXPR[k][line.face] ? line.face : exprOf(k, line.text || "")) : null; if (k === ch) { if (keep) { if (/^waiter/.test(keep.e || "") || (line.speaker !== "結果" && !e)) e = keep.e; } else onStage = { ch, e, nm: narr || line.speaker }; } ASSETS.characters[k] = e ? EXPR[k][e] : BASE_IMG[k]; }
   const r = _exprStep.apply(this, arguments);
   if ((narr || keep) && locState.open && !cgState.open) locSetPortrait(ch);
   bustApply(ch);
