@@ -941,7 +941,7 @@ const CARE = {
         ["系統", "一個小時後，鬆餅焦了兩片，洗衣機跑出一堆泡泡，亞特的頭髮上也有。"],
         ["亞特", "……影片裡沒有演這一段。", "shy"],
         ["{heroName}", "哈哈哈！你過來，頭低一點。"],
-        ["系統", "{heroName}坐在沙發上，伸手把他頭髮上的泡泡輕輕撥掉。亞特蹲在她面前，忽然安靜下來。"],
+        ["系統", "{heroName}坐在沙發上，伸手替他撥掉一團泡泡，頭上卻還有好幾團。亞特蹲在她面前，抬頭看著她，忽然安靜下來。"],
         ["亞特", "……我本來，是要來照顧妳的。", "shy"]
       ],
       p: [
@@ -964,7 +964,7 @@ const CARE = {
       ] }
   }
 };
-const CARE_CG = {};
+const CARE_CG = { jiangYiChen_fall: "cg_care_yt_fall", jiangYiChen_home: "cg_care_yt_home" };
 const CARE_AT = { fall: 2, home: 4 }, careSrc = (k, p) => (CARE_CG[`${k}_${p}`] ? `assets/${CARE_CG[`${k}_${p}`]}.jpg` : "");
 const careLines = (k, p) => { const e = CARE[k][p], c = careSrc(k, p); return SY_DEBUG.cgFrom(c ? { src: c, from: SY_DEBUG.heroText(e.at) } : null, lines(e.l), e.bg); };
 function careDue() {
