@@ -2698,7 +2698,7 @@ const OUT_PLACES = {
   gallery: ["美術館", "scene_gallery", ""], botanic: ["植物園", "scene_botanic", ""], teahouse: ["茶館", "scene_teahouse", ""],
   dept: ["百貨公司", "bg_mall", ""], florist: ["花藝工作室", "scene_florist", ""], baking: ["烘焙教室", "scene_baking", ""],
   arcade: ["遊戲中心", "scene_arcade", ""], market: ["假日市集", "scene_market", ""], zoo: ["動物園", "scene_zoo", ""],
-  dinner: ["高樓夜景餐廳", "scene_dinner", ""], garden: ["老洋房庭園餐廳", "scene_garden", ""], trattoria: ["巷弄小餐館", "scene_trattoria", ""], ryotei: ["日式料亭", "scene_ryotei", ""],   // 約會圖的背景都是高樓夜景：有圖的餐廳劇情一律用 dinner
+  dinner: ["高樓夜景餐廳", "scene_dinner", ""], garden: ["老洋房庭園餐廳", "scene_garden", ""], trattoria: ["巷弄小餐館", "scene_trattoria", ""], ryotei: ["日式料亭", "scene_ryotei", ""], riverside: ["河岸餐廳", "scene_riverside", ""],   // 約會圖的背景都是高樓夜景：有圖的餐廳劇情一律用 dinner
   cafe: ["甜點咖啡廳", "scene_cafe", ""], tea: ["花店與下午茶", "scene_tea", ""]
 };
 for (const [k, [label, src, fx]] of Object.entries(OUT_PLACES)) ASSETS.backgrounds["v_" + k] = { label, src: `assets/${src}.jpg`, fx };
