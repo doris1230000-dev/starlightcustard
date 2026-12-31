@@ -588,7 +588,25 @@ const NEWS_CM = [
   "我媽說骨頭湯要煮四個小時，她現在已經在煮了，不知道要寄去哪裡。", "平常都是她陪我度過難過的日子，這週換我陪她。", "等妳穿著漂亮的鞋子再走一次！不急！", "已經把今天的星星都許給妳的右腳了。"];
 const POST_CM = ["右腳放假核准！請假單我簽了！", "看到妳還會開玩笑，我就放心了。", "有好好吃飯，給妳一百分！", "不要急著回來，我們哪裡都不會去！", "左腳也辛苦了，請幫我跟它說一聲。", "截圖存起來了，今天的精神糧食。", "拜託睡飽一點，新聞我們會看，妳不用看。", "妳的平安，是今天最好看的一篇。"];
 const OUT_CM = ["出院了！！全宇宙放煙火！", "拐杖也太幸運了，可以天天陪妳。", "慢慢走，不趕時間，我們走在妳旁邊。", "一週好長，終於等到這篇！", "恭喜右腳正式回家！", "接下來也要乖乖回診喔，我們會盯著妳！", "我媽的骨頭湯終於可以關火了。", "看到妳笑，今天上班都不累了。"];
-const FRIEND_NEWS = { linMoLi: "我每天都要去煩妳！煩到妳的骨頭趕快長好！", aBao: "這篇不是我寫的！不過我有打電話去，叫他們把妳的名字寫對！", guTingYu: "工作都安排好了。請安心休息。", shenYao: "……好好睡。", luChengQian: "慢慢來。大家都在等妳，不是在催妳。", jiangYiChen: "右腳加油！左腳也加油！{me}最加油！", yeZhiXia: "好好休息。舞台不會跑，花我先幫妳留著。" };
+// 認識的藝人和朋友：只留言在女主自己的貼文（safe 報平安、out 出院），[留言, "女主回覆|對方再回", …]；新聞底下只有粉絲和路人
+const FRIEND_POST = {
+  safe: {
+    linMoLi: ["我每天都要去煩妳！煩到妳的骨頭趕快長好！", "那妳要帶草莓來喔！|帶！帶一整盒！我只在路上吃三顆！", "醫院要小聲一點啦！|我會用氣音煩妳！"],
+    aBao: ["報平安的照片呢？沒有照片，我不相信！", "我現在頭髮很亂，不給拍！|好啦，等妳出院，我幫妳拍最好看的！", "你先傳貓的照片來換！|成交！我有兩百張！"],
+    guTingYu: ["工作都安排好了。請安心休息。", "真的什麼都不用做嗎？|有一項。準時吃飯。", "那便當可以報公司帳嗎？|可以。甜點也可以。"],
+    shenYao: ["……好好睡。", "你也要早點睡！|改完這一段就睡。", "現在才下午耶。|下午也可以睡。"],
+    luChengQian: ["慢慢來。大家都在等妳，不是在催妳。", "這句話好溫柔，我要抄下來。|不用抄。需要的時候，我再說一次。", "可是我好想回去拍戲。|我懂。所以更要慢慢來。"],
+    jiangYiChen: ["右腳加油！左腳也加油！{me}最加油！", "左腳說它很累！|左腳辛苦了！回去放三天假！", "你的加油好大聲！|因為我在練舞室喊的！全部的人都轉過來看我！"],
+    yeZhiXia: ["好好休息。舞台不會跑，花我先幫妳留著。", "是什麼花？|白色的洋桔梗。很耐放，像妳一樣。", "謝謝前輩！|叫我知夏就好。病人不用這麼客氣。"] },
+  out: {
+    linMoLi: ["歡迎回來！！今天的宵夜我請！這次是真的！", "妳上次也說是真的！|上次是真的忘記帶錢包！", "我要喝熱的！|好！熱湯、熱茶、熱巧克力，全部都點！"],
+    aBao: ["出院照拍得不錯嘛！拐杖和影子，很有構圖！", "跟你學的！|聽到了嗎大家！她說跟我學的！", "可以刊在你們雜誌上嗎？|這張不行，這張是朋友的，不是新聞的。"],
+    guTingYu: ["歡迎回來。下週開始，慢慢來就好。", "我可以馬上開工！|坐著的工作可以。站著的，再等等。", "公司有想我嗎？|會議室安靜了很多。……大家都不太習慣。"],
+    shenYao: ["……走慢一點。", "我現在走得比你寫歌還慢！|我寫歌不慢。……好，有一點。", "知道了，沈老師。|嗯。樓梯先不要走。"],
+    luChengQian: ["太好了。……沒有別的，就是太好了。", "三個字也很夠了！|嗯。剩下的，見面再說。", "你是不是想了很久才留言？|……看得出來？"],
+    jiangYiChen: ["出院快樂！！我剛剛在保母車上歡呼，司機大哥也一起歡呼了！", "幫我跟司機大哥說謝謝！|說了！他說妳要多喝牛奶！", "你會吵到路上的人啦！|窗戶有關！……關一半！"],
+    yeZhiXia: ["歡迎回來。晚一點會有花送到妳家，記得開門。", "我撐著拐杖，會開得很慢喔！|沒關係，我請他等妳。花也不急。", "妳怎麼對我這麼好！|因為妳值得。還有，那間花店今天打折。"] } };
+for (const P of Object.values(FRIEND_POST)) for (const [c, ...o] of Object.values(P)) SO_WRAP[c] = o;
 const FANS = { t: "一整箱的卡片", l: [
     ["系統", "公司送來一個大箱子，裡面全部是粉絲寫的卡片。{heroName}坐在床上，一張一張拆開來看。"],
     ["粉絲的卡片", "「妳第一次站上舞台的時候，我剛轉學，一個朋友都沒有。後來因為聊妳的歌，我交到了最好的朋友。換我們陪妳了。」"],
@@ -631,7 +649,7 @@ function admit(who, v, partner, flirts) {
   const L = who === "pals" ? [] : [["pals", three]]; L.push(...rest.map((k) => ["man", k]));
   if (partner) { L.push(...[...mini, dir].slice(0, 2)); while (L.length < 3) L.push(null); L.push(["love", partner]); } else L.push(...mini, dir);
   const mid = [0, 1, 2, 3].map((i) => L[i] || null);
-  state.injury = { w, who, v, h: 1, q: [["news"], ...mid, ["fans"], ["out", who]], plan: [...state.weekPlan] };
+  state.injury = { w, who, v, h: 1, fc: 1, q: [["news"], ...mid, ["fans"], ["out", who]], plan: [...state.weekPlan] };
   (state.scheduledDates || []).filter((p) => !p.completed && p.targetWeek === w).forEach((p) => {   // 這週約好的約會延到下週，盡量同一天
     const taken = (i) => state.scheduledDates.some((x) => x !== p && !x.completed && x.targetWeek === w + 1 && x.targetDayIndex === i);
     p.targetWeek = w + 1; p.hasWorkConflictNag = false; if (taken(p.targetDayIndex)) { const d = [5, 6, 4, 3, 2, 1, 0].find((i) => !taken(i)); if (d !== undefined) p.targetDayIndex = d; } });
@@ -648,24 +666,34 @@ function paper(done) {
     nominees: [{ ...me, ...(done1 && !/代表作/.test(me.work) ? {} : { work: "拍攝中的新戲" }) }], note: "🏥 經紀公司呼籲：請把祝福留在留言裡，不要前往醫院打擾，讓她安心休養。" })}<div class="aw-actions"><button>看看大家的留言 ▶</button></div></div>`;
   m.querySelector("button").onclick = () => { m.remove(); done(); }; document.body.appendChild(m);
 }
-const some = (L, n) => L.slice().sort(() => Math.random() - 0.5).slice(0, n), friendsCm = () => some(Object.keys(FRIEND_NEWS).filter(known), 3).map((k) => [k, FRIEND_NEWS[k].replace("{me}", state.heroName)]);
+const some = (L, n) => L.slice().sort(() => Math.random() - 0.5).slice(0, n), friendsCm = (t) => some(Object.keys(FRIEND_POST[t]).filter(known), 5).map((k) => [k, FRIEND_POST[t][k][0]]);
+const SAFE_TXT = "我沒事！腳在放假，我陪它一起放。謝謝大家，我會好好吃飯！", OUT_TXT = "我出院囉！拐杖暫時是我的好朋友，謝謝大家等我。";
+// 先前版本把朋友的留言放在新聞底下：移到女主自己的貼文（只做一次）
+function moveFriends() {
+  const j = state && state.injury; if (!j || !j.h || j.fc) return; j.fc = 1;
+  for (const p of Social.s().posts) {
+    if (p.kind === "news" && /拍戲受傷，右腳踝骨裂/.test(p.text)) p.cm = p.cm.filter((c) => !c.k);
+    else if (p.kind === "own" && (p.text === SAFE_TXT || p.text === OUT_TXT)) p.cm = Social.comments([], {}, friendsCm(p.text === SAFE_TXT ? "safe" : "out")).reduce((L, c) => { L.splice(Math.floor(Math.random() * (L.length + 1)), 0, c); return L; }, p.cm.filter((c) => !c.k));
+  }
+}
+const _so = Social.open; Social.open = function () { moveFriends(); return _so.apply(this, arguments); };
 const calm = (n) => applyEffects({ stress: -n }, {});
 function playDay(day, done) {
   const [t, k] = day;
   if (t === "news") {
     if (window.playSfx) window.playSfx("msg");
     const cm = some(NEWS_CM, 11), T = `📱 ${NEWS.t}`; let own = false;
-    Social.add({ kind: "news", text: SY_DEBUG.heroText(NEWS.l[2][1]).replace(/\{heroName\}/g, state.heroName), cm: Social.comments(cm, {}, friendsCm()) });
+    Social.add({ kind: "news", text: SY_DEBUG.heroText(NEWS.l[2][1]).replace(/\{heroName\}/g, state.heroName), cm: Social.comments(cm, {}) });
     const c = picks(NEWS, () => calm(5)); c.forEach((x, i) => { const f = x.onPick; x.onPick = () => { own = i === 0; return f(); }; });
     scene(CLINIC, null, T, lines(NEWS.l.slice(0, 2)), null, () => paper(() => scene(CLINIC, null, T, lines([...NEWS.l.slice(2), ...cm.slice(0, 6).map((x) => ["粉絲留言", x])]), c, () => {
-      Social.add(own ? { kind: "own", text: "我沒事！腳在放假，我陪它一起放。謝謝大家，我會好好吃飯！", cm: Social.comments(some(POST_CM, 6), {}) } : { kind: "news", text: `經紀公司聲明：${state.heroName}復原情況穩定，請大家放心，也請不要到醫院打擾。`, cm: Social.comments(some(POST_CM.filter((x) => !/開玩笑|請假單|截圖|這篇|一篇/.test(x)), 4), {}) });
+      Social.add(own ? { kind: "own", text: SAFE_TXT, cm: Social.comments(some(POST_CM, 6), {}, friendsCm("safe")) } : { kind: "news", text: `經紀公司聲明：${state.heroName}復原情況穩定，請大家放心，也請不要到醫院打擾。`, cm: Social.comments(some(POST_CM.filter((x) => !/開玩笑|請假單|截圖|這篇|一篇/.test(x)), 4), {}) });
       Social.grow(3); done(); })));
   } else if (t === "pals") { const e = latePals(k); scene(CLINIC, "linMoLi", `🤝 ${e.t}`, body(e, "D", CLINIC), picks(e, () => { calm(8); ["linMoLi", "aBao", ...(k === 3 ? ["yeZhiXia"] : [])].forEach((x) => like(x, 3)); }), done); }
   else if (t === "man") { const e = lateOf(k); scene(CLINIC, k, `💗 ${e.t}`, body(e, k, CLINIC), picks(e, () => { calm(8); like(k, 5); }), done); }
   else if (t === "love") scene(CLINIC, k, `💞 ${STAY[k].t}`, lines(STAY[k].l), null, () => { calm(8); like(k, 3); done(); });
   else if (t === "mini") scene(CLINIC, k === "director" ? null : k, `🏥 ${MINI[k].t}`, lines(MINI[k].l), null, () => { calm(5); if (k !== "director") like(k, 2); done(); });
   else if (t === "fans") scene(CLINIC, null, `💌 ${FANS.t}`, lines(FANS.l), picks(FANS, () => calm(8)), () => { Social.grow(2); done(); });
-  else scene(CLINIC, k === "pals" ? "linMoLi" : k, `🌤️ ${OUT_T}`, lines(outLines(k)), null, () => { Social.add({ kind: "own", text: "我出院囉！拐杖暫時是我的好朋友，謝謝大家等我。", cm: Social.comments(some(OUT_CM, 6), {}, friendsCm().slice(0, 1).map(([x]) => [x, x === "shenYao" ? "……走慢一點。" : x === "guTingYu" ? "歡迎回來。下週開始，慢慢來就好。" : x === "luChengQian" ? "太好了。" : x === "yeZhiXia" ? "歡迎回來。晚上有花會送到妳家。" : "歡迎回來！！等妳一起吃好吃的！"])) }); Social.grow(3); done(); });
+  else scene(CLINIC, k === "pals" ? "linMoLi" : k, `🌤️ ${OUT_T}`, lines(outLines(k)), null, () => { Social.add({ kind: "own", text: OUT_TXT, cm: Social.comments(some(OUT_CM, 6), {}, friendsCm("out")) }); Social.grow(3); done(); });
 }
 /* 行程：住院那週七天都鎖定 */
 const DAY_TXT = { news: "手機從一早就震個不停。", pals: "林茉莉和阿寶來探病了。", fans: "公司送來一整箱粉絲的卡片。", out: "腳消腫了，今天可以出院！" }, QUIET = ["今天很安靜。睡了一個很長的午覺，醒來的時候，窗外的樹在晃。", "護理師教她怎麼用拐杖。走了三步，兩個人一起拍手。"];
@@ -724,5 +752,5 @@ StarMemoir.pages.push({ id: "set", name: "🎬 片場", empty: "還沒有回憶�
   });
   if (e) out.push(card("e", null, "E", HURT.E, SET, e)); return out;
 } });
-window.InjuryEvent = { HURT, playHurt, playAgain, PALS_TWO, inWard, NEWS, NEWS_CM, POST_CM, OUT_CM, FANS, MINI, STAY, OUT, lateOf };
+window.InjuryEvent = { HURT, playHurt, playAgain, PALS_TWO, inWard, NEWS, NEWS_CM, POST_CM, OUT_CM, FANS, MINI, STAY, OUT, lateOf, FRIEND_POST };
 })();

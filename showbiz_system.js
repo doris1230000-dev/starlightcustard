@@ -1847,7 +1847,7 @@ Object.entries({"work": [["今天拍《{t}》，在雨裡跑了一整天。收�
   function talkOpts(p) { if (p.kind !== "npc" || p.said || !talkable(p) || !SO_TALK[p.who]) return null; const a = SO_TALK[p.who][npcList(p.who).indexOf(p.text)]; return a ? two(a).map((x) => x.map((y) => fill(y, {}))) : null; }
   const MINE_BY = {}; for (const T of Object.values(SO_MINE)) for (const P of T) for (const [k, c, ...o] of P) MINE_BY[k + c] = o;
   function replyOpts(p, i) {
-    const c = p.cm[i]; if (!c || !c.k || c.re || c.to || c.me || !talkable(p) || !["mine", "wrap", "award"].includes(p.kind)) return null;
+    const c = p.cm[i]; if (!c || !c.k || c.re || c.to || c.me || !talkable(p) || !["mine", "wrap", "award", "own"].includes(p.kind)) return null;
     const m = (c.t + p.text).match(/《([^》]+)》/), t = p.t || (m ? m[1] : ""), hit = (tpl) => fill(tpl, { t }) === c.t;
     const a = Object.entries(SO_WRAP).find(([x]) => hit(x)), b = a ? a[1] : (Object.entries(MINE_BY).find(([x]) => x.startsWith(c.k) && hit(x.slice(c.k.length))) || [])[1]; return b ? two(b).map((x) => x.map((y) => fill(y, { t }))) : null;
   }
