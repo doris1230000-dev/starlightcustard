@@ -1728,7 +1728,7 @@ function playExtra({ ch, ev }, done, memory) {
 const extraMemory = () => { const c = C(), ch = c.partner; return EXTRA[ch] && stepDone(ch, 8) && extraLeft(ch).length && !c.extraNo && state.week - (c.extraAsk == null ? -99 : c.extraAsk) >= 4 ? ch : null; };
 function extraCatchUp(ch, done) {
   const c = C(), n = CELEBS[ch].name; c.extraAsk = state.week;
-  const ask = (lines, opts, f) => { let v; say(lines.map((text) => ({ speaker: "系統", text })), opts.map(([text, x]) => ({ text, effects: {}, affection: {}, after: [], onPick: () => { v = x; return ""; } })), () => f(v)); };
+  const ask = (lines, opts, f) => { let v; say(lines.map((text) => ({ speaker: "系統", text })), opts.map(([text, x]) => ({ text, effects: {}, affection: {}, after: [{ speaker: "系統", text: x === 1 ? "那段日子，好像就在昨天。" : x ? "好，之後不會再問了。" : "那就下次再慢慢想。" }], onPick: () => { v = x; return ""; } })), () => f(v)); };
   const next = () => playExtra({ ch, ev: extraLeft(ch)[0] }, () => { if (!extraLeft(ch).length) { done(); return; }
     ask([`還有 ${extraLeft(ch).length} 段和${n}的回憶。`], [["再想一段", 1], ["今天先到這裡", 0]], (v) => { if (v) next(); else done(); }); }, true);
   ask([`睡前，{heroName} 忽然想起和${n}交往前的那段日子。`, `有 ${extraLeft(ch).length} 段和${n}的心動回憶還沒有看過。要現在看嗎？（不影響好感與進度）`], [["想起那些日子", 1], ["下次再說", 0], ["不用再問我了", -1]], (v) => { if (v === 1) next(); else { if (v === -1) c.extraNo = 1; done(); } });

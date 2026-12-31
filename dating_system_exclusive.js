@@ -2533,7 +2533,7 @@ function guMemoryDue() {
 }
 function guMemoryAsk(done) {
   const g = state.guExtra = state.guExtra || {}; g.memAsk = state.week;
-  const ask = (lines, opts, f) => { let v; showDialogue(lines.map((text) => ({ speaker: "系統", text: heroText(text) })), opts.map(([text, x]) => ({ text, effects: {}, affection: {}, after: [], onPick: () => { v = x; return ""; } })), () => f(v), { hideFx: true }); };
+  const ask = (lines, opts, f) => { let v; showDialogue(lines.map((text) => ({ speaker: "系統", text: heroText(text) })), opts.map(([text, x]) => ({ text, effects: {}, affection: {}, after: [{ speaker: "系統", text: x === 1 ? "那段日子，好像就在昨天。" : x ? "好，之後不會再問了。" : "那就下次再慢慢想。" }], onPick: () => { v = x; return ""; } })), () => f(v), { hideFx: true }); };
   const next = () => playGuFlirt(guFlirtLeft()[0], () => { const n = guFlirtLeft().length; if (!n) { done(); return; }
     ask([`還有 ${n} 段和顧廷宇的回憶。`], [["再想一段", 1], ["今天先到這裡", 0]], (v) => { if (v) next(); else done(); }); }, true);
   ask(["睡前，{heroName} 忽然想起和顧廷宇交往前的那段日子。", `有 ${guFlirtLeft().length} 段和顧廷宇的心動回憶還沒有看過。要現在看嗎？（不影響好感與進度）`], [["想起那些日子", 1], ["下次再說", 0], ["不用再問我了", -1]], (v) => { if (v === 1) { next(); return; } if (v === -1) g.memNo = 1; saveGame(false); done(); });
