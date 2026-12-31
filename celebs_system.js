@@ -1621,7 +1621,7 @@ function routeNext(ch) {   // 現在可以發生的下一段：{ ch, n, ev }，�
   if ((n === 5 || n === 6) && taken()) return null;   // 已有對象：停在好友
   if (n === FINISH && (state.week < BOND_MIN_WEEK || taken() || leadPending())) return null;
   if (n === 8 && c.partner !== ch) return null;
-  if (ev.phone && (!hasContact(ch) || pendingReply(ch))) return null;
+  if (ev.phone && (!hasContact(ch) || (pendingReply(ch) || {}).invite)) return null;   // 只等約會邀約；一般訊息沒回，不會擋住感情線
   return { ch, n, ev };
 }
 const routeList = () => Object.keys(ROUTES).map(routeNext).filter(Boolean);
@@ -1988,6 +1988,10 @@ window.celebToast = toast;
 function weeklyMessages() {
   const c = C(), got = [], added = PHONE.filter(canSwap);
   for (const ch of added) { c.contact.push(ch); pushMsg(ch, "them", helloOf(ch)); }   // 沒按道別就離開的，週末補加
+  for (const r of routeList()) if (r.ev.phone) {   // 感情線的電話優先，舊的未回訊息就此略過
+    (c.route[r.ch] = c.route[r.ch] || {})[r.n] = c.lastRoute = state.week; (c.msgs[r.ch] || []).forEach((m) => { delete m.reply; });
+    pushMsg(r.ch, "them", ROUTE_CALL.first, { reply: "call" }); got.push(r.ch);
+  }
   for (const ch of PHONE.filter((k) => hasContact(k) && !added.includes(k)).sort(() => Math.random() - 0.5)) {
     if (got.length >= 2) break;   // 每週最多兩位主動傳來，避免洗版
     const d = who(ch);
@@ -1999,7 +2003,6 @@ function weeklyMessages() {
     if (pool.length) { const x = pickOne(pool); c.seen.push(ch + "_m" + x.i); pushMsg(ch, "them", x.m[1], { reply: x.i }); got.push(ch); }
     else if (Math.random() < 0.5) { pushMsg(ch, "them", pickOne(d.open.hi[closeTo(ch) ? 1 : 0].slice(0, 2))); got.push(ch); }
   }
-  for (const r of routeList()) if (r.ev.phone) { (c.route[r.ch] = c.route[r.ch] || {})[r.n] = c.lastRoute = state.week; pushMsg(r.ch, "them", ROUTE_CALL.first, { reply: "call" }); if (!got.includes(r.ch)) got.push(r.ch); }
   got.unshift(...added);
   if (got.length) toast(`💬 ${got.map((k) => who(k).name).join("、")} 傳來了訊息`);
   badge();
