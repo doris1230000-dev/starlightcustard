@@ -2085,6 +2085,51 @@ function toast(t) {
   e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 3200);
 }
 window.celebToast = toast;
+/* ---------- 約會後的訊息：near＝交往前、love＝交往後；第 0 則是原本的 afterMsg。沒看過的先傳，全部傳完才會再輪一次（存檔記順序，只能接在最後） ---------- */
+const AFTER_MSG = {
+  jiangYiChen: { near: [CELEBS.jiangYiChen.afterMsg,
+    ["我到家了！妳到了嗎？沒到的話我先不睡！", [["到了，放心！", "好！那我批准自己去睡覺了！"], ["還在路上", "那我陪妳聊到妳到家！今天的甜點，妳給幾分？"]]],
+    ["P|口袋裡翻出來的發票，背面畫了兩個火柴人，一高一矮", [["這是我們嗎？", "對！矮的那個是妳！……我是說，比較可愛的那個！"], ["你什麼時候畫的？", "等妳的時候！我提早到了，不准笑！"]]],
+    ["緊急！我忘記說一句很重要的話！就是……今天謝謝妳陪我！", [["我也很開心！", "耶！那下次換我想地方！我一定會先查好地圖！"], ["就這樣？", "本來還有一句。……下次再說！我要先練習！"]]],
+    ["經紀人問我今天怎麼一直笑。我說，因為天氣很好。", [["今天明明是陰天", "……對耶！難怪經紀人用那種眼神看我！"], ["你有沒有乖乖工作？", "有！笑著工作！效率超高！"]]],
+    ["V|0:14|我現在走在路上，自己一個人，居然沒有迷路！……好像少了一點什麼。啊，是少了妳笑我。", [["恭喜你畢業了", "不要！我不要畢業！我還需要導航小姐！"], ["那下次我再笑你", "說好了喔！不可以只笑一次！"]]]],
+  love: [
+    ["才分開十分鐘，我已經想妳了。這樣正常嗎？", [["正常，我也是", "太好了！那我們都沒有生病！"], ["不太正常", "那妳要負責！妳是我女朋友！"]]],
+    ["V|0:16|（清唱了兩句）……這是剛剛回家路上想到的。第一句是妳今天說的話，妳有聽出來嗎？", [["我有說這句嗎？", "有！妳說的時候嘴巴裡還有蛋糕！"], ["聽出來了", "那妳就是共同作詞人了！不可以告訴經紀人！"]]],
+    ["P|手機螢幕的截圖，桌布換成了今天的合照", [["會不會被別人看到？", "我放在第二頁！要滑一下才有！我很聰明吧！"], ["我也要換", "真的？那我們一起換！三、二、一！"]]],
+    ["報告女朋友，我到家了，洗好澡了，牙也刷了！可以領獎勵嗎？", [["獎勵是晚安", "收到！我要把這句放在枕頭旁邊！"], ["再加一句喜歡你", "……等一下，我要先在床上滾一圈。我也喜歡妳！"]]],
+    ["我發現一件事。跟妳出去，我都不用一直講笑話。", [["你安靜的時候也很好", "那下次我安靜五分鐘給妳看！……三分鐘好了。"], ["可是你今天講了好多", "那是因為開心！跟平常的不一樣！"]]],
+    ["妳的髮圈在我這裡！我不是故意的！……好啦，我現在有一點不想還。", [["那先放你那裡", "好！我會好好照顧它！它現在住在我的麥克風上！"], ["還我！", "那妳要自己來拿！明天也可以！後天也可以！"]]]] },
+  luChengQian: { near: [CELEBS.luChengQian.afterMsg,
+    ["到家了嗎？", [["剛到，你呢？", "還在走路。想走慢一點。"], ["到了，今天很開心", "嗯。我也是。"]]],
+    ["今天話不多。不是不開心。", [["我知道", "……那就好。回家以後，一直在想這件事。"], ["你有講很多了", "是嗎。那是因為妳在。"]]],
+    ["P|一本翻開的小說，書籤是今天的收據", [["你拿收據當書籤？", "嗯。剛好夾在那一頁。"], ["看到第幾頁了？", "還是同一頁。今天看不太下去。"]]],
+    ["妳今天說的那部電影，我找到了。", [["下次一起看！", "好。我先不看，等妳。"], ["你動作好快", "怕忘記。……其實不會忘。"]]]],
+  love: [
+    ["妳上樓以後，我在樓下多站了一會兒。", [["怎麼不叫我？", "看到燈亮了，就好了。"], ["那你現在在哪？", "到家了。家裡比剛才安靜很多。"]]],
+    ["V|0:08|到家了。……今天也很喜歡妳。說完了，晚安。", [["再說一次！", "……語音可以重播。"], ["我也很喜歡你", "嗯。這句我也想存起來。"]]],
+    ["今天有一句話，忘了說。", [["哪一句？", "妳今天很好看。看到的時候，就忘了要說。"], ["明天再說也可以", "不想等到明天。妳今天很好看。"]]],
+    ["P|玄關放著兩雙拖鞋，其中一雙是新的", [["新的那雙是我的？", "嗯。回家路上買的。不知道尺寸對不對。"], ["你想得好周到", "只是覺得，本來就該有兩雙。"]]],
+    ["以前收工回家，不會跟誰報備。現在會想先跟妳說。", [["那我每天都等你說", "好。我到家了。"], ["我也要跟你報備", "嗯。我聽。"]]]] },
+  yeZhiXia: { near: [CELEBS.yeZhiXia.afterMsg,
+    ["到家了嗎？今天走了好多路，記得泡個腳。", [["正在泡！", "很好。我也是，手邊還有一杯花茶。"], ["妳好像我姐姐", "那姐姐命令妳，今晚早點睡。"]]],
+    ["今天笑得太多，臉有點痠。這可是專業表情管理的失誤。", [["那我要負責嗎？", "要。罰妳下次再讓我笑一次。"], ["妳笑起來最好看了", "這句話，比媒體寫的好聽多了。"]]],
+    ["P|窗邊的花瓶裡，插著今天在路上買的小花", [["放在那裡好漂亮！", "對吧？看到它，就會想起今天。"], ["會開很久嗎？", "大概一個星期。謝了我們再去買。"]]],
+    ["剛才經紀人問我去哪裡了。我說，去見一個很重要的朋友。", [["我也很珍惜妳", "嗯。我知道，所以才敢這樣說。"], ["會不會被唸？", "被唸了十分鐘。很值得。"]]],
+    ["跟妳出門，我都會忘記自己是葉知夏。", [["那妳是誰？", "一個點了兩份甜點的普通人。"], ["這樣很好啊", "是啊。所以下次，也別提醒我。"]]]] }
+};
+AFTER_MSG.yeZhiXia.love = [];
+const afterSet = (ch, love) => (AFTER_MSG[ch] || {})[love ? "love" : "near"] || [];
+// 舊訊息沒有記是哪一則：就是原本那則
+const afterOf = (ch, m) => (m.ai == null ? who(ch).afterMsg : afterSet(ch, m.al)[m.ai]) || who(ch).afterMsg;
+function sendAfterMsg(ch) {
+  const c = C(), love = c.partner === ch && afterSet(ch, true).length > 0, L = afterSet(ch, love), key = (i) => `${ch}_a${love ? "p" : ""}${i}`;
+  if (!love && (c.msgs[ch] || []).some((m) => m.t === L[0][0].split("|").pop()) && !c.seen.includes(key(0))) c.seen.push(key(0));   // 舊存檔已經收過原本那則
+  let P = L.map((_, i) => i).filter((i) => !c.seen.includes(key(i)));
+  if (!P.length) { const last = c.afterLast && c.afterLast[ch]; c.seen = c.seen.filter((k) => !L.some((_, i) => key(i) === k)); P = L.map((_, i) => i).filter((i) => key(i) !== last); }
+  const i = pickOne(P); c.seen.push(key(i)); (c.afterLast = c.afterLast || {})[ch] = key(i);
+  pushMsg(ch, "them", L[i][0], { reply: "after", ai: i, al: love ? 1 : 0 });
+}
 // 每週結算後：角色依熟悉程度主動傳訊息／邀約
 function weeklyMessages() {
   const c = C(), got = [], added = PHONE.filter(canSwap);
@@ -2125,7 +2170,7 @@ function celebReply(ch, i) {
     if (i === 0) { pushMsg(ch, "me", "好啊，一起去！"); pushMsg(ch, "them", d.inviteMsg[1]); (C().inviteOk = C().inviteOk || {})[ch] = state.week; replyGain(ch); refresh(); celebMenu(ch, "date"); return; }
     pushMsg(ch, "me", "這次可能沒辦法……抱歉。"); pushMsg(ch, "them", d.inviteMsg[2]); C().dateWeek[ch] = state.week;
   } else {
-    const r = (m.reply === "award" ? [0, window.AWARD_MSG[ch][m.ai][2]] : m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? d.afterMsg : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i]; delete m.reply;
+    const r = (m.reply === "award" ? [0, window.AWARD_MSG[ch][m.ai][2]] : m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? afterOf(ch, m) : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i]; delete m.reply;
     pushMsg(ch, "me", r[0]); pushMsg(ch, "them", r[1]); replyGain(ch);
   }
   refresh(); celebPanel("thread", ch);
@@ -2177,7 +2222,7 @@ function celebPanel(view, ch) {
       const t = esc(fmtText(m.t)), sep = m.w !== w ? `<div class="cb-sep">第 ${w = m.w} 週</div>` : "";
       return sep + `<div class="cb-b ${m.from}"${n >= all.length - fresh ? ` style="animation:cbin .3s ${((n - all.length + fresh) * 0.7).toFixed(1)}s both"` : ""}>${m.k === "voice" ? `<details><summary>▶ 🎙️ 語音訊息 ${m.len}</summary>${t}</details>` : m.k === "photo" ? `<div class="cb-photo">📷 ${t}</div>` : t}</div>`;
     }).join("");
-    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "award" ? window.AWARD_MSG[ch][pend.ai][2] : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? d.afterMsg[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
+    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "award" ? window.AWARD_MSG[ch][pend.ai][2] : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? afterOf(ch, pend)[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
     box.innerHTML = `<div class="cb-top">${back("list")}<b>${d.name}</b><button class="ghost" onclick="celebPanel('profile','${ch}')">檔案</button></div><div class="cb-log" id="cb-log">${body}</div>
       <div class="cb-acts">${inviteOpen(ch) ? `<button class="cb-topic" onclick="celebMenu('${ch}','date')">📅 選約會的日子</button>` : ""}${opts ? opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(fmtText(t))}</button>`).join("")
         : opened ? `<div class="interact-card-desc">今天已經傳過訊息了。</div>` : chatTopics(ch).map(({ t, i }) => `<button class="cb-topic" onclick="celebTopicMsg('${ch}',${i})">${esc(fmtText(t[1]))}</button>`).join("") + [["hi", "☀️ 道早安"], ["care", "💗 關心一下"], ["share", "📷 分享工作"]].map(([k, l]) => `<button onclick="celebOpen('${ch}','${k}')">${l}</button>`).join("")}</div>${phoneDateBtn(ch)}
@@ -2262,7 +2307,7 @@ function playCelebDate(plan, done) {
     say([...L(ch, d.exclusive.a), { speaker: "系統", text: `收到了「${d.exclusive.keep}」。` }, fxLine(d.exclusive.fx)], null, finish);
   };
   const after = () => {   // 約會結束後的小事件：第一次一定有，之後偶爾
-    if (aff(ch) >= TIER.active && hasContact(ch) && !pendingReply(ch)) pushMsg(ch, "them", d.afterMsg[0], { reply: "after" });
+    if (aff(ch) >= TIER.active && hasContact(ch) && !pendingReply(ch)) sendAfterMsg(ch);
     if (total !== 1 && Math.random() >= 0.35) { special(); return; }
     locState.bgKey = "street"; locApplyBg();
     say([...L(ch, d.afterFriend && dateStage(ch) === 0 ? d.afterFriend : d.after), ...(d.afterFx ? [fxLine(d.afterFx)] : [])], null, special);
@@ -2346,7 +2391,7 @@ const modal = document.createElement("div"); modal.className = "modal-backdrop";
 byId("interact-modal").after(modal);
 
 Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply, celebOpen, celebTopicMsg,
-  LIKE_MSG, Celebs: { EXTRA, extraOf, extraDue, playExtra, extraMemory, likeMsg, L, routeLines, ROUTES, ROUTE_DAILY, ROUTE_DAYS, canMeet, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, lineFits, LINE_RULES, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
+  LIKE_MSG, Celebs: { AFTER_MSG, sendAfterMsg, EXTRA, extraOf, extraDue, playExtra, extraMemory, likeMsg, L, routeLines, ROUTES, ROUTE_DAILY, ROUTE_DAYS, canMeet, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, lineFits, LINE_RULES, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
 /* =====================================================================
  * 對話表情與半身立繪
  *   EXPR：角色 → 表情圖；之後其他角色有表情圖時，照樣加一行即可
