@@ -3439,7 +3439,6 @@ const STAR_EVENTS = [
     cgs: [
       { id: "star_e16_original_song_cover", type: "portrait", desc: "原始 Demo 的封面" },
       { id: "star_e16_final_ending", type: "portrait", desc: "最終歌曲封面或正式作品視覺" },
-      { id: "star_hero_sing_open", type: "portrait", desc: "雨澄開口唱歌的個人圖" },
       { id: "star_e16_stage_white_dress", type: "portrait", desc: "雨澄穿白色洋裝在舞台上唱歌" }
     ],
     lines: [
@@ -3447,7 +3446,7 @@ const STAR_EVENTS = [
       ["顧廷宇", "現在有兩條路，兩條都合法，也都合理。", "off"],
       ["顧廷宇", "第一條，用原始創作者的身分，把這首歌重新整理、處理權利，讓作品恢復原本的署名。", "star_e16_original_song_cover"],
       ["顧廷宇", "第二條，先把風險和合規的事情處理好，低調承接作品的後續。原始 Demo 和筆記都保留，不急著對外說。"],
-      [STAR_H, "公開的話，我媽媽的名字——", "star_hero_sing_open"],
+      [STAR_H, "公開的話，我媽媽的名字——"],
       ["顧廷宇", "不是單純把所有私人資料公開。是在尊重她的意願，也走完合法程序的前提下，讓署名回到它該在的位置。"],
       ["沈曜", "不管選哪一條，錄音我都會做到最好。這首歌，我不會再讓人改掉。", "off"],
       ["顧廷宇", "這不是對或錯的選擇。妳想怎麼把這首歌留下來，由妳決定。"]
