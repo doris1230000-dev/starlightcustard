@@ -997,11 +997,11 @@ const FEST_FLIRT = {
   window.ReadSkip = { count: () => read.size, isOn: () => on, stop, flush, clear() { read.clear(); flush(); } };
   const st = document.createElement("style"); st.textContent = `.dlg-footer .ff-btn{order:-1;margin-right:auto}`; document.head.appendChild(st);
 }
-/* ---------- 存檔點：選單的「存檔」「讀檔」共用同一個視窗，共 6 格 ----------
- * 平常的進度仍會自動存檔（STORAGE_KEY）；這 6 格是玩家自己留的存檔點，內容就是整份 state，另外記下 _savedAt
+/* ---------- 存檔點：選單的「存檔」「讀檔」共用同一個視窗，共 12 格 ----------
+ * 平常的進度仍會自動存檔（STORAGE_KEY）；這 12 格是玩家自己留的存檔點，內容就是整份 state，另外記下 _savedAt
  * 1～3 格沿用原本「製作人備忘」的槽位，舊存檔直接看得到 */
 {
-  const MAX = 6, KEY = (n) => `starlight_custard_slot_${n}`;
+  const MAX = 12, KEY = (n) => `starlight_custard_slot_${n}`;
   let mode = "save", ask = null, msg = "";   // ask：{ n, act } 等玩家確認的那一格
   const read = (n) => { try { const s = JSON.parse(localStorage.getItem(KEY(n)) || "null"); return s && s.heroName ? s : null; } catch (e) { return null; } };
   const busy = () => Boolean(activeDialogueQueue) || runnerState.running;
@@ -1026,9 +1026,12 @@ const FEST_FLIRT = {
   }
   function draw() {
     const tip = msg || (mode === "load" ? "選一格，回到那個時候。" : busy() ? "劇情或行程進行中，等這一段結束再存。" : "選一格存下現在的進度。");
+    const old = byId("save-box").querySelector(".sv-list"), y = old ? old.scrollTop : 0;   // 重畫後停在原本的位置
     byId("save-box").innerHTML = `<h3>${mode === "save" ? "💾 存檔" : "📂 讀檔"}</h3><div class="sv-tip" role="status">${esc(tip)}</div>
       <div class="sv-list">${Array.from({ length: MAX }, (_, i) => card(i + 1)).join("")}</div>
       <div style="display:flex;justify-content:flex-end;margin-top:12px"><button onclick="closeSaves()">關閉</button></div>`;
+    byId("save-box").querySelector(".sv-list").scrollTop = y;
+    const w = byId("save-box").querySelector(".sv-wait"); if (w) w.scrollIntoView({ block: "nearest" });
   }
   function write(n) {
     try { localStorage.setItem(KEY(n), JSON.stringify({ ...state, _savedAt: Date.now() })); msg = `已存到存檔點 ${n}。`; }
@@ -1046,7 +1049,7 @@ const FEST_FLIRT = {
   function toast(t) { const el = byId("save-toast"); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => { el.hidden = true; }, 2000); }
 
   Object.assign(window, {
-    openSaves(m) { mode = m; ask = null; msg = ""; draw(); byId("save-modal").hidden = false; },
+    openSaves(m) { mode = m; ask = null; msg = ""; draw(); byId("save-modal").hidden = false; byId("save-box").querySelector(".sv-list").scrollTop = 0; },
     closeSaves() { byId("save-modal").hidden = true; ask = null; },
     askSave(n, act) { ask = n ? { n, act } : null; msg = ""; draw(); },
     pickSave(n) { if (mode === "load" || read(n)) askSave(n, mode); else if (!busy()) { write(n); draw(); } },   // 空格直接存，其餘先確認
@@ -1061,10 +1064,10 @@ const FEST_FLIRT = {
   });
 
   const st = document.createElement("style");
-  st.textContent = `#save-modal{z-index:60}.sv-tip{font-size:13px;color:var(--muted);margin:-4px 0 10px;min-height:1.4em}.sv-list{display:grid;gap:8px}
+  st.textContent = `#save-modal{z-index:60}.sv-tip{font-size:13px;color:var(--muted);margin:-4px 0 10px;min-height:1.4em}.sv-list{display:grid;gap:8px;max-height:calc(100dvh - 260px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
     .sv-slot{position:relative;background:#fdf5e4;border:2px solid #dcc394;border-radius:14px;overflow:hidden}.sv-slot.sv-wait{border-color:var(--br)}
     .sv-slot .sv-main{display:flex;align-items:center;gap:10px;width:100%;min-height:68px;padding:7px 44px 7px 10px;background:none;border:0;border-radius:0;box-shadow:none;text-align:left;color:inherit;font-weight:400}
-    .sv-slot .sv-main:disabled{opacity:.5}.sv-no{font-style:normal;font-weight:700;color:var(--br);width:14px;text-align:center}
+    .sv-slot .sv-main:disabled{opacity:.5}.sv-no{font-style:normal;font-weight:700;color:var(--br);flex:none;width:20px;text-align:center}
     .sv-face{flex:none;width:52px;height:52px;border-radius:12px;overflow:hidden;background:#f7e6c4;display:grid;place-items:center;color:#b89a62;font-size:20px;position:relative}
     .sv-face img{position:absolute;left:50%;top:0;width:190%;max-width:none;height:auto;transform:translateX(-50%)}
     .sv-face img.far{width:320%}
