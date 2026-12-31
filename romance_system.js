@@ -1405,6 +1405,7 @@ window.renderDialogueStep = function () {
   if (line.sceneBg && locState.open && locState.bgKey !== line.sceneBg) {
     const b = ASSETS.backgrounds[line.sceneBg]; locState.bgKey = line.sceneBg; locApplyBg(); byId("loc-screen").dataset.venue = b.fx || "";
     if (locState.mode === "scene" && !locState.npc) byId("loc-title").innerHTML = `<span>📍 ${b.label}</span>`;
+    else { const sm = byId("loc-title").querySelector("small"); if (sm) sm.textContent = b.label; }
   }
   return _renderStepEnding.apply(this, arguments);
 };
