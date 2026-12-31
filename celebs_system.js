@@ -960,8 +960,8 @@ const ROUTES = {
         ["N", "剛才那位是妳朋友？"], ["H", "你說誰？"], ["N", "剛才跟妳聊天的男演員。"], ["H", "只是工作上認識的朋友。"], ["N", "看起來聊得很開心。"], ["H", "你是在吃醋嗎？"], ["S", "韓瑞俊沉默了一下。"], ["N", "妳倒是很會聯想。"], ["H", "那你為什麼突然問？"], ["N", "只是隨口問問。"], ["S", "他轉身要走，走了兩步又折回來，停在 {heroName} 面前，低頭看著她。"], ["N", "下次有空，記得先找我。"]],
       p: [["好啊，那你要先預約。", 4, [["N", "可以。這個週末，下個週末，再下個週末。"], ["H", "……你是認真的？"], ["N", "妳說要預約的。"]]], ["你是不是不喜歡我跟別人聊天？", 3, [["S", "他看著 {heroName}，過了好幾秒。"], ["N", "沒有不喜歡。"], ["N", "只是不太習慣，自己會在意這種事。"]]], ["你想太多了。", 1, [["N", "也許吧。"], ["S", "他點了點頭，走的時候卻比平常慢了一些。"]]]] },
     { min: 50, places: [], wait: 0, bg: "street", fx: "rain", l: [["S", "加班結束，外面突然下起大雨。{heroName} 站在公司門口看著手機，正準備叫車。"], ["S", "一輛黑色轎車停在面前，車窗降了下來。"],
-        ["N", "上車。"], ["H", "你怎麼在這裡？"], ["N", "剛好經過。"], ["H", "這麼巧？"], ["N", "不然呢？"], ["S", "副駕駛座旁的杯架上，放著一杯還冒著熱氣的飲料。"], ["H", "這是給我的？"], ["N", "路上買的，順手。"], ["H", "你每次都說順手。"], ["N", "不然妳希望我怎麼說？"], ["H", "例如，特地買給我的？"], ["S", "韓瑞俊笑了一下。"], ["N", "好，是特地買給妳的。"], ["S", "車裡安靜了一會兒，只剩下雨刷的聲音。"],
-        ["N", "{heroName}。"], ["H", "嗯？"], ["N", "如果有一天，我不只是想當妳的朋友呢？"], ["S", "{heroName} 轉頭看向他。他看著前方的路，沒有繼續說下去。"]] },
+        ["N", "上車。"], ["H", "你怎麼在這裡？"], ["N", "剛好經過。"], ["H", "這麼巧？"], ["N", "不然呢？"], ["S", "副駕駛座旁的杯架上，放著一杯還冒著熱氣的飲料。"], ["H", "這是給我的？"], ["N", "路上買的，順手。"], ["H", "你每次都說順手。"], ["N", "不然妳希望我怎麼說？"], ["H", "例如，特地買給我的？"], ["S", "韓瑞俊笑了一下。"], ["N", "好，是特地買給妳的。"], ["S", "車子停在 {heroName} 家樓下，雨卻越下越大。兩人跑到門口的屋簷下躲雨，誰都沒有先說再見。", null, "g_downstairs"],
+        ["N", "{heroName}。"], ["H", "嗯？"], ["N", "如果有一天，我不只是想當妳的朋友呢？"], ["S", "{heroName} 抬頭看向他。他看著屋簷外的雨，沒有繼續說下去，耳朵卻慢慢紅了。"]] },
     { min: 80, places: [], wait: 0, bg: "cinema", l: [["S", "韓瑞俊的新電影舉辦首映會，{heroName} 也收到了邀請。活動結束後，他在後台找到了她。人都走得差不多了，只剩化妝鏡的燈還亮著。"],
         ["N", "今天覺得電影怎麼樣？"], ["H", "很好看，你演得真的很棒。"], ["N", "只有這個？"], ["H", "不然還要什麼？"], ["N", "我以為妳會有其他想說的。"], ["H", "例如？"], ["S", "韓瑞俊看著她，語氣比平常認真。"], ["N", "我今天在台上，一直在想妳有沒有來。"], ["H", "可是你剛剛在台上看起來很鎮定。"], ["N", "那是我演的。"], ["S", "他停頓了一下，一隻手按在自己的胸口。"], ["N", "{heroName}，我不太擅長說這些話。但我想認真地問妳。"], ["N", "妳願不願意，讓我成為妳身邊那個特別的人？"]],
       p: [["我也一直在等你開口。", 4, [["S", "他怔了一下，然後慢慢笑了。那個笑容，任何一部電影裡都沒有出現過。"], ["N", "讓妳久等了。"], ["S", "走廊另一頭傳來收工的招呼聲。他牽起 {heroName} 的手，沒有鬆開。"]], "love"],
@@ -1643,7 +1643,7 @@ function sceneFx(fx) { const s = byId("loc-screen"); s.classList.toggle("fx-nigh
 for (const f of ["enterScene", "openLocation", "locReset", "locLeave"]) { const o = window[f]; window[f] = function () { sceneFx(null); return o.apply(this, arguments); }; }
 function routeLines(ch, ev, known) {
   const at = ev.cg ? ev.l.findIndex((x) => x[1].startsWith(ev.cg.from)) : -1; to = at >= 0 && ev.cg.to ? ev.l.findIndex((x) => x[1].startsWith(ev.cg.to)) : Infinity; if (at >= 0) new Image().src = ev.cg.src;
-  return L(ch, known ? ev.l.map(([s, t, f]) => [s, ev.known[t] || t, f]) : ev.l).map((x, i) => at >= 0 && i >= at && i <= to ? { ...x, endCg: ev.cg.src, endCgBg: ev.bg } : x);
+  return L(ch, known ? ev.l.map(([s, t, f, b]) => [s, ev.known[t] || t, f, b]) : ev.l).map((x, i) => at >= 0 && i >= at && i <= to ? { ...x, endCg: ev.cg.src, endCgBg: ev.bg } : x);
 }
 function playRoute({ ch, n, ev }, done) {
   const c = C(), end = () => { if (ch === HEART && n >= 4 && n <= 6) heard().push(n); if (locState.open) locLeave(); refresh(); if (done) done(); };
@@ -1754,7 +1754,7 @@ function rollMeet(places, week, day, kind) {
 }
 
 /* ---------- 對話小工具 ---------- */
-const L = (ch, list) => list.map(([s, t, f]) => ({ speaker: s === "S" ? "系統" : s === "H" ? "{heroName}" : s === "N" ? CELEBS[ch].name : s, text: t, ...(f ? { face: f } : {}) }));   // f＝指定表情
+const L = (ch, list) => list.map(([s, t, f, b]) => ({ speaker: s === "S" ? "系統" : s === "H" ? "{heroName}" : s === "N" ? CELEBS[ch].name : s, text: t, ...(f ? { face: f } : {}), ...(b ? { sceneBg: b } : {}) }));   // f＝指定表情、b＝從這句開始換背景
 const say = (lines, choices, done) => showDialogue(lines, choices || null, done || null, { hideFx: true });
 const fxLine = (fx) => { const t = formatEffectsText(fx); applyEffects(fx, {}); return { speaker: "結果", text: t }; };
 const refresh = () => { renderTopBar(); saveGame(false); badge(); };
