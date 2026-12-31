@@ -1614,7 +1614,7 @@ function C() {
 const aff = (ch) => C().aff[ch] || 0, met = (ch) => C().met.includes(ch), hasContact = (ch) => C().contact.includes(ch);
 /* ---------- 韓瑞俊／亞特 專屬感情線進度 ---------- */
 const taken = () => Boolean(C().partner) || leadDating();
-const stepDone = (ch, n) => { const c = C(); return Boolean((c.route[ch] || {})[n]) || (n === 1 && met(ch)) || (n === 2 && hasContact(ch)) || (n <= 7 && c.seen.includes(ch + "_bond")); };   // 舊存檔：依已認識／已有聯絡方式／已告白接續
+const stepDone = (ch, n) => { const c = C(); return Boolean((c.route[ch] || {})[n]) || (n === 1 && met(ch)) || (n === 2 && hasContact(ch)) || (n <= 7 && c.seen.includes(ch + "_bond") && (c.partner === ch || Boolean((c.route[ch] || {})[7]))); };   // 有對象時看的朋友版不算告白，心動事件要留著   // 舊存檔：依已認識／已有聯絡方式／已告白接續
 const FINISH = 7, ROUTE_GAP = 3;
 function routeNext(ch) {   // 現在可以發生的下一段：{ ch, n, ev }，沒有則 null
   const R = ROUTES[ch], c = C(); if (!R) return null;
@@ -1649,13 +1649,14 @@ function playRoute({ ch, n, ev }, done) {
   if (!met(ch)) c.met.push(ch);
   enterScene(ev.bg, ch, "scene", null); sceneFx(ev.fx);
   if (ev.phone) byId("loc-title").innerHTML = `<span>📞 深夜來電</span><small>${CELEBS[ch].name}</small>`;
+  if (n === 5 || n === 6) byId("loc-title").innerHTML = `<span>💓 心動時刻</span><small>${CELEBS[ch].name}・${(ASSETS.backgrounds[ev.bg] || {}).label || ""}</small>`;
   const tail = [...L(ch, ev.end || []), ...(ev.swap && !hasContact(ch) ? swapLines(ch).map((x) => ({ ...x, text: x.text.replace("臨走前，", "") })).concat(SWAP_TIP) : []), ...(ev.tip ? [{ speaker: "系統", text: ev.tip }] : [])];
   const body = routeLines(ch, ev, ev.known && (c.talked[ch] || 0) > 0);
   if (!ev.p) { gain(ch, n >= 3 ? 3 : 2, "special"); say([...body, ...tail], null, end); return; }
   say(body, ev.p.map(([t, g, r, sp]) => ({ text: t, effects: {}, affection: {}, after: [...L(ch, r), ...tail, ...(sp === "love" ? [{ speaker: "系統", text: `{heroName} 和 ${CELEBS[ch].name} 開始交往了。` }] : [])], onPick: () => {
     gain(ch, g, "special");
     if (sp === "love") { c.partner = ch; c.partnerWeek = state.week; c.seen.push(ch + "_bond"); }
-    if (sp === "wait") c.routeWait[ch] = state.week;
+    if (sp === "wait") { c.routeWait[ch] = state.week; c.seen = c.seen.filter((x) => x !== ch + "_bond"); }   // 以前看過朋友版的話，四週後一樣能再談一次
     return "";
   } })), end);
 }
