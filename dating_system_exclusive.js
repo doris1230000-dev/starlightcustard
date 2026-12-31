@@ -2797,6 +2797,7 @@ const BESTIE_LATER_EVENTS = [
     p: [["悄悄退到旁邊，替他們拍一張", { stress: -8, affection: { aBao: 3 } }, [[BL_S, "觀景窗裡，兩個人笑起來的樣子一模一樣。妳按下快門，才發現自己的手指也擋到了一角。"], ...BL_RAIN]],
       ["替老先生倒一杯熱茶", { stress: -8, affection: { aBao: 3 } }, [[BL_D, "妳就是照片裡，那個打呵欠的小姐吧？"], [BL_H, "……對，就是我。"], [BL_D, "他每次打電話回家，都在講妳。說終於有個朋友，看到他的相機不會躲。"], [BL_B, "爸！！那是獨家！不可以講！", "shock"], ...BL_RAIN]]] }
 ];
+ASSETS.backgrounds.oldhome = { label: "老家", src: "assets/bg_oldhome.jpg" };
 ASSETS.backgrounds.bl_show = { label: "阿寶的攝影展", src: "assets/scene_gallery.jpg" };
 const blLine = ([s, t, f]) => ({ speaker: s, text: t, ...(f ? { face: f } : {}) });
 const blStore = () => (state.bestieLater = state.bestieLater || { last: -99, by: {} });
@@ -3350,7 +3351,7 @@ const STAR_EVENTS = [
     ]
   },
   {
-    id: "star_e15_letter_to_future", no: "E15", title: "寫給未來的妳", bg: "home", gap: 2, prereq: ["star_e14_last_vocalise"],
+    id: "star_e15_letter_to_future", no: "E15", title: "寫給未來的妳", bg: "oldhome", gap: 2, prereq: ["star_e14_last_vocalise"],
     needFlags: ["star_tail_heard"], needMet: ["shenYao", "guTingYu"], setFlags: ["star_truth_revealed"], clue: "star_clue_truth",
     cgs: [
       { id: "star_e15_mother_piano", type: "portrait", desc: "年輕的母親坐在鋼琴前彈琴（回憶）" },
@@ -3360,7 +3361,7 @@ const STAR_EVENTS = [
       { id: "star_hero_notebook_tears", type: "portrait", desc: "雨澄抱著筆記本流淚（個人圖）" }
     ],
     lines: [
-      ["旁白", "{heroName}回了一趟老家。媽媽很早就過世了，是阿姨，也就是媽媽的妹妹，把她帶大的。", "bg:home"],
+      ["旁白", "{heroName}回了一趟老家。媽媽很早就過世了，是阿姨，也就是媽媽的妹妹，把她帶大的。", "bg:oldhome"],
       ["旁白", "晚飯後，兩個人一起洗碗。{heroName}不知不覺，哼起了那段沒有歌詞的旋律。"],
       ["旁白", "阿姨手上的盤子，停在水龍頭下面。"],
       ["阿姨", "……這一段，妳還記得啊。"],
@@ -3960,7 +3961,7 @@ window.STAR_DEBUG = { play: starPlay, setFlag: starSetFlag, starProjectDone, sta
     const cur = P.find((x) => x.id === tab), bar = `<div class="mm-tabs">${[{ id: "star", name: "🌟 舊案", n: L.length }, ...P.map((x) => ({ id: x.id, name: x.name, n: x.list().length }))].map((x) => `<button data-tab="${x.id}" class="${x.id === tab ? "on" : ""}">${x.name}${x.n ? ` ${x.n}` : ""}</button>`).join("")}</div>`;
     const item = (id, src, k, title, sub) => `<button class="mm-item" data-id="${id}"><span class="mm-pic ${k}"><img src="${src}" alt="" loading="lazy"></span><span class="mm-txt"><b>${title}</b><small>${sub}</small></span><i>▶</i></button>`;
     box.innerHTML = `<div class="modal-box"><h3>📖 回憶錄</h3>${bar}${cur ? `<p class="mm-tip">${cur.list().length ? "點一下就能重看那天的事，也可以改選另一個回答。重看不會影響遊戲進度。" : cur.empty}</p><div class="mm-list">${cur.list().map((x, i, A) => (x.group && (!i || A[i - 1].group !== x.group) ? `<h4 class="mm-h">${x.group}</h4>` : "") + item(x.id, x.src, x.kind, x.title, x.sub)).join("")}</div>` : `<p class="mm-tip">${L.length ? "點一下就能重看那天的事。重看不會影響遊戲進度。" : "還沒有回憶。接下《未完成的星光》之後，發生過的事會收在這裡。"}</p>
-      <div class="mm-list">${L.map((e) => { const [src, k] = face(e), w = log[e.id] && log[e.id].w; return item(e.id, src, k, e.title, `${e.call ? "📞 電話" : e.lines.some((l) => l[2] === "phone") ? "💬 訊息" : "📍 " + ({ training: "錄音室", office: "公司", street: "老商店街", home: "家裡" }[e.bg] || "")}${w ? `・第 ${w} 週` : ""}`); }).join("")}</div>
+      <div class="mm-list">${L.map((e) => { const [src, k] = face(e), w = log[e.id] && log[e.id].w; return item(e.id, src, k, e.title, `${e.call ? "📞 電話" : e.lines.some((l) => l[2] === "phone") ? "💬 訊息" : "📍 " + ({ training: "錄音室", office: "公司", street: "老商店街", home: "家裡", oldhome: "老家" }[e.bg] || "")}${w ? `・第 ${w} 週` : ""}`); }).join("")}</div>
       ${L.length ? `<p class="mm-tip">${over ? "🌟 這首歌的故事，已經完整了。" : "🔒 後面的故事還沒發生。"}</p>` : ""}`}
       <div class="mm-foot"><button data-x="1">關閉</button></div></div>`;
     box.onclick = (e) => { if (e.target === box || e.target.closest("[data-x]")) return close(); const b = e.target.closest(".mm-item"); if (b) return play(b.dataset.id); const t = e.target.closest("[data-tab]"); if (t) { tab = t.dataset.tab; top = 0; open(true); } };
