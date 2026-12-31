@@ -1643,7 +1643,7 @@ function routeLines(ch, ev, known) {
   return L(ch, known ? ev.l.map(([s, t, f]) => [s, ev.known[t] || t, f]) : ev.l).map((x, i) => at >= 0 && i >= at ? { ...x, endCg: ev.cg.src, endCgBg: ev.bg } : x);
 }
 function playRoute({ ch, n, ev }, done) {
-  const c = C(), end = () => { if (locState.open) locLeave(); refresh(); if (done) done(); };
+  const c = C(), end = () => { if (ch === HEART && n >= 4 && n <= 6) heard().push(n); if (locState.open) locLeave(); refresh(); if (done) done(); };
   (c.route[ch] = c.route[ch] || {})[n] = state.week; c.lastRoute = state.week; state.selectedChar = ch;
   if (ev.phone) { if (window.playSfx) window.playSfx("ring"); } else c.lastAny = c.lastEnc[ch] = state.week;   // 只是通電話，不影響當週偶遇
   if (!met(ch)) c.met.push(ch);
@@ -1659,6 +1659,24 @@ function playRoute({ ch, n, ev }, done) {
     if (sp === "wait") { c.routeWait[ch] = state.week; c.seen = c.seen.filter((x) => x !== ch + "_bond"); }   // 以前看過朋友版的話，四週後一樣能再談一次
     return "";
   } })), end);
+}
+/* 亞特的深夜電話與兩段心動：舊版本可能記成看過、其實沒播出來。週末問一次，補看不影響好感與進度 */
+const HEART = "jiangYiChen", heard = () => { const c = C(); return Array.isArray(c.heard) ? c.heard : (c.heard = []); };
+const heartMissing = () => [4, 5, 6].filter((n) => stepDone(HEART, n) && !heard().includes(n));
+function heartCatchUp(done) {
+  const list = heartMissing(), fin = () => { heard().push(...list.filter((n) => !heard().includes(n))); refresh(); done(); };
+  const next = () => {
+    const n = list.find((x) => !heard().includes(x)); if (!n) { fin(); return; }
+    const ev = ROUTES[HEART][n - 1], end = () => { heard().push(n); if (locState.open) locLeave(); next(); };
+    state.selectedChar = HEART; if (ev.phone && window.playSfx) window.playSfx("ring");
+    enterScene(ev.bg, HEART, "scene", null); sceneFx(ev.fx);
+    byId("loc-title").innerHTML = `<span>${ev.phone ? "📞 深夜來電" : "💓 心動時刻"}</span><small>${CELEBS[HEART].name}・回憶</small>`;
+    const body = routeLines(HEART, ev), tail = L(HEART, ev.end || []);
+    if (ev.p) say(body, ev.p.map(([text, , a]) => ({ text, effects: {}, affection: {}, after: [...L(HEART, a), ...tail], onPick: () => "" })), end); else say([...body, ...tail], null, end);
+  };
+  let go = false;
+  say([{ speaker: "系統", text: "睡前滑著手機，{heroName} 忽然想起和亞特慢慢靠近的那段日子。" }, { speaker: "系統", text: `有 ${list.length} 段和亞特的回憶，可能還沒有看過。要現在看嗎？（不影響好感與進度）` }],
+    [["想起那些日子", true], ["先不用，早點睡", false]].map(([text, y]) => ({ text, effects: {}, affection: {}, after: [], onPick: () => { go = y; return ""; } })), () => { if (go) next(); else fin(); });
 }
 function dailyScene() {   // 交往後：紀念日優先，其餘每隔幾週一段
   const c = C(), ch = c.partner; if (!ROUTE_DAILY[ch] || !stepDone(ch, 8)) return null;
@@ -2206,8 +2224,8 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
     if (state.ended || state.week > state.maxWeeks || state.stats.stress >= 90) { done(); return; }
     const tail = () => { weeklyMessages(); done(); };
     const story = () => { const b = bondReady(), r = b || C().lastRoute === state.week ? null : routeDue(), g = b || r ? null : groupEvent(), s = b || r || g ? null : dailyScene(); if (b) playBond(b, tail); else if (r) playRoute(r, tail); else if (s) playDaily(s, tail); else if (g) playGroup(g, tail); else tail(); };
-    const live = hit && hit.route && routeNext(hit.ch);
-    if (live && live.n === hit.route.n && C().lastAny !== state.week) playRoute(live, tail); else if (hit && !hit.route && canMeet(hit.ch)) meetScene(hit.ch, hit.place, hit.bg, story); else story();
+    const live = hit && hit.route && !(hit.ch === HEART && heartMissing().length) && routeNext(hit.ch);
+    if (live && live.n === hit.route.n && C().lastAny !== state.week) playRoute(live, tail); else if (hit && !hit.route && canMeet(hit.ch)) meetScene(hit.ch, hit.place, hit.bg, story); else if (heartMissing().length) heartCatchUp(tail); else story();
   });
 };
 // 已和藝人交往：不再觸發男主的告白邀約
