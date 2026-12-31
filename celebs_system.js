@@ -1749,7 +1749,7 @@ function heartCatchUp(done) {
   };
   let go = false;
   say([{ speaker: "系統", text: "睡前滑著手機，{heroName} 忽然想起和亞特慢慢靠近的那段日子。" }, { speaker: "系統", text: `有 ${list.length} 段和亞特的回憶，可能還沒有看過。要現在看嗎？（不影響好感與進度）` }],
-    [["想起那些日子", true], ["先不用，早點睡", false]].map(([text, y]) => ({ text, effects: {}, affection: {}, after: [], onPick: () => { go = y; return ""; } })), () => { if (go) next(); else fin(); });
+    [["想起那些日子", true], ["先不用，早點睡", false]].map(([text, y]) => ({ text, effects: {}, affection: {}, after: [{ speaker: "系統", text: y ? "那段日子，好像就在昨天。" : "那就下次再慢慢想。" }], onPick: () => { go = y; return ""; } })), () => { if (go) next(); else fin(); });
 }
 function dailyScene() {   // 交往後：紀念日優先，其餘每隔幾週一段
   const c = C(), ch = c.partner; if (!ROUTE_DAILY[ch] || !stepDone(ch, 8)) return null;
@@ -2296,7 +2296,7 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
   return _afterWeek(cgs, encs, dates, () => {
     if (state.ended || state.week > state.maxWeeks || state.stats.stress >= 90) { done(); return; }
     const tail = () => { weeklyMessages(); done(); };
-    const story = () => { const b = bondReady(), r = b || C().lastRoute === state.week ? null : routeDue(), x = b || r ? null : extraDue(), g = b || r || x ? null : groupEvent(), m = b || r || x || g ? null : extraMemory(), s = b || r || x || g || m ? null : dailyScene(); if (b) playBond(b, tail); else if (r) playRoute(r, tail); else if (x) playExtra(x, tail); else if (m) extraCatchUp(m, tail); else if (s) playDaily(s, tail); else if (g) playGroup(g, tail); else tail(); };
+    const story = () => { if (window.hurtDue && hurtDue()) { tail(); return; } const b = bondReady(), r = b || C().lastRoute === state.week ? null : routeDue(), x = b || r ? null : extraDue(), g = b || r || x ? null : groupEvent(), m = b || r || x || g ? null : extraMemory(), s = b || r || x || g || m ? null : dailyScene(); if (b) playBond(b, tail); else if (r) playRoute(r, tail); else if (x) playExtra(x, tail); else if (m) extraCatchUp(m, tail); else if (s) playDaily(s, tail); else if (g) playGroup(g, tail); else tail(); };
     const live = hit && hit.route && !(hit.ch === HEART && heartMissing().length) && routeNext(hit.ch);
     if (live && live.n === hit.route.n && C().lastAny !== state.week) playRoute(live, tail); else if (hit && !hit.route && canMeet(hit.ch)) meetScene(hit.ch, hit.place, hit.bg, story); else if (heartMissing().length) heartCatchUp(tail); else story();
   });

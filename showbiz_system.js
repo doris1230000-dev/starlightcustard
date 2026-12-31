@@ -2230,6 +2230,7 @@ const THEATER = [
       showDialogue(pic(line(id, e.l)), e.p ? e.p.map(([text, r], n) => ({ text, effects: {}, affection: {}, after: picP(line(id, r), n), onPick: () => "" })) : null, () => step(i + 1), opt); };
     step(0);
   }
+  window.memoirReplay = replay;   // 其他劇情的回憶也用同一套重播
   function bdays() {
     const L = Array.isArray(state.bdayLog) ? state.bdayLog : [], out = [], has = new Set(); let y = 0;
     L.forEach((x) => { const m = /_y(\d+)$/.exec(x); if (m) { if (!/^(r|hero|heroask)_/.test(x)) y = +m[1]; return; }

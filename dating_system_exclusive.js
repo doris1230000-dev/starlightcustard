@@ -2230,7 +2230,7 @@ function playGuY1Event(done) {
 }
 const _afterWeekGu = window.afterWeekSequence;
 window.afterWeekSequence = function (cgs, encs, dates, done) {
-  return _afterWeekGu(cgs, encs, dates, () => playGuY1Event(done));
+  return _afterWeekGu(cgs, encs, dates, () => (window.hurtDue && hurtDue() ? done() : playGuY1Event(done)));   // 拍戲受傷那一週，其他小故事順延
 };
 
 // 好朋友里程碑前：第 2 年由顧廷宇開口的事件延後（補播完里程碑後再出現）
@@ -4693,6 +4693,7 @@ function syLocked() { return Boolean(state.romanceFlags && state.romanceFlags.sh
 function syAnyLocked() { const f = state.romanceFlags || {}; return Object.keys(f).some((k) => /_locked$/.test(k) && f[k]); }
 function syTensionDone() { return (state.triggeredRomanceEvents || []).includes("sy_tension_studio") || sySeen("sy_tension_studio"); }
 function pickSyStory() {
+  if (window.hurtDue && hurtDue()) return null;
   if (!canTalkTo("shenYao")) return null;
   const st = syStore();
   const makeUp = syLocked() && sySeen("sy_love_11_small_argument") && !sySeen("sy_love_12_make_up");   // 吵架後不能隔太久才和好
@@ -4923,6 +4924,7 @@ const _pickGuY1Hold = pickGuY1Event, _pickGuExtraHold = pickGuExtraEvent, unless
 pickGuY1Event = function () { return unlessHold(_pickGuY1Hold()); };
 pickGuExtraEvent = function () { return unlessHold(_pickGuExtraHold()); };
 function cgStoryDue() {   // 這一週還有主線／戀愛主線的圖要出現
+  if (window.hurtDue && hurtDue()) return true;
   if ((window.__weekDates || []).some((p) => p.isConfession || p.romanceEventId)) return true;
   if (!cgState.open) { const e = starPick(); if (e && (e.lines || []).some((l) => STAR_CG_READY.has(l[2]))) return true; }
   const g = pickGuY1Event(); if (g && GU_Y1_CG[g.id]) return true;
