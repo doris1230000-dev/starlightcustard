@@ -441,6 +441,7 @@ const DAY_CG = {
   self_shenYao_love: { src: "cg_day_sy_bday_love", at: "他在你旁邊坐下", p: ["他握住你按錯音", true] },
   xmas_shenYao: { src: "cg_day_sy_xmas_pick", at: "他一手抱著小樹", next: ["cg_day_sy_xmas", "沈曜抱著那棵小樹"], p: [false, false] },
   nye_shenYao: { src: "cg_day_sy_nye", at: "妳靠在他的肩上", next: ["cg_day_sy_nye_kiss", "他說完，低下頭"], p: [true, true] },
+  val_shenYao_g: { src: "cg_day_sy_val_aquarium", at: "妳把手放上欄杆", p: [true, "走出水族館的時候"] },
   xmas_shenYao_g: { src: "cg_day_sy_xmas_flirt", at: "妳放好熱可可", to: "他打開檔案", p: [false, "他拿起熱可可"] },
   nye_shenYao_g: { src: "cg_day_sy_nye_flirt", at: "他沒有看煙火", p: ["沈曜轉頭看向河面", true] },
   xmas_guTingYu_g: { src: "cg_day_gt_xmas_flirt", at: "妳打開盒子", p: ["顧廷宇低頭，把散開的緞帶", "妳想了想，把紙袋"] },
