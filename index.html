@@ -4177,7 +4177,7 @@
     /* ---------- 滿版場景進出（相遇互動／約會／事件） ---------- */
     function enterScene(bgKey, npc, mode, onLeave) {
       byId("map-modal").hidden = true;
-      Object.assign(locState, { open: true, key: ASSETS.backgrounds[bgKey] ? bgKey : "street", bgKey: null, sub: null, npc, mode, onLeave: onLeave || null });
+      Object.assign(locState, { open: true, key: ASSETS.backgrounds[bgKey] ? bgKey : "street", bgKey: null, sub: null, npc, mode, title: "", onLeave: onLeave || null });
       byId("loc-screen").hidden = false;
       locApplyBg(); locRender();
     }
@@ -4262,7 +4262,7 @@
       let title;
       if (locState.mode !== "normal" && locState.npc) {
         const m = CHARACTERS_META[locState.npc], lab = (ASSETS.backgrounds[locState.bgKey || locState.key] || {}).label || "";
-        title = `<span>${m.icon} 與 ${m.name} 相遇</span><small>${lab}</small>`;
+        title = `<span>${m.icon} ${locState.mode === "encounter" ? `與 ${m.name} 相遇` : m.name + (locState.title ? `・${locState.title}` : "")}</span><small>${lab}</small>`;   // 只有真的碰巧遇到才寫「相遇」
       } else {
         const loc = MAP_LOCATIONS.find(l => l.key === locState.key) || { icon: "📍", label: (ASSETS.backgrounds[locState.key] || {}).label || "", hint: "" };
         title = sc ? `<span>${sc.icon} ${sc.name}</span><small>購物中心</small>` : `<span>${loc.icon} ${loc.label}</span><small>${loc.hint}</small>`;
@@ -4381,7 +4381,7 @@
         if (done) done();
       };
       const wasOpen = locState.open;
-      if (ev.cg) openCg({ ...ev, bg: ev.bg || bgKey }); else if (!wasOpen) enterScene(ev.bg || bgKey, ev.character, "scene");
+      if (ev.cg) openCg({ ...ev, bg: ev.bg || bgKey }); else if (!wasOpen) { enterScene(ev.bg || bgKey, ev.character, "scene"); if (ev.title) { locState.title = ev.title; locRender(); } }
       showDialogue(ev.lines, ev.choices.length ? ev.choices : null, finish, { npc: ev.character, hideFx: true });
     }
 
@@ -5100,7 +5100,7 @@
     }));
 </script>
   <script src="jobs_combined_pack.js?v=a5694ce7"></script>
-  <script src="dating_system_exclusive.js?v=5a690945"></script>
+  <script src="dating_system_exclusive.js?v=b787befa"></script>
   <script src="romance_system.js?v=1f5e0829"></script>
   <script src="awards_save_and_pipeline.js?v=e3dd809e"></script>
   <script src="celebs_system.js?v=999c897c"></script>

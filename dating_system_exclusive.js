@@ -2480,7 +2480,7 @@ function pickGuLove() {
   return ev;
 }
 function playGuLove(ev, done) {
-  playStoryEvent({ id: ev.id, character: "guTingYu", cg: null, bg: ev.bg, unlockClue: null, endFx: { stress: -6 }, choices: [],
+  playStoryEvent({ id: ev.id, title: ev.title, character: "guTingYu", cg: null, bg: ev.bg, unlockClue: null, endFx: { stress: -6 }, choices: [],
     lines: cgFromLine(ev.cgAt, ev.l.map(([s, t]) => ({ speaker: s === GU_H ? "{heroName}" : s, text: heroText(t) })), ev.bg) }, ev.bg, () => {
     guMark(ev.id); if (!ev.day) state.guExtra.loveWeek = state.week;
     if (locState.open) locLeave(); renderTopBar(); saveGame(false); done();
@@ -4345,7 +4345,11 @@ const SY_FLIRT_EVENTS = [
         [SY_Y, "謝了。"]] }] },
   { id: "sy_y3_03_music_festival", title: "音樂祭", bg: "park",
     lines: [
-      [SY_S, "沈曜邀請妳一起參加一場戶外音樂祭。\n舞台上正好是他很欣賞的獨立樂團。\n音樂開始後，他的注意力完全被舞台吸引。"],
+      [SY_S, "幾天前的練習結束後，沈曜把一張票放在妳的譜架上。"],
+      [SY_Y, "週末，公園有戶外音樂祭。票多了一張。"],
+      [SY_H, "你這是在約我嗎？"],
+      [SY_Y, "……票放著，也是浪費。"],
+      [SY_S, "到了週末，公園的草地上坐滿了人。舞台上，正好是他很欣賞的獨立樂團。\n音樂開始後，他的注意力完全被舞台吸引。"],
       [SY_H, "你很喜歡這個樂團嗎？"],
       [SY_Y, "嗯，聽他們的歌好幾年了。"],
       [SY_Y, "現場跟錄音室裡的感覺不一樣。"],
@@ -4654,7 +4658,7 @@ function pickSyStory() {
 }
 function playSyStory(ev, done) {
   playStoryEvent({
-    id: ev.id, character: "shenYao", cg: null, bg: ev.bg, unlockClue: null, endFx: ev.choices ? null : ev.noAff ? { stress: -6 } : { stress: -6, affection: { shenYao: 3 } },
+    id: ev.id, title: ev.title, character: "shenYao", cg: null, bg: ev.bg, unlockClue: null, endFx: ev.choices ? null : ev.noAff ? { stress: -6 } : { stress: -6, affection: { shenYao: 3 } },
     lines: cgFromLine(ev.cgAt, syMap(ev.lines), (ev.cgAt || {}).bg || ev.bg),
     choices: (ev.choices || []).map((c) => { const fx = splitFx(c.fx || {}); return { text: heroText(c.text), effects: fx.effects, affection: fx.affection, resultText: "", after: cgFromLine(c.cgAt, syMap(c.after), ev.bg) }; })
   }, ev.bg, () => { syStore().lastWeek = state.week; if (locState.open) locLeave(); renderTopBar(); saveGame(false); const nx = ev.next && !sySeen(ev.next) && SY_LOVE_EVENTS.find((e) => e.id === ev.next); if (nx) playSyStory(nx, done); else done(); });
