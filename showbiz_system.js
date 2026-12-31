@@ -591,7 +591,7 @@ const BD_BOSS = {
 /* ---------- 角色生日 ----------
  * 生日那週一開始：月曆提醒；熟到一定程度的角色會主動約女主角，答應才有生日劇情（不加好感，只降一點壓力）
  * 角色生日：first＝第一次一起過（有圖的話，不管多熟都先演這段）、close＝很親近（love＝正在交往時多一句）、love＝交往版、again／self2＝之後每年
- * 女主角生日：交往對象或關係最好的人來約，其他認識的人依好感度給不同祝福；沒有熟的人就由老闆顧廷宇慶生 */
+ * 女主角生日：還沒交往時，夠熟的人都會來約、由玩家選一位；交往中只有另一半來約。其他認識的人依好感度給不同祝福；沒有熟的人就由老闆顧廷宇慶生 */
 {
   const B = window.CalendarV1.BIRTHDAYS, H = "H", N = "N", T = "T";   // H 女主角、N 旁白、T 壽星
   const BDAY = {
@@ -670,8 +670,12 @@ const BD_BOSS = {
   const planOf = (w, t, k) => plans().find((p) => p.w === w && p.t === t && (!k || p.k === k));
   const selfVer = (k) => { const L = log(), h = (v) => L.includes(`${k}_${v}`); return BDAY[k].love && dating(k) && !h("love") ? "love" : !dating(k) && DAY_CG[`self_${k}_first`] && !h("first") && !h("close") && !h("love") ? "first" : close(k) && !h("close") ? "close" : !h("first") && !h("close") && !h("love") ? "first" : !h("again") ? "again" : "again2"; };
   const heroVer = (k) => { const L = log(), h = (v) => L.includes(`hero_${k}_${v}`), D = k === "boss" ? BD_BOSS : BD2[k].hero; return k === "boss" ? (!known("guTingYu") ? "card" : !h("first") ? "first" : !h("again") ? "again" : "again2") : D.love && dating(k) && !h("love") ? "love" : !h("friend") && !h("love") ? "friend" : !h("again") ? "again" : "again2"; };
-  // 誰來約女主角：交往對象優先，其次是關係最好的人
-  const heroHost = () => { const l = everyone().filter(near).sort((a, b) => (dating(b) - dating(a)) || val(b) - val(a)); return l[0] || null; };
+  // 誰來約女主角：交往中只有另一半；還沒交往時，夠熟的人都會來（男主在前、朋友在後，各依好感排序）
+  const HERO_MEN = ["shenYao", "guTingYu", "luChengQian", "jiangYiChen"], man = (k) => +HERO_MEN.includes(k);
+  const heroHosts = () => { const l = everyone().filter(near), p = l.find(dating); return p ? [p] : l.sort((a, b) => man(b) - man(a) || val(b) - val(a)); };
+  const HERO_PASS = {   // 沒有選他時的回覆（選了別人、或想自己過都適用）
+    shenYao: "知道了。……蛋糕留一塊給我就好。", guTingYu: "明白。那天的主角是妳，照妳喜歡的方式過就好。", luChengQian: "嗯。那天玩得開心。生日快樂，我先說了。", jiangYiChen: "好吧！那我當天第一個傳生日快樂給妳！說好了喔！",
+    linMoLi: "好吧……那妳要替我多吃一塊蛋糕喔！", aBao: "沒關係！生日布條我先收好，下次還用得到！", yeZhiXia: "沒關係，好好玩。前輩的祝福，當天會準時送到。" };
 
   function playScene(k, e, open, love, done, key) {
     const who = k !== "boss" ? k : known("guTingYu") ? "guTingYu" : null; enterScene(e.bg, who, "scene", null);
@@ -702,17 +706,28 @@ const BD_BOSS = {
     const has = Celebs.hasContact(k), who = has ? `💬 ${nm(k)}` : `${nm(k)}（請公司轉達）`, rec = (from, x) => { if (has) Celebs.pushMsg(k, from, x, { unread: false }); }; rec("them", say);
     showDialogue([{ speaker: who, text: say }], [["好，我會去。", D.yes, true], ["那天可能沒辦法。", D.no, false]].map(([text, r, ok]) => { const c = { text, effects: {}, affection: {}, after: [] }; c.onPick = () => { rec("me", text); rec("them", r); if (ok) plans().push({ w, a: (w - 1) * 7 + inWeek(...md, w), k, t }); c.after = [{ speaker: who, text: r }, ...(ok ? [{ speaker: "📅 月曆", text: "已經記到月曆和行程表了。當天的行程照常進行，晚上再赴約。" }] : [])]; return ""; }; return c; }), done, { hideFx: true });
   }
+  function askHero(who, w, md, done) {   // 大家都來約，由玩家選一位
+    const day = dayText(...md, w), inv = (k) => { const D = BD2[k].inv; return (D[heroVer(k)] || D.again).replace("{day}", day); }, tag = (k) => (Celebs.hasContact(k) ? `💬 ${nm(k)}` : `${nm(k)}（請公司轉達）`);
+    const rec = (k, from, x) => { if (Celebs.hasContact(k)) Celebs.pushMsg(k, from, x, { unread: false }); };
+    const text = Object.fromEntries(who.map((k) => [k, inv(k)])); who.forEach((k) => rec(k, "them", text[k]));
+    const pick = (k) => { const c = { text: k ? `🎂 和${nm(k)}一起過` : "今年想自己過", effects: {}, affection: {}, after: [] };
+      c.onPick = () => {
+        if (k) plans().push({ w, a: (w - 1) * 7 + inWeek(...md, w), k, t: "hero" });
+        who.forEach((x) => { rec(x, "me", x === k ? "好，我會去。" : k ? "那天已經有約了，謝謝你！" : "今年想自己過，謝謝你！"); rec(x, "them", x === k ? BD2[x].yes : HERO_PASS[x]); });
+        c.after = [...who.filter((x) => x === k), ...who.filter((x) => x !== k)].map((x) => ({ speaker: tag(x), text: x === k ? BD2[x].yes : HERO_PASS[x] })).concat(k ? [{ speaker: "📅 月曆", text: "已經記到月曆和行程表了。當天的行程照常進行，晚上再赴約。" }] : []); return ""; }; return c; };
+    showDialogue(who.map((k) => ({ speaker: tag(k), text: text[k] })), [...who.map(pick), pick(null)], done, { hideFx: true });
+  }
   function weekStart(w, done) {
     const L = log(), y = yearOfW(w), out = [], asks = []; if (state.ended || w > state.maxWeeks) { done(); return; }
-    let host = null;
+    let hosts = [];
     if (heroDay(w) >= 0 && !L.includes(`hero_y${y}`)) {
-      L.push(`hero_y${y}`); host = heroHost(); const md = [state.birthMonth, state.birthDay]; out.push(`${dayText(...md, w) === "跨年夜" ? "跨年夜" : "這" + dayText(...md, w)}（${md.join("/")}）是你的生日！`);
-      if (host) { L.push(`heroask_y${y}`); asks.push([host, "hero", md]); }
+      L.push(`hero_y${y}`); hosts = heroHosts(); const md = [state.birthMonth, state.birthDay]; out.push(`${dayText(...md, w) === "跨年夜" ? "跨年夜" : "這" + dayText(...md, w)}（${md.join("/")}）是你的生日！`);
+      if (hosts.length) { L.push(`heroask_y${y}`); asks.push([hosts, "hero", md]); }
     }
-    ofWeek(w).forEach((k) => { const key = `r_${k}_y${y}`; if (L.includes(key)) return; L.push(key); out.push(`這${dayText(...B[k], w)}（${B[k].join("/")}）是${nm(k)}的生日！`); if (near(k) && k !== host) asks.push([k, "self", B[k]]); });
+    ofWeek(w).forEach((k) => { const key = `r_${k}_y${y}`; if (L.includes(key)) return; L.push(key); out.push(`這${dayText(...B[k], w)}（${B[k].join("/")}）是${nm(k)}的生日！`); if (near(k) && !hosts.includes(k)) asks.push([k, "self", B[k]]); });
     if (!out.length) { done(); return; }
     renderTopBar(); if (window.playSfx) window.playSfx("msg");
-    const step = () => { const a = asks.shift(); if (a) ask(a[0], w, a[1], a[2], step); else { renderTopBar(); done(); } };
+    const step = () => { const a = asks.shift(); if (a && a[1] === "hero") askHero(a[0], w, a[2], step); else if (a) ask(a[0], w, a[1], a[2], step); else { renderTopBar(); done(); } };
     showDialogue([{ speaker: "📅 月曆", text: out.join("\n") }], null, step, { hideFx: true });
   }
   const _aw = window.afterWeekSequence;
@@ -726,7 +741,7 @@ const BD_BOSS = {
   window.birthdayGiftLine = (k) => BDAY[k] && inWeek(...B[k], state.week) >= 0 ? BDAY[k].gift : "";
   const _gift = window.applyGiftReaction;
   window.applyGiftReaction = function (s, ss, ch) { const r = _gift.apply(this, arguments), x = window.birthdayGiftLine(ch); return x && r && r.line ? { ...r, line: r.line + x } : r; };
-  window.Birthdays = { heroDay, known, dating, BDAY, BD2, BD_BOSS, playBirthday, playHero, ofWeek, weekStart, heroHost, wishOf, selfVer, heroVer };
+  window.Birthdays = { heroDay, known, dating, BDAY, BD2, BD_BOSS, playBirthday, playHero, ofWeek, weekStart, heroHosts, wishOf, selfVer, heroVer };
 }
 /* =====================================================================
  * 節日限定事件（使用者文本）：情人節 2/14、聖誕節 12/25、跨年 12/31
