@@ -294,6 +294,7 @@ const SFX = {
   day: () => bell(784, 0, 0.16, 0.3),
   coin: () => { bell(1319, 0, 0.18, 0.14); bell(1760, 0.07, 0.4, 0.14); },
   gift: () => [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * 0.07, 0.5, 0.14)),
+  ring: () => [0, 0.9].forEach((s) => [0, 0.12, 0.24, 0.36].forEach((d, i) => bell(i % 2 ? 1175 : 988, s + d, 0.22, 0.14))),
   msg: () => { bell(1047, 0, 0.25, 0.16); bell(1397, 0.11, 0.4, 0.16); },
   heart: () => { [523, 659, 784, 988].forEach((f, i) => bell(f, i * 0.13, 1.1, 0.13)); },
   news: () => [587, 740, 880].forEach((f, i) => bell(f, i * 0.09, 0.45, 0.15)),
@@ -2245,7 +2246,7 @@ const THEATER = [
     syEv(S.SY_FLIRT_EVENTS, "曖昧的時候"); rom("shenYao"); syEv(S.SY_LOVE_EVENTS, "交往後"); lead("shenYao", SY_STAGE_DATES);
     rom("guTingYu"); GU_LOVE_EVENTS.filter((e) => seen.includes(e.id)).forEach((e) => add("guTingYu", e.id, (e.cgAt || {}).src, e.title, "交往後", e.bg, () => ({ lines: S.cgFrom(e.cgAt, R.text(e.l.map(([speaker, text]) => ({ speaker, text }))), e.bg) }))); lead("guTingYu", GT_STAGE_DATES);
     for (const k of Object.keys(Celebs.ROUTES)) {
-      Celebs.ROUTES[k].forEach((e, i) => { const w = (c.route[k] || {})[i + 1]; if (!w || e.phone) return; add(k, `${k}_r${i + 1}`, (e.cg || {}).src, { 0: "第一次見面", 6: "告白", 7: "第一次約會" }[i] || "慢慢靠近的日子", wk(w, "") + spot(e.bg), e.bg, () => ({ lines: [...Celebs.routeLines(k, e), ...(e.p ? [] : Celebs.L(k, e.end || []))], choices: (e.p || []).map(([text, , r]) => ({ text, after: Celebs.L(k, [...r, ...(e.end || [])]) })) })); });
+      Celebs.ROUTES[k].forEach((e, i) => { const w = (c.route[k] || {})[i + 1]; if (!w) return; add(k, `${k}_r${i + 1}`, (e.cg || {}).src, { 0: "第一次見面", 6: "告白", 7: "第一次約會" }[i] || "慢慢靠近的日子", wk(w, "") + spot(e.bg), e.bg, () => ({ lines: [...Celebs.routeLines(k, e), ...(e.p ? [] : Celebs.L(k, e.end || []))], choices: (e.p || []).map(([text, , r]) => ({ text, after: Celebs.L(k, [...r, ...(e.end || [])]) })) })); });
       Celebs.ROUTE_DAILY[k].forEach((e, i) => { if (c.seen.includes(`${k}_d${i}`)) add(k, `${k}_d${i}`, null, "交往後的日常", "交往後" + spot(e.bg), e.bg, () => ({ lines: Celebs.L(k, e.l) })); });
       Celebs.ROUTE_DAYS[k].forEach(([d, e]) => { if (c.seen.includes(`${k}_day${d}`)) add(k, `${k}_day${d}`, null, "交往紀念日", `交往第 ${d} 週`, e.bg, () => ({ lines: Celebs.L(k, e.l) })); });
       dates(k, Object.entries(c.dateLog || {}).flatMap(([key, g]) => { if (!key.startsWith(k + "_") || key === k + "_bit") return []; const v = key.slice(k.length + 1), fr = (Celebs.FRIEND_OK[k] || {})[v] || []; return Object.keys(g.n || {}).filter((id) => /^(g|p|s[12])/.test(id) || !(/^[fs]/.test(id) || fr.includes(id))).map((id) => ({ v, id, src: Celebs.dateCgSrc(k, v, id), raw: () => Celebs.celebDateScript(k, v, id, true) })).filter((x) => x.src); }));

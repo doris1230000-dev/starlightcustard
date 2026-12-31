@@ -978,13 +978,17 @@ const ROUTES = {
         ["H", "你在找路嗎？"], ["N", "妳怎麼知道？……啊，是咖啡廳那位！"], ["H", "因為你已經在這裡站了十分鐘。"], ["N", "我本來想找一家甜點店，結果越走越遠。"], ["H", "我知道那家店，我帶你去吧。"], ["N", "真的嗎？妳根本是我的救星！"], ["S", "兩人一路聊天，終於找到了甜點店。"], ["N", "今天真的謝謝妳。"], ["H", "不客氣，下次記得看地圖。"], ["N", "我有看啊，是它不看我！那我們交換聯絡方式吧？"], ["H", "為什麼？"], ["N", "萬一下次又迷路，至少知道可以找誰求救啊！"], ["H", "你是把我當導航嗎？"], ["N", "不是，是我的專屬導航。"]] },
     { min: 25, places: ["rec"], wait: 2, bg: "training", l: [["S", "{heroName} 因為工作來到錄音室，亞特剛好錄完音，從控制室走了出來。"],
         ["N", "妳來得正好！"], ["H", "怎麼了？"], ["N", "我剛錄了一首新歌，還沒正式公開。"], ["H", "所以呢？"], ["N", "妳要不要當第一個聽眾？"], ["S", "他按下播放鍵，剛錄好的歌聲在房間裡響起。"], ["H", "很好聽耶！副歌很有記憶點。"], ["N", "真的嗎？"], ["H", "嗯，我覺得會很受歡迎。"], ["N", "那就好！我還有點擔心。"], ["H", "你也會沒自信？"], ["N", "當然啊。只是大家都習慣看到我笑而已。"], ["H", "那你不用每次都笑給大家看。"], ["S", "亞特安靜了一下。"], ["N", "妳真的很特別耶。"]] },
-    { min: 25, places: [], wait: 0, phone: true },
+    { min: 25, places: [], wait: 0, phone: true, bg: "home", fx: "night", l: [["S", "深夜，手機忽然響了。螢幕上跳出亞特的名字。"], ["H", "喂？"], ["N", "哈囉！還沒睡嗎？"]],
+      p: [["還沒，怎麼了？", 3, [["N", "沒怎麼！就是突然想找妳說話。"]]],
+        ["你怎麼這麼晚還不睡？", 3, [["N", "剛收工啊！現在躺在床上，可是腦袋還在跳舞。"]]],
+        ["明天不用工作嗎？", 3, [["N", "要啊，六點起床。所以只聊一下下！真的一下下！"]]]],
+      end: [["N", "今天工作有點累，不過剛剛吃了一個超好吃的蛋糕，心情好多了。"], ["H", "你真的很喜歡吃甜點。"], ["N", "沒辦法，甜點是我的快樂來源。"], ["H", "那你今天有比較開心嗎？"], ["N", "有啊，現在也很開心。"], ["H", "為什麼？"], ["N", "因為妳接了我的電話啊！"], ["H", "這樣也能開心？"], ["N", "當然！跟妳聊天很舒服。"], ["S", "電話那頭安靜了一下，只聽得見他的呼吸聲。"], ["N", "……好啦，妳快去睡。晚安，{heroName}。"], ["H", "晚安，亞特。"], ["S", "掛斷之後，手機又亮了一下。是一張照片：只剩一半的草莓蛋糕，旁邊用糖霜寫著「晚安」。"]] },
     { min: 50, places: ["ad"], wait: 2, bg: "ad", l: [["S", "亞特正在拍攝一支廣告，{heroName} 也到現場協助工作。拍攝結束後，他換下舞台服裝，穿著簡單的帽T走了過來。"],
         ["N", "怎麼樣？今天帥不帥？"], ["H", "還不錯啦。"], ["N", "什麼叫還不錯！"], ["S", "{heroName} 笑了。"], ["N", "不過，我其實比較喜歡現在這樣。"], ["H", "現在？"], ["N", "嗯，不用一直擺出偶像的樣子。"], ["N", "跟妳說一個祕密。其實我每次上台前，手都會抖。"], ["H", "真的嗎？完全看不出來耶。"], ["N", "這件事，我只跟重要的人說。"], ["H", "所以你在我面前，都沒有在演囉？"], ["N", "對啊，所以我才喜歡跟妳待在一起。"], ["H", "你剛剛說什麼？"], ["N", "沒什麼！我說今天很開心！"], ["S", "他轉過身，耳朵卻有點紅。"]] },
     { min: 50, places: ["fun"], wait: 2, bg: "amusement_park", l: [["S", "{heroName} 和亞特約好一起來遊樂園。排隊時，{heroName} 遇見一位認識的男同事，兩人聊了一會兒。"], ["S", "站在旁邊的亞特，原本開朗的表情漸漸安靜了下來。"],
         ["N", "妳跟他很熟嗎？"], ["H", "還好啊，工作上認識的。"], ["N", "喔。"], ["H", "你怎麼突然這麼安靜？"], ["N", "沒有啊。"], ["H", "你是不是吃醋了？"], ["N", "如果我說是呢？"], ["H", "你有什麼立場吃醋？"], ["S", "亞特看著她，笑容慢慢收起。"], ["N", "這就是我最近最煩惱的事情。"], ["H", "什麼意思？"], ["N", "我好像越來越不想只當妳的朋友了。"], ["S", "兩人都沉默了一會兒。他突然伸出手。"], ["N", "走吧！再不去玩，票就浪費了。"], ["S", "這一次，他沒有像平常一樣跑在前面，而是一直牽著 {heroName} 的手腕。"]] },
     { min: 80, places: [], wait: 0, bg: "training", l: [["S", "亞特邀 {heroName} 到錄音室。房間裡沒有其他工作人員，只亮著一盞小燈。"],
-        ["N", "今天有一件事情想給妳聽。"], ["H", "新歌嗎？"], ["N", "算是吧。"], ["S", "他坐到鋼琴前，彈起一段尚未完成的旋律，輕輕唱了出來。歌詞裡有迷路的街角、深夜的語音，還有一支掉在地上的吸管。"], ["H", "這首歌是寫給誰的？"], ["N", "妳猜？"], ["H", "我嗎？"], ["S", "亞特笑了。"], ["N", "終於猜對了。"], ["H", "你什麼時候開始寫的？"], ["N", "從我發現自己每天都在等妳訊息的時候。"], ["H", "亞特……"], ["N", "我本來想再等等，但我好像等不下去了。"], ["S", "他走到 {heroName} 面前，輕輕握住了她的手。"], ["N", "我不想再假裝只是把妳當朋友。"], ["N", "我喜歡妳。不是偶像對粉絲，也不是朋友對朋友。"], ["N", "是下了台、什麼燈光都沒有的那個我，喜歡{heroName}。"]],
+        ["N", "今天有一件事情想給妳聽。"], ["H", "新歌嗎？"], ["N", "算是吧。"], ["S", "他坐到鋼琴前，彈起一段尚未完成的旋律，輕輕唱了出來。歌詞裡有迷路的街角、深夜的電話，還有一支掉在地上的吸管。"], ["H", "這首歌是寫給誰的？"], ["N", "妳猜？"], ["H", "我嗎？"], ["S", "亞特笑了。"], ["N", "終於猜對了。"], ["H", "你什麼時候開始寫的？"], ["N", "從我發現自己每天都在等妳訊息的時候。"], ["H", "亞特……"], ["N", "我本來想再等等，但我好像等不下去了。"], ["S", "他走到 {heroName} 面前，輕輕握住了她的手。"], ["N", "我不想再假裝只是把妳當朋友。"], ["N", "我喜歡妳。不是偶像對粉絲，也不是朋友對朋友。"], ["N", "是下了台、什麼燈光都沒有的那個我，喜歡{heroName}。"]],
       p: [["其實我也喜歡你。", 4, [["N", "……妳再說一次。"], ["H", "我說，我也喜歡你。"], ["S", "他蹲了下來，把臉埋進手臂裡，過了好久才悶悶地冒出一句。"], ["N", "完蛋了，我現在的臉不能見人。"]], "love"],
         ["你知道我等這句話等多久了嗎？", 4, [["N", "多久？"], ["H", "從遊樂園回家的路上，等到現在。"], ["N", "那我不就浪費了好多天！"], ["S", "他一把抱住 {heroName}，在小小的錄音室裡轉了一圈。"], ["N", "沒關係，我會每天補一點給妳。補到妳嫌煩為止。"]], "love"],
         ["我有點害怕，公開戀情會影響你的工作。", 1, [["S", "他沒有急著反駁，只是在琴椅旁邊坐了下來。"], ["N", "我也怕過。"], ["N", "可是我更怕，因為怕就假裝沒這回事。"], ["N", "妳先不用回答。給我一點時間，我證明給妳看。"]], "wait"]] },
@@ -1000,9 +1004,6 @@ ROUTES.luChengQian[6].cg = { src: "assets/cg_rj_confess.jpg", from: "韓瑞俊�
 ROUTES.luChengQian[7].cg = { src: "assets/cg_rj_firstdate.jpg", from: "他低頭，在她額頭" };
 ROUTES.jiangYiChen[6].cg = { src: "assets/cg_at_confess.jpg", from: "他走到 {heroName} 面前" };
 ROUTES.jiangYiChen[7].cg = { src: "assets/cg_at_firstdate.jpg", from: "他突然靠近" };
-// 亞特第四段：深夜的語音訊息（在「訊息」裡回覆）
-const ROUTE_CALL = { first: "V|0:04|哈囉！還沒睡嗎？", opts: [["還沒，怎麼了？", "沒怎麼！就是突然想找妳說話。"], ["你怎麼這麼晚還不睡？", "剛收工啊！現在躺在床上，可是腦袋還在跳舞。"], ["明天不用工作嗎？", "要啊，六點起床。所以只聊一下下！真的一下下！"]],
-  rest: [["them", "V|0:09|今天工作有點累，不過剛剛吃了一個超好吃的蛋糕，心情好多了。"], ["me", "你真的很喜歡吃甜點。"], ["them", "沒辦法，甜點是我的快樂來源。"], ["me", "那你今天有比較開心嗎？"], ["them", "有啊，現在也很開心。"], ["me", "為什麼？"], ["them", "因為妳有回我訊息啊！"], ["me", "這樣也能開心？"], ["them", "當然！跟妳聊天很舒服。"], ["them", "P|一塊只剩一半的草莓蛋糕，旁邊用糖霜寫著「晚安」"]] };
 // 告白時選擇緩一緩，再談一次之前的情節
 const ROUTE_AGAIN = { jiangYiChen: [["S", "幾週後，一張模糊的合照上了新聞。留言裡什麼聲音都有，亞特的演唱會卻照常舉行，一個位子都沒有空。"], ["N", "看到了嗎？天沒有塌下來。"]] };
 /* 交往後的日常：每段一次，隔幾週在週末出現；紀念日依交往週數 */
@@ -1604,6 +1605,10 @@ function C() {
     c.renamed = 1; fix(state);
   }
   if (c.partner === undefined || (c.partner && CELEBS[c.partner].friendOnly)) c.partner = null;   // 舊存檔若已和摯友線角色交往，改回摯友
+  if (!c.callFix) {   // 舊存檔：訊息裡還沒接的深夜電話收回，改成週末直接來電
+    c.callFix = 1; const k = "jiangYiChen", m = c.msgs[k] || [], x = m.find((v) => v.reply === "call");
+    if (x) { if ((c.route[k] || {})[5]) delete x.reply; else { m.splice(m.indexOf(x), 1); delete c.route[k][4]; } }
+  }
   return c;
 }
 const aff = (ch) => C().aff[ch] || 0, met = (ch) => C().met.includes(ch), hasContact = (ch) => C().contact.includes(ch);
@@ -1621,14 +1626,14 @@ function routeNext(ch) {   // 現在可以發生的下一段：{ ch, n, ev }，�
   if ((n === 5 || n === 6) && taken()) return null;   // 已有對象：停在好友
   if (n === FINISH && (state.week < BOND_MIN_WEEK || taken() || leadPending())) return null;
   if (n === 8 && c.partner !== ch) return null;
-  if (ev.phone && (!hasContact(ch) || (pendingReply(ch) || {}).invite)) return null;   // 只等約會邀約；一般訊息沒回，不會擋住感情線
+  if (ev.phone && !hasContact(ch)) return null;   // 來電：週末直接播放，跟訊息有沒有回無關
   return { ch, n, ev };
 }
 const routeList = () => Object.keys(ROUTES).map(routeNext).filter(Boolean);
 const routeAt = (places) => C().lastAny === state.week ? null : routeList().find((r) => !r.ev.phone && r.ev.places.some((p) => places.includes(p))) || null;
 function routeDue() {   // 沒走到觸發地點：過幾週後在週末補上，不會錯過
   const c = C();
-  return routeList().filter((r) => { const k = r.ch + r.n; if (c.routeSince[k] == null) c.routeSince[k] = state.week; return !r.ev.phone && state.week - c.routeSince[k] >= r.ev.wait; })
+  return routeList().filter((r) => { const k = r.ch + r.n; if (c.routeSince[k] == null) c.routeSince[k] = state.week; return state.week - c.routeSince[k] >= r.ev.wait; })
     .sort((a, b) => c.routeSince[a.ch + a.n] - c.routeSince[b.ch + b.n])[0] || null;
 }
 function sceneFx(fx) { const s = byId("loc-screen"); s.classList.toggle("fx-night", fx === "night" || fx === "rain"); s.classList.toggle("fx-rain", fx === "rain"); }
@@ -1639,9 +1644,11 @@ function routeLines(ch, ev, known) {
 }
 function playRoute({ ch, n, ev }, done) {
   const c = C(), end = () => { if (locState.open) locLeave(); refresh(); if (done) done(); };
-  (c.route[ch] = c.route[ch] || {})[n] = state.week; c.lastRoute = c.lastAny = c.lastEnc[ch] = state.week; state.selectedChar = ch;
+  (c.route[ch] = c.route[ch] || {})[n] = state.week; c.lastRoute = state.week; state.selectedChar = ch;
+  if (ev.phone) { if (window.playSfx) window.playSfx("ring"); } else c.lastAny = c.lastEnc[ch] = state.week;   // 只是通電話，不影響當週偶遇
   if (!met(ch)) c.met.push(ch);
   enterScene(ev.bg, ch, "scene", null); sceneFx(ev.fx);
+  if (ev.phone) byId("loc-title").innerHTML = `<span>📞 深夜來電</span><small>${CELEBS[ch].name}</small>`;
   const tail = [...L(ch, ev.end || []), ...(ev.swap && !hasContact(ch) ? swapLines(ch).map((x) => ({ ...x, text: x.text.replace("臨走前，", "") })).concat(SWAP_TIP) : []), ...(ev.tip ? [{ speaker: "系統", text: ev.tip }] : [])];
   const body = routeLines(ch, ev, ev.known && (c.talked[ch] || 0) > 0);
   if (!ev.p) { gain(ch, n >= 3 ? 3 : 2, "special"); say([...body, ...tail], null, end); return; }
@@ -1988,10 +1995,6 @@ window.celebToast = toast;
 function weeklyMessages() {
   const c = C(), got = [], added = PHONE.filter(canSwap);
   for (const ch of added) { c.contact.push(ch); pushMsg(ch, "them", helloOf(ch)); }   // 沒按道別就離開的，週末補加
-  for (const r of routeList()) if (r.ev.phone) {   // 感情線的電話優先，舊的未回訊息就此略過
-    (c.route[r.ch] = c.route[r.ch] || {})[r.n] = c.lastRoute = state.week; (c.msgs[r.ch] || []).forEach((m) => { delete m.reply; });
-    pushMsg(r.ch, "them", ROUTE_CALL.first, { reply: "call" }); got.push(r.ch);
-  }
   for (const ch of PHONE.filter((k) => hasContact(k) && !added.includes(k)).sort(() => Math.random() - 0.5)) {
     if (got.length >= 2) break;   // 每週最多兩位主動傳來，避免洗版
     const d = who(ch);
@@ -2027,10 +2030,6 @@ function celebReply(ch, i) {
     delete m.invite;
     if (i === 0) { pushMsg(ch, "me", "好啊，一起去！"); pushMsg(ch, "them", d.inviteMsg[1]); (C().inviteOk = C().inviteOk || {})[ch] = state.week; replyGain(ch); refresh(); celebMenu(ch, "date"); return; }
     pushMsg(ch, "me", "這次可能沒辦法……抱歉。"); pushMsg(ch, "them", d.inviteMsg[2]); C().dateWeek[ch] = state.week;
-  } else if (m.reply === "call") {
-    delete m.reply; const r = ROUTE_CALL.opts[i]; fresh = 0;
-    for (const [f, t] of [["me", r[0]], ["them", r[1]], ...ROUTE_CALL.rest]) { pushMsg(ch, f, t); fresh++; }
-    gain(ch, 3, "special"); refresh(); celebPanel("thread", ch); fresh = 0; return;
   } else {
     const r = (m.reply === "award" ? [0, window.AWARD_MSG[ch][m.ai][2]] : m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? d.afterMsg : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i]; delete m.reply;
     pushMsg(ch, "me", r[0]); pushMsg(ch, "them", r[1]); replyGain(ch);
@@ -2084,7 +2083,7 @@ function celebPanel(view, ch) {
       const t = esc(fmtText(m.t)), sep = m.w !== w ? `<div class="cb-sep">第 ${w = m.w} 週</div>` : "";
       return sep + `<div class="cb-b ${m.from}"${n >= all.length - fresh ? ` style="animation:cbin .3s ${((n - all.length + fresh) * 0.7).toFixed(1)}s both"` : ""}>${m.k === "voice" ? `<details><summary>▶ 🎙️ 語音訊息 ${m.len}</summary>${t}</details>` : m.k === "photo" ? `<div class="cb-photo">📷 ${t}</div>` : t}</div>`;
     }).join("");
-    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "call" ? ROUTE_CALL.opts : pend.reply === "award" ? window.AWARD_MSG[ch][pend.ai][2] : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? d.afterMsg[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
+    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "award" ? window.AWARD_MSG[ch][pend.ai][2] : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? d.afterMsg[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
     box.innerHTML = `<div class="cb-top">${back("list")}<b>${d.name}</b><button class="ghost" onclick="celebPanel('profile','${ch}')">檔案</button></div><div class="cb-log" id="cb-log">${body}</div>
       <div class="cb-acts">${inviteOpen(ch) ? `<button class="cb-topic" onclick="celebMenu('${ch}','date')">📅 選約會的日子</button>` : ""}${opts ? opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(fmtText(t))}</button>`).join("")
         : opened ? `<div class="interact-card-desc">今天已經傳過訊息了。</div>` : chatTopics(ch).map(({ t, i }) => `<button class="cb-topic" onclick="celebTopicMsg('${ch}',${i})">${esc(fmtText(t[1]))}</button>`).join("") + [["hi", "☀️ 道早安"], ["care", "💗 關心一下"], ["share", "📷 分享工作"]].map(([k, l]) => `<button onclick="celebOpen('${ch}','${k}')">${l}</button>`).join("")}</div>${phoneDateBtn(ch)}
