@@ -1008,6 +1008,49 @@ ROUTES.jiangYiChen[4].cg = { src: "assets/cg_at_heart1.jpg", from: "工作人員
 ROUTES.jiangYiChen[5].cg = { src: "assets/cg_at_heart2.jpg", from: "這就是我最近最煩惱的事情", to: "我好像越來越不想只當妳的朋友了" };
 ROUTES.jiangYiChen[6].cg = { src: "assets/cg_at_confess.jpg", from: "他走到 {heroName} 面前" };
 ROUTES.jiangYiChen[7].cg = { src: "assets/cg_at_firstdate.jpg", from: "他突然靠近" };
+/* 額外的心動事件：心動・一之後、告白之前穿插播放。用 id 獨立記錄在 c.extra，不動感情線的段號；沒看完不影響告白 */
+{ const bg = (k, label, src, fx) => { ASSETS.backgrounds[k] = { label, src: `assets/${src}.jpg`, fx: fx || "" }; };
+  bg("x_rec", "公司錄音室", "bg_training"); bg("x_tvlounge", "電視台休息室", "scene_tvlounge"); bg("x_roof", "公司頂樓", "scene_rooftop"); bg("x_corridor", "公司走廊", "scene_corridor"); bg("x_screening", "電影試映室", "scene_screening"); bg("x_costume", "公司服裝室", "scene_costume"); bg("x_stairs", "公司樓梯間", "scene_stairwell");
+  bg("x_backstage", "舞台後台", "bg_award_backstage"); bg("x_makeup", "電視台後台造型區", "bg_award_backstage"); bg("x_lounge", "公司休息室", "bg_office"); bg("x_dance", "舞蹈練習室", "bg_training"); }
+const EXTRA = {
+  luChengQian: [
+    { id: "rec", t: "錄音室裡的意外默契", bg: "x_rec", fx: "night",
+      l: [["S", "晚上的錄音室，錄音師出去接電話，只剩韓瑞俊一個人在錄音間裡。"], ["S", "妳來送資料，隔著玻璃朝他揮揮手，按下了對講鍵。"], ["H", "還沒錄完嗎？"], ["N", "剩一句。一直不太順。"], ["H", "我幫你對戲好不好？送完這份，我上樓拿包包就下班了。"], ["N", "……好。第三頁，妳念女主角。"], ["S", "控制台上也有一份劇本。妳翻到第三頁，清了清喉嚨。"], ["H", "「你不是說過，會等我嗎？」"], ["S", "韓瑞俊沒有看劇本。他隔著玻璃，看著妳。"], ["N", "「我會等。」"], ["H", "咦？"], ["S", "妳低頭找了找。劇本上，他的下一句是「我忘了」。"], ["H", "你念錯了啦，這裡寫的是「我忘了」。"], ["N", "沒有念錯。"], ["H", "可是上面沒有這一句啊。"], ["N", "妳不是還要上樓拿包包嗎。我等妳。", "shy"], ["H", "……哪有人這樣接台詞的。"], ["N", "剛好接得上。"]],
+      p: [["那再說一次", 3, [["H", "我沒有聽清楚，再說一次。"], ["N", "……麥克風還開著。"], ["H", "那就小聲一點嘛。"], ["S", "他看了麥克風一眼，往玻璃靠近了一步。"], ["N", "我等妳。", "shy"]]], ["剛才那句有錄到嗎？", 3, [["H", "剛才那句有錄到嗎？"], ["N", "沒有。錄音師還在外面。"], ["H", "好可惜，我覺得那句最自然耶。"], ["N", "等他回來，就錄不出來了。"], ["H", "為什麼？"], ["N", "……有別人在，我說不出口。", "shy"]]]] },
+    { id: "collar", t: "翻起來的衣領", bg: "x_tvlounge",
+      l: [["S", "妳和韓瑞俊今天上同一個直播節目，兩個人在休息室裡等待。"], ["S", "再過十分鐘就輪到妳。妳低著頭，把訪談資料又翻了一次。"], ["N", "第四次了。"], ["H", "你在數喔？"], ["N", "……對面只有妳。"], ["H", "今天是直播，講錯就不能重來了。"], ["N", "妳剛才練習，沒有講錯。"], ["S", "他停了一下，看向妳的領口。"], ["N", "衣領，翻起來了。"], ["H", "真的嗎？哪一邊？"], ["S", "妳摸了半天，越弄越歪。韓瑞俊站起來，走到妳面前。"], ["N", "我來。……可以嗎？"], ["H", "嗯，好。"], ["S", "他只用指尖把衣領翻好，很快就收回了手。"], ["H", "謝謝。你什麼時候發現的啊？"], ["N", "妳第一次翻資料的時候。"], ["H", "那你怎麼現在才說！"], ["N", "……在想，要怎麼開口。", "shy"], ["S", "門外，工作人員喊了妳的名字。"], ["N", "別緊張。我會在旁邊。"], ["H", "你不是下一段才上場嗎？"], ["N", "嗯。所以可以先站過去。"]],
+      p: [["那你要認真聽喔", 3, [["H", "結束以後要告訴我，哪一段講得最好。"], ["N", "好。"], ["H", "不可以說「都很好」喔！"], ["N", "……那我要想一下。", "frown"], ["H", "我都還沒開始講耶！"]]], ["你看著我會更緊張", 3, [["H", "被影帝盯著看，我會更緊張啦。"], ["N", "那我閉著眼睛聽。"], ["H", "站在旁邊閉眼睛，更奇怪好不好！"], ["N", "……那我看地板。"], ["H", "哈哈，好啦。你一講，我就不緊張了。"], ["N", "嗯。去吧。", "happy"]]]] },
+    { id: "wall", t: "頂樓的那面牆", bg: "x_roof",
+      l: [["S", "傍晚的公司頂樓，妳對著空氣，練習明天活動的上台致詞。"], ["S", "門打開了。來公司開會的韓瑞俊，拿著一罐咖啡走出來。"], ["H", "啊，被你聽到了？"], ["N", "只聽到「大家好」。"], ["H", "我一看到台下那麼多人，就會忘記要講什麼。你上台都看哪裡？"], ["N", "牆。"], ["H", "牆？！"], ["N", "牆不會一直看我。"], ["H", "哈哈，那你今天可以當我的牆嗎？"], ["S", "他認真想了一下，走到牆邊，背靠著牆站好。"], ["N", "好了。"], ["S", "妳忍著笑，念完了整段致詞。他從頭到尾都沒有動。"], ["H", "你可以眨眼睛啦！"], ["N", "……我以為牆不會眨。", "shy"], ["H", "那這面牆覺得怎麼樣？"], ["N", "很好。……再念一次，給我聽。"], ["H", "牆還會提出要求喔？"], ["N", "這面會。", "shy"]],
+      p: [["明天沒有這面牆怎麼辦", 3, [["H", "明天台下沒有你這面牆，怎麼辦？"], ["N", "有。"], ["H", "你會來？"], ["N", "嗯。站最後面。"], ["H", "為什麼是最後面？"], ["N", "後面才有牆。", "happy"]]], ["換你念給我聽", 3, [["H", "不行，這次換你念給我聽！"], ["N", "……「大家好」。"], ["H", "然後呢？"], ["N", "忘了。"], ["H", "影帝也會忘詞？"], ["N", "妳一直看著我。", "shy"]]]] },
+    { id: "hall", t: "沒有暗下來的走廊", bg: "x_corridor",
+      l: [["S", "晚上的公司，會議室都鎖門了。妳把明天要用的資料，攤在走廊的長桌上。"], ["S", "韓瑞俊剛開完會，拿著外套經過，停了下來。"], ["N", "還沒下班？"], ["H", "還有三份就好了。你先走吧！"], ["N", "嗯。"], ["S", "他說完，卻沒有走向電梯，只是在旁邊慢慢走過去，又走回來。"], ["H", "你在等人嗎？"], ["N", "……散步。"], ["H", "在走廊散步？"], ["N", "這裡比較平。"], ["S", "過了一會兒，他在桌邊停下，指了指其中一頁。"], ["N", "這張，放反了。"], ["H", "真的耶！謝謝。"], ["S", "妳抬起頭，才發現走廊另一頭是暗的，只有妳這邊亮著。"], ["H", "這裡的燈是感應的？"], ["N", "嗯。沒有人走動，就會暗。"], ["H", "所以你一直走來走去，是怕燈暗掉？"], ["N", "妳還沒忙完。……我不趕時間。", "shy"]],
+      p: [["那一起走吧", 3, [["S", "妳把最後一份收進資料夾。"], ["H", "好了，一起走吧！你剛才走了多少步啊？"], ["N", "手機說，八百。"], ["H", "光在走廊就走了八百步？！"], ["N", "……今天的運動，夠了。", "shy"]]], ["你怎麼不早說？", 3, [["H", "你直接說要等我就好了嘛。"], ["N", "說了，妳會叫我先走。"], ["H", "……好像真的會。"], ["N", "所以沒說。"], ["H", "那下次我不趕你走。"], ["N", "好。那下次，我坐著等。", "happy"], ["H", "坐著的話，燈會暗掉喔！"]]]] },
+    { id: "seat", t: "替妳留著的位子", bg: "x_screening",
+      l: [["S", "試映會快開始了。妳趕完前一個通告跑進來，位子幾乎都坐滿了。"], ["S", "韓瑞俊坐在最後一排的角落，旁邊的椅子上放著他的外套。"], ["H", "你旁邊有人坐嗎？"], ["N", "有。"], ["H", "這樣啊，那我去前面找找看。"], ["S", "妳正要轉身，他把外套拿了起來。"], ["N", "……是妳。"], ["H", "咦？"], ["N", "妳說過，今天會來。"], ["H", "我只是隨口提到的耶。"], ["N", "嗯。我記得。"], ["S", "妳坐了下來。前排有個人回過頭，看了看妳，又看了看他。"], ["H", "那個人怎麼一直看我們？"], ["N", "他剛才問我，能不能坐這裡。", "frown"], ["H", "那你怎麼說？"], ["N", "說有人。……說了三次。"], ["H", "他問了三次喔？"], ["N", "三個人。"], ["H", "你不是最不會拒絕別人嗎？"], ["S", "燈光慢慢暗下來。他微微低下頭，聲音放得很輕。"], ["N", "嗯。所以，還好妳來了。", "shy"]],
+      p: [["謝謝你幫我留位子", 3, [["H", "謝謝你幫我留位子。"], ["N", "是外套留的。"], ["H", "那我謝謝外套。"], ["N", "……它說不客氣。", "happy"]]], ["要是我沒來呢？", 3, [["H", "要是我沒來，這裡就一直空著嗎？"], ["N", "嗯。旁邊空著，我習慣了。"], ["S", "他看向銀幕，過了一會兒，才又開口。"], ["N", "不過剛才，有一點不習慣。", "shy"]]]] },
+  ],
+  jiangYiChen: [
+    { id: "costume", t: "舞台服裝的小麻煩", bg: "x_costume", cg: { src: "assets/cg_at_x_costume.jpg", from: "就是……我這樣，有沒有比較帥？" },
+      l: [["S", "公司的服裝室裡，造型師去拿別針，只剩亞特一個人站在鏡子前。"], ["N", "這個星星到底要別在哪裡啊……", "frown"], ["S", "妳在隔壁試完禮服，剛好經過門口。他從鏡子裡看到妳，馬上轉過身。"], ["N", "救星來了！", "happy"], ["H", "我只是路過的！"], ["N", "三秒就好！幫我看看，有沒有歪？"], ["H", "有。左邊再高一點。"], ["N", "這樣？"], ["H", "太高了，回來一點。……好，停！"], ["N", "妳好專業！", "happy"], ["H", "我只說了左邊跟停耶。"], ["S", "亞特看著鏡子，又偷偷看了妳一眼。"], ["N", "那……整體呢？"], ["H", "整體什麼？"], ["N", "就是……我這樣，有沒有比較帥？", "shy"], ["H", "今天應該很多人說過了吧？"], ["N", "有。可是大家都會說好看。", "serious"], ["N", "妳不會騙我，所以我想聽妳說。", "serious"]],
+      p: [["嗯，很帥", 3, [["H", "嗯，很帥。"], ["S", "亞特張開嘴，卻沒有發出聲音。"], ["H", "是你自己要問的耶！"], ["N", "我知道！可是我沒想到妳會直接講！", "shy"]]], ["勉強及格", 3, [["H", "勉強及格。"], ["N", "才及格？！扣在哪裡？", "frown"], ["H", "你的吊牌還掛在背後。"], ["S", "他伸手往後一摸，真的摸到一張吊牌。"], ["N", "……妳怎麼現在才說！", "shy"], ["H", "你剛剛只給我三秒呀。"]]]] },
+    { id: "stairs", t: "樓梯間的秘密暗號", bg: "x_stairs", cg: { src: "assets/cg_at_x_stairs.jpg", from: "我就知道是妳！" },
+      l: [["S", "傍晚電梯維修，妳抱著資料走樓梯，在轉角發現了亞特。"], ["S", "他一個人坐在階梯上，臉上沒有笑容。"], ["H", "你怎麼坐在這裡？"], ["N", "啊！沒事沒事！我在……檢查樓梯！", "happy"], ["H", "那樓梯還好嗎？"], ["N", "很堅固！"], ["S", "他說完，自己先安靜了下來。"], ["N", "其實我今天從早上笑到現在，臉有點痠。", "serious"], ["H", "那你休息，我不吵你。我把資料送下去就好。"], ["N", "等一下！妳可以回來！"], ["N", "敲門兩下，停一下，再敲一下。這樣我就知道是妳。"], ["S", "妳送完資料走回來，照著他說的，敲了敲樓梯間的門。"], ["S", "門馬上就打開了。亞特從門後探出頭來。"], ["N", "我就知道是妳！", "happy"], ["H", "你一直站在門後面喔？"], ["N", "……剛好走到這裡。", "shy"], ["H", "不是說要安靜休息嗎？"], ["N", "剛才有別人敲門，我都沒有開。", "serious"]],
+      p: [["那我陪你坐一下", 3, [["H", "那我陪你坐一下，不用跟我聊天。"], ["N", "真的可以都不講話嗎？"], ["H", "可以。"], ["S", "兩個人並肩坐在階梯上。過了十秒。"], ["N", "……我可以講一句嗎？", "shy"], ["H", "才十秒耶！"]]], ["這個暗號還有誰知道？", 3, [["H", "這個暗號還有誰知道？"], ["N", "沒有啊，我剛剛才發明的。"], ["H", "那我要記好才行。"], ["N", "忘記也沒關係！妳亂敲我也會開！", "happy"], ["H", "那要暗號做什麼？"], ["N", "……就是想跟妳有一個嘛。", "shy"]]]] },
+    { id: "rehearsal", t: "找錯邊的觀眾席", bg: "x_backstage", cg: { src: "assets/cg_at_x_rehearsal.jpg", from: "我有點在意，妳會不會喜歡。" },
+      l: [["S", "妳和亞特明天在同一場活動演出。妳彩排完看了他的表演，正在後台收東西。"], ["S", "亞特和工作人員擊完掌，一看到妳，馬上跑了過來。"], ["N", "妳還在！剛才有看我的彩排嗎？", "happy"], ["H", "有啊，很好看。"], ["N", "只有這樣？再多一點！"], ["H", "轉圈的地方很帥。"], ["N", "還有呢還有呢？", "happy"], ["H", "第二首開頭，你對著左邊的空位子笑了一下。"], ["S", "亞特的笑容停住了。"], ["N", "……左邊是空的？"], ["H", "嗯，我坐在右邊。"], ["N", "我以為妳坐左邊……", "shy"], ["H", "你在找我？"], ["S", "他把毛巾蓋到頭上，過了一會兒才拿下來，掛回脖子上。"], ["N", "我有點在意，妳會不會喜歡。", "serious"], ["H", "我很喜歡。"], ["N", "……嗯。聽到了。", "shy"]],
+      p: [["那明天我站左邊", 3, [["H", "那明天我站左邊，你就不會找錯了。"], ["N", "不行，妳換來換去，我會更亂！"], ["H", "那怎麼辦？"], ["N", "妳站哪裡都可以。這次我一定找得到！", "happy"]]], ["轉圈真的很帥", 3, [["H", "轉圈真的很帥，不是安慰你喔。"], ["N", "再說一次！", "happy"], ["H", "不要，你會太得意。"], ["N", "不會！我會……好吧，我會。", "shy"]]]] },
+    { id: "mirror", t: "鏡子裡的雙人合照", bg: "x_makeup", cg: { src: "assets/cg_at_x_mirror.jpg", from: "他把手機遞過來。照片裡，亞特笑得很開心，妳卻沒有看鏡頭。" },
+      l: [["S", "電視台後台的化妝鏡，亮著一圈燈泡。妳和亞特錄同一個節目，正在等待上場。"], ["N", "欸，妳過來一下！這面鏡子的燈好漂亮！", "happy"], ["H", "你是要看燈，還是看自己？"], ["N", "都看！我要拍今天的造型，妳幫我看有沒有歪。"], ["S", "妳站到他旁邊，看向鏡子。"], ["N", "三、二、一！"], ["S", "喀嚓一聲。"], ["H", "等一下，你把我也拍進去了？"], ["N", "鏡子太大了嘛！妳剛好在裡面！", "shy"], ["H", "給我看。"], ["S", "他把手機遞過來。照片裡，亞特笑得很開心，妳卻沒有看鏡頭。"], ["H", "我沒有看鏡頭啦，刪掉重拍！"], ["N", "那妳在看哪裡啊？"], ["S", "兩個人一起低頭看。照片裡的妳，正看著他。"], ["H", "……我是在看你的造型有沒有歪！"], ["S", "亞特把手機拿回去，抱在胸口。"], ["N", "這張……不准刪。", "shy"]],
+      p: [["那也傳給我", 3, [["H", "那也傳給我一份。"], ["N", "真的？馬上傳！", "happy"], ["S", "妳的手機震了一下。照片下面寫著：「造型檢查」。"], ["H", "寫得這麼正經。"], ["N", "這樣被別人看到，才不會被問嘛。", "shy"]]], ["你是故意的吧？", 3, [["H", "你是故意把我拍進去的吧？"], ["N", "才不是！……好啦，是。"], ["H", "我就知道！"], ["N", "可是妳在看我，這個我真的沒想到。", "shy"]]]] },
+    { id: "snack", t: "被拆穿的零食計畫", bg: "x_lounge", cg: { src: "assets/cg_at_x_snack.jpg", from: "好啦，本來就是買給妳的。" },
+      l: [["S", "妳推開公司休息室的門，看見亞特蹲在妳的座位旁邊。"], ["H", "你在做什麼？"], ["N", "哇！沒有！我路過！"], ["H", "蹲著路過？"], ["S", "他把一個紙袋藏到背後，紙袋發出好大一聲。"], ["H", "那是什麼聲音？"], ["N", "……我的肚子。"], ["H", "你的肚子是紙袋做的喔？"], ["S", "亞特看了看妳，慢慢把袋子拿了出來。"], ["H", "洋芋片、餅乾……這些都是我喜歡的耶。"], ["N", "這麼巧！"], ["H", "可是你不是都吃甜的嗎？"], ["N", "……妳的觀察力可不可以不要這麼好。", "frown"], ["H", "所以是買給誰的？"], ["N", "好啦，本來就是買給妳的。", "shy"], ["N", "妳昨天說，忙到沒時間吃東西。", "serious"], ["H", "我只說了一句耶。"], ["N", "一句就夠了啊。"]],
+      p: [["那你想吃哪一包？", 3, [["H", "一起吃吧，你想吃哪一包？"], ["N", "妳挑剩的就好！"], ["H", "這麼客氣？"], ["N", "因為重點又不是零食。", "shy"], ["H", "那重點是什麼？"], ["N", "……袋子！這個袋子很好看！"]]], ["怎麼不直接給我？", 3, [["H", "怎麼不直接給我？"], ["N", "我想給妳一個驚喜嘛！"], ["H", "有啊，我嚇到了。"], ["N", "真的？！", "happy"], ["H", "有人蹲在我的座位旁邊，誰都會嚇到。"], ["N", "……下次我站著放。", "shy"]]]] },
+    { id: "dance", t: "臨時的舞蹈老師", bg: "x_dance", cg: { src: "assets/cg_at_x_dance.jpg", from: "慢一點也沒關係，我陪妳練到會。" },
+      l: [["S", "傍晚的舞蹈練習室，妳提早來等下一堂課。亞特還在裡面練習。"], ["N", "妳來得正好！我教妳新舞步！", "happy"], ["H", "這段我沒學過，會跟不上啦。"], ["N", "沒關係，我放慢！"], ["S", "他把音樂調慢，站到妳旁邊，對著鏡子一步一步示範。"], ["N", "右腳、左腳，轉！"], ["H", "右腳、左腳……啊！"], ["S", "妳轉錯了方向，一腳踩在他的鞋子上。"], ["H", "對不起！會不會痛？"], ["N", "沒事！我的鞋子很耐踩！", "happy"], ["S", "第二次，妳又轉錯了。第三次，還是一樣。"], ["H", "我是不是很難教？"], ["S", "亞特把音樂關掉，改用手輕輕打著拍子。"], ["N", "慢一點也沒關係，我陪妳練到會。", "serious"], ["H", "會不會耽誤你練習？"], ["N", "不會啊。有人一起數拍子，比較好玩。", "happy"]],
+      p: [["那再來一次", 3, [["H", "好，再來一次！"], ["N", "右腳、左腳，轉！"], ["S", "這一次，兩個人同時轉過身，面對面停了下來。"], ["H", "我做到了！"], ["S", "亞特看著妳，忘了數下一拍。"], ["N", "……後面是什麼來著。", "shy"]]], ["你對誰都這麼有耐心？", 3, [["H", "你對誰都這麼有耐心嗎？"], ["N", "當然！我人很好的！", "happy"], ["H", "是喔。"], ["N", "……可是一般只教三次。"], ["H", "現在要第四次了耶。"], ["N", "所以說嘛。", "shy"]]]] },
+  ],
+};
 // 告白時選擇緩一緩，再談一次之前的情節
 const ROUTE_AGAIN = { jiangYiChen: [["S", "幾週後，一張模糊的合照上了新聞。留言裡什麼聲音都有，亞特的演唱會卻照常舉行，一個位子都沒有空。"], ["N", "看到了嗎？天沒有塌下來。"]] };
 /* 交往後的日常：每段一次，隔幾週在週末出現；紀念日依交往週數 */
@@ -1628,6 +1671,7 @@ function routeNext(ch) {   // 現在可以發生的下一段：{ ch, n, ev }，�
   if (n === 1 ? !CELEBS[ch].unlock(state) : state.week - last < (n === 8 || n === 2 ? 1 : ROUTE_GAP)) return null;   // 第二次見面隔週就能發生
   if (aff(ch) < ev.min || state.week - (c.lastRoute == null ? -99 : c.lastRoute) < 1) return null;
   if ((n === 5 || n === 6) && taken()) return null;   // 已有對象：停在好友
+  if (n === 6 && extraLog(ch).length < 2 && state.week - last < 8 && state.week < 60) return null;   // 兩段心動之間先留點時間慢慢靠近，最多等八週
   if (n === FINISH && (state.week < BOND_MIN_WEEK || taken() || leadPending())) return null;
   if (n === 8 && c.partner !== ch) return null;
   if (ev.phone && !hasContact(ch)) return null;   // 來電：週末直接播放，跟訊息有沒有回無關
@@ -1663,6 +1707,31 @@ function playRoute({ ch, n, ev }, done) {
     if (sp === "wait") { c.routeWait[ch] = state.week; c.seen = c.seen.filter((x) => x !== ch + "_bond"); }   // 以前看過朋友版的話，四週後一樣能再談一次
     return "";
   } })), end);
+}
+/* ---------- 額外的心動事件（EXTRA） ---------- */
+const EXTRA_GAP = 3, extraOf = (ch) => { const c = C(); if (!c.extra || typeof c.extra !== "object") c.extra = {}; return (c.extra[ch] = c.extra[ch] || {}); };
+const extraLog = (ch) => Object.keys(extraOf(ch)), extraLeft = (ch) => EXTRA[ch].filter((e) => !extraOf(ch)[e.id]);
+function extraDue() {   // 週末：心動・一之後、告白之前，同一人至少隔三週；這週已經見過藝人就先讓一讓，最多讓兩週
+  const c = C(); if (taken() || c.lastRoute === state.week) return null;
+  const gap = (ch) => state.week - Math.max((c.route[ch] || {})[5] || 0, ...Object.values(extraOf(ch)));
+  return Object.keys(EXTRA).filter((ch) => (c.route[ch] || {})[5] && !stepDone(ch, 7) && extraLeft(ch).length && gap(ch) >= EXTRA_GAP - (stepDone(ch, 6) ? 0 : 1) + (c.lastAny === state.week ? 2 : 0))
+    .sort((a, b) => gap(b) - gap(a)).map((ch) => ({ ch, ev: extraLeft(ch)[0] }))[0] || null;
+}
+function playExtra({ ch, ev }, done, memory) {
+  const c = C(), end = () => { if (locState.open) locLeave(); refresh(); if (done) done(); };
+  extraOf(ch)[ev.id] = state.week; state.selectedChar = ch; if (!memory) c.lastRoute = c.lastAny = c.lastEnc[ch] = state.week;
+  enterScene(ev.bg, ch, "scene", null); sceneFx(ev.fx);
+  byId("loc-title").innerHTML = `<span>💓 心動時刻</span><small>${CELEBS[ch].name}・${memory ? "回憶" : ASSETS.backgrounds[ev.bg].label}</small>`;
+  say(routeLines(ch, ev), ev.p.map(([text, g, r]) => ({ text, effects: {}, affection: {}, after: L(ch, r), onPick: () => { if (!memory) gain(ch, g, "special"); return ""; } })), end);
+}
+/* 已經交往、但告白前沒看到的心動事件：週末問要不要回想，一次看一段，隨時可以停；不影響好感與進度 */
+const extraMemory = () => { const c = C(), ch = c.partner; return EXTRA[ch] && stepDone(ch, 8) && extraLeft(ch).length && !c.extraNo && state.week - (c.extraAsk == null ? -99 : c.extraAsk) >= 4 ? ch : null; };
+function extraCatchUp(ch, done) {
+  const c = C(), n = CELEBS[ch].name; c.extraAsk = state.week;
+  const ask = (lines, opts, f) => { let v; say(lines.map((text) => ({ speaker: "系統", text })), opts.map(([text, x]) => ({ text, effects: {}, affection: {}, after: [], onPick: () => { v = x; return ""; } })), () => f(v)); };
+  const next = () => playExtra({ ch, ev: extraLeft(ch)[0] }, () => { if (!extraLeft(ch).length) { done(); return; }
+    ask([`還有 ${extraLeft(ch).length} 段和${n}的回憶。`], [["再想一段", 1], ["今天先到這裡", 0]], (v) => { if (v) next(); else done(); }); }, true);
+  ask([`睡前，{heroName} 忽然想起和${n}交往前的那段日子。`, `有 ${extraLeft(ch).length} 段和${n}的心動回憶還沒有看過。要現在看嗎？（不影響好感與進度）`], [["想起那些日子", 1], ["下次再說", 0], ["不用再問我了", -1]], (v) => { if (v === 1) next(); else { if (v === -1) c.extraNo = 1; done(); } });
 }
 /* 亞特的深夜電話與兩段心動：舊版本可能記成看過、其實沒播出來。週末問一次，補看不影響好感與進度 */
 const HEART = "jiangYiChen", heard = () => { const c = C(); return Array.isArray(c.heard) ? c.heard : (c.heard = []); };
@@ -2227,7 +2296,7 @@ window.afterWeekSequence = function (cgs, encs, dates, done) {
   return _afterWeek(cgs, encs, dates, () => {
     if (state.ended || state.week > state.maxWeeks || state.stats.stress >= 90) { done(); return; }
     const tail = () => { weeklyMessages(); done(); };
-    const story = () => { const b = bondReady(), r = b || C().lastRoute === state.week ? null : routeDue(), g = b || r ? null : groupEvent(), s = b || r || g ? null : dailyScene(); if (b) playBond(b, tail); else if (r) playRoute(r, tail); else if (s) playDaily(s, tail); else if (g) playGroup(g, tail); else tail(); };
+    const story = () => { const b = bondReady(), r = b || C().lastRoute === state.week ? null : routeDue(), x = b || r ? null : extraDue(), g = b || r || x ? null : groupEvent(), m = b || r || x || g ? null : extraMemory(), s = b || r || x || g || m ? null : dailyScene(); if (b) playBond(b, tail); else if (r) playRoute(r, tail); else if (x) playExtra(x, tail); else if (m) extraCatchUp(m, tail); else if (s) playDaily(s, tail); else if (g) playGroup(g, tail); else tail(); };
     const live = hit && hit.route && !(hit.ch === HEART && heartMissing().length) && routeNext(hit.ch);
     if (live && live.n === hit.route.n && C().lastAny !== state.week) playRoute(live, tail); else if (hit && !hit.route && canMeet(hit.ch)) meetScene(hit.ch, hit.place, hit.bg, story); else if (heartMissing().length) heartCatchUp(tail); else story();
   });
@@ -2275,7 +2344,7 @@ const modal = document.createElement("div"); modal.className = "modal-backdrop";
 byId("interact-modal").after(modal);
 
 Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply, celebOpen, celebTopicMsg,
-  LIKE_MSG, Celebs: { likeMsg, L, routeLines, ROUTES, ROUTE_DAILY, ROUTE_DAYS, canMeet, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, lineFits, LINE_RULES, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
+  LIKE_MSG, Celebs: { EXTRA, extraOf, extraDue, playExtra, extraMemory, likeMsg, L, routeLines, ROUTES, ROUTE_DAILY, ROUTE_DAYS, canMeet, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, lineFits, LINE_RULES, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
 /* =====================================================================
  * 對話表情與半身立繪
  *   EXPR：角色 → 表情圖；之後其他角色有表情圖時，照樣加一行即可
