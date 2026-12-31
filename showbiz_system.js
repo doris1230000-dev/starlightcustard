@@ -950,7 +950,7 @@ const FEST_FLIRT = {
   bg("f_home", "韓瑞俊的家", "bg_home", "soft"); bg("f_home2", "沈曜的住處", "bg_home", "soft"); bg("f_studio", "沈曜的工作室", "bg_training"); bg("f_dinner", "景觀餐廳", "scene_dinner"); bg("f_lounge", "公司休息室", "bg_office"); bg("f_store", "家居用品店", "bg_mall"); bg("f_market", "百貨公司聖誕市集", "bg_mall"); bg("f_market2", "聖誕市集", "bg_street", "night");
   bg("f_view", "高樓觀景台", "bg_street", "night"); bg("f_call", "手機視訊", "bg_home", "night"); bg("f_river", "河岸步道", "bg_park", "night"); bg("f_square", "跨年活動廣場", "scene_amusement_park", "night");
   bg("g_aquarium", "水族館", "scene_aquarium"); bg("g_roof", "工作室頂樓", "bg_street", "night"); bg("g_lobby", "公司大廳", "bg_office", "night"); bg("g_florist", "街角花店", "scene_florist"); bg("g_office", "顧廷宇的辦公室", "bg_office", "night"); bg("g_set", "夜間拍攝現場", "bg_street", "night");
-  bg("g_cinema", "老電影院", "bg_cinema"); bg("g_pier", "海堤", "bg_park", "night"); bg("g_rink", "戶外溜冰場", "scene_amusement_park", "night"); bg("g_cafeset", "咖啡廳布景", "scene_cafe"); bg("g_practice", "練習室", "bg_training"); bg("g_backstage", "演唱會後台", "bg_award_backstage");
+  bg("g_cinema", "老電影院", "bg_cinema"); bg("g_pier", "海堤", "bg_park", "night"); bg("g_rink", "戶外溜冰場", "scene_amusement_park", "night"); bg("g_cafeset", "咖啡廳布景", "scene_cafe_night"); bg("g_practice", "練習室", "bg_training"); bg("g_backstage", "演唱會後台", "bg_award_backstage");
   const weekOf = (t, y) => (y - 1) * 52 + Math.floor(DAY[t].doy / 7) + 1, yearOfW = (w) => Math.ceil(w / 52), nm = (k) => CHARACTERS_META[k].name;
   const log = () => (state.festLog = Array.isArray(state.festLog) ? state.festLog : []), plans = () => (state.festPlans = Array.isArray(state.festPlans) ? state.festPlans : []);
   const times = (k, t) => log().filter((x) => x.startsWith(`${k}_${t}_y`)).length;
