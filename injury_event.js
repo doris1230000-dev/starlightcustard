@@ -659,11 +659,14 @@ function admit(who, v, partner, flirts) {
 const small = (id, who, e, w) => ({ id: `hurt_${id}`, src: ASSETS.backgrounds[CLINIC].src, kind: "pic", title: e.t, sub: `第 ${w} 週・醫院`, play: (back) => memoirReplay("w:", who, "", [{ bg: CLINIC, raw: () => ({ lines: lines(e.l), choices: e.p ? picks(e) : [] }) }], back, e.t, `第 ${w} 週`) });
 // 《明星日報》：先翻報紙，關掉再繼續
 function paper(done) {
-  const c = StarNews.ceremonyInstances()[0], me = StarNews.nominationEdition(c.instanceId, true).nominees[0], done1 = (state.completedProjects || []).some((p) => p.masterpiece || p.name);
   const m = document.createElement("div"); m.className = "aw-modal"; m.id = "hurt-paper";
   m.innerHTML = `<div class="aw-box">${StarNews.renderNewspaper({ section: "藝能頭條", headline1: `${state.heroName}拍戲受傷`, headline2: "右腳踝骨裂・住院一週", bannerTitle: "拍戲意外入院", bannerSub: "粉絲集氣盼早日康復",
     article: `藝人${state.heroName}日前拍攝新戲時，從樓梯布景跌落，右腳踝骨裂，目前住院治療。醫師表示不需開刀，休養後可以完全康復。劇組第一時間送醫，並宣布調整拍攝進度。消息傳出後，粉絲紛紛留言打氣，希望${state.heroName}好好休息。`,
-    nominees: [{ ...me, ...(done1 && !/代表作/.test(me.work) ? {} : { work: "拍攝中的新戲" }) }], note: "🏥 經紀公司呼籲：請把祝福留在留言裡，不要前往醫院打擾，讓她安心休養。" })}<div class="aw-actions"><button>看看大家的留言 ▶</button></div></div>`;
+    nominees: [], note: "🏥 經紀公司呼籲：請把祝福留在留言裡，不要前往醫院打擾，讓她安心休養。" })}<div class="aw-actions"><button>看看大家的留言 ▶</button></div></div>`;
+  // 左欄：頒獎報導放的是入圍者和作品，這裡換成照片和傷勢說明
+  const pic = (src, pos, h, t) => `<figure style="margin:0 0 8px"><img src="${src}" alt="" style="display:block;width:100%;height:${h}px;object-fit:cover;object-position:${pos};filter:sepia(.25) saturate(.8);border:1px solid #8d8298"><figcaption style="font-size:11px;line-height:1.5;margin-top:3px;color:#4a4052">▲ ${t}</figcaption></figure>`;
+  m.querySelector(".sp-col").innerHTML = pic(ASSETS.hero.idle, "50% 4%", 104, "拍攝期間的她。") + pic(ASSETS.backgrounds[SET].src, "50% 60%", 74, "事發的樓梯布景。")
+    + `<div style="border:1px solid #8d8298;background:#f3ecf5;padding:6px 8px;font-size:12px;line-height:1.65;color:#2b2430"><b>目前狀況</b><br>傷勢：右腳踝骨裂<br>治療：不需開刀<br>住院：約一週<br>工作：全部延後</div>`;
   m.querySelector("button").onclick = () => { m.remove(); done(); }; document.body.appendChild(m);
 }
 const some = (L, n) => L.slice().sort(() => Math.random() - 0.5).slice(0, n), friendsCm = (t) => some(Object.keys(FRIEND_POST[t]).filter(known), 5).map((k) => [k, FRIEND_POST[t][k][0]]);
