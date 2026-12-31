@@ -4268,7 +4268,7 @@
         title = sc ? `<span>${sc.icon} ${sc.name}</span><small>購物中心</small>` : `<span>${loc.icon} ${loc.label}</span><small>${loc.hint}</small>`;
       }
       byId("loc-title").innerHTML = title;
-      byId("loc-chips").innerHTML = `<span>第${t.week}週・${DAYS[state.selectedDay]}</span><span>💰 $${state.money.toLocaleString()}</span>`;
+      byId("loc-chips").innerHTML = `<span>第${t.week}週・${DAYS[runnerState.running && runnerState.dayIndex ? runnerState.dayIndex - 1 : state.selectedDay]}</span><span>💰 $${state.money.toLocaleString()}</span>`;
       byId("loc-close").textContent = locState.mode === "encounter" ? "✕ 離開" : "✕ 返回地圖";
       locApplyBg();
       const busy = Boolean(activeDialogueQueue);
@@ -5105,7 +5105,7 @@
   <script src="awards_save_and_pipeline.js?v=e3dd809e"></script>
   <script src="celebs_system.js?v=e12d4aac"></script>
   <script src="showbiz_system.js?v=78a80b2a"></script>
-  <script src="injury_event.js?v=d1abf7c7"></script>
+  <script src="injury_event.js?v=339ec2e7"></script>
   <script>
     /* ---------- 啟動（必須在所有模組載入後執行，否則存檔裡的通告找不到資料）：有存檔就自動讀檔；離開頁面／定時自動存檔 ---------- */
     (function boot() {
