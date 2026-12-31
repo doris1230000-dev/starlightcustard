@@ -1029,7 +1029,7 @@ const ROUTE_DAYS = {
 ROUTE_DAILY.luChengQian.push(
   { bg: "home", l: [["N", "先坐一下，還有一道菜。"], ["H", "你真的自己煮？"], ["N", "不然呢？叫妳來看我表演？", "happy"], ["H", "我只是沒想到你會下廚。"], ["N", "偶爾會。只是平常沒什麼時間。"], ["S", "妳走到廚房，看見桌上已經擺了幾道菜。"], ["H", "看起來滿厲害的。"], ["N", "先吃再評價。"], ["S", "吃了一口後，妳點點頭。"], ["H", "很好吃耶。"], ["N", "那就好。"], ["H", "你是不是有點緊張？"], ["N", "第一次正式煮給女朋友吃，總不能太隨便。", "shy"]] },
   { bg: "home", l: [["S", "手機傳來訊息。"], ["N", "今天聲音怎麼了？"], ["H", "有點感冒，沒什麼大礙。"], ["N", "有看醫生嗎？"], ["H", "還沒，想說睡一覺就好。"], ["N", "先量體溫。我晚點過去。", "frown"], ["H", "你不是還有工作？"], ["N", "工作可以安排，妳生病不能一直拖。"], ["S", "稍後，他帶著粥和藥品來到妳家。"], ["N", "先吃點東西，再休息。"], ["H", "你不用特地跑一趟。"], ["N", "我知道。"], ["S", "他替妳把水放在桌上。"], ["N", "但我想來。", "shy"]] },
-  { bg: "v_dinner", l: [["H", "今天有個男演員一直跟我討論下次合作的事情。"], ["N", "是嗎？"], ["H", "你怎麼突然這麼安靜？"], ["N", "我有在聽。", "frown"], ["H", "你是不是吃醋了？"], ["N", "妳希望我是嗎？"], ["H", "我只是問問。"], ["N", "有一點。", "shy"], ["S", "他停了一下。"], ["N", "但我相信妳，也不會因為這樣要求妳跟誰保持距離。"], ["H", "那你還在意嗎？"], ["N", "在意。"], ["S", "他替妳夾了一口菜。"], ["N", "只是比起讓妳不舒服，我更想直接告訴妳。"]] },
+  { bg: "v_ryotei", l: [["H", "今天有個男演員一直跟我討論下次合作的事情。"], ["N", "是嗎？"], ["H", "你怎麼突然這麼安靜？"], ["N", "我有在聽。", "frown"], ["H", "你是不是吃醋了？"], ["N", "妳希望我是嗎？"], ["H", "我只是問問。"], ["N", "有一點。", "shy"], ["S", "他停了一下。"], ["N", "但我相信妳，也不會因為這樣要求妳跟誰保持距離。"], ["H", "那你還在意嗎？"], ["N", "在意。"], ["S", "他替妳夾了一口菜。"], ["N", "只是比起讓妳不舒服，我更想直接告訴妳。"]] },
   { bg: "tv", l: [["S", "剛收工，手機就響了。"], ["N", "結束了嗎？"], ["H", "剛收工，怎麼了？"], ["N", "我在附近。"], ["H", "你怎麼會在附近？"], ["N", "剛好有工作，想說等妳一起吃晚餐。"], ["S", "妳走出攝影棚，看見他站在車旁。"], ["H", "你等很久了嗎？"], ["N", "還好。"], ["H", "是不是又沒吃晚餐？"], ["N", "本來想等妳一起。", "shy"], ["H", "那我們快去吃飯。"], ["N", "好，今天聽妳的。", "happy"]] },
   { bg: "home", fx: "night", l: [["H", "今天工作好累。"], ["N", "辛苦了。"], ["S", "妳坐在沙發上，沒有立刻說話。韓瑞俊走過來，在妳身旁坐下。"], ["N", "怎麼了？"], ["H", "沒什麼，只是有點想你。"], ["N", "我不是在這裡嗎？", "happy"], ["H", "所以可以抱一下嗎？"], ["S", "他伸手將妳攬進懷裡。"], ["N", "當然可以。"], ["S", "過了一會兒，他低聲說。"], ["N", "下次想我的時候，可以直接告訴我。", "shy"]] });
 ROUTE_DAILY.jiangYiChen.push(
@@ -1038,8 +1038,8 @@ ROUTE_DAILY.jiangYiChen.push(
   { bg: "home", l: [["H", "你今天怎麼沒有去練習？"], ["N", "有點感冒，經紀人叫我休息。"], ["H", "有看醫生嗎？"], ["N", "有啦，妳不要擔心。"], ["H", "那你現在有沒有吃東西？"], ["N", "還沒。"], ["H", "你先吃點東西再睡。"], ["N", "女朋友現在是在照顧我嗎？"], ["H", "不然呢？"], ["S", "亞特笑了。"], ["N", "那我是不是可以再多要求一點？"], ["H", "什麼？"], ["N", "陪我一下就好。", "shy"]] },
   { bg: "v_cafe", l: [["S", "公司附近的咖啡廳。亞特攪著冰塊，已經攪了很久。"], ["N", "剛才那個男生是誰？", "frown"], ["H", "同事啊，怎麼了？"], ["N", "他好像跟妳很熟。", "frown"], ["H", "我們一起工作嘛。"], ["N", "喔。"], ["H", "你是不是吃醋了？"], ["N", "對啊！", "frown"], ["H", "回答得這麼直接？"], ["N", "不然要裝沒事嗎？"], ["S", "他稍微靠近妳。"], ["N", "我知道妳有自己的工作和朋友，但偶爾也想讓妳知道，我會在意。", "serious"]] },
   { bg: "home", fx: "night", l: [["S", "手機傳來三段語音。"], ["N", "{heroName}，妳今天收工了嗎？"], ["N", "我剛結束練習，現在準備回家。"], ["N", "本來想打電話給妳，但怕妳還在忙。"], ["H", "我也剛忙完。"], ["S", "訊息才送出，亞特立刻打來電話。"], ["N", "真的嗎？那太好了！", "happy"], ["H", "你不是才剛回家？"], ["N", "對啊，所以想聽聽妳的聲音再去洗澡。"], ["H", "你每天都有這麼多話要說嗎？"], ["N", "有啊，尤其是跟妳。", "shy"]] });
-ROUTE_DAYS.luChengQian.splice(1, 0, [26, { bg: "v_dinner", l: [["H", "你今天是不是有事情瞞著我？"], ["N", "有這麼明顯？"], ["H", "你從剛才就一直看時間。"], ["S", "韓瑞俊拿出一個小盒子。"], ["N", "今天是我們在一起的紀念日。"], ["H", "你還記得？"], ["N", "這種事情怎麼會忘。"], ["S", "盒子裡是一條簡單精緻的項鍊。"], ["H", "很好看。"], ["N", "不知道妳會不會喜歡。", "shy"], ["H", "我很喜歡。"], ["N", "那就好。", "happy"], ["S", "他替妳戴上項鍊。"], ["N", "以後每年的這一天，我都想留給妳。"]] }]);
-ROUTE_DAYS.jiangYiChen.splice(1, 0, [26, { bg: "v_dinner", l: [["N", "閉上眼睛！"], ["H", "又要做什麼？"], ["N", "相信我一次嘛！"], ["S", "妳睜開眼睛，桌上放著蛋糕和一束花。"], ["H", "今天是……"], ["N", "我們在一起的紀念日！", "happy"], ["H", "你怎麼記得這麼清楚？"], ["N", "這可是我的重要行程，怎麼可能忘記！"], ["H", "你不是每天都很忙嗎？"], ["N", "再忙也要留時間給女朋友啊。", "shy"]] }]);
+ROUTE_DAYS.luChengQian.splice(1, 0, [26, { bg: "v_garden", l: [["H", "你今天是不是有事情瞞著我？"], ["N", "有這麼明顯？"], ["H", "你從剛才就一直看時間。"], ["S", "韓瑞俊拿出一個小盒子。"], ["N", "今天是我們在一起的紀念日。"], ["H", "你還記得？"], ["N", "這種事情怎麼會忘。"], ["S", "盒子裡是一條簡單精緻的項鍊。"], ["H", "很好看。"], ["N", "不知道妳會不會喜歡。", "shy"], ["H", "我很喜歡。"], ["N", "那就好。", "happy"], ["S", "他替妳戴上項鍊。"], ["N", "以後每年的這一天，我都想留給妳。"]] }]);
+ROUTE_DAYS.jiangYiChen.splice(1, 0, [26, { bg: "v_trattoria", l: [["N", "閉上眼睛！"], ["H", "又要做什麼？"], ["N", "相信我一次嘛！"], ["S", "妳睜開眼睛，桌上放著蛋糕和一束花。"], ["H", "今天是……"], ["N", "我們在一起的紀念日！", "happy"], ["H", "你怎麼記得這麼清楚？"], ["N", "這可是我的重要行程，怎麼可能忘記！"], ["H", "你不是每天都很忙嗎？"], ["N", "再忙也要留時間給女朋友啊。", "shy"]] }]);
 /* 依事件或交往解鎖的訊息與話題（"@n" 完成第 n 段後、"partner" 戀人） */
 CELEBS.luChengQian.msgs.push(
   ["@3", "便利商店換了新的熱飲。妳上次那款，還在。", [["那我們再去一次", "好。這次換我等妳。"], ["幫我喝一杯", "喝了。太甜。……替妳喝的，所以喝完了。"]]],
@@ -2151,13 +2151,16 @@ window.playDates = function (list, fin) {   // 快轉只作用在當下這一場
   const run = () => { stopSkip(); const p = mine.shift(); if (!p) { done(); return; } playCelebDate(p, run); };
   return rest.length ? _playDates(rest, run) : run();
 };
+// 夜晚餐廳：台詞沒寫到窗景、這次也沒有圖時，換成這個人會挑的店
+const DINNER_ALT = { luChengQian: "v_ryotei", guTingYu: "v_garden" };
+const dinnerBg = (ch, v, lines) => (v === "dinner" && DINNER_ALT[ch] && !lines.some((l) => l.endCg || /窗|夜景|椅|莓果/.test(l.text)) ? DINNER_ALT[ch] : null);
 function playCelebDate(plan, done) {
   const ch = plan.characterId, d = CELEBS[ch], c = C(), v0 = plan.venueId === "amusement_park" ? "fun" : plan.venueId, v = d.dates[v0] ? v0 : "park";
   const key = ch + "_" + v, sc = cgTrim(celebDateScript(ch, v)); c.dateSeen[key] = (c.dateSeen[key] || 0) + 1; c.dateWeek[ch] = state.week; c.dates = (c.dates || 0) + 1;
   const total = (c.dateSeen[ch] = (c.dateSeen[ch] || 0) + 1), lines = sc.lines;
   if (plan.hasWorkConflictNag && state.dateNagFlags && state.dateNagFlags[plan.id]) lines.unshift({ speaker: d.name, text: state.dateNagFlags[plan.id] });
   applyEffects({ stress: -6 }, {});
-  enterScene(plan.venueBg, ch, "scene", null);
+  enterScene(dinnerBg(ch, v, lines) || plan.venueBg, ch, "scene", null);
   const finish = () => { if (locState.open) locLeave(); refresh(); done(); };
   const special = () => {   // 好感夠深：約會後接專屬劇情（一次）
     if (aff(ch) < TIER.exclusive || c.seen.includes(ch + "_ex")) { finish(); return; }
@@ -2388,6 +2391,7 @@ Object.assign(window, { exprOf });
 const CG_PENDING = [];   // 補圖後從這裡移除
 const _exprStory = window.playStoryEvent;
 window.playStoryEvent = function (ev, bgKey, done) {
+  if (ev.swapBg && locState.open) { locState.bgKey = ev.swapBg; locApplyBg(); locRender(); }
   const faces = new Set([...Object.values(ASSETS.characters), ...Object.values(BASE_IMG)]);
   return _exprStory.call(this, ev && ev.cg && (faces.has(ev.cg) || CG_PENDING.includes(ev.cg)) ? { ...ev, cg: null } : ev, bgKey, done);
 };
@@ -2694,7 +2698,8 @@ const OUT_PLACES = {
   gallery: ["美術館", "scene_gallery", ""], botanic: ["植物園", "scene_botanic", ""], teahouse: ["茶館", "scene_teahouse", ""],
   dept: ["百貨公司", "bg_mall", ""], florist: ["花藝工作室", "scene_florist", ""], baking: ["烘焙教室", "scene_baking", ""],
   arcade: ["遊戲中心", "scene_arcade", ""], market: ["假日市集", "scene_market", ""], zoo: ["動物園", "scene_zoo", ""],
-  dinner: ["夜晚餐廳", "scene_dinner", ""], cafe: ["甜點咖啡廳", "scene_cafe", ""], tea: ["花店與下午茶", "scene_tea", ""]
+  dinner: ["高樓夜景餐廳", "scene_dinner", ""], garden: ["老洋房庭園餐廳", "scene_garden", ""], trattoria: ["巷弄小餐館", "scene_trattoria", ""], ryotei: ["日式料亭", "scene_ryotei", ""],   // 約會圖的背景都是高樓夜景：有圖的餐廳劇情一律用 dinner
+  cafe: ["甜點咖啡廳", "scene_cafe", ""], tea: ["花店與下午茶", "scene_tea", ""]
 };
 for (const [k, [label, src, fx]] of Object.entries(OUT_PLACES)) ASSETS.backgrounds["v_" + k] = { label, src: `assets/${src}.jpg`, fx };
 { const enter = window.enterScene; window.enterScene = function (bg) { const r = enter.apply(this, arguments), f = (ASSETS.backgrounds[bg] || {}).fx; byId("loc-screen").dataset.venue = f || ""; return r; };
@@ -3037,7 +3042,7 @@ const OUT_CLOSE = {
 };
 const outReady = (ch) => ch !== "guTingYu" || !window.guFriendMilestoneDone || guFriendMilestoneDone() || (state.affection.guTingYu || 0) >= 15;   // 顧廷宇：關係到「親近」（或看過年底里程碑）就能約去這些地方；告白、主動邀約仍照原本的里程碑
 const isOut = (ch, v) => Boolean(OUT_SCRIPT[ch] && OUT_SCRIPT[ch][v]);
-for (const ch of Object.keys(OUT_SCRIPT)) for (const v of Object.keys(OUT_SCRIPT[ch])) DatingExclusive.addVenue(ch, v, OUT_PLACES[v][0], "v_" + v, () => outReady(ch));
+for (const ch of Object.keys(OUT_SCRIPT)) for (const v of Object.keys(OUT_SCRIPT[ch])) DatingExclusive.addVenue(ch, v, v === "dinner" ? "夜晚餐廳" : OUT_PLACES[v][0], "v_" + v, () => outReady(ch));
 const OUT_CG = { guTingYu: { gallery: ["cg_gt_date_gallery.jpg", { o: [4, 7], r: [3, 3] }], dinner: ["cg_gt_date_dinner.jpg", { o: [3, 5] }] },
   linMoLi: { dept: ["cg_lml_dept.jpg", { o: [2, 6] }, false], florist: ["cg_lml_florist.jpg", { o: [9, 10] }], baking: ["cg_lml_baking.jpg", { o: [2, 6] }, false] } };   // 哪段開場、從第幾句到第幾句放圖；接著聊這個地點的話題時圖留著，第三項 false＝聊話題時收起
 function outEvent(ch, v) {
@@ -3050,8 +3055,9 @@ function outEvent(ch, v) {
   const fresh = here.filter((x) => !n(x)), opts = fresh.length === 2 ? [...here, ...(Math.random() < 0.5 ? small.slice(0, 1) : [])] : [here[0], ...small.slice(0, 2)];
   const G = (OUT_CG[ch] || {})[v], R = G && G[1][op === o.open ? "o" : "r"], src = R && "assets/" + G[0], pic = (l) => ({ ...l, endCg: src, endCgBg: "v_" + v }); if (src) new Image().src = src;
   const bit = dateBit(ch, st === 2 ? 2 : false, v), end = drawOne(ch + "_end", [["d", OUT_END[ch]], ...OUT_CLOSE[ch].map((x, i) => [i, x])])[1];
-  const ev = { id: `out_${key}_${state.week}`, character: ch, title: `${name}・${OUT_PLACES[v][0]}`, cg: null, bg: "v_" + v, mood: "happy", venue: v, location: null, matchTag: null, minAff: 0, unlockClue: null, endFx: { stress: -8 },
+  const ev = { id: `out_${key}_${state.week}`, character: ch, title: `${name}・${v === "dinner" ? "夜晚餐廳" : OUT_PLACES[v][0]}`, cg: null, bg: "v_" + v, mood: "happy", venue: v, location: null, matchTag: null, minAff: 0, unlockClue: null, endFx: { stress: -8 },
     lines: LN(op).map((l, i) => (R && i >= R[0] && i <= R[1] ? pic(l) : l)), choices: opts.map(({ id, x }) => ({ text: x[0], effects: {}, affection: { [ch]: 5 }, after: [...LN(x[1]).map((l) => (R && G[2] !== false && String(id).startsWith(v) ? pic(l) : l)), ...LN([...bit, ...end])], onPick: () => { log.n[id] = (log.n[id] || 0) + 1; return ""; } })) };
+  ev.swapBg = dinnerBg(ch, v, ev.lines);
   return open || !src ? ev : cgTrim(ev);   // 第一次去一定有圖，之後照一般約會圖的頻率
 }
 const _pickCharOut = window.pickCharEvent;

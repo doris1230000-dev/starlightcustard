@@ -758,7 +758,7 @@ const ENDING_SCENES = {
     ["S", "娛樂圈從來不缺一夜爆紅的明星。"], ["S", "但真正能留下來的人，往往不是最耀眼的那一個，而是願意一步一步走下去的人。"], ["S", "這幾年，{heroName} 接下不同類型的工作，從歌唱、戲劇到各種公開活動。她沒有每次都成為焦點，卻逐漸累積了屬於自己的實力。"], ["S", "有人開始記得她的名字，也有人期待她下一次的作品。"],
     ["S", "頒獎典禮結束後，她望著手中的獎座，忽然覺得一路走來的辛苦都值得了。", (c) => c.totalWins > 0 ? null : "最後一份通告收工後，她望著牆上一張張作品海報，忽然覺得一路走來的辛苦都值得了。"],
     ["H", "原來不用跑得最快，也能走到這裡。"], ["S", "她或許還不是娛樂圈最耀眼的明星，但已經成為一位值得信任、值得期待的藝人。"], ["S", "未來還有很多可能，而她的故事，才正要開始。"]] },
-  custard_ace: { bg: "v_dinner", l: [
+  custard_ace: { bg: "banquet", l: [
     ["S", "從最初那個還不熟悉鏡頭的新面孔，到如今各大製作公司爭相邀約的名字，{heroName} 已經成為卡士達娛樂最重要的王牌。"], ["S", "她的作品接連推出，合作邀約不斷，累積的成績也讓公司成為業界矚目的焦點。"], ["S", "公司年度慶功宴上，所有同事都為她舉起酒杯。"],
     ["同事", "這次真的多虧了妳！我們公司今年可是大豐收！"], ["H", "不是我一個人的功勞，是大家一起努力的結果。"], ["S", "她看著眼前熟悉的夥伴，想起一路上經歷的挫折與選擇。"], ["S", "這一路，她不只是替自己爭取舞台，也替整個團隊創造了更多可能。"], ["S", "卡士達娛樂的金牌王牌，這個稱號，她當之無愧。"]] },
   fresh_start: { bg: "street", l: [
@@ -1364,7 +1364,7 @@ for (const [k, label, src, fx] of [["end_car", "夜晚的車內", "bg_street", "
   ["e_set", "電影拍攝現場", "bg_tv"], ["e_brand", "國際品牌活動", "bg_award_hall"], ["e_show", "品牌展示廳", "scene_gallery"], ["e_shoot", "拍攝現場", "bg_tv"], ["e_press", "歌曲發行記者會", "bg_tv"], ["e_concert2", "演唱會舞台", "bg_stage"],
   ["e_duo", "大型演藝活動", "bg_stage"], ["e_rest", "休息室", "bg_award_backstage"], ["e_studio2", "自己的音樂空間", "bg_training", "late"], ["e_live", "小型音樂現場", "scene_ktv", "dim"], ["e_film", "藝術電影放映會", "bg_cinema"], ["e_home", "主角家", "bg_home", "late"],
   ["e_variety", "綜藝節目錄影現場", "bg_tv"], ["e_control", "製作控制室", "bg_training"], ["e_dusk", "傍晚的公園", "bg_park", "dusk"], ["e_rec", "深夜錄音室", "bg_training", "late"], ["e_studio", "沈曜的工作室", "bg_training"], ["e_joint", "共同演出的舞台", "bg_stage"], ["e_back3", "演出後台", "bg_award_backstage"],
-  ["e_office", "深夜的辦公室", "bg_office", "late"], ["e_out", "活動場館外", "bg_street", "night"], ["e_trip", "三人的旅行", "scene_amusement_park"], ["e_back5", "後台", "bg_award_backstage"], ["e_cinema", "電影場館外", "bg_cinema"], ["e_eat", "亞特推薦的餐廳", "scene_dinner"],
+  ["e_office", "深夜的辦公室", "bg_office", "late"], ["e_out", "活動場館外", "bg_street", "night"], ["e_trip", "三人的旅行", "scene_amusement_park"], ["e_back5", "後台", "bg_award_backstage"], ["e_cinema", "電影場館外", "bg_cinema"], ["e_eat", "亞特推薦的餐廳", "scene_trattoria"],
   ["e_walk", "回家的路上", "bg_street", "night"], ["e_door", "夜晚的門口", "bg_street", "night"], ["e_song", "錄音室", "bg_training"]]) ASSETS.backgrounds[k] = { label, src: `assets/${src}.jpg`, fx: fx || "" };
 { const st = document.createElement("style"); st.textContent = "#loc-screen[data-venue=late] #loc-bg{filter:blur(2.5px) brightness(.55) saturate(.85) hue-rotate(6deg);transform:scale(1.03)}#loc-screen[data-venue=dusk] #loc-bg{filter:sepia(.5) saturate(1.5) hue-rotate(-14deg) brightness(.86)}"; document.head.appendChild(st); }
 // 播放順序：藝能結局 → 戀人 → 摯友／友情 → 那首歌的後來 → 通關畫面；先演場景，最後出標題卡＋收尾文字
