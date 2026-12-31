@@ -748,7 +748,7 @@ const BD_BOSS = {
     return _aw.call(this, cgs, encs, dates, () => {
       const w = state.week - 1, q = [], fin = () => weekStart(state.week, () => Festivals.weekStart(state.week, () => { renderTopBar(); done(); }));
       if (!state.ended) { const base = (w - 1) * 7; if (heroDay(w) >= 0) q.push([base + heroDay(w), (d) => playHero(w, d)]); plans().filter((p) => p.w === w && p.t === "self").forEach((p) => q.push([p.a, (d) => playBirthday(p.k, w, d)])); q.push(...Festivals.scenes(w)); q.sort((x, y) => x[0] - y[0]); }
-      const step = () => { const f = q.shift(); if (f) f[1](step); else fin(); }; step();
+      const step = () => { if (window.ReadSkip) ReadSkip.stop(); const f = q.shift(); if (f) f[1](step); else fin(); }; step();
     });
   };
   window.birthdayGiftLine = (k) => BDAY[k] && inWeek(...B[k], state.week) >= 0 ? BDAY[k].gift : "";

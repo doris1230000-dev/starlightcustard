@@ -2144,10 +2144,11 @@ function phoneDateBtn(ch) {
   window.applyDateWithConflictResolution = function (s, input) { const r = ap.apply(this, arguments); if (phoneAsk && input && input.characterId === phoneAsk && datePlanOf(phoneAsk)) C().phoneDate = { w: state.week, ch: phoneAsk }; phoneAsk = null; return r; };
   window.cancelDatePlan = function (id) { const p = (state.scheduledDates || []).find((x) => x.id === id), u = C().phoneDate; if (p && u && u.ch === p.characterId) delete C().phoneDate; return cx.apply(this, arguments); };
 }
-const _playDates = window.playDates;
-window.playDates = function (list, done) {
+const _playDates = window.playDates, stopSkip = () => { if (window.ReadSkip) ReadSkip.stop(); };
+window.playDates = function (list, fin) {   // 快轉只作用在當下這一場：每場約會開始前、全部結束後都停止快轉
+  const done = () => { stopSkip(); fin(); }; stopSkip();
   const mine = (list || []).filter((p) => isCeleb(p.characterId)), rest = (list || []).filter((p) => !isCeleb(p.characterId));
-  const run = () => { const p = mine.shift(); if (!p) { done(); return; } playCelebDate(p, run); };
+  const run = () => { stopSkip(); const p = mine.shift(); if (!p) { done(); return; } playCelebDate(p, run); };
   return rest.length ? _playDates(rest, run) : run();
 };
 function playCelebDate(plan, done) {
