@@ -539,7 +539,7 @@ const busy = (w) => Birthdays.heroDay(w) >= 0 || Birthdays.ofWeek(w).length > 0 
   || StarNews.ceremonyInstances().some((c) => c.week === w && ((state.awardsV2 || {}).announced || {})[c.instanceId]?.nominated && !((state.awardsV2 || {}).resolved || {})[c.instanceId]);
 // 舊版（當天就回家）的紀錄：還在這幾週內就換成住院版重新演一次
 const need = () => { const j = state.injury; return j && (j.h || j.e || state.week > LATE) ? !j.e && state.week >= j.w + BACK : state.week >= WEEK && state.week <= LATE && (state.week === LATE || !busy(state.week)); };
-window.hurtDue = () => !state.ended && state.week <= state.maxWeeks && need();
+window.hurtDue = () => !state.ended && state.week <= state.maxWeeks && (need() || !!careDue());
 
 function scene(bg, npc, title, L, picks, done) {
   stop(); enterScene(bg, npc, "scene", null); locState.title = title; locRender();
@@ -723,9 +723,262 @@ window.executeDay = function (idx) {
 };
 // 住院那週的主畫面：場景換成病房
 const _rs = window.renderStage; window.renderStage = function () { if (state && !state.ended) { if (inWard() && state.bg === "office") state.bg = CLINIC; else if (!inWard() && state.bg === CLINIC && !runnerState.running) state.bg = "office"; } return _rs.apply(this, arguments); };
+/* ---------- 出院以後（交往中才有）：fall 住院兩週後走路差點跌倒、被男朋友接住；home 四週後男朋友到家裡照顧。at＝從這句開始放圖
+ *   紀錄在 state.injury.care：{ fall: { k, w }, home: { k, w } }；圖做好後把檔名填進 CARE_CG（例："shenYao_fall": "cg_care_sy_fall"），還沒有圖就用立繪 ---------- */
+const CARE = {
+  shenYao: {
+    fall: { t: "三秒", bg: "training", at: "妳先不要動。",
+      l: [
+        ["系統", "錄音結束，{heroName}撐著拐杖走出錄音室。沈曜背著兩個人的包包，走在她旁邊。"],
+        ["沈曜", "慢一點。"],
+        ["{heroName}", "我現在很熟練了！你看，還可以轉彎……啊！"],
+        ["系統", "拐杖的底在光滑的地板上一滑，她整個人往旁邊倒。"],
+        ["系統", "下一秒，她撞進一個懷抱。包包掉了，拐杖也掉了，只有她沒有。"],
+        ["{heroName}", "……咦？我沒有摔到。"],
+        ["沈曜", "妳先不要動。", "worry"],
+        ["系統", "他的心跳很快，比她的還快。"]
+      ],
+      p: [
+        ["你的心跳好大聲", [
+          ["沈曜", "……剛剛搬東西。"],
+          ["{heroName}", "你只背了兩個包包耶。"],
+          ["沈曜", "很重。", "shy"],
+          ["系統", "過了一會兒他才放手，彎腰撿起拐杖，先看了看底部的膠墊。"],
+          ["沈曜", "磨平了。明天換新的。"]
+        ]],
+        ["可以再抱一下嗎？", [
+          ["沈曜", "……腳痛？"],
+          ["{heroName}", "不痛。就是想再抱一下。"],
+          ["系統", "沈曜沒有說話，手臂卻收緊了一點。"],
+          ["沈曜", "三秒。", "shy"],
+          ["系統", "她在心裡數到三十，他都還沒有放開。"]
+        ]]
+      ] },
+    home: { t: "只會煮粥", bg: "home", at: "我知道。……張嘴。",
+      l: [
+        ["系統", "星期天下午，門鈴響了。沈曜提著一袋菜站在門口，脖子上還掛著耳機。"],
+        ["{heroName}", "你會煮飯？"],
+        ["沈曜", "會一種。"],
+        ["{heroName}", "哪一種？"],
+        ["沈曜", "粥。"],
+        ["系統", "廚房裡傳來很有節奏的切菜聲。{heroName}坐在沙發上，腳墊得高高的。"],
+        ["{heroName}", "你切菜也有拍子耶！"],
+        ["沈曜", "……職業病。"],
+        ["系統", "粥煮好了，熱騰騰的。他在她旁邊坐下，舀了一湯匙，吹涼，停在她面前。"],
+        ["{heroName}", "我是腳受傷，手沒事喔。"],
+        ["沈曜", "我知道。……張嘴。", "shy"]
+      ],
+      p: [
+        ["乖乖張嘴", [
+          ["{heroName}", "好好吃！你加了什麼？"],
+          ["沈曜", "鹽。"],
+          ["{heroName}", "就這樣？"],
+          ["沈曜", "還有兩個小時。"],
+          ["{heroName}", "你在爐子前面站了兩個小時？！"],
+          ["沈曜", "攪拌的時候，想到一段旋律。不虧。"]
+        ]],
+        ["換我餵你", [
+          ["系統", "她拿過湯匙，也舀了一口，送到他面前。"],
+          ["{heroName}", "來，張嘴！"],
+          ["系統", "沈曜看著那支湯匙，耳朵慢慢紅了。"],
+          ["沈曜", "……太燙。", "shy"],
+          ["{heroName}", "我吹過了。"],
+          ["沈曜", "不是說粥。"]
+        ]]
+      ] }
+  },
+  guTingYu: {
+    fall: { t: "散了一地的文件", bg: "x_corridor_dusk", at: "文件可以再印。妳不行。",
+      l: [
+        ["系統", "傍晚，{heroName}第一次撐著拐杖回公司。走廊很長，她走到一半，靠著牆休息。"],
+        ["顧廷宇", "怎麼沒有叫我？"],
+        ["{heroName}", "你在開會嘛。而且我自己可以的，你看……"],
+        ["系統", "她想走給他看，拐杖卻卡到了地毯的邊。"],
+        ["系統", "她往前倒的時候，顧廷宇已經跨了一大步，把她接進懷裡。文件散了一地。"],
+        ["{heroName}", "啊！你的文件！"],
+        ["顧廷宇", "文件可以再印。妳不行。", "worry"],
+        ["系統", "他的聲音很穩，抱著她的手，卻沒有馬上放開。"]
+      ],
+      p: [
+        ["我是不是很重？", [
+          ["顧廷宇", "不重。"],
+          ["{heroName}", "你回答得好快。"],
+          ["顧廷宇", "因為是事實。"],
+          ["系統", "他扶她坐到長椅上，才蹲下來，一張一張地撿文件。"],
+          ["{heroName}", "我幫你！"],
+          ["顧廷宇", "妳的工作是坐好。這一項，今天最重要。", "happy"]
+        ]],
+        ["那你陪我走完這條走廊", [
+          ["顧廷宇", "好。"],
+          ["系統", "他撿起拐杖交給她，另一隻手臂伸到她面前。"],
+          ["{heroName}", "會被同事看到喔？"],
+          ["顧廷宇", "大家都下班了。……沒有下班也一樣。", "shy"],
+          ["系統", "那條走廊，平常一分鐘就走完了。那天他們走了十分鐘，誰都沒有嫌久。"]
+        ]]
+      ] },
+    home: { t: "居家服務", bg: "home", at: "這裡沒有老闆。只有一個，鎖不好螺絲的男朋友。",
+      l: [
+        ["系統", "星期六早上，顧廷宇準時出現在門口。今天沒有穿西裝，是一件深色毛衣，手裡提著兩大袋東西。"],
+        ["{heroName}", "你怎麼帶這麼多？"],
+        ["顧廷宇", "防滑墊、扶手，還有浴室用的椅子。尺寸應該剛好。"],
+        ["{heroName}", "你什麼時候量的？"],
+        ["顧廷宇", "上次送妳回來的時候。用看的。"],
+        ["系統", "一個小時後，家裡的每個角落都變安全了。只剩下最後一個扶手，顧廷宇坐在地毯上，看著說明書。"],
+        ["{heroName}", "大老闆坐在地上鎖螺絲，好難得喔。"],
+        ["系統", "{heroName}在他旁邊坐下來，湊過去看說明書。顧廷宇轉過頭，兩個人忽然靠得很近。"],
+        ["顧廷宇", "這裡沒有老闆。只有一個，鎖不好螺絲的男朋友。", "shy"]
+      ],
+      p: [
+        ["我要拍下來！", [
+          ["顧廷宇", "拍可以。請不要傳到公司群組。"],
+          ["{heroName}", "那我設成桌布。"],
+          ["顧廷宇", "……桌布可以。", "happy"],
+          ["系統", "那天他離開以後，她才發現扶手上貼著一張小小的標籤，字寫得很整齊：「累了就扶著。」"]
+        ]],
+        ["說明書給我，我唸給你聽", [
+          ["{heroName}", "第三步，把 A 放進 B。"],
+          ["顧廷宇", "我放了。是 B 不配合。"],
+          ["{heroName}", "……你拿反了。"],
+          ["系統", "兩個人看著那個上下顛倒的扶手，同時笑了出來。"],
+          ["顧廷宇", "看來，這個家需要兩個人。", "happy"]
+        ]]
+      ] }
+  },
+  luChengQian: {
+    fall: { t: "下面那一階", bg: "street", at: "……接到了。",
+      l: [
+        ["系統", "下午，韓瑞俊來接{heroName}下班。兩個人挑了人少的路，慢慢地走。"],
+        ["韓瑞俊", "累嗎？"],
+        ["{heroName}", "不累！……等一下，前面有台階。我跟台階有仇。"],
+        ["韓瑞俊", "我扶妳。"],
+        ["{heroName}", "不用，這次我要自己贏！"],
+        ["系統", "她把拐杖先放好，腳才剛抬起來，身體就晃了一下。"],
+        ["系統", "韓瑞俊伸手攬住她，穩穩地把她接進懷裡。他的帽子掉到了地上。"],
+        ["韓瑞俊", "……接到了。", "worry"],
+        ["系統", "他說得很輕，沒有去撿帽子，也沒有放手。"]
+      ],
+      p: [
+        ["你的反應好快！", [
+          ["韓瑞俊", "沒有很快。"],
+          ["{heroName}", "有！不到一秒！"],
+          ["韓瑞俊", "從妳看到台階開始，我的手就準備好了。"],
+          ["{heroName}", "那你剛剛怎麼不說？"],
+          ["韓瑞俊", "妳說，想自己贏。"]
+        ]],
+        ["你的帽子！會被認出來啦！", [
+          ["韓瑞俊", "嗯。"],
+          ["{heroName}", "「嗯」什麼，快撿！"],
+          ["韓瑞俊", "妳先站好。"],
+          ["系統", "等她完全站穩了，他才彎下腰，把帽子撿起來，戴到了她頭上。"],
+          ["韓瑞俊", "好了。……下一階，讓我扶。", "shy"]
+        ]]
+      ] },
+    home: { t: "燈我來關", bg: "home", at: "睡吧。燈，我來關。",
+      l: [
+        ["系統", "晚上，韓瑞俊收工以後過來，手裡提著一碗熱湯。"],
+        ["韓瑞俊", "還沒吃？"],
+        ["{heroName}", "你怎麼知道？"],
+        ["韓瑞俊", "電話裡，妳的聲音沒有力氣。"],
+        ["系統", "她喝湯的時候，他已經把杯子洗了，衣服收了，連垃圾都綁好了。"],
+        ["{heroName}", "你是不是演過管家？"],
+        ["韓瑞俊", "演過。三集。"],
+        ["{heroName}", "難怪！"],
+        ["系統", "他在沙發上坐下，拿了一條毯子蓋在她腿上。她靠著他的肩膀，眼睛快要閉起來了。"],
+        ["韓瑞俊", "睡吧。燈，我來關。", "happy"]
+      ],
+      p: [
+        ["你不要走", [
+          ["韓瑞俊", "……好。"],
+          ["系統", "半夜她醒來的時候，他還坐在旁邊，靠著沙發睡著了，手裡握著她的拐杖。"],
+          ["系統", "她把毯子分了一半給他。他動了一下，睜開眼睛。"],
+          ["韓瑞俊", "怎麼醒了？"],
+          ["{heroName}", "檢查你有沒有走。"],
+          ["韓瑞俊", "沒有。不會走。"]
+        ]],
+        ["再演一次管家！", [
+          ["韓瑞俊", "……小姐，時間很晚了，請休息。"],
+          ["{heroName}", "好專業！再一句！"],
+          ["韓瑞俊", "明天的早餐，想吃什麼？"],
+          ["{heroName}", "這也是台詞嗎？"],
+          ["韓瑞俊", "不是。這句，是我想問的。", "shy"]
+        ]]
+      ] }
+  },
+  jiangYiChen: {
+    fall: { t: "人肉氣墊", bg: "training", at: "我沒事！妳呢？腳有沒有碰到？！",
+      l: [
+        ["系統", "練舞室裡，{heroName}坐在旁邊看亞特排練。中間休息，她撐著拐杖站起來，想拿水給他。"],
+        ["亞特", "停！不要動！我自己過去！", "worry"],
+        ["{heroName}", "才五步而已！"],
+        ["系統", "第四步，拐杖踩到了他丟在地上的毛巾。"],
+        ["系統", "亞特衝過來抱住她，自己卻沒有站穩。兩個人一起跌坐在軟墊上，她剛好在他懷裡，一點都不痛。"],
+        ["{heroName}", "亞特！你有沒有怎麼樣？！"],
+        ["亞特", "我沒事！妳呢？腳有沒有碰到？！", "worry"]
+      ],
+      p: [
+        ["沒事，你接得很好！", [
+          ["亞特", "呼……我剛剛心臟停了兩秒。"],
+          ["{heroName}", "你跑得比跳舞還快耶。"],
+          ["亞特", "因為跳舞跳錯，可以重來啊。", "serious"],
+          ["亞特", "妳不行。", "serious"],
+          ["系統", "他說完，把臉埋進她的肩膀，過了好一會兒才抬起來。"],
+          ["亞特", "……再坐一下好不好？我腿軟。", "shy"]
+        ]],
+        ["那條毛巾是誰丟的？", [
+          ["亞特", "……我。"],
+          ["{heroName}", "嗯？"],
+          ["亞特", "我丟的！我現在就去收！以後我的東西全部不落地！"],
+          ["{heroName}", "你要先放開我，才能去收啊。"],
+          ["亞特", "……那，等一下再收。", "shy"]
+        ]]
+      ] },
+    home: { t: "看護先生的第一天", bg: "home", at: "……我本來，是要來照顧妳的。",
+      l: [
+        ["系統", "星期天早上，亞特抱著一個大箱子出現在門口，身上已經穿好了圍裙。"],
+        ["亞特", "居家看護，今天開始上班！", "happy"],
+        ["{heroName}", "你會照顧人嗎？"],
+        ["亞特", "我看了五支影片！全部都有看完！"],
+        ["系統", "一個小時後，鬆餅焦了兩片，洗衣機跑出一堆泡泡，亞特的頭髮上也有。"],
+        ["亞特", "……影片裡沒有演這一段。", "worry"],
+        ["{heroName}", "哈哈哈！你過來，頭低一點。"],
+        ["系統", "{heroName}坐在沙發上，伸手把他頭髮上的泡泡輕輕撥掉。亞特蹲在她面前，忽然安靜下來。"],
+        ["亞特", "……我本來，是要來照顧妳的。", "shy"]
+      ],
+      p: [
+        ["有你在，我就好很多了", [
+          ["亞特", "真的嗎？可是鬆餅焦了耶。"],
+          ["{heroName}", "焦的那片給你，好的給我。"],
+          ["亞特", "好！……等一下，這樣妳就會好嗎？"],
+          ["{heroName}", "會啊。今天是我受傷以後，笑得最多的一天。"],
+          ["亞特", "那我明天也來！順便把洗衣機修好！", "happy"],
+          ["{heroName}", "你把它弄壞了？！"]
+        ]],
+        ["那換我照顧你", [
+          ["系統", "她拿毛巾包住他的頭，慢慢地擦。"],
+          ["亞特", "好舒服……我可以每天都失敗嗎？"],
+          ["{heroName}", "不可以。"],
+          ["亞特", "那一個禮拜一次？"],
+          ["{heroName}", "……鬆餅要成功，頭髮可以失敗。"],
+          ["亞特", "成交！", "happy"]
+        ]]
+      ] }
+  }
+};
+const CARE_CG = {};
+const CARE_AT = { fall: 2, home: 4 }, careSrc = (k, p) => (CARE_CG[`${k}_${p}`] ? `assets/${CARE_CG[`${k}_${p}`]}.jpg` : "");
+const careLines = (k, p) => { const e = CARE[k][p], c = careSrc(k, p); return SY_DEBUG.cgFrom(c ? { src: c, from: SY_DEBUG.heroText(e.at) } : null, lines(e.l), e.bg); };
+function careDue() {
+  const j = state.injury, g = j ? state.week - j.w : 0; if (!j || !j.h || j.e || g < CARE_AT.fall || g >= BACK) return null;
+  const k = MEN.find((x) => Birthdays.dating(x)), c = j.care || {}; if (!k) return null;
+  return !c.fall ? [k, "fall"] : !c.home && g >= CARE_AT.home && state.week > c.fall.w ? [k, "home"] : null;
+}
+function playCare([k, p], done) {
+  const e = CARE[k][p];
+  scene(e.bg, k, `💞 ${e.t}`, careLines(k, p), picks(e, () => { calm(8); like(k, 4); }), () => { const j = state.injury; (j.care = j.care || {})[p] = { k, w: state.week }; renderTopBar(); saveGame(false); done(); });
+}
 const _aw = window.afterWeekSequence;
 window.afterWeekSequence = function (cgs, encs, dates, done) {
-  return _aw.call(this, cgs, encs, dates, () => { if (!hurtDue()) { done(); return; } if (state.injury && (state.injury.h || state.week > LATE)) playAgain(done); else playHurt(done); });
+  return _aw.call(this, cgs, encs, dates, () => { if (!hurtDue()) { done(); return; } const c = need() ? null : careDue(); if (c) { playCare(c, done); return; } if (state.injury && (state.injury.h || state.week > LATE)) playAgain(done); else playHurt(done); });
 };
 
 /* 回憶錄：男主角來看她收在「戀愛」，受傷、朋友探病和回片場收在「片場」 */
@@ -737,6 +990,7 @@ love.list = () => {
   const put = (k, c) => { const g = `💕 ${NAME[k]}`; let i = L.length; while (i > 0 && L[i - 1].group !== g) i--; L.splice(i || L.length, 0, { ...c, group: g }); };
   if (MEN.includes(who)) put(who, card(who, who, who, HURT.visit[who][v], CLINIC, w));
   past().forEach(([t, k]) => { if (t === "man") put(k, card(k, k, k, lateOf(k), CLINIC, w)); else if (t === "love") put(k, small(`stay_${k}`, k, STAY[k], w)); });
+  Object.entries(J().care || {}).forEach(([p, c]) => { const e = CARE[c.k][p], pic = careSrc(c.k, p); put(c.k, { id: `hurt_${p}_${c.k}`, src: pic || ASSETS.characters[c.k], kind: pic ? "pic" : "who", title: e.t, sub: `第 ${c.w} 週・${ASSETS.backgrounds[e.bg].label}`, play: (back) => memoirReplay("w:", c.k, "", [{ bg: e.bg, raw: () => ({ lines: careLines(c.k, p), choices: picks(e) }) }], back, e.t, `第 ${c.w} 週`) }); });
   return L;
 };
 StarMemoir.pages.push({ id: "set", name: "🎬 片場", empty: "還沒有回憶。拍戲時發生的事，會收在這裡。", list: () => {
@@ -752,5 +1006,5 @@ StarMemoir.pages.push({ id: "set", name: "🎬 片場", empty: "還沒有回憶�
   });
   if (e) out.push(card("e", null, "E", HURT.E, SET, e)); return out;
 } });
-window.InjuryEvent = { HURT, playHurt, playAgain, PALS_TWO, inWard, NEWS, NEWS_CM, POST_CM, OUT_CM, FANS, MINI, STAY, OUT, lateOf, FRIEND_POST };
+window.InjuryEvent = { HURT, playHurt, playAgain, PALS_TWO, inWard, NEWS, NEWS_CM, POST_CM, OUT_CM, FANS, MINI, STAY, OUT, lateOf, FRIEND_POST, CARE, CARE_CG, careDue };
 })();
