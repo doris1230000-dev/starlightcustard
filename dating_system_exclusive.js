@@ -3437,7 +3437,6 @@ const STAR_EVENTS = [
     id: "star_e16_the_choice", no: "E16", title: "未完成的星光", bg: "training", gap: 2, prereq: ["star_e15_letter_to_future"],
     needFlags: ["star_truth_revealed"], needMet: ["shenYao", "guTingYu"], setFlags: [],
     cgs: [
-      { id: "star_e16_final_recording", type: "landscape", desc: "錄音室：雨澄、顧廷宇、沈曜三人" },
       { id: "star_e16_original_song_cover", type: "portrait", desc: "原始 Demo 的封面" },
       { id: "star_e16_final_ending", type: "portrait", desc: "最終歌曲封面或正式作品視覺" },
       { id: "star_hero_sing_open", type: "portrait", desc: "雨澄開口唱歌的個人圖" },
@@ -3445,12 +3444,12 @@ const STAR_EVENTS = [
     ],
     lines: [
       ["旁白", "所有的資料，終於都對上了。{heroName}、顧廷宇和沈曜，在錄音室裡坐了下來。"],
-      ["顧廷宇", "現在有兩條路，兩條都合法，也都合理。", "star_e16_final_recording"],
+      ["顧廷宇", "現在有兩條路，兩條都合法，也都合理。", "off"],
       ["顧廷宇", "第一條，用原始創作者的身分，把這首歌重新整理、處理權利，讓作品恢復原本的署名。", "star_e16_original_song_cover"],
       ["顧廷宇", "第二條，先把風險和合規的事情處理好，低調承接作品的後續。原始 Demo 和筆記都保留，不急著對外說。"],
       [STAR_H, "公開的話，我媽媽的名字——", "star_hero_sing_open"],
       ["顧廷宇", "不是單純把所有私人資料公開。是在尊重她的意願，也走完合法程序的前提下，讓署名回到它該在的位置。"],
-      ["沈曜", "不管選哪一條，錄音我都會做到最好。這首歌，我不會再讓人改掉。", "star_e16_final_recording"],
+      ["沈曜", "不管選哪一條，錄音我都會做到最好。這首歌，我不會再讓人改掉。", "off"],
       ["顧廷宇", "這不是對或錯的選擇。妳想怎麼把這首歌留下來，由妳決定。"]
     ],
     choices: [
@@ -3478,9 +3477,9 @@ const STAR_ENDINGS = {
   },
   star_ending_steady: {
     lines: [
-      ["顧廷宇", "（把一份封存清單推到你面前）Demo、筆記和權利文件都保管好了。需要的時候，隨時可以打開。"],
+      ["顧廷宇", "（把一份封存清單推到你面前）Demo、筆記和權利文件都保管好了。需要的時候，隨時可以打開。", "off"],
       ["沈曜", "正式錄音我照原始編排做了。先不對外說明來源，但這首歌的每一個音，都是它原本的樣子。"],
-      [STAR_H, "（作品低調地上架了。沒有宣傳，也沒有故事，只有一首歌。）", "star_e16_final_recording"],
+      [STAR_H, "（作品低調地上架了。沒有宣傳，也沒有故事，只有一首歌。）", "bg:home"],
       [STAR_H, "（等我準備好了，我會告訴所有人，這首歌是誰寫的。）"]
     ]
   }
@@ -4836,7 +4835,7 @@ window.pickCharEvent = function (ch, ctx = {}) {
 };
 Object.assign(window, { EXCLUSIVE_DATE_SCRIPTS, SY_STAGE_DATES, GT_STAGE_DATES, ROMANCE_EVENT_CG, romanceCgLines, romanceCgAfter, syStageEvent, syFriendCg, gtStage: () => syStage("guTingYu") || "f" });
 
-const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melody","star_cg_melody_anomaly","star_cg_score_check","star_cg_shenyao_console","star_cg_yucheng_listening","star_cg_yucheng_recording","star_e01_project_notice","star_e06_old_photo_back","star_e06_old_photo_closeup","star_e07_gu_tingyu_archive","star_e08_gu_tingyu_office","star_e09_archive_box","star_e10_old_news_report","star_e12_gu_tingyu_listening","star_e15_mother_and_baby","star_e15_mother_piano","star_e15_mother_writing_song","star_e16_final_recording","star_e16_stage_white_dress","star_hero_listen_headphones","star_hero_notebook_calm","star_hero_notebook_tears","star_hero_reading_magazine","star_hero_sing_cream","star_hero_sing_open"]);
+const STAR_CG_READY = new Set(["star_cg_demo_restoration","star_cg_familiar_melody","star_cg_melody_anomaly","star_cg_score_check","star_cg_shenyao_console","star_cg_yucheng_listening","star_cg_yucheng_recording","star_e01_project_notice","star_e06_old_photo_back","star_e06_old_photo_closeup","star_e07_gu_tingyu_archive","star_e08_gu_tingyu_office","star_e09_archive_box","star_e10_old_news_report","star_e12_gu_tingyu_listening","star_e15_mother_and_baby","star_e15_mother_piano","star_e15_mother_writing_song","star_e16_stage_white_dress","star_hero_listen_headphones","star_hero_notebook_calm","star_hero_notebook_tears","star_hero_reading_magazine","star_hero_sing_cream","star_hero_sing_open"]);
 
 /* =====================================================================
  * 【CG 出現頻率】主線《未完成的星光》＞戀愛主線（心動、告白、第一次約會、角色主線）、得獎、殺青＞一般角色事件＞一般約會
