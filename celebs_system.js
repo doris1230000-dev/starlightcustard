@@ -1673,6 +1673,7 @@ function routeNext(ch) {   // 現在可以發生的下一段：{ ch, n, ev }，�
   if ((n === 5 || n === 6) && taken()) return null;   // 已有對象：停在好友
   if (n === 6 && extraLog(ch).length < 2 && state.week - last < 8 && state.week < 60) return null;   // 兩段心動之間先留點時間慢慢靠近，最多等八週
   if (n === FINISH && (state.week < BOND_MIN_WEEK || taken() || leadPending())) return null;
+  if (n === FINISH && state.week < HEART_LAST_WEEK && (extraLeft(ch).length || state.week - Math.max(...Object.values(extraOf(ch))) < 2)) return null;   // 心動事件全部演完，才會告白
   if (n === 8 && c.partner !== ch) return null;
   if (ev.phone && !hasContact(ch)) return null;   // 來電：週末直接播放，跟訊息有沒有回無關
   return { ch, n, ev };
@@ -1709,12 +1710,13 @@ function playRoute({ ch, n, ev }, done) {
   } })), end);
 }
 /* ---------- 額外的心動事件（EXTRA） ---------- */
-const EXTRA_GAP = 3, extraOf = (ch) => { const c = C(); if (!c.extra || typeof c.extra !== "object") c.extra = {}; return (c.extra[ch] = c.extra[ch] || {}); };
+const EXTRA_GAP = 3, HEART_LAST_WEEK = window.HEART_LAST_WEEK = 140, extraOf = (ch) => { const c = C(); if (!c.extra || typeof c.extra !== "object") c.extra = {}; return (c.extra[ch] = c.extra[ch] || {}); };
 const extraLog = (ch) => Object.keys(extraOf(ch)), extraLeft = (ch) => EXTRA[ch].filter((e) => !extraOf(ch)[e.id]);
-function extraDue() {   // 週末：心動・一之後、告白之前，同一人至少隔三週；這週已經見過藝人就先讓一讓，最多讓兩週
+function extraDue() {   // 週末：心動・一之後、告白之前，同一人至少隔三週；這週已經見過藝人就先讓一讓，最多讓兩週；只差心動事件就能告白時排近一點
   const c = C(); if (taken() || c.lastRoute === state.week) return null;
   const gap = (ch) => state.week - Math.max((c.route[ch] || {})[5] || 0, ...Object.values(extraOf(ch)));
-  return Object.keys(EXTRA).filter((ch) => (c.route[ch] || {})[5] && !stepDone(ch, 7) && extraLeft(ch).length && gap(ch) >= EXTRA_GAP - (stepDone(ch, 6) ? 0 : 1) + (c.lastAny === state.week ? 2 : 0))
+  const wait = (ch) => { const near = stepDone(ch, 6) && aff(ch) >= 80, met = c.lastAny === state.week; return near && state.week >= 115 ? 1 : near && state.week >= 60 ? 2 : EXTRA_GAP - (stepDone(ch, 6) ? 0 : 1) + (met ? 2 : 0); };
+  return Object.keys(EXTRA).filter((ch) => (c.route[ch] || {})[5] && !stepDone(ch, 7) && extraLeft(ch).length && gap(ch) >= wait(ch))
     .sort((a, b) => gap(b) - gap(a)).map((ch) => ({ ch, ev: extraLeft(ch)[0] }))[0] || null;
 }
 function playExtra({ ch, ev }, done, memory) {

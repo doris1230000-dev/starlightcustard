@@ -1326,13 +1326,19 @@ window.confessionEvent = function (ch, plan) {
         const r = withAffectionSource("romance", () => resolveMainRelationshipEvent(state, ev.id, i)); afterRomanceResolve(); return heroText2(r.resultText); } }))
   };
 };
+// 心動事件全部演完才會來約告白；被婉拒過、或時間快到了就不再等
+function heartsLeft(e) {
+  if (e.stage !== "confession" || state.week >= (window.HEART_LAST_WEEK || 140) || ((state.relationships || {})[e.character] || {}).confessionRejectedAtWeek > 0) return false;
+  const seen = state.seenEvents || [], L = e.character === "shenYao" ? window.SY_DEBUG.SY_FLIRT_EVENTS : e.character === "guTingYu" ? window.GU_FLIRT_EVENTS : [];
+  return L.some((x) => !seen.includes(x.id));
+}
 window.romanceTick = function (done) {
   syncRelationshipStatus();
   if (state.ended) { done(); return; }
   const list = eligibleRomanceEventsNow();
   // 同一週已播過顧廷宇的補充／暗線事件：他的心動／告白邀約順延到下週，避免同週疊兩段
   const guBusy = (e) => e.character === "guTingYu" && state.guExtra && state.guExtra.lastWeek === state.week;
-  const ev = list.find((e) => !pendingConfessionPlan(e.id) && !hasRomancePlan(e.character) && !guBusy(e) && !(state.week - ((state.romanceInviteRest || {})[e.id] ?? -99) < ROMANCE_INVITE_REST));
+  const ev = list.find((e) => !heartsLeft(e) && !pendingConfessionPlan(e.id) && !hasRomancePlan(e.character) && !guBusy(e) && !(state.week - ((state.romanceInviteRest || {})[e.id] ?? -99) < ROMANCE_INVITE_REST));
   if (!ev) { done(); return; }
   inviteForConfession(ev, done);
 };

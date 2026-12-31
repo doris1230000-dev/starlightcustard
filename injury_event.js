@@ -1,5 +1,5 @@
 /* =====================================================================
- * 第 2 年：拍戲受傷（第 80 週），兩週後回片場把樓梯走完
+ * 第 2 年：拍戲受傷（第 90 週），兩週後回片場把樓梯走完
  *   A 受傷 → 訊息（有曖昧對象時由玩家選先回誰）→ visit 男主角來看她（g 曖昧、p 交往）或 D 朋友來看她 → E 再走一次
  *   [說話者, 台詞, 表情]；at＝從這句開始放圖；p＝兩個選項；end＝選項之後的共同結尾
  *   紀錄在 state.injury：{ w 發生的週, who 誰來看她（pals＝朋友）, v 版本, e 走完樓梯的週 }
@@ -524,7 +524,7 @@ const PALS_TWO = { t: "探病小組", l: [
     ["你們可以多待一下嗎？", [["林茉莉", "當然可以！我們打勾勾！", "happy"], ["阿寶", "本記者今天請假！專心當朋友！"], ["系統", "阿寶跑下樓，提了一大袋三明治回來，每一種口味都有。"]]]] };
 const NAME = { shenYao: "沈曜", guTingYu: "顧廷宇", luChengQian: "韓瑞俊", jiangYiChen: "亞特" }, MEN = Object.keys(NAME), CELEB = ["luChengQian", "jiangYiChen", "yeZhiXia"];
 const CG = { A: "cg_hurt_step", D: "cg_hurt_friends", E: "cg_hurt_again", shenYao: "cg_hurt_sy", guTingYu: "cg_hurt_gt", luChengQian: "cg_hurt_lu", jiangYiChen: "cg_hurt_yt" }, src = (k) => `assets/${CG[k]}.jpg`;
-const WEEK = 80, LATE = 81, BACK = 2, SET = "x_set_stairs", CLINIC = "x_clinic";
+const WEEK = 90, LATE = 91, BACK = 2, SET = "x_set_stairs", CLINIC = "x_clinic";
 ASSETS.backgrounds[SET] = { label: "攝影棚・樓梯布景", src: "assets/scene_set_stairs.jpg" };
 ASSETS.backgrounds[CLINIC] = { label: "醫院・觀察室", src: "assets/scene_clinic.jpg" };
 
