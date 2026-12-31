@@ -5103,7 +5103,7 @@
   <script src="dating_system_exclusive.js?v=b060f9c1"></script>
   <script src="romance_system.js?v=a82853c1"></script>
   <script src="awards_save_and_pipeline.js?v=e3dd809e"></script>
-  <script src="celebs_system.js?v=7bace18c"></script>
+  <script src="celebs_system.js?v=e12d4aac"></script>
   <script src="showbiz_system.js?v=78a80b2a"></script>
   <script src="injury_event.js?v=d1abf7c7"></script>
   <script>
@@ -5119,6 +5119,28 @@
       document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") autosave(); });
       window.addEventListener("pagehide", autosave);
       setInterval(autosave, 15000);
+      // 有新版本時提醒更新：比對線上首頁的程式版本；對話或行程進行中先不顯示，更新前會先存檔
+      (function updateCheck() {
+        if (!/^https?:$/.test(location.protocol)) return;
+        const vers = (t) => (t.match(/\w+\.js\?v=\w+/g) || []).join(), mine = vers([...document.scripts].map(s => s.getAttribute("src") || "").join(" "));
+        let found = false, last = 0, btn = null;
+        const busy = () => runnerState.running || activeDialogueQueue || cgState.open || !byId("wrap-cg").hidden;
+        const show = () => {
+          if (!found) return;
+          if (!btn) {
+            btn = document.createElement("button"); btn.id = "update-btn"; btn.textContent = "🔄 有新版本，點我更新";
+            btn.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:9998;box-shadow:0 4px 14px rgba(0,0,0,.3)";
+            btn.onclick = () => { if (busy()) return; autosave(); location.replace(location.pathname + "?v=" + Date.now()); };
+            document.body.appendChild(btn);
+          }
+          btn.hidden = Boolean(busy());
+        };
+        const check = () => {
+          if (found || document.visibilityState === "hidden" || Date.now() - last < 60000) return; last = Date.now();
+          fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" }).then(r => (r.ok ? r.text() : "")).then(t => { const v = vers(t); if (v && v !== mine) { found = true; show(); } }).catch(() => {});
+        };
+        check(); document.addEventListener("visibilitychange", check); setInterval(check, 300000); setInterval(show, 1000);
+      })();
       // 保險：劇情場景開著卻沒有任何對話或按鈕時，自動離開場景，避免卡死
       let stuck = 0;
       setInterval(() => {

@@ -2130,6 +2130,12 @@ function sendAfterMsg(ch) {
   const i = pickOne(P); c.seen.push(key(i)); (c.afterLast = c.afterLast || {})[ch] = key(i);
   pushMsg(ch, "them", L[i][0], { reply: "after", ai: i, al: love ? 1 : 0 });
 }
+// 交往後還留著沒回的舊版約會訊息（沒有記是哪一則）：換成交往後的新訊息
+function renewAfterMsg() {
+  const c = C(), ch = c.partner, L = ch && c.msgs[ch]; if (!L || !afterSet(ch, true).length) return;
+  const i = L.findIndex((m) => m.reply === "after" && m.ai == null); if (i < 0) return;
+  L.splice(i, 1); sendAfterMsg(ch);
+}
 // 每週結算後：角色依熟悉程度主動傳訊息／邀約
 function weeklyMessages() {
   const c = C(), got = [], added = PHONE.filter(canSwap);
@@ -2205,6 +2211,7 @@ const inviteOpen = (ch) => { const w = (C().inviteOk || {})[ch]; return w != nul
 const face = (ch) => `<span class="cb-face"><img class="f-${ch}" src="${who(ch).img}" alt=""></span>`;
 function celebPanel(view, ch) {
   if (runnerState.running || activeDialogueQueue || state.ended) return;
+  renewAfterMsg();
   const box = byId("celeb-box"), c = C(), d = ch && who(ch); byId("celeb-modal").hidden = false;
   const back = (v) => `<button class="ghost" onclick="celebPanel('${v}','${ch || ""}')">← 返回</button>`;
   if (view === "list") {
