@@ -984,7 +984,7 @@ const ROUTES = {
         ["明天不用工作嗎？", 3, [["N", "要啊，六點起床。所以只聊一下下！真的一下下！"]]]],
       end: [["N", "今天工作有點累，不過剛剛吃了一個超好吃的蛋糕，心情好多了。"], ["H", "你真的很喜歡吃甜點。"], ["N", "沒辦法，甜點是我的快樂來源。"], ["H", "那你今天有比較開心嗎？"], ["N", "有啊，現在也很開心。"], ["H", "為什麼？"], ["N", "因為妳接了我的電話啊！"], ["H", "這樣也能開心？"], ["N", "當然！跟妳聊天很舒服。"], ["S", "電話那頭安靜了一下，只聽得見他的呼吸聲。"], ["N", "……好啦，妳快去睡。晚安，{heroName}。"], ["H", "晚安，亞特。"], ["S", "掛斷之後，手機又亮了一下。是一張照片：只剩一半的草莓蛋糕，旁邊用糖霜寫著「晚安」。"]] },
     { min: 50, places: ["ad"], wait: 2, bg: "ad", l: [["S", "亞特正在拍攝一支廣告，{heroName} 也到現場協助工作。拍攝結束後，他換下舞台服裝，穿著簡單的帽T走了過來。"],
-        ["N", "怎麼樣？今天帥不帥？"], ["H", "還不錯啦。"], ["N", "什麼叫還不錯！"], ["S", "{heroName} 笑了。"], ["N", "不過，我其實比較喜歡現在這樣。"], ["H", "現在？"], ["N", "嗯，不用一直擺出偶像的樣子。"], ["N", "跟妳說一個祕密。其實我每次上台前，手都會抖。"], ["H", "真的嗎？完全看不出來耶。"], ["N", "這件事，我只跟重要的人說。"], ["H", "所以你在我面前，都沒有在演囉？"], ["N", "對啊，所以我才喜歡跟妳待在一起。"], ["H", "你剛剛說什麼？"], ["N", "沒什麼！我說今天很開心！"], ["S", "他轉過身，耳朵卻有點紅。"]] },
+        ["N", "怎麼樣？今天帥不帥？"], ["H", "還不錯啦。"], ["N", "什麼叫還不錯！"], ["S", "{heroName} 笑了。"], ["N", "不過，我其實比較喜歡現在這樣。"], ["H", "現在？"], ["N", "嗯，不用一直擺出偶像的樣子。"], ["S", "工作人員陸續離開，兩人在佈景前的台階坐了下來。亞特攤開一隻手，低頭看了看。"], ["N", "跟妳說一個祕密。其實我每次上台前，手都會抖。"], ["H", "真的嗎？完全看不出來耶。"], ["N", "這件事，我只跟重要的人說。"], ["H", "所以你在我面前，都沒有在演囉？"], ["N", "對啊，所以我才喜歡跟妳待在一起。"], ["H", "你剛剛說什麼？"], ["N", "沒什麼！我說今天很開心！"], ["S", "他把頭低得更低，耳朵卻有點紅。"]] },
     { min: 50, places: ["fun"], wait: 2, bg: "amusement_park", l: [["S", "{heroName} 和亞特約好一起來遊樂園。排隊時，{heroName} 遇見一位認識的男同事，兩人聊了一會兒。"], ["S", "站在旁邊的亞特，原本開朗的表情漸漸安靜了下來。"],
         ["N", "妳跟他很熟嗎？"], ["H", "還好啊，工作上認識的。"], ["N", "喔。"], ["H", "你怎麼突然這麼安靜？"], ["N", "沒有啊。"], ["H", "你是不是吃醋了？"], ["N", "如果我說是呢？"], ["H", "你有什麼立場吃醋？"], ["S", "亞特看著她，笑容慢慢收起。"], ["N", "這就是我最近最煩惱的事情。"], ["H", "什麼意思？"], ["N", "我好像越來越不想只當妳的朋友了。"], ["S", "兩人都沉默了一會兒。他忽然用力吸了一口氣，又笑了起來。"], ["N", "走吧！再不去玩，票就浪費了。"], ["S", "這一次，他沒有像平常一樣跑在前面，而是放慢腳步，一直走在 {heroName} 的身邊。"]] },
     { min: 80, places: [], wait: 0, bg: "training", l: [["S", "亞特邀 {heroName} 到錄音室。房間裡沒有其他工作人員，只亮著一盞小燈。"],
@@ -1002,6 +1002,8 @@ ROUTES.luChengQian[1].known = { "幾天後，公司附設的咖啡廳。靠窗�
 ROUTES.jiangYiChen[1].known = { "妳怎麼知道？……啊，是咖啡廳那位！": "妳怎麼知道？……{heroName}！太好了，是妳！" };
 ROUTES.luChengQian[6].cg = { src: "assets/cg_rj_confess.jpg", from: "韓瑞俊看著她，語氣比平常認真" };
 ROUTES.luChengQian[7].cg = { src: "assets/cg_rj_firstdate.jpg", from: "他低頭，在她額頭" };
+ROUTES.jiangYiChen[4].cg = { src: "assets/cg_at_heart1.jpg", from: "工作人員陸續離開" };
+ROUTES.jiangYiChen[5].cg = { src: "assets/cg_at_heart2.jpg", from: "這就是我最近最煩惱的事情", to: "我好像越來越不想只當妳的朋友了" };
 ROUTES.jiangYiChen[6].cg = { src: "assets/cg_at_confess.jpg", from: "他走到 {heroName} 面前" };
 ROUTES.jiangYiChen[7].cg = { src: "assets/cg_at_firstdate.jpg", from: "他突然靠近" };
 // 告白時選擇緩一緩，再談一次之前的情節
@@ -1639,8 +1641,8 @@ function routeDue() {   // 沒走到觸發地點：過幾週後在週末補上�
 function sceneFx(fx) { const s = byId("loc-screen"); s.classList.toggle("fx-night", fx === "night" || fx === "rain"); s.classList.toggle("fx-rain", fx === "rain"); }
 for (const f of ["enterScene", "openLocation", "locReset", "locLeave"]) { const o = window[f]; window[f] = function () { sceneFx(null); return o.apply(this, arguments); }; }
 function routeLines(ch, ev, known) {
-  const at = ev.cg ? ev.l.findIndex((x) => x[1].startsWith(ev.cg.from)) : -1; if (at >= 0) new Image().src = ev.cg.src;
-  return L(ch, known ? ev.l.map(([s, t, f]) => [s, ev.known[t] || t, f]) : ev.l).map((x, i) => at >= 0 && i >= at ? { ...x, endCg: ev.cg.src, endCgBg: ev.bg } : x);
+  const at = ev.cg ? ev.l.findIndex((x) => x[1].startsWith(ev.cg.from)) : -1; to = at >= 0 && ev.cg.to ? ev.l.findIndex((x) => x[1].startsWith(ev.cg.to)) : Infinity; if (at >= 0) new Image().src = ev.cg.src;
+  return L(ch, known ? ev.l.map(([s, t, f]) => [s, ev.known[t] || t, f]) : ev.l).map((x, i) => at >= 0 && i >= at && i <= to ? { ...x, endCg: ev.cg.src, endCgBg: ev.bg } : x);
 }
 function playRoute({ ch, n, ev }, done) {
   const c = C(), end = () => { if (ch === HEART && n >= 4 && n <= 6) heard().push(n); if (locState.open) locLeave(); refresh(); if (done) done(); };
