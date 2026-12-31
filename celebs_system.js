@@ -253,16 +253,17 @@ const NEW_GIFTS = [
 ];
 
 /* ---------- 三人同場事件（每段一次） ---------- */
+ASSETS.backgrounds.banquet = { label: "晚宴會場", src: "assets/scene_dinner.jpg" };
 const GROUP_EVENTS = [
-  { id: "g_fitting", need: ["jiangYiChen", "yeZhiXia"], bg: "ad", lines: [["S", "精品廣告的拍攝現場，亞特和葉知夏正為了站位爭論不休。"], ["葉知夏", "肩膀打開。你又變成蝦子了。"], ["亞特", "姐——妳每次都說我是蝦子！{heroName}，妳評評理！"]],
+  { id: "g_fitting", title: "廣告拍攝現場", need: ["jiangYiChen", "yeZhiXia"], bg: "ad", lines: [["S", "精品廣告的拍攝現場，亞特和葉知夏正為了站位爭論不休。"], ["葉知夏", "肩膀打開。你又變成蝦子了。"], ["亞特", "姐——妳每次都說我是蝦子！{heroName}，妳評評理！"]],
     pick: [["「蝦子也有帥的蝦子。」", { jiangYiChen: 3 }, [["亞特", "聽到沒！我是帥的蝦子！……等一下，這是誇獎嗎？"], ["葉知夏", "（笑了出來）好，那今天就拍蝦子系列。"]]], ["「知夏說得對，打開一點會更好看。」", { yeZhiXia: 3 }, [["葉知夏", "看吧，有眼光的人。"], ["亞特", "二對一！不公平！……欸，真的比較好看耶。"]]]], fx: { charm: 2 } },
-  { id: "g_premiere", need: ["luChengQian", "yeZhiXia"], bg: "cinema", lines: [["S", "電影首映會。韓瑞俊和葉知夏並肩站在海報前，快門聲沒有停過。"], ["葉知夏", "你今天笑了兩次，破紀錄了。"], ["韓瑞俊", "妳數這個做什麼。"], ["S", "兩人看見 {heroName}，不約而同地往旁邊挪了一步，中間剛好空出一個人的位置。"], ["葉知夏", "站過來。黃金搭檔也需要新血。"]],
+  { id: "g_premiere", title: "電影首映會", need: ["luChengQian", "yeZhiXia"], bg: "cinema", lines: [["S", "電影首映會。韓瑞俊和葉知夏並肩站在海報前，快門聲沒有停過。"], ["葉知夏", "你今天笑了兩次，破紀錄了。"], ["韓瑞俊", "妳數這個做什麼。"], ["S", "兩人看見 {heroName}，不約而同地往旁邊挪了一步，中間剛好空出一個人的位置。"], ["葉知夏", "站過來。黃金搭檔也需要新血。"]],
     pick: [["站到兩人中間", { luChengQian: 2, yeZhiXia: 3 }, [["韓瑞俊", "別緊張。看鏡頭後面那面牆，不要看燈。"], ["葉知夏", "很好。明天的頭條，會是三個人。"]]], ["「我想先看電影，再合照。」", { luChengQian: 3, yeZhiXia: 2 }, [["韓瑞俊", "……這是今天第一個先問電影的人。"], ["葉知夏", "他很滿意。這是他的最高等級。"]]]], fx: { fame: 3, acting: 1 } },
-  { id: "g_variety", need: ["luChengQian", "jiangYiChen"], bg: "stage", lines: [["S", "綜藝節目的後台，亞特正抓著韓瑞俊，教他比一個大大的愛心。"], ["亞特", "瑞俊哥，手再高一點！笑一下！不是那種笑，那個像在宣布破產！"], ["韓瑞俊", "……這是我最後一次上綜藝。"], ["亞特", "你上次也這樣說！{heroName}，快來救他！不對，救我！"]],
+  { id: "g_variety", title: "綜藝節目後台", need: ["luChengQian", "jiangYiChen"], bg: "stage", lines: [["S", "綜藝節目的後台，亞特正抓著韓瑞俊，教他比一個大大的愛心。"], ["亞特", "瑞俊哥，手再高一點！笑一下！不是那種笑，那個像在宣布破產！"], ["韓瑞俊", "……這是我最後一次上綜藝。"], ["亞特", "你上次也這樣說！{heroName}，快來救他！不對，救我！"]],
     pick: [["親自示範一次給韓瑞俊看", { luChengQian: 3 }, [["韓瑞俊", "（照著做了一次，分毫不差）這樣？"], ["亞特", "為什麼妳教他就會！我教了半小時耶！"]]], ["和亞特一起比愛心，把韓瑞俊夾在中間", { jiangYiChen: 3, luChengQian: 1 }, [["亞特", "三、二、一！哈哈哈，瑞俊哥你耳朵紅了！"], ["韓瑞俊", "……照片，刪掉。（後來有人發現，他把那張照片存了下來。）"]]]], fx: { eloquence: 2, fame: 2 } },
-  { id: "g_brand", need: ["luChengQian", "jiangYiChen", "yeZhiXia"], bg: "award_hall", lines: [["S", "年度品牌活動的晚宴上，三個人難得坐在同一桌，還替 {heroName} 留了位子。"], ["亞特", "這一桌好像在開家長會。瑞俊哥是爸爸，知夏姐是……好，我不說了。"], ["葉知夏", "聰明的孩子。"], ["韓瑞俊", "吃飯。"], ["S", "三個人同時把自己盤子裡的甜點，推到了 {heroName} 面前。"]],
+  { id: "g_brand", title: "品牌晚宴", need: ["luChengQian", "jiangYiChen", "yeZhiXia"], bg: "banquet", lines: [["S", "年度品牌活動的晚宴上，三個人難得坐在同一桌，還替 {heroName} 留了位子。"], ["亞特", "這一桌好像在開家長會。瑞俊哥是爸爸，知夏姐是……好，我不說了。"], ["葉知夏", "聰明的孩子。"], ["韓瑞俊", "吃飯。"], ["S", "三個人同時把自己盤子裡的甜點，推到了 {heroName} 面前。"]],
     pick: [["分成四份，大家一起吃", { luChengQian: 2, jiangYiChen: 2, yeZhiXia: 2 }, [["亞特", "妳切得好公平喔！連草莓都一人半顆！"], ["葉知夏", "有妳在，這種場合好像也沒那麼累。"], ["韓瑞俊", "……下次，也坐這桌。"]]], ["舉杯，謝謝大家的照顧", { luChengQian: 2, jiangYiChen: 2, yeZhiXia: 2 }, [["葉知夏", "敬新人。雖然，妳早就不是新人了。"], ["亞特", "敬 {heroName}！我喝果汁，可是我超認真！"], ["韓瑞俊", "（舉起杯子，輕輕碰了一下）辛苦了。"]]]], fx: { charm: 2, etiquette: 2, fame: 2 } },
-  { id: "g_award", need: ["luChengQian", "jiangYiChen", "yeZhiXia"], bg: "award_backstage", ceremony: true, lines: [["S", "典禮結束後的後台走廊，{heroName} 遠遠就聽見了熟悉的聲音。"], ["亞特", "在這裡在這裡！我就說她會走這邊！瑞俊哥，花呢？"], ["韓瑞俊", "在你手上。"], ["葉知夏", "不管今天結果怎麼樣，妳走上台階的那幾步，很漂亮。"]],
+  { id: "g_award", title: "典禮結束後", need: ["luChengQian", "jiangYiChen", "yeZhiXia"], bg: "award_backstage", ceremony: true, lines: [["S", "典禮結束後的後台走廊，{heroName} 遠遠就聽見了熟悉的聲音。"], ["亞特", "在這裡在這裡！我就說她會走這邊！瑞俊哥，花呢？"], ["韓瑞俊", "在你手上。"], ["葉知夏", "不管今天結果怎麼樣，妳走上台階的那幾步，很漂亮。"]],
     pick: [["「有你們在，就已經很值得了。」", { luChengQian: 2, jiangYiChen: 2, yeZhiXia: 2 }, [["亞特", "嗚，妳不要這樣講，我的眼線會花掉！"], ["韓瑞俊", "走吧。我訂了位子，四個人。"]]], ["「明年，我們一起站在台上吧。」", { luChengQian: 2, jiangYiChen: 2, yeZhiXia: 2 }, [["葉知夏", "很好的野心。我喜歡。"], ["韓瑞俊", "那我得再拍一部像樣的。"], ["亞特", "我也要！加我一個！頒主題曲獎！"]]]], fx: { stress: -8 } }
 ];
 /* =====================================================================
@@ -2177,6 +2178,7 @@ function groupEvent() {
 }
 function playGroup(e, done) {
   const c = C(); c.seen.push(e.id); c.groupWeek = state.week; enterScene(e.bg, e.need[0], "scene", null);
+  byId("loc-title").innerHTML = `<span>✨ ${e.title}</span><small>${(ASSETS.backgrounds[e.bg] || {}).label || ""}</small>`;
   say(L(e.need[0], e.lines), e.pick.map(([t, g, r]) => { const after = L(e.need[0], r); return { text: t, effects: {}, affection: {}, after, onPick: () => { for (const [k, v] of Object.entries(g)) gain(k, v); after.push(fxLine(e.fx)); return ""; } }; }), () => { locLeave(); refresh(); done(); });
 }
 const BOND_MIN_WEEK = 70;   // 與其他角色的告白時間一致
