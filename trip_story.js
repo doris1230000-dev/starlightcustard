@@ -14,8 +14,9 @@ const bg = (k, label, src, fx) => { ASSETS.backgrounds[k] = { label, src: `asset
 bg("t_beach", "海島的沙灘", "scene_trip_beach"); bg("t_beach2", "傍晚的沙灘", "scene_trip_beach_dusk"); bg("t_cabin", "海邊的木屋", "scene_trip_cabin"); bg("t_cabin2", "木屋的露台", "scene_trip_beach", "tripnight");
 bg("t_market", "島上的市場", "scene_market"); bg("t_bay", "安靜的海灣", "scene_trip_beach");
 bg("t_sakura", "櫻花老街", "scene_trip_sakura"); bg("t_sakura2", "櫻花老街", "scene_trip_sakura"); bg("t_creek", "櫻花盛開的小溪邊", "scene_trip_creek"); bg("t_ryokan", "溫泉旅館的走廊", "scene_trip_ryokan_sp"); bg("t_tatami", "旅館的房間", "scene_trip_tatami");
-// 這幾個場景穿的是和服、浴衣，和立繪的衣服不同：不放立繪
-const SOLO = ["t_sakura2", "t_creek", "t_ryokan"], _enter = window.enterScene; window.enterScene = function (b) { const r = _enter.apply(this, arguments); byId("loc-screen").dataset.solo = SOLO.includes(b) ? "1" : ""; return r; };
+bg("t_slope", "初學者雪道", "scene_trip_slope"); bg("t_snow", "雪地的木屋", "scene_trip_snowyard"); bg("t_lodge", "木屋的客廳", "scene_trip_lodge");
+// 這幾個場景穿的是和服、浴衣、雪衣，和立繪的衣服不同：不放立繪
+const SOLO = ["t_sakura2", "t_creek", "t_ryokan", "t_slope", "t_snow", "t_lodge"], _enter = window.enterScene; window.enterScene = function (b) { const r = _enter.apply(this, arguments); byId("loc-screen").dataset.solo = SOLO.includes(b) ? "1" : ""; return r; };
 { const st = document.createElement("style"); st.textContent = `#loc-screen[data-solo="1"] #loc-portrait{display:none}#loc-screen[data-venue=tripnight] #loc-bg{filter:brightness(.4) saturate(.75) hue-rotate(12deg)}`; document.head.appendChild(st); }
 
 const TRIPS = {
@@ -240,6 +241,107 @@ const TRIPS = {
         { bg: "t_sakura", l: [
           [S, "回家的路上，{heroName}發現封面多了一行字。「路線：亞特。導航：{heroName}。」"],
           [S, "📖 {heroName}收下了「手寫的旅行計畫本」。"]] }] }
+    ] },
+  snow: { name: "滑雪", icon: "⛷️", t: "慢慢來", season: [49, 9], keep: "初級課程的完成證書", home: "t_snow", cover: "cg_at_trip_snow1",
+    ask: ["妳喜歡雪嗎？我找到一個有雪、有壁爐，還有熱可可的地方！雖然我有點怕冷……可是我想跟妳去！", [["好！你要多帶衣服喔", "我已經在穿了！現在坐不下來！"], ["這次先不要", "好！那我先在家裡練習不怕冷！……好冷。"]]],
+    me: { btn: "約他去滑雪", l: [[H, "下雪了，我們去滑雪吧？"], [N, "滑雪！我沒有滑過！可是我會跳舞，應該差不多吧！", "happy"], [H, "你不是很怕冷嗎？"], [N, "所以我會穿很多！妳到時候要認得出來是我喔！", "happy"]] },
+    back: ["證書掛好了！經紀人問我這是什麼獎，我說，是今年最難拿的那個！", [["下次去考中級", "好！那妳也要去喔！陪練人員不可以換人！"], ["名字寫錯的那張？", "對！現在經紀人也叫我那個名字！都是妳害的……不對，是教練！"]]],
+    days: [
+      { t: "我在很裡面", day: "抵達雪地的木屋。亞特穿了六件衣服。", s: [
+        { bg: "t_snow", cg: "cg_at_trip_snow1", l: [
+          [S, "木屋前面積了厚厚的雪。亞特從車上下來，走路左搖右晃的。"],
+          [H, "你到底穿了幾件？"],
+          [N, "六件！還有兩雙襪子！"],
+          [H, "你的手放不下來耶。"],
+          [N, "這樣很方便啊，隨時都可以抱妳！"],
+          [S, "他張開手走過來，抱住她。中間隔著好厚的外套。", "", 1],
+          [H, "……我抱到的好像是棉被。", "", 1],
+          [N, "裡面有我！我在很裡面！", "", 1],
+          [S, "兩個人笑到站不穩，差一點一起倒進雪裡。", "", 1],
+          [S, "走上木屋的門廊，他想坐下來脫鞋子，試了三次，都彎不下去。"],
+          [N, "那個……可以幫我嗎？"],
+          [S, "{heroName}蹲下來，替他解開鞋帶。亞特忽然安靜了。"],
+          [N, "下次，換我幫妳。"]] }] },
+      { t: "才一公尺", day: "第一次上初學者雪道。", s: [
+        { bg: "t_slope", cg: "cg_at_trip_snow2", l: [
+          [S, "初學者的雪道很短，也很平。教練教了十分鐘，{heroName}就順順地滑到了下面。"],
+          [N, "我看懂了！換我！"],
+          [S, "他往前滑了一公尺，慢慢地、安靜地，坐進了雪裡。"],
+          [H, "你還好嗎？", "", 1],
+          [N, "我在休息。", "", 1],
+          [H, "才一公尺耶。", "", 1],
+          [N, "這一公尺，很累的。", "", 1],
+          [S, "旁邊的小學生，一個一個滑了過去。亞特看著他們，笑得比剛剛小聲一點。", "", 1],
+          [N, "我果然，又是最慢的那個。", "", 1],
+          [H, "今天又沒有要上台。", "", 1],
+          [N, "……對耶。", "", 1],
+          [H, "起來，再坐一次。這次試試看坐遠一點。", "", 1],
+          [S, "她向他伸出手。亞特看著那隻手，笑了出來。", "", 1],
+          [N, "好！我的目標，兩公尺！", "", 1]] }] },
+      { t: "雪人二號", day: "亞特可以滑五公尺了。院子裡多了一個雪人。", s: [
+        { bg: "t_snow", l: [
+          [S, "第三天，亞特已經可以滑五公尺了。兩個人捧著熱可可，坐在屋簷下休息。"],
+          [H, "你的鼻子好紅。"],
+          [N, "它冷。我的腳也冷。我全部都冷！"],
+          [H, "那要回去了嗎？"],
+          [N, "不要！冷，可是好好玩。"],
+          [S, "院子裡有一個昨天堆的雪人，圍著亞特的圍巾。過了一個晚上，它歪了一邊。"],
+          [N, "妳看，它也累了。"],
+          [H, "你昨天說它是誰？"],
+          [N, "……它是我。旁邊空的那個位子，是要留給妳的。"]],
+          p: [["那現在就把我堆出來", [[N, "好！妳的我要堆漂亮一點！"], [S, "他跑來跑去找樹枝和小石頭，連鼻子的角度都調了三次。"]]],
+            ["你先喝完熱可可再說", [[N, "喝完了！……啊，好燙！"], [H, "你慢一點啦。"], [N, "我怕天黑，就來不及堆妳了。"]]],
+            ["太冷了，明天再堆", [[N, "好，那我先幫妳把位子留著。"], [S, "他用手指在雪地上畫了一個圈，寫上「有人坐」。"], [S, "{heroName}看著那個圈，過了一會兒，自己先站了起來。"], [H, "走吧，趁天還沒黑。"]]]] },
+        { bg: "t_snow", cg: "cg_at_trip_snow3", l: [
+          [S, "天色慢慢暗下來的時候，院子裡已經有兩個雪人了。", "", 1],
+          [S, "一個圍著藍色圍巾，一個戴著酒紅色蝴蝶結，靠得很近。", "", 1],
+          [H, "你的那個，還是歪的耶。", "", 1],
+          [N, "不是歪，是它想靠過去。", "", 1],
+          [S, "{heroName}把頭輕輕靠在他的肩上。亞特轉過來看她，好一會兒沒有說話。", "", 1],
+          [H, "怎麼了？", "", 1],
+          [N, "沒有。我在學它們，不要動。", "", 1]] }] },
+      { t: "不冷了", day: "外面下著大雪，整個晚上都待在壁爐前。", s: [
+        { bg: "t_lodge", cg: "cg_at_trip_snow4", l: [
+          [S, "外面下著大雪。木屋裡只開著一盞小燈，壁爐裡的火靜靜地燒著。"],
+          [S, "亞特抱著毯子，坐到{heroName}旁邊，把一半分給她。"],
+          [H, "還冷嗎？"],
+          [N, "不冷了。"],
+          [H, "那你怎麼還靠這麼近？"],
+          [N, "……我怕妳冷啊。"],
+          [S, "{heroName}笑了，把毯子拉緊了一點。亞特把頭靠在她的肩上。", "", 1],
+          [N, "今天，教練問我要不要先休息一天。", "", 1],
+          [H, "你怎麼說？", "", 1],
+          [N, "我說不用，我很慢，可是我會一直練。", "", 1],
+          [N, "以前在練習室，我最怕聽到「再一次」。因為大家都在等我。", "", 1],
+          [H, "那這幾天呢？", "", 1],
+          [N, "這幾天，我每次站起來，都會先看妳在哪裡。", "", 1],
+          [N, "妳都沒有看手錶。", "", 1],
+          [S, "火光照在兩個人身上。{heroName}沒有說話，在毯子底下握住了他的手。", "", 1],
+          [N, "妳的手好暖。", "", 1],
+          [S, "他抬起頭，慢慢靠近，輕輕吻了她。"],
+          [N, "……現在，真的不冷了。"]] }] },
+      { day: "亞特滑了二十公尺，跌倒八次，每一次都笑著站起來。", s: [] },
+      { day: "教練說，明天可以試試看從最上面滑下來。", s: [] },
+      { t: "有沒有看到！", day: "最後一天早上，亞特要滑完整條雪道。", s: [
+        { bg: "t_slope", cg: "cg_at_trip_snow5", l: [
+          [S, "最後一天早上，亞特站在初學者雪道的最上面。他今天只穿了三件。"],
+          [N, "妳在下面等我。不要走開喔！"],
+          [H, "我不會走開。"],
+          [S, "他滑得很慢，慢到旁邊的小學生又超過了他。可是，他一次也沒有停。"],
+          [S, "到了平地，他沒有看教練，先抬起頭找她，然後朝她跑了過來。"],
+          [N, "妳有沒有看到！我滑完了！全部耶！", "", 1],
+          [H, "有！從第一公尺就在看！", "", 1],
+          [N, "我中間有偷看妳一次！妳真的沒有走開！", "", 1],
+          [S, "教練笑著遞給他一張紙。是初級課程的完成證書，上面的名字還寫錯了一個字。"],
+          [N, "我有證書了！我要裱起來！"],
+          [S, "他看著那張紙，眼睛亮亮的，又把紙翻到背面。"],
+          [N, "可是這裡少寫了一行。「陪練人員」，要寫妳。"]],
+          p: [["那我現在就簽名", [[S, "她在背面寫下名字。亞特看了很久，才小心地收進外套裡。"], [N, "好了。這樣才是真的。"]]],
+            ["名字寫錯了，不換一張嗎？", [[N, "不要！換了，就不是今天這一張了！"], [S, "他把寫錯的那個字，唸得特別大聲。"]]],
+            ["快點，我們要趕車了", [[N, "啊，行李！我還有六件衣服沒有收！"], [S, "他抱著證書往木屋跑，跑兩步，滑一步。"]]]] },
+        { bg: "t_snow", l: [
+          [S, "車子開走的時候，亞特趴在窗戶上往後看。院子裡的兩個雪人靠在一起，又更歪了一點。"],
+          [S, "📜 「初級課程的完成證書」，從今天起，是兩個人一起拿到的。"]] }] }
     ] }
 };
 
@@ -248,7 +350,8 @@ const T = () => (state.trips = state.trips && typeof state.trips === "object" ? 
 const loving = () => !!C() && C().partner === ME && Birthdays.dating(ME) && Celebs.hasContact(ME);
 const inSeason = (k, w) => { const y = ((w - 1) % 52) + 1, [a, b] = TRIPS[k].season; return a <= b ? y >= a && y <= b : y >= a || y <= b; };
 const rec = (w) => KEYS.find((k) => T()[k] && T()[k].w === w) || null;
-const freeWeek = (k, w) => inSeason(k, w) && w < state.maxWeeks && !InjuryEvent.busy(w) && !StarNews.ceremonyInstances().some((c) => c.week === w) && !InjuryEvent.inWard(w) && !(w >= 90 && w <= 95 && !(state.injury && state.injury.h && w > state.injury.w))
+const festWeek = (w) => Object.values(Festivals.DAY).some((d) => Math.floor(d.doy / 7) === (w - 1) % 52);   // 聖誕節、跨年、情人節那一週留給節日之約
+const freeWeek = (k, w) => inSeason(k, w) && !festWeek(w) && w < state.maxWeeks && !InjuryEvent.busy(w) && !StarNews.ceremonyInstances().some((c) => c.week === w) && !InjuryEvent.inWard(w) && !(w >= 90 && w <= 95 && !(state.injury && state.injury.h && w > state.injury.w))
   && !(state.scheduledDates || []).some((p) => !p.completed && p.targetWeek === w);
 function depart(k) { for (let w = state.week + 1; w <= state.week + 5; w++) if (freeWeek(k, w)) return w; return 0; }
 // 現在可以約的那一趟：在一起四週以上、這趟還沒去過、手上沒有另一趟
