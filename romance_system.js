@@ -673,8 +673,8 @@ const ENDING_CG = {
   red_carpet_muse: "assets/cg_end_red_carpet_muse.jpg",
   truth_singer: "assets/cg_end_truth_singer.jpg",
   custard_ace: "assets/cg_end_custard_ace.jpg",
-  partner_luChengQian: "assets/cg_end_partner_rj.jpg",
-  partner_jiangYiChen: "assets/cg_end_partner_at.jpg",
+  partner_luChengQian: "assets/cg_end_partner_rj_moon.jpg",
+  partner_jiangYiChen: "assets/cg_end_partner_at_stars.jpg",
   love_guTingYu: "assets/cg_end_love_gt.jpg",
   love_guTingYu_true: "assets/cg_end_love_gt_true.jpg",
   love_shenYao: "assets/cg_end_love_sy.jpg",
@@ -686,7 +686,7 @@ const ENDING_CG_AT = {
   legend_queen: [3, 3], triple_threat_goddess: [2, 2], golden_song_diva: [2, 2], cinema_powerhouse: [0, 1], red_carpet_muse: [0, 2], truth_singer: [5, 6],
   twin_stage_partner: [0, 0], custard_ace: [2, 4], indie_songwriter: [1, 1], auteur_darling: [5, 5], variety_headline_queen: [7, 7], steady_pro: [2, 3],
   behind_the_scenes_producer: [2, 2], quiet_healing_drifter: [2, 2], fresh_start: [5, 7], burnout: [2, 3],
-  partner_luChengQian: [8, 14], partner_jiangYiChen: [10, 13], love_shenYao: [14, 17], love_shenYao_true: [12, 12], love_guTingYu: [15, 22], love_guTingYu_true: [14, 19]
+  love_shenYao: [14, 17], love_shenYao_true: [12, 12], love_guTingYu: [15, 22], love_guTingYu_true: [14, 19]
 };
 
 const NO_ROMANCE_ENDING = { scene: "single", title: "獨自發光的星軌", subtitle: "單身／專注自我・感情結局",
@@ -766,10 +766,26 @@ const ENDING_SCENES = {
     ["S", "她拿出手機，翻看這些年留下的照片。"], ["S", "第一次進攝影棚、第一次站上舞台、第一次被觀眾記住名字。"], ["S", "那些曾經以為微不足道的瞬間，如今都成了珍貴的回憶。"], ["H", "沒關係，至少我還沒有放棄。"], ["S", "故事沒有迎來完美的句點。但人生本來就不是只有一種結局。"], ["S", "只要還願意往前走，就永遠有重新開始的機會。"]] },
   partner_luChengQian: { bg: "end_car", l: [
     ["S", "對外界而言，韓瑞俊始終是那個冷靜、成熟、幾乎沒有失誤的影帝。"], ["S", "但只有 {heroName} 知道，在鏡頭之外，他也會疲憊，也會不安，也會有不想被任何人看見的一面。"], ["S", "某個電影拍攝結束的夜晚，他們並肩坐在車裡。車停在路邊，他卻連安全帶都忘了解開。"], ["韓瑞俊", "今天的戲拍完了。"], ["H", "辛苦了，韓影帝。"], ["韓瑞俊", "在妳面前，可以不要這樣叫我嗎？", "shy"], ["H", "那要叫什麼？"], ["韓瑞俊", "瑞俊。"],
-    ["S", "他伸手握住她的手，語氣比平時柔和許多。"], ["韓瑞俊", "我以前以為，演好每一個角色就夠了。"], ["韓瑞俊", "但現在，我更想好好經營一段不需要演出的感情。"], ["H", "那你現在演得好嗎？"], ["韓瑞俊", "不知道。"], ["S", "他輕輕笑了，臉頰有一點紅。"], ["韓瑞俊", "但我是真的愛妳。", "shy"], ["S", "那個總能在鏡頭前完美詮釋愛情的人，終於在現實生活中，找到了真正想珍惜的人。"]] },
+    ["S", "他伸手握住她的手，語氣比平時柔和許多。", { cg: "rj" }], ["韓瑞俊", "我以前以為，演好每一個角色就夠了。"], ["韓瑞俊", "但現在，我更想好好經營一段不需要演出的感情。"], ["H", "那你現在演得好嗎？"], ["韓瑞俊", "不知道。"], ["S", "他輕輕笑了，臉頰有一點紅。"], ["韓瑞俊", "但我是真的愛妳。", "shy"],
+    ["H", "……那這枚戒指呢？是戲裡的道具嗎？"], ["韓瑞俊", "戲裡的，已經還了。這個，是我自己買的。"], ["韓瑞俊", "還有一個，在我這裡。等妳想戴的時候，再跟我說。", "shy"],
+    ["S", "後來，他去國外拍了三個月的戲。回來的那天晚上，下著雨。{heroName}撐著傘在廣場上等，一看到他，就跑了過去。", { bg: "end_rain", cg: "rj_rain" }],
+    ["韓瑞俊", "……傘掉了。"], ["H", "不管它！"], ["韓瑞俊", "會感冒。"], ["H", "那你先放手啊。"], ["S", "他沒有回答，只是把她抱得更緊了一點。"], ["韓瑞俊", "……再一分鐘。"],
+    ["S", "那年冬天，他們常常在收工以後，一起走路回家。", { bg: "end_snow", cg: "rj_snow" }],
+    ["S", "他還是話不多。可是每一次，他都會把傘往她那邊多移一點。"], ["H", "瑞俊，你的肩膀都是雪。"], ["韓瑞俊", "沒關係。"], ["S", "以前，他一個人走這條路，只想快點走完。現在，他希望這條路可以再長一點。"],
+    ["S", "又一部電影殺青了。大家都離開以後，{heroName}穿著銀灰色的禮服走進攝影棚，在他面前伸出左手。", { bg: "end_moon", cg: null }],
+    ["H", "瑞俊，我想戴了。"], ["S", "他愣了一下，從口袋裡拿出那枚戒指，很慢、很小心地，替她戴上。"],
+    ["S", "然後，他打開了最後一個開關。一顆很大的月亮，在兩個人身後亮了起來。", { cg: "rj_moon" }], ["韓瑞俊", "可以……請妳跳一支舞嗎？", "shy"], ["H", "沒有音樂耶。"], ["韓瑞俊", "嗯。也沒有攝影機。"], ["H", "月亮也是假的。"], ["韓瑞俊", "只有月亮是假的。"],
+    ["S", "那個總能在鏡頭前完美詮釋愛情的人，終於在現實生活中，找到了真正想珍惜的人。"]] },
   partner_jiangYiChen: { bg: "end_stage", l: [
     ["S", "亞特習慣了舞台上的歡呼，也習慣了無數粉絲的喜愛。"], ["S", "但在遇見 {heroName} 以後，他開始發現，有些快樂不需要掌聲，也不需要聚光燈。"], ["S", "演唱會結束後，他沒有立刻離開，而是偷偷帶著 {heroName}，回到已經散場的舞台上。"], ["亞特", "今天的演唱會，妳有看到嗎？"], ["H", "當然！你今天超帥的。"], ["亞特", "只有超帥嗎？", "frown"], ["H", "不然呢？"], ["亞特", "我今天唱到副歌的時候，一直在找妳。"],
-    ["H", "台下那麼多人，你找得到我嗎？"], ["亞特", "找不到也沒關係。"], ["S", "兩人在舞台邊緣坐了下來。他把外套披在 {heroName} 肩上，笑著牽起她的手。"], ["亞特", "因為我知道，演唱會結束以後，妳會在這裡等我。", "shy"], ["H", "如果有一天你不再是頂流偶像呢？"], ["亞特", "那我就當妳一個人的亞特啊。", "serious"], ["S", "他曾經努力成為全世界都喜歡的偶像。如今，他只希望有一個人，能一直喜歡最真實的自己。"], ["亞特", "專屬導航，明天也要陪我吃飯喔！", "happy"]] },
+    ["H", "台下那麼多人，你找得到我嗎？"], ["亞特", "找不到也沒關係。"], ["S", "兩人在舞台邊緣坐了下來。他把外套披在 {heroName} 肩上，笑著牽起她的手。", { cg: "at" }], ["亞特", "因為我知道，演唱會結束以後，妳會在這裡等我。", "shy"],
+    ["S", "{heroName}把盤起來的頭髮放了下來。兩個人往後一躺，就躺在滿地的紙花中間。", { cg: "at_floor" }], ["H", "原來從這裡看，燈這麼漂亮！"], ["亞特", "嗯，好漂亮。"], ["H", "你又沒有在看燈。"], ["亞特", "我沒有說我在看燈啊。"],
+    ["H", "如果有一天你不再是頂流偶像呢？"], ["亞特", "那我就當妳一個人的亞特啊。", "serious"],
+    ["S", "後來，他開了一場又一場的演唱會。每一次唱完最後一首歌，他都用跑的離開舞台。", { bg: "end_hall", cg: "at_run" }],
+    ["H", "跑慢一點！地上很滑！"], ["亞特", "不行！我今天有三個小時沒有跟妳說話了！"], ["H", "你在台上不是一直對我揮手嗎？"], ["亞特", "那個不算！"], ["S", "歡呼聲還在他的身後。他朝她伸出手，一次也沒有回頭。"],
+    ["S", "巡演結束以後，他們放了一個很長的假。沒有行程，也沒有地圖。某天晚上，他們走到了一座映滿星星的湖邊。", { bg: "end_lake", cg: "at_stars" }],
+    ["亞特", "導航，我們現在在哪裡？"], ["H", "不知道！"], ["亞特", "那接下來要去哪裡？"], ["H", "那裡！最亮的那一顆！"], ["亞特", "好。有妳在，我就不會迷路。"],
+    ["S", "他曾經努力成為全世界都喜歡的偶像。如今，他只希望有一個人，能一直喜歡最真實的自己。"], ["亞特", "專屬導航，明天也要陪我吃飯喔！", "happy"]] },
   friend_yeZhiXia: { bg: "v_cafe", l: [
     ["S", "葉知夏一直是眾人眼中優雅又耀眼的存在。"], ["S", "但 {heroName} 知道，她也有疲憊、脆弱，甚至不想說話的時候。"], ["S", "某次工作結束後，兩人約在熟悉的咖啡廳見面。"], ["葉知夏", "最近過得怎麼樣？"], ["H", "還不錯，妳呢？"], ["葉知夏", "也還好。只是偶爾覺得，這個圈子裡能真正說話的人不多。", "worry"], ["H", "所以妳可以找我啊。"], ["S", "葉知夏看著她，露出難得輕鬆的笑容。"],
     ["葉知夏", "妳知道嗎？我很喜歡我們現在的關係。", "happy"], ["H", "為什麼？"], ["葉知夏", "因為不用比較，也不用競爭。我們可以真心替彼此開心。"], ["S", "她們依然各自忙碌，在不同的舞台上努力。但無論走得多遠，總有人能在另一端給予支持。"], ["葉知夏", "下次有空，我們再一起去旅行吧。", "happy"], ["H", "說好了！"], ["S", "在這個充滿競爭的世界裡，她們找到了一份難得的友情。"], ["S", "有時候，最美的風景不是站在最高處，而是有人願意陪妳一起走。"]] }
@@ -777,17 +793,17 @@ const ENDING_SCENES = {
 const ENDING_WHEN = { steady_pro: "三年後", custard_ace: "三年後", fresh_start: "三年後", burnout: "提早落幕" };   // 其餘結局是「多年後」
 function endingScene(key, ctx, who) {
   const s = ENDING_SCENES[key]; if (!s) return [];
-  let bg = typeof s.bg === "function" ? s.bg(ctx) : s.bg;
+  let bg = typeof s.bg === "function" ? s.bg(ctx) : s.bg, cg = null;
   return s.l.map(([w, t, x]) => {
-    const o = typeof x === "string" ? { face: x } : x && typeof x === "object" ? x : {}; if (o.bg) bg = o.bg;
-    return { speaker: w === "S" ? "旁白" : w === "H" ? "{heroName}" : w.replace("{who}", who || ""), text: ((typeof x === "function" && x(ctx)) || t).replace(/\{who\}/g, who || ""), endBg: bg, endSeg: `${key}:${bg}`, endWhen: ENDING_WHEN[key] || "多年後", ...(o.face ? { face: o.face } : {}) };
+    const o = typeof x === "string" ? { face: x } : x && typeof x === "object" ? x : {}; if (o.bg) bg = o.bg; if ("cg" in o) { cg = o.cg && `assets/cg_end_partner_${o.cg}.jpg`; if (cg) new Image().src = cg; }
+    return { speaker: w === "S" ? "旁白" : w === "H" ? "{heroName}" : w.replace("{who}", who || ""), text: ((typeof x === "function" && x(ctx)) || t).replace(/\{who\}/g, who || ""), endBg: bg, endSeg: `${key}:${bg}`, endWhen: ENDING_WHEN[key] || "多年後", ...(cg ? { endCg: cg, endCgBg: bg } : {}), ...(o.face ? { face: o.face } : {}) };
   });
 }
 // 看完後期個人故事，摯友結局多一句
 const BESTIE_ENDING_EXTRA = { linMoLi: ["lml_y3_own_contract", "每個月的那一天，紅豆餅店的老闆娘都會多留一個給她們。"], aBao: ["ab_y3_first_visitor", "展間入口的第一面牆上，那張叫「朋友」的照片，一直沒有拿下來。"] };
 /* =====================================================================
  * 結局場景 26 段（使用者《全結局補完》原文）
- *   l：[說話者, 台詞, { bg 換場景, face 表情 }]，S 旁白、H 女主角、{who} 曖昧對象；end：最後收尾文字，和標題卡一起出現
+ *   l：[說話者, 台詞, { bg 換場景, face 表情, cg 圖（一直留到下一張；null 收起） }]，S 旁白、H 女主角、{who} 曖昧對象；end：最後收尾文字，和標題卡一起出現
  *   判定條件都在 endings_user.js／romance_wiring.js，這裡只有文字
  * ===================================================================== */
 Object.assign(ENDING_SCENES, {
@@ -1366,6 +1382,7 @@ function finalEndingDetail() {
   return r;
 }
 for (const [k, label, src, fx] of [["end_car", "夜晚的車內", "bg_street", "night"], ["end_stage", "散場後的舞台", "bg_stage", "dim"],
+  ["end_rain", "雨夜的廣場", "bg_street", "night"], ["end_snow", "下雪的夜晚", "bg_street", "night"], ["end_moon", "收工後的攝影棚", "bg_tv", "dim"], ["end_hall", "演唱會後台通道", "bg_award_backstage"], ["end_lake", "星空下的湖邊", "scene_river_night"],
   ["e_gala", "年度娛樂盛典", "bg_award_hall"], ["e_back", "盛典後台", "bg_award_backstage"], ["e_city", "城市的清晨", "bg_street"], ["e_concert", "大型演唱會", "bg_stage"], ["e_back2", "演唱會後台", "bg_award_backstage"],
   ["e_set", "電影拍攝現場", "bg_tv"], ["e_brand", "國際品牌活動", "bg_award_hall"], ["e_show", "品牌展示廳", "scene_gallery"], ["e_shoot", "拍攝現場", "bg_tv"], ["e_press", "歌曲發行記者會", "bg_tv"], ["e_concert2", "演唱會舞台", "bg_stage"],
   ["e_duo", "大型演藝活動", "bg_stage"], ["e_rest", "休息室", "bg_award_backstage"], ["e_studio2", "自己的音樂空間", "bg_training", "late"], ["e_live", "小型音樂現場", "scene_ktv", "dim"], ["e_film", "藝術電影放映會", "bg_cinema"], ["e_home", "主角家", "bg_home", "late"],
