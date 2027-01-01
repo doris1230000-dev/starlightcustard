@@ -792,13 +792,13 @@ const CARE = {
       ] }
   },
   guTingYu: {
-    fall: { t: "散了一地的文件", bg: "x_corridor_dusk", at: "文件可以再印。妳不行。",
+    fall: { t: "散了一地的文件", bg: "x_corridor_dusk", at: "她往前倒的時候，顧廷宇已經跨了一大步，單膝跪下來，把她接進懷裡。文件散了一地。",
       l: [
         ["系統", "傍晚，{heroName}第一次撐著拐杖回公司。走廊很長，她走到一半，靠著牆休息。"],
         ["顧廷宇", "怎麼沒有叫我？"],
         ["{heroName}", "你在開會嘛。而且我自己可以的，你看……"],
         ["系統", "她想走給他看，拐杖卻卡到了地毯的邊。"],
-        ["系統", "她往前倒的時候，顧廷宇已經跨了一大步，把她接進懷裡。文件散了一地。"],
+        ["系統", "她往前倒的時候，顧廷宇已經跨了一大步，單膝跪下來，把她接進懷裡。文件散了一地。"],
         ["{heroName}", "啊！你的文件！"],
         ["顧廷宇", "文件可以再印。妳不行。", "worry"],
         ["系統", "他的聲音很穩，抱著她的手，卻沒有馬上放開。"]
@@ -820,7 +820,7 @@ const CARE = {
           ["系統", "那條走廊，平常一分鐘就走完了。那天他們走了十分鐘，誰都沒有嫌久。"]
         ]]
       ] },
-    home: { t: "居家服務", bg: "home", at: "這裡沒有老闆。只有一個，鎖不好螺絲的男朋友。",
+    home: { t: "居家服務", bg: "home", at: "{heroName}在他旁邊坐下來，托著臉，湊過去看說明書。",
       l: [
         ["系統", "星期六早上，顧廷宇準時出現在門口。今天沒有穿西裝，是一件深色毛衣，手裡提著兩大袋東西。"],
         ["{heroName}", "你怎麼帶這麼多？"],
@@ -829,7 +829,8 @@ const CARE = {
         ["顧廷宇", "上次送妳回來的時候。用看的。"],
         ["系統", "一個小時後，家裡的每個角落都變安全了。只剩下最後一個扶手，顧廷宇坐在地毯上，看著說明書。"],
         ["{heroName}", "大老闆坐在地上鎖螺絲，好難得喔。"],
-        ["系統", "{heroName}在他旁邊坐下來，湊過去看說明書。顧廷宇轉過頭，兩個人忽然靠得很近。"],
+        ["系統", "{heroName}在他旁邊坐下來，托著臉，湊過去看說明書。"],
+        ["{heroName}", "你看了十分鐘，還在第一頁耶。"],
         ["顧廷宇", "這裡沒有老闆。只有一個，鎖不好螺絲的男朋友。", "shy"]
       ],
       p: [
@@ -849,7 +850,7 @@ const CARE = {
       ] }
   },
   luChengQian: {
-    fall: { t: "下面那一階", bg: "street", at: "……接到了。",
+    fall: { t: "下面那一階", bg: "street", at: "韓瑞俊站在下面那一階，伸手攬住她的腰，穩穩地把她接進懷裡。他的帽子飛了出去。",
       l: [
         ["系統", "下午，韓瑞俊來接{heroName}下班。兩個人挑了人少的路，慢慢地走。"],
         ["韓瑞俊", "累嗎？"],
@@ -857,7 +858,7 @@ const CARE = {
         ["韓瑞俊", "我扶妳。"],
         ["{heroName}", "不用，這次我要自己贏！"],
         ["系統", "她把拐杖先放好，腳才剛抬起來，身體就晃了一下。"],
-        ["系統", "韓瑞俊伸手攬住她，穩穩地把她接進懷裡。他的帽子掉到了地上。"],
+        ["系統", "韓瑞俊站在下面那一階，伸手攬住她的腰，穩穩地把她接進懷裡。他的帽子飛了出去。"],
         ["韓瑞俊", "……接到了。", "frown"],
         ["系統", "他說得很輕，沒有去撿帽子，也沒有放手。"]
       ],
@@ -873,11 +874,11 @@ const CARE = {
           ["韓瑞俊", "嗯。"],
           ["{heroName}", "「嗯」什麼，快撿！"],
           ["韓瑞俊", "妳先站好。"],
-          ["系統", "等她完全站穩了，他才彎下腰，把帽子撿起來，戴到了她頭上。"],
+          ["系統", "等她完全站穩了，他先把她歪掉的貝雷帽扶正，才彎下腰，撿起自己的帽子。"],
           ["韓瑞俊", "好了。……下一階，讓我扶。", "shy"]
         ]]
       ] },
-    home: { t: "燈我來關", bg: "home", at: "睡吧。燈，我來關。",
+    home: { t: "燈我來關", bg: "home", at: "他在沙發上坐下，拿了一條毯子蓋在她腿上。她靠著他的肩膀，眼睛快要閉起來了。",
       l: [
         ["系統", "晚上，韓瑞俊收工以後過來，手裡提著一碗熱湯。"],
         ["韓瑞俊", "還沒吃？"],
@@ -968,7 +969,7 @@ const CARE = {
       ] }
   }
 };
-const CARE_CG = { shenYao_fall: "cg_care_sy_fall", shenYao_home: "cg_care_sy_home", jiangYiChen_fall: "cg_care_yt_fall", jiangYiChen_home: "cg_care_yt_home" };
+const CARE_CG = { shenYao_fall: "cg_care_sy_fall", shenYao_home: "cg_care_sy_home", guTingYu_fall: "cg_care_gt_fall", guTingYu_home: "cg_care_gt_home", luChengQian_fall: "cg_care_lu_fall", luChengQian_home: "cg_care_lu_home", jiangYiChen_fall: "cg_care_yt_fall", jiangYiChen_home: "cg_care_yt_home" };
 const CARE_AT = { fall: 2, home: 4 }, careSrc = (k, p) => (CARE_CG[`${k}_${p}`] ? `assets/${CARE_CG[`${k}_${p}`]}.jpg` : "");
 const careLines = (k, p) => { const e = CARE[k][p], c = careSrc(k, p); return SY_DEBUG.cgFrom(c ? { src: c, from: SY_DEBUG.heroText(e.at) } : null, lines(e.l), e.bg); };
 function careDue() {
