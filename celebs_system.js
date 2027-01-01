@@ -2452,8 +2452,7 @@ for (const [k, name, src] of [["suWanQing", "蘇晚晴", "assets/su_wanqing_idle
 const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png", shy: "assets/shen_yao_shy.png", worry: "assets/shen_yao_worry.png" },
   guTingYu: { happy: "assets/gu_tingyu_happy.png", frown: "assets/gu_tingyu_frown.png", worry: "assets/gu_tingyu_worry.png" },
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
-  luChengQian: { happy: "assets/lu_chengqian_idle.png", laugh: "assets/lu_chengqian_idle.png",   // 壞笑、大笑不符合他內向的個性，先都用溫和微笑；有新的溫柔笑、忍不住笑再換檔名
-    shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png",
+  luChengQian: { happy: "assets/lu_chengqian_gentle.png", laugh: "assets/lu_chengqian_chuckle.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png",
     waiter: "assets/lu_chengqian_waiter.png", waiter_shy: "assets/lu_chengqian_waiter_shy.png" },
   jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png", disguise: "assets/jiang_yichen_disguise.png",
     sad: "assets/jiang_yichen_sad.png", brave: "assets/jiang_yichen_brave.png", sheepish: "assets/jiang_yichen_sheepish.png" },
