@@ -968,7 +968,7 @@ const CARE = {
       ] }
   }
 };
-const CARE_CG = { shenYao_home: "cg_care_sy_home", jiangYiChen_fall: "cg_care_yt_fall", jiangYiChen_home: "cg_care_yt_home" };
+const CARE_CG = { shenYao_fall: "cg_care_sy_fall", shenYao_home: "cg_care_sy_home", jiangYiChen_fall: "cg_care_yt_fall", jiangYiChen_home: "cg_care_yt_home" };
 const CARE_AT = { fall: 2, home: 4 }, careSrc = (k, p) => (CARE_CG[`${k}_${p}`] ? `assets/${CARE_CG[`${k}_${p}`]}.jpg` : "");
 const careLines = (k, p) => { const e = CARE[k][p], c = careSrc(k, p); return SY_DEBUG.cgFrom(c ? { src: c, from: SY_DEBUG.heroText(e.at) } : null, lines(e.l), e.bg); };
 function careDue() {

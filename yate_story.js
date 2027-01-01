@@ -13,7 +13,7 @@
 (() => {
 "use strict";
 const ME = "jiangYiChen", START = [100, 108, 117], GAP = 6, LATE = 3, STEPS = ["name", "seat", "back"];
-const CG = { name: "cg_at_s_name", seat: "cg_at_s_seat", back: "cg_at_s_back" };
+const CG = { name: "cg_at_s_name", seat: "cg_at_s_seat", back: "cg_at_s_back", shot: "cg_at_s_shot", talk: "cg_at_s_talk" };
 const STORY = {
   name: { t: "刻在背面的名字", bg: "x_rec", at: "……因為，還沒到啊。", l: [
       ["系統", "錄音結束了。亞特從錄音室走出來，手裡抱著一盒甜點。"],
