@@ -10,7 +10,7 @@
 (() => {
 "use strict";
 const G = "顧廷宇", H = "{heroName}", S = "系統", SY = "沈曜", ML = "林茉莉", AB = "阿寶", ZX = "葉知夏", HAN = "韓瑞俊", YT = "亞特", STAFF = "工作人員";
-const READY = [];   // 已經有圖的代號；一個階段一張：meet concert tour
+const READY = ["meet", "concert"];   // 已經有圖的代號；一個階段一張：meet concert tour
 const src = (k) => `assets/cg_stage_${k}.jpg`;
 const bg = (k, label, f) => { ASSETS.backgrounds[k] = { label, src: `assets/${f}.jpg` }; };
 bg("st_theater", "小劇場", "bg_stage"); bg("st_back", "演唱會後台", "bg_award_backstage"); bg("st_stage", "演唱會舞台", "scene_concert");
@@ -83,7 +83,7 @@ const SCENES = {
         [H, "我準備了好多話，現在一句都想不起來。"],
         [S, "台下傳來笑聲。第三排，有一個女生舉起了手。"],
         ["第三排的女生", "那個，我可以先說嗎？"],
-        [S, "{heroName}在舞台邊坐了下來，身體往前靠，聽她慢慢說。", "", "meet"],
+        [S, "{heroName}拿著麥克風走到舞台最前面，身體往前靠，聽她慢慢說。", "", "meet"],
         ["第三排的女生", "有一天很晚了，我坐末班車回家。車上的小螢幕剛好播到妳，只有十五秒。", "", "meet"],
         ["第三排的女生", "我那天本來很想哭。可是妳笑得好開心，我就跟著笑了。", "", "meet"],
         [H, "只有十五秒，妳到現在還記得？", "", "meet"],
@@ -122,7 +122,7 @@ const SCENES = {
   concert_show: [
     { bg: "st_back", t: "上台以前", l: [
         [S, "演唱會當天，三千個人慢慢坐滿了場館。"],
-        [S, "{heroName}穿著銀色的舞台服，站在入口。歌單被她折了又打開，紙都軟了。"],
+        [S, "{heroName}穿著銀紫色的舞台服，站在入口。歌單被她折了又打開，紙都軟了。"],
         [STAFF, "準備上場了。"],
         [H, "等我一下。……好，我準備好了。"],
         [S, "上台前有一小段樓梯。走到最後一階，她低頭看了一眼。", "", "", "J"],
