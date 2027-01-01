@@ -2452,7 +2452,8 @@ for (const [k, name, src] of [["suWanQing", "蘇晚晴", "assets/su_wanqing_idle
 const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png", shy: "assets/shen_yao_shy.png", worry: "assets/shen_yao_worry.png" },
   guTingYu: { happy: "assets/gu_tingyu_happy.png", frown: "assets/gu_tingyu_frown.png", worry: "assets/gu_tingyu_worry.png" },
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
-  luChengQian: { happy: "assets/lu_chengqian_happy.png", laugh: "assets/lu_chengqian_laugh.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png",
+  luChengQian: { happy: "assets/lu_chengqian_idle.png", laugh: "assets/lu_chengqian_idle.png",   // 壞笑、大笑不符合他內向的個性，先都用溫和微笑；有新的溫柔笑、忍不住笑再換檔名
+    shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png",
     waiter: "assets/lu_chengqian_waiter.png", waiter_shy: "assets/lu_chengqian_waiter_shy.png" },
   jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png", disguise: "assets/jiang_yichen_disguise.png",
     sad: "assets/jiang_yichen_sad.png", brave: "assets/jiang_yichen_brave.png", sheepish: "assets/jiang_yichen_sheepish.png" },
@@ -2483,7 +2484,7 @@ const EXPR_LINES = {
     worry: ["明明知道會哭還是要看", "我衛生紙快用完了", "如果有一天我唱不動了", "每次難過的時候你都在", "越怕大家只喜歡看板上的我", "就越怕失去原本的自己", "其實也會怕", "有一點啦，最近工作比較多", "有時候連笑都要算角度", "嗚，妳這樣我會沒有鬥志", "突然好想見一個不用一直笑的人", "我可以暫時不可愛一下下嗎"],
     shock: ["啊！那現在變成", "妳怎麼知道我現在需要草莓", "咦？這就是我的呀", "噓——別說出來", "我戴著帽子都能被認出來", "=嗯？怎麼突然這樣問？"],
     frown: ["才不是容易！", "妳想得美！", "輸的人不可以賴皮喔", "不可以臨時放我鴿子", "不行！要吃掉才會成真", "不要只會提醒別人", "只能選一種太為難人了"] },
-  luChengQian: {   // 平常：溫和微笑；開心是帶點壞的笑，用在打趣和得意的時候；大笑很少見，只用在真的被逗笑的句子
+  luChengQian: {   // 平常：溫和微笑；happy 是溫柔的笑；laugh 是忍不住輕輕笑出來，只用在真的被逗笑的句子
     laugh: ["說完自己先笑了", "兩人對看一眼，都笑了", "然後笑了，是很放鬆的那種", "拿著。它坐副駕"],
     shy: ["=因為是妳。", "好，是特地買給妳的", "我不只是想當妳的朋友呢", "一直在想妳有沒有來", "讓我成為妳身邊那個特別的人", "這不是台詞", "=我的女朋友。", "自己會在意這種事", "……是。這次不說順手了", "妳現在倒是越來越直接了", "……會看看手機，有沒有妳的訊息", "=沒有偷偷。", "我剛剛還在想，會不會遇到妳", "妳不是已經知道答案了嗎", "只是偶爾會注意妳", "大概是因為，妳在旁邊", "尤其是跟妳有關的", "妳是第一個，我帶來這裡的人", "……直到我看妳試鏡", "發現一句台詞都用不上", "我更在意妳真正怎麼想", "……手這麼冰",
       "這句是我自己的", "有妳在的日子，我不用演", "對著妳，我不想用別人寫的", "明年的今天，也留給我", "我想要的，已經有了", "妳挑的時候，是在想我嗎", "……下次，也坐這桌"],
