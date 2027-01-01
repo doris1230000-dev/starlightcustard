@@ -14,6 +14,7 @@
 "use strict";
 const ME = "jiangYiChen", START = [100, 108, 117], GAP = 6, LATE = 3, STEPS = ["name", "seat", "back"];
 const CG = { name: "cg_at_s_name", seat: "cg_at_s_seat", back: "cg_at_s_back", shot: "cg_at_s_shot", talk: "cg_at_s_talk" };
+ASSETS.backgrounds.y_concert = { label: "亞特的演唱會", src: "assets/scene_concert.jpg" };
 const STORY = {
   name: { t: "刻在背面的名字", bg: "x_rec", at: "……因為，還沒到啊。", l: [
       ["系統", "錄音結束了。亞特從錄音室走出來，手裡抱著一盒甜點。"],
@@ -255,7 +256,7 @@ const STORY = {
         ["亞特", "我想了一個下午。", "sheepish"]
       ]]
     ] },
-  show: { t: "第一排", bg: "e_concert", at: "燈光落下來。亞特低下頭，輕輕地吻了她。", l: [
+  show: { t: "第一排", bg: "y_concert", at: "燈光落下來。亞特低下頭，輕輕地吻了她。", l: [
       ["系統", "演唱會當天。{heroName}坐在搖滾區第一排，近到看得見他鞋帶上的亮片。"],
       ["亞特", "大家今天開心嗎！！", "happy"],
       ["系統", "全場一起大喊。唱到第三首，亞特跑過她的面前，偷偷眨了一下眼睛，然後就忘了下一句歌詞。"],
