@@ -777,8 +777,8 @@ const FESTIVALS = {
       p: [["明年想和你去旅行。", [["N", "有想去的地方嗎？"], ["H", "還沒有，想跟你一起決定。"], ["N", "那就慢慢找。"], ["H", "你會安排時間嗎？"], ["N", "會。這次換我負責規劃。", "happy"]]], ["希望明年也能一直這樣。", [["N", "哪樣？"], ["H", "一起吃飯、聊天，偶爾出來走走。"], ["N", "這些聽起來都不難。"], ["S", "他握緊妳的手。"], ["N", "只要妳還願意，我就陪妳。", "shy"]]]] },
   },
   jiangYiChen: {
-    val: { id: "at_valentine_surprise", t: "男朋友的專屬巧克力", bg: "f_lounge",
-      l: [["S", "手機突然收到亞特的訊息。"], ["N", "下班後不要跑！"], ["H", "怎麼了？"], ["N", "有東西要給妳！", "happy"], ["S", "下班後，妳走進休息室，看見桌上放著一盒巧克力和一束花。"], ["H", "這是你準備的？"], ["N", "對啊！怎麼樣？有沒有很厲害？"], ["H", "很漂亮。"], ["N", "巧克力也是我挑的！我還特地問了好幾個人。"], ["H", "所以你問了誰？"], ["N", "這個嘛……不能全部告訴妳。"], ["H", "為什麼？"], ["N", "因為我想讓妳覺得，我很懂妳啊！", "shy"], ["S", "他把那一大束玫瑰塞進妳懷裡，趁妳低頭看花，飛快地親了妳一下。"], ["H", "……你偷襲！"], ["N", "這是情人節限定！", "happy"]],
+    val: { id: "at_valentine_surprise", t: "男朋友的專屬巧克力", bg: "f_homeat", fit: "jacket",
+      l: [["S", "手機突然收到亞特的訊息。"], ["N", "下班後來我家！有東西要給妳！", "happy"], ["S", "傍晚，妳換上紅色的洋裝，按了亞特家的門鈴。"], ["N", "歡迎光……"], ["S", "他看著妳，話只說了一半。"], ["N", "……臨。妳今天好漂亮。", "shy"], ["H", "情人節嘛。那，東西在哪裡？"], ["S", "他帶妳走進客廳。桌上放著一盒巧克力，旁邊是一大束粉紅色的玫瑰。"], ["H", "這些都是你準備的？"], ["N", "對啊！怎麼樣？有沒有很厲害？"], ["H", "很漂亮。"], ["N", "巧克力也是我挑的！我還特地問了好幾個人。"], ["H", "所以你問了誰？"], ["N", "這個嘛……不能全部告訴妳。"], ["H", "為什麼？"], ["N", "因為我想讓妳覺得，我很懂妳啊！", "shy"], ["S", "他把那一大束玫瑰塞進妳懷裡，趁妳低頭看花，飛快地親了妳一下。"], ["H", "……你偷襲！"], ["N", "這是情人節限定！", "happy"]],
       p: [["那你最喜歡哪一種巧克力？", [["N", "妳送的都喜歡！"], ["H", "我還沒送你耶。"], ["N", "那我先預約！"], ["H", "你也太會想了吧。"], ["N", "情人節嘛，當然要積極一點！"]]], ["謝謝你，今天很開心。", [["N", "真的嗎？", "shy"], ["H", "真的。"], ["S", "亞特笑得很開心。"], ["N", "那我今天的任務就成功了！", "happy"], ["H", "什麼任務？"], ["N", "讓妳開心啊！", "happy"]]]] },
     xmas: { id: "at_christmas_santa", t: "聖誕老人來敲門", bg: "home",
       l: [["S", "門鈴響起。"], ["S", "妳打開門，亞特戴著一頂聖誕帽，手裡拿著大袋禮物。"], ["H", "你這是什麼打扮？"], ["N", "聖誕老人！", "happy"], ["H", "聖誕老人不是穿紅色的嗎？"], ["N", "我今天是特別版！"], ["S", "妳忍不住笑了。"], ["N", "先收禮物！我準備了很久耶！"], ["H", "怎麼這麼多？"], ["N", "有些是送妳的，有些是我們等一下要一起玩的！"], ["S", "他從袋子裡拿出一副小型桌遊。"], ["N", "今晚不准無聊！", "happy"]],
@@ -950,7 +950,7 @@ const FEST_FLIRT = {
   const DAY = { val: { name: "情人節", md: "2/14", icon: "🍫", doy: 44, ask: 0 }, xmas: { name: "聖誕節", md: "12/25", icon: "🎄", doy: 358, ask: 1 }, nye: { name: "跨年夜", md: "12/31", icon: "🎆", doy: YE, ask: 0 } };
   const LOVERS = ["shenYao", "guTingYu", "luChengQian", "jiangYiChen"], PALS = ["linMoLi", "aBao"];
   const bg = (k, label, src, fx) => { ASSETS.backgrounds[k] = { label, src: `assets/${src}.jpg`, fx: fx || "" }; };
-  bg("f_home", "韓瑞俊的家", "bg_home", "soft"); bg("f_home2", "沈曜的住處", "bg_home", "soft"); bg("f_studio", "沈曜的工作室", "bg_training"); bg("f_dinner", "景觀餐廳", "scene_dinner"); bg("f_lounge", "公司休息室", "bg_office"); bg("f_store", "家居用品店", "bg_mall"); bg("f_market", "百貨公司聖誕市集", "bg_mall"); bg("f_market2", "聖誕市集", "bg_street", "night");
+  bg("f_home", "韓瑞俊的家", "bg_home", "soft"); bg("f_home2", "沈曜的住處", "bg_home", "soft"); bg("f_studio", "沈曜的工作室", "bg_training"); bg("f_dinner", "景觀餐廳", "scene_dinner"); bg("f_lounge", "公司休息室", "bg_office"); bg("f_homeat", "亞特的家", "bg_home", "dusk"); bg("f_store", "家居用品店", "bg_mall"); bg("f_market", "百貨公司聖誕市集", "bg_mall"); bg("f_market2", "聖誕市集", "bg_street", "night");
   bg("f_view", "高樓觀景台", "bg_street", "night"); bg("f_call", "手機視訊", "bg_home", "night"); bg("f_river", "河岸步道", "scene_river_night"); bg("f_parknight", "夜晚的公園", "scene_park_night"); bg("f_square", "跨年活動廣場", "scene_amusement_park", "night");
   bg("g_aquarium", "水族館", "scene_aquarium"); bg("g_roof", "工作室頂樓", "bg_street", "night"); bg("g_lobby", "公司大廳", "bg_office", "night"); bg("g_florist", "街角花店", "scene_florist"); bg("g_office", "顧廷宇的辦公室", "bg_office", "night"); bg("g_set", "夜間拍攝現場", "bg_street", "night");
   bg("g_homenight", "家裡", "bg_home", "night"); bg("g_downstairs", "家樓下", "bg_street", "night"); bg("g_cinema", "老電影院", "bg_cinema"); bg("g_pier", "海堤", "scene_river_night"); bg("g_rink", "戶外溜冰場", "scene_amusement_park", "night"); bg("g_cafeset", "咖啡廳布景", "scene_cafe_night"); bg("g_practice", "練習室", "bg_training"); bg("g_backstage", "演唱會後台", "bg_award_backstage");
@@ -964,7 +964,7 @@ const FEST_FLIRT = {
   const reply = (k, t, yes) => { const e = !PALS.includes(k) && !B.dating(k) && script(k, t); return e ? e[yes ? "yes" : "no"][0] : yes ? "好，那天見！" : "那天可能沒辦法，下次再約！"; };
   const push = (k, who, l) => l.forEach((x) => Celebs.pushMsg(k, who, x, { unread: false }));
   const hosts = (t) => [...LOVERS.filter((k) => B.dating(k)).slice(0, 1), ...(t ? LOVERS.filter((k) => flirtAsk(k, t)) : []), ...PALS.filter((k) => B.known(k) && Celebs.hasContact(k))];
-  const lines = (k, l) => l.map(([s, text, face, sceneBg]) => ({ speaker: s === "H" ? "{heroName}" : s === "N" ? nm(k) : s === "S" ? "系統" : s, text, ...(face ? { face } : {}), ...(sceneBg ? { sceneBg } : {}) }));   // 第 4 格：從這句開始換背景
+  const lines = (k, l, fit) => l.map(([s, text, face, sceneBg]) => ({ speaker: s === "H" ? "{heroName}" : s === "N" ? nm(k) : s === "S" ? "系統" : s, text, ...(face ? { face } : {}), ...(sceneBg ? { sceneBg } : {}), ...(fit ? { fit } : {}) }));   // 第 4 格：從這句開始換背景；fit：這一段的穿搭
 
   function play(k, t, w, done) {
     const g = !PALS.includes(k) && !B.dating(k) && script(k, t) ? "_g" : "", E = g ? script(k, t) : FESTIVALS[k][t], D = DAY[t], n = g ? 0 : times(k, t), again = (FEST_AGAIN[k] || {})[t] || [], short = n > 0 && again.length ? again[Math.min(n, again.length) - 1] : null;
@@ -974,8 +974,8 @@ const FEST_FLIRT = {
     byId("loc-chips").innerHTML = `<span>📅 第 ${yearOfW(w)} 年 ${D.md}</span>`;
     const tail = () => { const fx = { stress: -5 }; applyEffects(fx, {}); return [{ speaker: "系統", text: `（${formatEffectsText(fx, 0, {})}）` }]; };
     const end = () => { if (locState.open) locLeave(); renderTopBar(); saveGame(false); done(); }, opt = { npc: k, hideFx: true }, [pic, picP] = dayCg(`${t}_${k}${g}`, E.bg);
-    if (short) { showDialogue([...lines(k, short), ...tail()], null, end, opt); return; }
-    showDialogue(pic(lines(k, E.l)), E.p.map(([text, r], i) => { const c = { text, effects: {}, affection: {}, after: [] }; c.onPick = () => { c.after = [...picP(lines(k, r), i), ...tail()]; return ""; }; return c; }), end, opt);
+    if (short) { showDialogue([...lines(k, short, E.fit), ...tail()], null, end, opt); return; }
+    showDialogue(pic(lines(k, E.l, E.fit)), E.p.map(([text, r], i) => { const c = { text, effects: {}, affection: {}, after: [] }; c.onPick = () => { c.after = [...picP(lines(k, r, E.fit), i), ...tail()]; return ""; }; return c; }), end, opt);
   }
   function ask(t, y, done) {
     const D = DAY[t], w = weekOf(t, y), key = `ask_${t}_y${y}`, who = hosts(t);
@@ -2231,7 +2231,7 @@ const THEATER = [
 { const B = window.Birthdays, F = window.Festivals, CB = window.CalendarV1.BIRTHDAYS, nm = (k) => CHARACTERS_META[k === "boss" ? "guTingYu" : k].name;
   const cover = (key, k) => { const d = DAY_CG[key]; return d ? [`assets/${[].concat(d.src)[0]}.jpg`, "pic"] : [ASSETS.characters[k === "boss" ? "guTingYu" : k], "who"]; };
   const SELF = { first: "第一次一起過", close: "又一起過了一年", love: "交往以後", again: "每年的約定", again2: "每年的約定" }, HERO = { friend: "一起慶生", flirt: "曖昧的時候", first: "公司的小蛋糕", love: "交往以後", again: "每年的約定", again2: "每年的約定" };
-  const line = (k, l) => l.map(([s, text, face, sceneBg]) => ({ speaker: s === "H" ? "{heroName}" : s === "S" || (s === "N" && k[0] === "b") ? "系統" : s === "T" || s === "N" ? nm(k.slice(2)) : s, text, ...(face ? { face } : {}), ...(sceneBg ? { sceneBg } : {}) }));   // b:生日（N 旁白、T 角色）、f:節日（N 角色、S 旁白）
+  const line = (k, l, fit) => l.map(([s, text, face, sceneBg]) => ({ speaker: s === "H" ? "{heroName}" : s === "S" || (s === "N" && k[0] === "b") ? "系統" : s === "T" || s === "N" ? nm(k.slice(2)) : s, text, ...(face ? { face } : {}), ...(sceneBg ? { sceneBg } : {}), ...(fit ? { fit } : {}) }));   // b:生日（N 旁白、T 角色）、f:節日（N 角色、S 旁白）
   const btn = document.createElement("button"); btn.id = "daymem-quit"; btn.className = "ghost"; btn.textContent = "✕ 結束回憶"; btn.hidden = true; document.body.appendChild(btn);
   function replay(tag, k, key, scenes, back, title, when) {
     const sess = state.sessions && JSON.parse(JSON.stringify(state.sessions)); window.MEMOIR_ON = true; btn.hidden = false; let over = false;
@@ -2241,7 +2241,7 @@ const THEATER = [
       if (e.page) { e.page(() => step(i + 1)); return; }   // 社群、報紙這類整頁畫面
       enterScene(e.bg, who, "scene", null); byId("loc-title").innerHTML = `<span>📖 ${title}</span><small>${(ASSETS.backgrounds[e.bg] || {}).label || ""}</small>`; byId("loc-chips").innerHTML = `<span>📅 ${when}</span>`; const [pic, picP] = e.raw ? [] : i === scenes.length - 1 ? dayCg(key, e.bg) : [(l) => l, (l) => l], opt = { npc: who, hideFx: true };
       if (e.raw) { const r = e.raw(); showDialogue(r.lines, r.choices && r.choices.length ? r.choices.map((c) => ({ text: c.text, effects: {}, affection: {}, after: c.after || null, onPick: () => c.end || "" })) : null, () => step(i + 1), opt); return; }
-      showDialogue(pic(line(id, e.l)), e.p ? e.p.map(([text, r], n) => ({ text, effects: {}, affection: {}, after: picP(line(id, r), n), onPick: () => "" })) : null, () => step(i + 1), opt); };
+      showDialogue(pic(line(id, e.l, e.fit)), e.p ? e.p.map(([text, r], n) => ({ text, effects: {}, affection: {}, after: picP(line(id, r, e.fit), n), onPick: () => "" })) : null, () => step(i + 1), opt); };
     step(0);
   }
   window.memoirReplay = replay;   // 其他劇情的回憶也用同一套重播
