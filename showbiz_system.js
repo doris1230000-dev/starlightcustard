@@ -2226,6 +2226,7 @@ const THEATER = [
     const end = () => { if (over) return; over = true; if (window.ReadSkip) ReadSkip.stop(); activeDialogueQueue = null; renderDialogueStep(); if (cgState.open) closeCg(); if (locState.open) locLeave(); btn.hidden = true; window.MEMOIR_ON = false; if (sess) state.sessions = sess; else delete state.sessions; back(); };
     btn.onclick = end; const who = k === "boss" ? "guTingYu" : k, id = tag + k;
     const step = (i) => { if (over) return; const e = scenes[i]; if (!e) { end(); return; }
+      if (e.page) { e.page(() => step(i + 1)); return; }   // 社群、報紙這類整頁畫面
       enterScene(e.bg, who, "scene", null); byId("loc-title").innerHTML = `<span>📖 ${title}</span><small>${(ASSETS.backgrounds[e.bg] || {}).label || ""}</small>`; byId("loc-chips").innerHTML = `<span>📅 ${when}</span>`; const [pic, picP] = e.raw ? [] : i === scenes.length - 1 ? dayCg(key, e.bg) : [(l) => l, (l) => l], opt = { npc: who, hideFx: true };
       if (e.raw) { const r = e.raw(); showDialogue(r.lines, r.choices && r.choices.length ? r.choices.map((c) => ({ text: c.text, effects: {}, affection: {}, after: c.after || null, onPick: () => c.end || "" })) : null, () => step(i + 1), opt); return; }
       showDialogue(pic(line(id, e.l)), e.p ? e.p.map(([text, r], n) => ({ text, effects: {}, affection: {}, after: picP(line(id, r), n), onPick: () => "" })) : null, () => step(i + 1), opt); };

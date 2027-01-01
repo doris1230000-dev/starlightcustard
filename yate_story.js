@@ -288,17 +288,18 @@ const STORY = {
         ["系統", "麥克風沒有拿得很遠。這一句，全場都聽到了。"],
         ["亞特", "……妳怎麼可以比我帥。", "shy"],
         ["系統", "全場都笑了。亞特把臉藏到麥克風後面，過了好久才抬起頭。"],
-        ["亞特", "最後一首！這首一定不會忘詞！", "happy"]
+        ["亞特", "最後一首！這首一定不會忘詞！", "happy"],
+        ["系統", "第二句，他就忘了。三萬個人一起幫他唱完。"]
       ]],
       ["快去唱歌，大家在等你。", [
         ["亞特", "等一下。再牽五秒。", "shy"],
         ["系統", "觀眾開始幫他倒數。五、四、三、二、一。"],
         ["亞特", "你們數太快了！！", "frown"],
-        ["系統", "全場都笑了。亞特牽著她數到五，才慢慢放開手。"]
+        ["系統", "全場都笑了。亞特牽著她數到五，才慢慢放開手。"],
+        ["系統", "最後一首歌，亞特第二句就忘了。三萬個人一起幫他唱完。"]
       ]]
     ] },
   after: { t: "不撤回", bg: "x_backstage", fit: "stage", at: "", l: [
-      ["系統", "最後一首歌，亞特第二句就忘了。三萬個人一起幫他唱完。"],
       ["系統", "散場後的後台。亞特的手機在桌上一直震動，慢慢震到了桌子邊緣。"],
       ["{heroName}", "它要掉下去了。"],
       ["亞特", "讓它冷靜一下。", "brave"],
@@ -374,7 +375,7 @@ function pubDue() {
 }
 const FANS = {
   shot: { h: ["那件外套她上個月直播有穿！", "只是朋友吃蛋糕吧，大家冷靜", "他把帽子給她戴耶……", "不管是誰，請不要去打擾人家"], u: ["拍情侶約會有什麼好拍的", "他把帽子給她戴，好溫柔", "連店名都拍出來，太過分了吧", "請給他們一點空間"] },
-  show: ["我在現場！！我哭到隱形眼鏡掉了", "唱到一半忘詞，原來是因為她坐在那裡", "失戀了，可是我有大聲幫他唱完", "寫那些信的人，請你停下來", "他伸手的時候手在抖，我就投降了", "不撤回！！支持！！"]
+  show: ["我在現場！！我哭到隱形眼鏡掉了", "唱到一半忘詞，原來是因為她坐在那裡", "失戀了，可是我有大聲幫他唱完", "寫那些信的人，請你停下來", "他伸手的時候手在抖，我就投降了", "請你們好好在一起！！"]
 };
 const PALS = { jiangYiChen: "第一排永久保留！！！", linMoLi: "我在第五排哭到旁邊的人遞衛生紙給我 😭", aBao: "這次全世界的記者都拍到了，只有我忘了按快門。因為我在哭。", yeZhiXia: "很勇敢。你們兩個都是。", luChengQian: "恭喜。蛋糕記得留一塊給我。", shenYao: "他忘詞兩次。……不過，那首歌很好聽。", guTingYu: "公司會站在妳這邊。好好休息。" };
 function pubPost(n, v) {
@@ -385,11 +386,29 @@ function pubPost(n, v) {
   Social.add({ kind: "news", text: v === "h" ? `頂流偶像亞特演唱會公開戀情！台上親吻女友${state.heroName}，三萬人見證！` : `亞特演唱會告白女友${state.heroName}！台上一吻，三萬人見證！`, cm: Social.comments(FANS.show, {}) });
   Social.add({ kind: "own", text: "第一排的風景很好。謝謝大家幫他把歌唱完。我們會好好的。", cm: Social.comments(["要幸福喔！！", "妳站起來的那一刻，我也跟著站起來了", "以後換我們保護你們兩個"], {}, Object.entries(PALS).filter(([k]) => Social.metAny(k))) });
 }
+/* 親吻之後：社群洗版 → 新聞號外 → 回到後台 */
+function pubFeed(v, done) {
+  const m = document.createElement("div"); m.className = "aw-modal"; m.id = "yp-feed"; m.style.cssText = "z-index:131;background:#1b1220";
+  const tags = [[v === "h" ? "#亞特公開戀情" : "#亞特演唱會告白", "爆"], ["#第一排的女朋友", "熱"], [`#${state.heroName}`, "熱"], ["#你要對她好一點", "新"]];
+  const cm = Social.comments(FANS.show, {}), pic = src("show") || ASSETS.backgrounds.y_concert.src;
+  m.innerHTML = `<style>#yp-feed .aw-box{background:#fff7f8;border-color:#f0a9b8;padding:14px;color:#5a3a40}#yp-feed h3{font-size:19px;margin:0 0 8px}#yp-feed .tg{display:flex;justify-content:space-between;align-items:center;padding:6px 4px;border-bottom:1px solid #f7dde2;font-size:15px;font-weight:700}#yp-feed .tg em{font-style:normal;font-size:12px;color:#fff;background:#eb4d67;border-radius:7px;padding:1px 7px}#yp-feed .ps{background:#fff;border-radius:16px;padding:10px 12px;margin-top:10px}#yp-feed .ps img{display:block;width:100%;height:27dvh;max-height:280px;object-fit:cover;object-position:50% 24%;border-radius:12px;margin:8px 0}#yp-feed .ps small{color:#94705d}#yp-feed li{font-size:14px;line-height:1.5;padding:3px 0;opacity:0;animation:ypin .35s forwards}#yp-feed ul{list-style:none;margin:6px 0 0;padding:0}@keyframes ypin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}</style>
+    <div class="aw-box"><h3>🔥 現在大家都在說</h3>${tags.map(([t, k], i) => `<div class="tg"><span>${i + 1}　${t}</span><em>${k}</em></div>`).join("")}
+    <div class="ps"><b>${cm[0].n}</b> <small>・剛剛</small><div>我的手一直抖，可是我拍到了！！！</div><img src="${pic}" alt=""><small>❤️ 28.6 萬　💬 4.1 萬　🔁 9.7 萬</small><ul>${cm.slice(1).map((c, i) => `<li style="animation-delay:${(0.5 + i * 0.45).toFixed(2)}s"><b>${c.n}</b>　${c.t}</li>`).join("")}</ul></div>
+    <div class="aw-actions"><button>看新聞頭條 ▶</button></div></div>`;
+  m.querySelector("button").onclick = () => { m.remove(); pubPaper(v, done); }; document.body.appendChild(m); if (window.playSfx) window.playSfx("msg");
+}
+function pubPaper(v, done) {
+  const m = document.createElement("div"), h = state.heroName; m.className = "aw-modal"; m.id = "yp-paper"; m.style.cssText = "z-index:131;background:#1b1220";
+  m.innerHTML = `<div class="aw-box">${StarNews.renderNewspaper({ section: "號外", headline1: v === "h" ? "亞特演唱會公開戀情！" : "亞特演唱會深情告白！", headline2: "台上親吻女友・三萬人見證", bannerTitle: v === "h" ? "這次我不藏了" : "最重要的人", bannerSub: "全場尖叫", nominees: [],
+    article: `頂流偶像亞特今晚在演唱會尾聲，${v === "h" ? "當著三萬名觀眾的面公開戀情" : "當著三萬名觀眾的面向女友告白"}。他走到第一排伸出手，邀請女友${h}上台，兩人在燈光下輕輕一吻，全場尖叫聲久久不散。亞特說：「她是我女朋友，我會保護她。」他也請大家，不要再傷害她。`, note: "💬 第一排粉絲含淚大喊：「你要對她好一點！！」" })}<div class="aw-actions"><button>回到後台 ▶</button></div></div>`;
+  m.querySelector(".sp-col").innerHTML = `<figure style="margin:0"><img src="${src("show") || ASSETS.backgrounds.y_concert.src}" alt="" style="display:block;width:100%;height:262px;object-fit:cover;object-position:52% 22%;border:1px solid #8d8298"></figure><div style="border:1px solid #8d8298;background:#f3ecf5;padding:6px 8px;font-size:12px;line-height:1.6;color:#2b2430"><b>現場速報</b><br>話題排行：第 1 名<br>觀眾：三萬人</div>`;
+  m.querySelector("button").onclick = () => { m.remove(); done(); }; document.body.appendChild(m); if (window.playSfx) window.playSfx("news");
+}
 function playPub(n, done) {
   const v = sc().pub === ME ? "u" : "h", a = Celebs.C().aff, L = PUB[n];
   const fin = () => { state.yatePub = [...plog(), { w: state.week, v }]; pubPost(n, v); renderTopBar(); saveGame(false); done(); };
   const fx = () => { applyEffects({ stress: -6 }, {}); a[ME] = Math.min(100, (a[ME] || 0) + 4); };
-  const go = (i) => { if (i >= L.length) { fin(); return; } const k = L[i]; scene(k, v, k === "mail" ? null : ME, STORY[k].p.length ? picks(k, v, i === L.length - 1 ? fx : null) : null, () => go(i + 1)); };
+  const go = (i) => { if (i >= L.length) { fin(); return; } const k = L[i]; scene(k, v, k === "mail" ? null : ME, STORY[k].p.length ? picks(k, v, i === L.length - 1 ? fx : null) : null, () => (k === "show" ? pubFeed(v, () => go(i + 1)) : go(i + 1))); };
   go(0);
 }
 { const due0 = window.hurtDue; window.hurtDue = () => due0() || pubDue() >= 0;
@@ -403,7 +422,7 @@ page.list = () => {
     return { id: `ys_${k}`, src: src(k) || ASSETS.characters[ME], kind: src(k) ? "pic" : "who", group: g, title: `⭐ ${e.t}`, sub: `第 ${w} 週・${ASSETS.backgrounds[e.bg].label}`, play: (back) => memoirReplay("w:", ME, "", k === "seat" ? [raw(k), raw("ike")] : [raw(k)], back, e.t, `第 ${w} 週`) }; }));
   const at = L.reduce((m, x, j) => (x.group === g ? j + 1 : m), L.length);
   L.splice(at, 0, ...plog().map(({ w, v }, n) => { const ks = PUB[n], k = PUB_CG[ks[0]], e = STORY[k];
-    return { id: `yp_${k}`, src: src(k) || ASSETS.characters[ME], kind: src(k) ? "pic" : "who", group: g, title: `🎫 ${e.t}`, sub: `第 ${w} 週・這次，我不藏了`, play: (back) => memoirReplay("w:", ME, "", ks.map((x) => ({ bg: STORY[x].bg, fx: STORY[x].fx, raw: () => ({ lines: body(x, v), choices: STORY[x].p.length ? picks(x, v) : [] }) })), back, e.t, `第 ${w} 週`) }; }));
+    return { id: `yp_${k}`, src: src(k) || ASSETS.characters[ME], kind: src(k) ? "pic" : "who", group: g, title: `🎫 ${e.t}`, sub: `第 ${w} 週・這次，我不藏了`, play: (back) => memoirReplay("w:", ME, "", ks.flatMap((x) => [{ bg: STORY[x].bg, fx: STORY[x].fx, raw: () => ({ lines: body(x, v), choices: STORY[x].p.length ? picks(x, v) : [] }) }, ...(x === "show" ? [{ page: (next) => pubFeed(v, next) }] : [])]), back, e.t, `第 ${w} 週`) }; }));
   return L;
 };
 window.YateStory = { STORY, CG, due, play, pubDue, playPub };
