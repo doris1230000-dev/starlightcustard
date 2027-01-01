@@ -2417,6 +2417,10 @@ const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/she
   yeZhiXia: { happy: "assets/ye_zhixia_happy.png", worry: "assets/ye_zhixia_worry.png", serious: "assets/ye_zhixia_serious.png" },
   suWanQing: { happy: "assets/su_wanqing_happy.png" },
   heYuTong: { happy: "assets/he_yutong_happy.png", serious: "assets/he_yutong_serious.png" } };   // 亞特的 frown 是臉紅吃醋，sad 難過、brave 勉強的笑、sheepish 摸脖子害羞（只在台詞直接指定時用）；阿寶原本立繪就是大笑
+// 特定場合的服裝：台詞帶 fit 時，整套表情換成這一套（對不到的表情用 base）
+const OUTFIT = { jiangYiChen: { stage: { base: "assets/jiang_yichen_stage_happy.png", serious: "assets/jiang_yichen_stage_serious.png", frown: "assets/jiang_yichen_stage_serious.png",
+  sad: "assets/jiang_yichen_stage_shy.png", shy: "assets/jiang_yichen_stage_shy.png", sheepish: "assets/jiang_yichen_stage_shy.png", brave: "assets/jiang_yichen_stage_shy.png" } } };
+const faceImg = (k, e, line) => { const o = line && line.fit && OUTFIT[k] && OUTFIT[k][line.fit]; return o ? o[e] || o.base : e ? EXPR[k][e] : BASE_IMG[k]; };
 const EXPR_LINES = {
   suWanQing: {   // 平常冷淡；淺笑很少出現，只用在認可和默契
     happy: ["=……好。我會認真挑。", "第二段沒有偷懶", "=別等。你也繼續寫。", "……可以。但只聊音樂", "練好了，唱給我聽", "我可以寫更好的橋段", "=是。只講一次。", "我收回。", "=我知道。所以才給你。", "你很會得寸進尺"] },
@@ -2476,7 +2480,7 @@ function soonLines(q) {
   const out = [], cg = [];
   for (const l of q.lines) {
     if (!l) continue; const k = SPEAKER_CHAR[l.speaker], star = l.cg && typeof l.cg === "string" && /^star_cg_/.test(l.cg);
-    if (k && !star) { const e = EXPR[k] && (l.speaker === HAT_MAN ? "disguise" : l.face && EXPR[k][l.face] ? l.face : exprOf(k, l.text || "")); out.push(e ? EXPR[k][e] : BASE_IMG[k] || ASSETS.characters[k]); }
+    if (k && !star) { const e = EXPR[k] && (l.speaker === HAT_MAN ? "disguise" : l.face && EXPR[k][l.face] ? l.face : exprOf(k, l.text || "")); out.push(faceImg(k, e, l) || ASSETS.characters[k]); }
     if (l.endCg) cg.push(l.endCg); if (star && (typeof STAR_CG_READY === "undefined" || STAR_CG_READY.has(l.cg))) cg.push("assets/cg/star-project/" + l.cg + ".jpg");
   }
   imgSoon([...new Set([out[0], ...cg, ...out])].slice(0, 16));
@@ -2523,7 +2527,7 @@ window.renderDialogueStep = function () {
   if (!line || !locState.open) onStage = null;
   const keep = narr || (line && SPEAKER_CHAR[line.speaker]) ? null : stageKeep(line);
   const ch = narr ? NARR_FACE[narr] : keep ? keep.ch : line ? SPEAKER_CHAR[line.speaker] : null;
-  for (const k of Object.keys(EXPR)) { let e = k === ch ? (line.speaker === HAT_MAN ? "disguise" : line.face && EXPR[k][line.face] ? line.face : exprOf(k, line.text || "")) : null; if (k === ch) { if (keep) { if (/^waiter/.test(keep.e || "") || (line.speaker !== "結果" && !e)) e = keep.e; } else onStage = { ch, e, nm: narr || line.speaker }; } ASSETS.characters[k] = e ? EXPR[k][e] : BASE_IMG[k]; }
+  for (const k of Object.keys(EXPR)) { let e = k === ch ? (line.speaker === HAT_MAN ? "disguise" : line.face && EXPR[k][line.face] ? line.face : exprOf(k, line.text || "")) : null; if (k === ch) { if (keep) { if (/^waiter/.test(keep.e || "") || (line.speaker !== "結果" && !e)) e = keep.e; } else onStage = { ch, e, nm: narr || line.speaker }; } ASSETS.characters[k] = faceImg(k, e, line); }
   const r = _exprStep.apply(this, arguments);
   if ((narr || keep) && locState.open && !cgState.open) locSetPortrait(ch);
   bustApply(ch);

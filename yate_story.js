@@ -13,7 +13,7 @@
 (() => {
 "use strict";
 const ME = "jiangYiChen", START = [100, 108, 117], GAP = 6, LATE = 3, STEPS = ["name", "seat", "back"];
-const CG = { name: "cg_at_s_name", seat: "cg_at_s_seat", back: "cg_at_s_back", shot: "cg_at_s_shot", talk: "cg_at_s_talk" };
+const CG = { name: "cg_at_s_name", seat: "cg_at_s_seat", back: "cg_at_s_back", shot: "cg_at_s_shot", talk: "cg_at_s_talk", show: "cg_at_s_show" };
 ASSETS.backgrounds.y_concert = { label: "亞特的演唱會", src: "assets/scene_concert.jpg" };
 const STORY = {
   name: { t: "刻在背面的名字", bg: "x_rec", at: "……因為，還沒到啊。", l: [
@@ -112,7 +112,7 @@ const STORY = {
     ], p: [
 
     ] },
-  back: { t: "不用還了", bg: "x_backstage", at: "{heroName}……這個，好像不用還了。", l: [
+  back: { t: "不用還了", bg: "x_backstage", fit: "stage", at: "{heroName}……這個，好像不用還了。", l: [
       ["系統", "合體演出當天的後台。離開場還有二十分鐘，亞特已經把鞋帶重新綁了三次。"],
       ["{heroName}", "都準備好了嗎？"],
       ["亞特", "準備好了！衣服、耳機、流程表，一樣都沒有少！", "happy"],
@@ -256,8 +256,9 @@ const STORY = {
         ["亞特", "我想了一個下午。", "sheepish"]
       ]]
     ] },
-  show: { t: "第一排", bg: "y_concert", at: "燈光落下來。亞特低下頭，輕輕地吻了她。", l: [
+  show: { t: "第一排", bg: "y_concert", fit: "stage", at: "燈光落下來。亞特低下頭，輕輕地吻了她。", l: [
       ["系統", "演唱會當天。{heroName}坐在搖滾區第一排，近到看得見他鞋帶上的亮片。"],
+      ["系統", "她穿著夜空色的禮服，頭髮上別著小小的星星和月亮。是亞特說的：「那天，妳也是主角。」"],
       ["亞特", "大家今天開心嗎！！", "happy"],
       ["系統", "全場一起大喊。唱到第三首，亞特跑過她的面前，偷偷眨了一下眼睛，然後就忘了下一句歌詞。"],
       ["系統", "最後一首歌之前，音樂停了。亞特走到舞台的最前面。"],
@@ -266,7 +267,7 @@ const STORY = {
       ["系統", "場館裡忽然好安靜。接著，到處都是說話的聲音。", "", "H"],
       ["亞特", "我有女朋友。這件事，大家都知道了。", "serious", "U"],
       ["亞特", "可是有一句話，我一直沒有好好說。", "serious", "U"],
-      ["亞特", "前陣子，有人因為我，對她說了很過分的話。她怕我擔心，一個人忍了好久。", "sad"],
+      ["亞特", "前陣子，有人因為我，對她說了很過分的話。她怕我擔心，一個人忍了好久。", "serious"],
       ["亞特", "大家可以生我的氣，可以不喜歡這件事。可是，請不要傷害她。", "serious"],
       ["系統", "他的聲音有一點抖，可是沒有停下來。"],
       ["亞特", "她是我女朋友。我會保護她。", "serious"],
@@ -296,13 +297,13 @@ const STORY = {
         ["系統", "全場都笑了。亞特牽著她數到五，才慢慢放開手。"]
       ]]
     ] },
-  after: { t: "不撤回", bg: "x_backstage", at: "", l: [
+  after: { t: "不撤回", bg: "x_backstage", fit: "stage", at: "", l: [
       ["系統", "最後一首歌，亞特第二句就忘了。三萬個人一起幫他唱完。"],
       ["系統", "散場後的後台。亞特的手機在桌上一直震動，慢慢震到了桌子邊緣。"],
       ["{heroName}", "它要掉下去了。"],
       ["亞特", "讓它冷靜一下。", "brave"],
       ["系統", "他沒有看手機，先蹲到她面前，抬頭看著她。"],
-      ["亞特", "妳還好嗎？有沒有嚇到？腳有沒有軟？", "serious"],
+      ["亞特", "妳還好嗎？有沒有嚇到？腳有沒有軟？", "sad"],
       ["{heroName}", "有一點怕。可是，很開心。"],
       ["亞特", "……那就好。我的腳，從剛才就是軟的。", "sheepish"],
       ["系統", "手機終於掉了下去。亞特撿起來，看了一眼。"],
@@ -332,10 +333,10 @@ const STORY = {
     ] }
 };
 const H = (t) => SY_DEBUG.heroText(t), log = () => (Array.isArray(state.yateStory) ? state.yateStory : []);
-const lines = (l, v) => l.filter((x) => !x[3] || x[3] === { p: "L", f: "F", h: "H", u: "U" }[v]).map(([s, t, f]) => ({ speaker: s, text: H(t), ...(f ? { face: f } : {}) }));
+const lines = (l, v, fit) => l.filter((x) => !x[3] || x[3] === { p: "L", f: "F", h: "H", u: "U" }[v]).map(([s, t, f]) => ({ speaker: s, text: H(t), ...(f ? { face: f } : {}), ...(fit ? { fit } : {}) }));
 const src = (k) => (CG[k] ? `assets/${CG[k]}.jpg` : "");
-const body = (k, v) => { const e = STORY[k]; return SY_DEBUG.cgFrom(src(k) ? { src: src(k), from: H(e.at) } : null, lines(e.l, v), e.bg); };
-const picks = (k, v, fx) => STORY[k].p.map(([text, r]) => ({ text, effects: {}, affection: {}, after: lines(r, v), onPick: () => { if (fx) fx(); return ""; } }));
+const body = (k, v) => { const e = STORY[k]; return SY_DEBUG.cgFrom(src(k) ? { src: src(k), from: H(e.at) } : null, lines(e.l, v, e.fit), e.bg); };
+const picks = (k, v, fx) => STORY[k].p.map(([text, r]) => ({ text, effects: {}, affection: {}, after: lines(r, v, STORY[k].fit), onPick: () => { if (fx) fx(); return ""; } }));
 
 function due() {   // 這一週要演第幾段；沒有就回傳 -1
   const L = log(), n = L.length, j = state.injury, w = state.week;
