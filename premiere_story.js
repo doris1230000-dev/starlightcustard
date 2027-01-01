@@ -3,11 +3,11 @@
  *   - 上映日用 state.showbiz.rel（殺青後 4 週）；上映前兩個週末都可以辦，和其他故事、典禮、出國撞期就往後，錯過就不補
  *   - 四種版本依序各演一次，每場隔 16 週以上；每部電影有自己的拍攝趣事（FILM）
  *   - 紀錄在 state.premiere = [{ id, t:片名, v:版本, w:週 }]；收進回憶錄「💡 成長」
- *   - 圖做好後把 READY 改成 true（assets/cg_premiere.jpg，四個版本共用）
+ *   - 劇情圖 assets/cg_premiere.jpg 四個版本共用
  * ===================================================================== */
 (() => {
 "use strict";
-const H = "{heroName}", S = "系統", HOST = "主持人", DIR = "導演", OLD = "前輩演員", STAFF = "工作人員", READY = false, CG = "assets/cg_premiere.jpg", BG = "st_cinema";
+const H = "{heroName}", S = "系統", HOST = "主持人", DIR = "導演", OLD = "前輩演員", STAFF = "工作人員", READY = true, CG = "assets/cg_premiere.jpg", BG = "st_cinema";
 ASSETS.backgrounds[BG] = { label: "首映會", src: "assets/scene_screening.jpg" };
 const GAP = 16;
 
