@@ -10,7 +10,7 @@
 (() => {
 "use strict";
 const G = "顧廷宇", H = "{heroName}", S = "系統", SY = "沈曜", ML = "林茉莉", AB = "阿寶", ZX = "葉知夏", HAN = "韓瑞俊", YT = "亞特", STAFF = "工作人員";
-const READY = ["meet", "concert"];   // 已經有圖的代號；一個階段一張：meet concert tour
+const READY = ["meet", "concert", "tour"];   // 已經有圖的代號；一個階段一張：meet concert tour
 const src = (k) => `assets/cg_stage_${k}.jpg`;
 const bg = (k, label, f) => { ASSETS.backgrounds[k] = { label, src: `assets/${f}.jpg` }; };
 bg("st_theater", "小劇場", "bg_stage"); bg("st_back", "演唱會後台", "bg_award_backstage"); bg("st_stage", "演唱會舞台", "scene_concert");
@@ -185,8 +185,9 @@ const SCENES = {
         [STAFF, "這裡有五萬張喔。"],
         [H, "嗯。可是緊張的感覺，一模一樣。"],
         [S, "天黑了，五萬支手燈一起亮起來。{heroName}站在巨大的舞台中央，唱起了《{song}》。", "", "tour"],
-        [S, "唱到一半，整座體育場也跟著唱了起來。", "", "tour"],
+        [S, "唱到一半，金色的煙火升上夜空，整座體育場也跟著唱了起來。", "", "tour"],
         [S, "他們的發音不太準，可是每一句，都沒有漏掉。", "", "tour"],
+        [S, "她抬起頭，眼淚掉了下來，卻笑得好開心。", "", "tour"],
         [H, "……原來，他們聽得懂。", "", "tour"]] }],
   tour_home: [
     { bg: "st_theater", t: "三百張椅子", l: [
