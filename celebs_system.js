@@ -2523,8 +2523,10 @@ function stageKeep(line) {
   const same = locState.mode === "normal" || !locState.npc || locState.npc === onStage.ch;
   return same && (line.speaker === "結果" || (line.speaker === "系統" && (line.text || "").includes(onStage.nm))) ? onStage : null;
 }
+// 旁白認人：那個人要真的在這一幕（這段有他的台詞，或現在就是跟他在一起），別人的劇情寫到同樣的句子不會把他叫出來
+const narrHere = (k, q) => locState.npc === k || q.lines.some((l) => SPEAKER_CHAR[l.speaker] === k);
 window.renderDialogueStep = function () {
-  const q = activeDialogueQueue, line = q && q.lines && q.lines[q.index], narr = line && line.speaker === "系統" ? Object.keys(NARR_FACE).find((x) => (line.text || "").includes(x)) : null;
+  const q = activeDialogueQueue, line = q && q.lines && q.lines[q.index], narr = line && line.speaker === "系統" ? Object.keys(NARR_FACE).find((x) => (line.text || "").includes(x) && narrHere(NARR_FACE[x], q)) : null;
   if (q) setTimeout(() => soonLines(q), 0);   // 讓眼前這張先開始載
   if (!line || !locState.open) onStage = null;
   const keep = narr || (line && SPEAKER_CHAR[line.speaker]) ? null : stageKeep(line);
