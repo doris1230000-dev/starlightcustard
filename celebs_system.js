@@ -2411,11 +2411,12 @@ const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/she
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
   luChengQian: { happy: "assets/lu_chengqian_happy.png", laugh: "assets/lu_chengqian_laugh.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png",
     waiter: "assets/lu_chengqian_waiter.png", waiter_shy: "assets/lu_chengqian_waiter_shy.png" },
-  jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png", disguise: "assets/jiang_yichen_disguise.png" },
+  jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png", disguise: "assets/jiang_yichen_disguise.png",
+    sad: "assets/jiang_yichen_sad.png", brave: "assets/jiang_yichen_brave.png", sheepish: "assets/jiang_yichen_sheepish.png" },
   aBao: { serious: "assets/abao_serious.png", worry: "assets/abao_worry.png", shock: "assets/abao_shock.png" },
   yeZhiXia: { happy: "assets/ye_zhixia_happy.png", worry: "assets/ye_zhixia_worry.png", serious: "assets/ye_zhixia_serious.png" },
   suWanQing: { happy: "assets/su_wanqing_happy.png" },
-  heYuTong: { happy: "assets/he_yutong_happy.png", serious: "assets/he_yutong_serious.png" } };   // 亞特的 frown 是臉紅吃醋；阿寶原本立繪就是大笑
+  heYuTong: { happy: "assets/he_yutong_happy.png", serious: "assets/he_yutong_serious.png" } };   // 亞特的 frown 是臉紅吃醋，sad 難過、brave 勉強的笑、sheepish 摸脖子害羞（只在台詞直接指定時用）；阿寶原本立繪就是大笑
 const EXPR_LINES = {
   suWanQing: {   // 平常冷淡；淺笑很少出現，只用在認可和默契
     happy: ["=……好。我會認真挑。", "第二段沒有偷懶", "=別等。你也繼續寫。", "……可以。但只聊音樂", "練好了，唱給我聽", "我可以寫更好的橋段", "=是。只講一次。", "我收回。", "=我知道。所以才給你。", "你很會得寸進尺"] },
