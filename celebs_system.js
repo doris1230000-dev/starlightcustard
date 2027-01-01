@@ -2471,8 +2471,8 @@ const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/she
   suWanQing: { happy: "assets/su_wanqing_happy.png" },
   heYuTong: { happy: "assets/he_yutong_happy.png", serious: "assets/he_yutong_serious.png" } };   // 亞特的 frown 是臉紅吃醋，sad 難過、brave 勉強的笑、sheepish 摸脖子害羞（只在台詞直接指定時用）；阿寶原本立繪就是大笑
 // 特定場合的服裝：台詞帶 fit 時，整套表情換成這一套（對不到的表情用 base）
-const tripFit = (n) => { const u = (e) => `assets/jiang_yichen_${n}_${e}.png`; return { base: u("serious"), happy: u("happy"), shy: u("shy"), sheepish: u("shy"), sad: u("shy") }; };   // 亞特出國旅行：夏天（海島）、春天（日本櫻花）
-const OUTFIT = { jiangYiChen: { summer: tripFit("summer"), spring: tripFit("spring"), stage: { base: "assets/jiang_yichen_stage_happy.png", serious: "assets/jiang_yichen_stage_serious.png", frown: "assets/jiang_yichen_stage_serious.png",
+const tripFit = (n) => { const u = (e) => `assets/jiang_yichen_${n}_${e}.png`; return { base: u("serious"), happy: u("happy"), shy: u("shy"), sheepish: u("shy"), sad: u("shy") }; };   // 亞特出國旅行：summer 海島、spring 日本櫻花；shirt／jacket 是各自第一天，和劇情圖同一套
+const OUTFIT = { jiangYiChen: { summer: tripFit("summer"), spring: tripFit("spring"), shirt: tripFit("shirt"), jacket: tripFit("jacket"), stage: { base: "assets/jiang_yichen_stage_happy.png", serious: "assets/jiang_yichen_stage_serious.png", frown: "assets/jiang_yichen_stage_serious.png",
   sad: "assets/jiang_yichen_stage_shy.png", shy: "assets/jiang_yichen_stage_shy.png", sheepish: "assets/jiang_yichen_stage_shy.png", brave: "assets/jiang_yichen_stage_shy.png" } } };
 const faceImg = (k, e, line) => { const o = line && line.fit && OUTFIT[k] && OUTFIT[k][line.fit]; return o ? o[e] || o.base : e ? EXPR[k][e] : BASE_IMG[k]; };
 const EXPR_LINES = {
