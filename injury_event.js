@@ -539,7 +539,8 @@ const busy = (w) => Birthdays.heroDay(w) >= 0 || Birthdays.ofWeek(w).length > 0 
   || StarNews.ceremonyInstances().some((c) => c.week === w && ((state.awardsV2 || {}).announced || {})[c.instanceId]?.nominated && !((state.awardsV2 || {}).resolved || {})[c.instanceId]);
 // 舊版（當天就回家）的紀錄：還在這幾週內就換成住院版重新演一次
 const need = () => { const j = state.injury; return j && (j.h || j.e || state.week > LATE) ? !j.e && state.week >= j.w + BACK : state.week >= WEEK && state.week <= LATE && (state.week === LATE || !busy(state.week)); };
-window.hurtDue = () => !state.ended && state.week <= state.maxWeeks && (need() || !!careDue());
+const mine = () => !state.ended && state.week <= state.maxWeeks && (need() || !!careDue());
+window.hurtDue = mine;   // 其他故事看這個訊號讓位；之後的檔案可以再加條件
 
 function scene(bg, npc, title, L, picks, done) {
   stop(); enterScene(bg, npc, "scene", null); locState.title = title; locRender();
@@ -981,7 +982,7 @@ function playCare([k, p], done) {
 }
 const _aw = window.afterWeekSequence;
 window.afterWeekSequence = function (cgs, encs, dates, done) {
-  return _aw.call(this, cgs, encs, dates, () => { if (!hurtDue()) { done(); return; } const c = need() ? null : careDue(); if (c) { playCare(c, done); return; } if (state.injury && (state.injury.h || state.week > LATE)) playAgain(done); else playHurt(done); });
+  return _aw.call(this, cgs, encs, dates, () => { if (!mine()) { done(); return; } const c = need() ? null : careDue(); if (c) { playCare(c, done); return; } if (state.injury && (state.injury.h || state.week > LATE)) playAgain(done); else playHurt(done); });
 };
 
 /* 回憶錄：男主角來看她收在「戀愛」，受傷、朋友探病和回片場收在「片場」 */
@@ -1009,5 +1010,5 @@ StarMemoir.pages.push({ id: "set", name: "🎬 片場", empty: "還沒有回憶�
   });
   if (e) out.push(card("e", null, "E", HURT.E, SET, e)); return out;
 } });
-window.InjuryEvent = { HURT, playHurt, playAgain, PALS_TWO, inWard, NEWS, NEWS_CM, POST_CM, OUT_CM, FANS, MINI, STAY, OUT, lateOf, FRIEND_POST, CARE, CARE_CG, careDue };
+window.InjuryEvent = { HURT, playHurt, playAgain, PALS_TWO, inWard, NEWS, NEWS_CM, POST_CM, OUT_CM, FANS, MINI, STAY, OUT, lateOf, FRIEND_POST, CARE, CARE_CG, careDue, busy };
 })();
