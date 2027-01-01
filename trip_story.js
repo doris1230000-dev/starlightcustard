@@ -461,7 +461,7 @@ const inSeason = (k, w) => { const y = ((w - 1) % 52) + 1, [a, b] = TRIPS[k].sea
 const rec = (w) => KEYS.find((k) => T()[k] && T()[k].w === w) || null;
 const festWeek = (w) => Object.values(Festivals.DAY).some((d) => Math.floor(d.doy / 7) === (w - 1) % 52);   // 聖誕節、跨年、情人節那一週留給節日之約
 // 第 90 週起先等拍戲受傷的故事結束（腳傷好了、回到片場）再出國
-const freeWeek = (k, w) => inSeason(k, w) && !festWeek(w) && w < state.maxWeeks && !InjuryEvent.busy(w) && !StarNews.ceremonyInstances().some((c) => c.week === w) && !InjuryEvent.inWard(w) && !(w >= 90 && !(state.injury && state.injury.e))
+const freeWeek = (k, w) => inSeason(k, w) && !festWeek(w) && w < state.maxWeeks && !InjuryEvent.busy(w) && !StarNews.ceremonyInstances().some((c) => c.week === w) && !InjuryEvent.inWard(w) && !(w >= 90 && !(state.injury && state.injury.e) && !(!state.injury && state.week > 94))
   && !(state.scheduledDates || []).some((p) => !p.completed && p.targetWeek === w);
 function depart(k) { for (let w = state.week + 1; w <= state.week + 5; w++) if (freeWeek(k, w)) return w; return 0; }
 // 現在可以約的那一趟：在一起四週以上、這趟還沒去過、手上沒有另一趟

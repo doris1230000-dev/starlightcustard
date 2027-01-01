@@ -382,6 +382,7 @@ after("renderDialogueStep", { done: () => {
     (state.bdayPlans || []).forEach((p) => put(p.a, "date", p.t === "self" ? `陪${cname(p.k)}過生日` : `和${cname(p.k)}慶生`, "生日之約"));
     (state.festPlans || []).forEach((p) => { const D = Festivals.DAY[p.t]; put(p.a, "date", p.t === "nye" ? `和${cname(p.k)}跨年（12/31）` : `和${cname(p.k)}過${D.name}`, "節日之約"); });
     if (window.TripStory) TripStory.plans().forEach((p) => put(p.a, "date", p.title, p.note));
+    if (window.StageStory) StageStory.plans().forEach((p) => put(p.a, "date", p.title, p.note));
     const plans = { ...(state.futurePlans || {}), [state.week]: state._curPlan || state.weekPlan };
     if (state._curPlan && state.viewWeek > state.week) plans[state.viewWeek] = state.weekPlan;
     Object.entries(plans).forEach(([w, pl]) => { if (+w >= state.week) (pl || []).forEach((t, i) => { const a = (w - 1) * 7 + i; if (a >= t0 && String(t).startsWith("proj:") && jobName(t.slice(5))) put(a, "work", jobName(t.slice(5)), "通告", a + "work" + t.slice(5)); }); });
