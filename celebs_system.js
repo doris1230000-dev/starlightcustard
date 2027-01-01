@@ -254,6 +254,13 @@ const NEW_GIFTS = [
 
 /* ---------- 三人同場事件（每段一次） ---------- */
 ASSETS.backgrounds.banquet = { label: "晚宴會場", src: "assets/scene_dinner.jpg" };
+const AWARD_FEAST = [   // 典禮當晚的火鍋：不管有沒有得獎都合理；整段都有圖
+  ["S", "半小時後，小火鍋店最裡面的包廂。四個人都還穿著典禮的衣服，鍋子已經冒起了白煙。", "", "v_ryotei"],
+  ["S", "三個人一起舉起杯子，隔著熱騰騰的白煙，看著 {heroName}。"], ["葉知夏", "今天不敬獎盃。敬妳。"], ["亞特", "敬 {heroName}！還有，敬這鍋肉！"], ["韓瑞俊", "辛苦了。……先吃飯。"],
+  ["亞特", "我們穿成這樣吃火鍋，好像走錯攝影棚喔！"], ["葉知夏", "你的領結呢？"], ["亞特", "一進門就拿掉了！它勒得比舞蹈老師還兇！"],
+  ["S", "韓瑞俊沒有加入，只是把煮好的肉，一片一片夾進 {heroName} 的碗裡。"], ["H", "夠了夠了，我的碗裝不下了！"], ["韓瑞俊", "典禮上，妳什麼都沒吃。"], ["H", "……謝謝你們。今天晚上，我會記很久很久。"],
+  ["S", "那天晚上，誰也沒有再提起獎盃。鍋子裡的湯，加了三次。"]
+];
 const GROUP_EVENTS = [
   { id: "g_fitting", title: "廣告拍攝現場", need: ["jiangYiChen", "yeZhiXia"], bg: "ad", lines: [["S", "精品廣告的拍攝現場，亞特和葉知夏正為了站位爭論不休。"], ["葉知夏", "肩膀打開。你又變成蝦子了。"], ["亞特", "姐——妳每次都說我是蝦子！{heroName}，妳評評理！"]],
     pick: [["「蝦子也有帥的蝦子。」", { jiangYiChen: 3 }, [["亞特", "聽到沒！我是帥的蝦子！……等一下，這是誇獎嗎？"], ["葉知夏", "（笑了出來）好，那今天就拍蝦子系列。"]]], ["「知夏說得對，打開一點會更好看。」", { yeZhiXia: 3 }, [["葉知夏", "看吧，有眼光的人。"], ["亞特", "二對一！不公平！……欸，真的比較好看耶。"]]]], fx: { charm: 2 } },
@@ -263,8 +270,8 @@ const GROUP_EVENTS = [
     pick: [["親自示範一次給韓瑞俊看", { luChengQian: 3 }, [["韓瑞俊", "（照著做了一次，分毫不差）這樣？"], ["亞特", "為什麼妳教他就會！我教了半小時耶！"]]], ["和亞特一起比愛心，把韓瑞俊夾在中間", { jiangYiChen: 3, luChengQian: 1 }, [["亞特", "三、二、一！哈哈哈，瑞俊哥你耳朵紅了！"], ["韓瑞俊", "……照片，刪掉。（後來有人發現，他把那張照片存了下來。）"]]]], fx: { eloquence: 2, fame: 2 } },
   { id: "g_brand", title: "品牌晚宴", need: ["luChengQian", "jiangYiChen", "yeZhiXia"], bg: "banquet", lines: [["S", "年度品牌活動的晚宴上，三個人難得坐在同一桌，還替 {heroName} 留了位子。"], ["亞特", "這一桌好像在開家長會。瑞俊哥是爸爸，知夏姐是……好，我不說了。"], ["葉知夏", "聰明的孩子。"], ["韓瑞俊", "吃飯。"], ["S", "三個人同時把自己盤子裡的甜點，推到了 {heroName} 面前。"]],
     pick: [["分成四份，大家一起吃", { luChengQian: 2, jiangYiChen: 2, yeZhiXia: 2 }, [["亞特", "妳切得好公平喔！連草莓都一人半顆！"], ["葉知夏", "有妳在，這種場合好像也沒那麼累。"], ["韓瑞俊", "……下次，也坐這桌。"]]], ["舉杯，謝謝大家的照顧", { luChengQian: 2, jiangYiChen: 2, yeZhiXia: 2 }, [["葉知夏", "敬新人。雖然，妳早就不是新人了。"], ["亞特", "敬 {heroName}！我喝果汁，可是我超認真！"], ["韓瑞俊", "（舉起杯子，輕輕碰了一下）辛苦了。"]]]], fx: { charm: 2, etiquette: 2, fame: 2 } },
-  { id: "g_award", title: "典禮結束後", need: ["luChengQian", "jiangYiChen", "yeZhiXia"], bg: "award_backstage", ceremony: true, lines: [["S", "典禮結束後的後台走廊，{heroName} 遠遠就聽見了熟悉的聲音。"], ["亞特", "在這裡在這裡！我就說她會走這邊！瑞俊哥，花呢？"], ["韓瑞俊", "在你手上。"], ["葉知夏", "不管今天結果怎麼樣，妳走上台階的那幾步，很漂亮。"]],
-    pick: [["「有你們在，就已經很值得了。」", { luChengQian: 2, jiangYiChen: 2, yeZhiXia: 2 }, [["亞特", "嗚，妳不要這樣講，我的眼線會花掉！"], ["韓瑞俊", "走吧。我訂了位子，四個人。"]]], ["「明年，我們一起站在台上吧。」", { luChengQian: 2, jiangYiChen: 2, yeZhiXia: 2 }, [["葉知夏", "很好的野心。我喜歡。"], ["韓瑞俊", "那我得再拍一部像樣的。"], ["亞特", "我也要！加我一個！頒主題曲獎！"]]]], fx: { stress: -8 } }
+  { id: "g_award", title: "典禮結束後", feast: AWARD_FEAST, cg: ["assets/cg_group_hotpot.jpg", "v_ryotei", 0], need: ["luChengQian", "jiangYiChen", "yeZhiXia"], bg: "award_backstage", ceremony: true, lines: [["S", "典禮結束後的後台走廊，{heroName} 遠遠就聽見了熟悉的聲音。"], ["亞特", "在這裡在這裡！我就說她會走這邊！瑞俊哥，花呢？"], ["韓瑞俊", "在你手上。"], ["葉知夏", "不管今天結果怎麼樣，妳走上台階的那幾步，很漂亮。"]],
+    pick: [["「有你們在，就已經很值得了。」", { luChengQian: 2, jiangYiChen: 2, yeZhiXia: 2 }, [["亞特", "嗚，妳不要這樣講，我的眼線會花掉！"], ["韓瑞俊", "走吧。我訂了位子，四個人。"]]], ["「明年，我們一起站在台上吧。」", { luChengQian: 2, jiangYiChen: 2, yeZhiXia: 2 }, [["葉知夏", "很好的野心。我喜歡。"], ["韓瑞俊", "那我得再拍一部像樣的。"], ["亞特", "我也要！加我一個！頒主題曲獎！"], ["韓瑞俊", "走吧。我訂了位子，四個人。"]]]], fx: { stress: -8 } }
 ];
 /* =====================================================================
  * 原本四位角色的「訊息」資料（好感沿用原本的 state.affection，不另外計算）
@@ -2366,15 +2373,18 @@ function playCelebDate(plan, done) {
 }
 
 /* ---------- 每週結算後：工作現場偶遇 → 三人同場 → 個人結局事件 → 新訊息 ---------- */
+const groupOk = (e) => !C().seen.includes(e.id) && e.need.every((k) => aff(k) >= TIER.chat2);
 function groupEvent() {
-  const c = C(); if (state.week - (c.groupWeek || -99) < 6) return null;
-  const cer = window.StarNews ? StarNews.ceremonyInstances().some((i) => i.week === state.week - 1) : false;
-  return GROUP_EVENTS.find((e) => !c.seen.includes(e.id) && e.need.every((k) => aff(k) >= TIER.chat2) && (!e.ceremony || cer)) || null;
+  if (state.week - (C().groupWeek || -99) < 6) return null;
+  return GROUP_EVENTS.find((e) => !e.ceremony && groupOk(e)) || null;
 }
+// 頒獎典禮當天：看完得獎號外就接著演（awards_save_and_pipeline.js 的 playCeremony 呼叫）
+window.afterCeremony = (done) => { const e = GROUP_EVENTS.find((x) => x.ceremony && groupOk(x)); if (e) playGroup(e, done); else done(); };
+const groupAfter = (e, r) => { const l = L(e.need[0], r), m = e.feast ? L(e.need[0], e.feast) : []; if (e.cg) new Image().src = e.cg[0]; return l.concat(m.map((x, i) => (e.cg && i >= e.cg[2] ? { ...x, endCg: e.cg[0], endCgBg: e.cg[1] } : x))); };
 function playGroup(e, done) {
   const c = C(); c.seen.push(e.id); c.groupWeek = state.week; enterScene(e.bg, e.need[0], "scene", null);
   byId("loc-title").innerHTML = `<span>✨ ${e.title}</span><small>${(ASSETS.backgrounds[e.bg] || {}).label || ""}</small>`;
-  say(L(e.need[0], e.lines), e.pick.map(([t, g, r]) => { const after = L(e.need[0], r); return { text: t, effects: {}, affection: {}, after, onPick: () => { for (const [k, v] of Object.entries(g)) gain(k, v); after.push(fxLine(e.fx)); return ""; } }; }), () => { locLeave(); refresh(); done(); });
+  say(L(e.need[0], e.lines), e.pick.map(([t, g, r]) => { const after = groupAfter(e, r); return { text: t, effects: {}, affection: {}, after, onPick: () => { for (const [k, v] of Object.entries(g)) gain(k, v); after.push(fxLine(e.fx)); return ""; } }; }), () => { locLeave(); refresh(); done(); });
 }
 const BOND_MIN_WEEK = 70;   // 與其他角色的告白時間一致
 // 感情線角色：告白時請對方等一等的，四週後再談一次；玩家已有對象則改為摯友版
@@ -2441,7 +2451,7 @@ const modal = document.createElement("div"); modal.className = "modal-backdrop";
 byId("interact-modal").after(modal);
 
 Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply, celebOpen, celebTopicMsg,
-  LIKE_MSG, Celebs: { AFTER_MSG, sendAfterMsg, EXTRA, extraOf, extraDue, playExtra, extraMemory, likeMsg, L, routeLines, ROUTES, ROUTE_DAILY, ROUTE_DAYS, canMeet, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, lineFits, LINE_RULES, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
+  LIKE_MSG, Celebs: { AFTER_MSG, groupAfter, sendAfterMsg, EXTRA, extraOf, extraDue, playExtra, extraMemory, likeMsg, L, routeLines, ROUTES, ROUTE_DAILY, ROUTE_DAYS, canMeet, routeNext, routeAt, routeDue, playRoute, dailyScene, playDaily, stepDone, CELEBS, FRIENDS, CHATS, chatTopics, lineFits, LINE_RULES, canSwap, msgFits, TIER, C, aff, met, word, gain, placeOf, whoIsAt, canMeet, meetHere, meetScene, playCelebDate, groupEvent, playGroup, GROUP_EVENTS, bondReady, playBond, weeklyMessages, pendingReply, endingLines, pushMsg, hasContact } });
 /* =====================================================================
  * 對話表情與半身立繪
  *   EXPR：角色 → 表情圖；之後其他角色有表情圖時，照樣加一行即可

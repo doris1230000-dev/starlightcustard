@@ -1075,7 +1075,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
     if ((rel.shenYao || {}).status === "dating") return { ch: "shenYao", line: { speaker: "沈曜", text: "領帶跟麥克風都確認好了。上台別緊張，把每一句話都穩穩說完就夠了。" } };
     if ((rel.guTingYu || {}).status === "dating") return { ch: "guTingYu", line: { speaker: "顧廷宇", text: "今晚的鎂光燈只是陪襯。無論結果如何，我都在台下等你。" } };
     const lmlNominee = inst && (RIVAL_LINEUP[inst.id] || []).some(([k]) => k === "linMoLi" || (RIVALS[k] || {}).name === "林茉莉");
-    if (lmlNominee && (s.metCharacters || []).includes("linMoLi")) return { ch: "linMoLi", line: { speaker: "林茉莉", text: "{heroName}，今天我們是對手喔！不過不管誰拿獎，散場後都要一起去吃宵夜！" } };
+    if (lmlNominee && (s.metCharacters || []).includes("linMoLi")) return { ch: "linMoLi", line: { speaker: "林茉莉", text: "{heroName}，今天我們是對手喔！不過不管誰拿獎，都要給對方一個大大的擁抱！" } };
     if ((s.metCharacters || []).includes("linMoLi")) return { ch: "linMoLi", line: { speaker: "林茉莉", text: "{heroName}！不管今天誰拿獎，你在我心裡已經是最閃亮的那一個了！" } };
     return { ch: null, line: { speaker: "經紀人", text: "深呼吸，你已經走到這裡了。剩下的，就交給舞台吧。" } };
   }
@@ -1136,7 +1136,7 @@ function sanitizeShenYaoAffectionSources(collections = []) {
         const afterReveal = () => {
           locLeave(); renderTopBar(); saveGame(false);
           pushPopup(renderNewspaper(resultEdition(s, inst, r.won, r.winnerIdx, r.firstWin)) + rewardHtml(r.reward));
-          whenPopupsClosed(() => { if (window.awardCheerToast) window.awardCheerToast(); done(); });
+          whenPopupsClosed(() => { if (window.awardCheerToast) window.awardCheerToast(); if (window.afterCeremony) afterCeremony(done); else done(); });
         };
         // 得獎：先播得獎紀念 CG（主角捧獎特寫），關閉後才出現號外
         if (r.won && typeof showWrapCgQueue === "function") { cgAwardShown();
