@@ -2040,7 +2040,7 @@ const AWARD_OLD = {"致詞的時候聲音有點抖。不過沒有走音。恭喜
   window.renewAwardMsg = (L) => (L || []).forEach((m) => {
     if (m.from !== "them" || typeof m.t !== "string") return; const n = AWARD_OLD[m.t];
     if (n) { const h = (state.awardHistory || []).flatMap((r) => (r && Array.isArray(r.results) && Math.abs(r.week - m.w) <= 1 ? r.results.filter((x) => x.won) : []))[0]; if (h) m.t = fillT(n, h.name); }
-    m.t = m.t.replace("報告女朋友，我到家了", "報告導航，我到家了").replace("收到女朋友的能量補給", "收到妳的能量補給").replace("那妳要負責！妳是我女朋友！", "那妳要負責！都是妳害的！");   // 亞特少叫「女朋友」以後的新版
+    m.t = m.t.replace("報告女朋友，我到家了", "報告導航，我到家了").replace("手機螢幕的截圖，桌布換成了今天的合照", "牆上的月曆，今天這一格被畫滿了星星").replace("收到女朋友的能量補給", "收到妳的能量補給").replace("那妳要負責！妳是我女朋友！", "那妳要負責！都是妳害的！");   // 亞特少叫「女朋友」以後的新版
     m.t = m.t.replace("最佳戲劇／電影獎", "秋影戲劇獎").replace(QUEEN, "星光天后"); if (m.t === "跨年那天我有活動……可是倒數之前，我一定會打給妳！手機不要離手喔！") m.t = FEST_ASK.jiangYiChen.nye; });
   const dating = (k) => (window.Celebs && Celebs.CELEBS[k] ? Celebs.C().partner === k : MEN.includes(k) && getRelationshipStage(state, k) === "dating");
   // 交往後不再叫「顧總」「沈老師」：公開貼文本來就保持客氣，所以只換訊息，不換留言
