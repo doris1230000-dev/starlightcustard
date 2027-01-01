@@ -2271,6 +2271,7 @@ const THEATER = [
     return out;
   }
   StarMemoir.pages.push({ id: "love", name: "💕 戀愛", list: loves, empty: "還沒有回憶。心動、告白，還有兩個人的約會，會收在這裡。" }, { id: "bday", name: "🎂 生日", list: bdays, empty: "還沒有回憶。和大家一起過的生日，會收在這裡。" }, { id: "fest", name: "🎉 節日", list: fests, empty: "還沒有回憶。一起過的情人節、聖誕節和跨年，會收在這裡。" });
+  StarMemoir.pages.push({ id: "fame", name: "💡 成長", empty: "還沒有回憶。舞台之外，慢慢被大家認識的日子，會收在這裡。", list: () => { const seen = state.seenEvents || []; return FAME_STORY.filter((e) => seen.includes(e.id) || (e.before && seen.includes(e.before))).map((e) => { const b = ASSETS.backgrounds[e.bg] || {}, sub = `第 ${e.id[1]} 年・${b.label || ""}`; return { id: `fame_${e.id}`, src: b.src || "", kind: "pic", title: e.title, sub, play: (back) => replay("g:", null, "", [{ bg: e.bg, raw: () => fameScript(e) }], back, e.title, `第 ${e.id[1]} 年`) }; }); } });
   const st = document.createElement("style"); st.textContent = `#daymem-quit{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:9999;background:rgba(255,250,240,.95);font-size:12px;padding:4px 10px}#daymem-quit[hidden],body:has(#cg-stage.full) #daymem-quit{display:none}body:has(#cg-stage:not([hidden])) #daymem-quit{right:auto;left:10px}`; document.head.appendChild(st);
 }
 /* ---------- 等圖出現再繼續：CG、殺青照、得獎照還沒載好時，按鈕先鎖住；圖出現就能按，最多等 10 秒，斷網也不會卡死 ---------- */

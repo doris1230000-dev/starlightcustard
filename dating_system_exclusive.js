@@ -2878,7 +2878,7 @@ Object.assign(window, { BESTIE_LATER_EVENTS, pickBestieLater, playBestieLater })
  *   依序觸發、每段至少隔幾週；不需要任何角色的好感，不加數值；看過的記在 seenEvents
  *   [說話者, 台詞, 換場景]：H 女主角、S 旁白、F 朋友（林茉莉或阿寶）；tail＝三個選項共用的結尾
  * ===================================================================== */
-const FS_BG = { fm_backstage: ["活動後台", "bg_award_backstage"], fm_lounge: ["公司休息區", "bg_office"], fm_studio: ["形象拍攝現場", "bg_ad"], fm_corner: ["街角", "bg_street"], fm_banquet: ["飯店宴會廳", "scene_dinner"], fm_cafe: ["假日咖啡廳", "bg_street"], fm_award: ["幕後人員頒獎典禮", "scene_award_small"] };
+const FS_BG = { fm_backstage: ["活動後台", "bg_award_backstage"], fm_lounge: ["公司休息區", "bg_office"], fm_studio: ["形象拍攝現場", "bg_ad"], fm_corner: ["街角", "bg_street"], fm_banquet: ["飯店宴會廳", "scene_dinner"], fm_cafe: ["假日咖啡廳", "bg_street"], fm_award: ["幕後人員頒獎典禮", "scene_award_small"], fm_set: ["清晨的攝影棚", "bg_tv"] };
 for (const [k, [label, src]] of Object.entries(FS_BG)) ASSETS.backgrounds[k] = { label, src: `assets/${src}.jpg` };
 const FAME_STORY = [
   { id: "y2_fame_01_backstage_photo", week: 56, title: "意外成為焦點", bg: "fm_backstage", l: [
@@ -2890,8 +2890,17 @@ const FAME_STORY = [
       ["希望大家也能看見幕後團隊的努力。", [["同事", "有喔。燈光組的大哥，剛剛把這篇報導傳給他女兒了。"], ["H", "那這一篇，我要好好留著。"]]],
       ["有點不好意思，不過也算是特別的經驗。", [["同事", "先習慣一下吧。我有預感，以後還會有。"], ["H", "別嚇我啦。"]]]],
     tail: [["S", "這是第一次，大家討論的不是她的作品，而是舞台之外的她。"]] },
+  { id: "y2_fame_015_lunchbox", week: 66, before: "y2_fame_02_first_interview", title: "便當蓋上的一行字", bg: "fm_backstage", l: [
+    ["S", "節目錄影的空檔，後台堆滿了便當。{heroName} 抱著自己的那一盒，和燈光組、音響組的人坐在一起。"], ["燈光大哥", "妳不去休息室吃嗎？那邊有沙發耶。"], ["H", "這邊比較熱鬧。而且，你們的滷蛋看起來比較大顆。"], ["燈光大哥", "哪有，都一樣啦！"], ["S", "大家笑成一團。燈光大哥滑了滑手機，忽然嘆了一口氣。"],
+    ["燈光大哥", "我女兒跟全班同學說，爸爸每個禮拜都會上電視。"], ["H", "這樣說也沒有錯呀。"], ["燈光大哥", "可是她從開頭看到最後，都找不到我。昨天還問我，是不是站得不夠前面。"], ["S", "大家又笑了，只是笑得比剛才小聲一點。"], ["音響師", "我媽也是。她到現在還以為，我是在賣喇叭的。"],
+    ["H", "你們每天都幾點到啊？"], ["燈光大哥", "六點吧。燈沒有先亮，妳們怎麼彩排？"], ["S", "{heroName} 抬起頭，看著頭上那一排燈。她站在燈光下那麼多次，卻從來沒有想過，是誰先把它打開的。"], ["S", "她把便當蓋翻過來，借了一支筆，寫下一行字。"], ["S", "「燈亮之前，是誰先到的？」"],
+    ["主管", "這是妳寫的？"], ["S", "主管不知道什麼時候站到了她身後。"], ["H", "啊，我只是突然想到。應該還有很多人的家人，也在電視上找不到他們。"], ["主管", "想不想把它做成節目？"], ["H", "我嗎？可是我只會演戲和唱歌，沒有做過企劃耶。"], ["主管", "妳知道要拍誰，這就夠了。其他的，有人會教妳。"]],
+    p: [["那第一集，我想拍燈光組。", [["S", "燈光大哥的筷子停在半空中。"], ["燈光大哥", "等一下，要拍我？我今天沒有刮鬍子耶！"], ["H", "不是今天啦！"], ["燈光大哥", "那我女兒……這次找得到我了？"], ["H", "嗯。一開頭就找得到。"]]],
+      ["我可以先跟大家聊聊天嗎？", [["主管", "當然，企劃就是從聊天開始的。"], ["S", "接下來的日子，她一有空就帶著筆記本，把每一組的人都問了一遍。"], ["音響師", "妳連我早餐吃什麼都要問喔？"], ["H", "很重要啊！天還沒亮就出門的人，早餐吃什麼最重要了。"]]],
+      ["我怕做不好，可是我想試試看。", [["主管", "會怕很正常。我第一次寫企劃，被退了十一次。"], ["H", "……十一次？"], ["主管", "所以，妳還有十次可以錯。"], ["S", "{heroName} 忍不住笑了，把便當蓋小心地收進包包裡。"]]]],
+    tail: [["S", "幾個禮拜後，《燈亮之前》開拍的第一天。早上六點，棚裡還是暗的。", "fm_set"], ["S", "這一次，{heroName} 沒有站在燈光下，而是站在攝影機的後面。"], ["H", "大家，準備好了嗎？"], ["燈光大哥", "好了！"], ["S", "啪的一聲，燈一盞一盞亮了起來。鏡頭裡，燈光大哥回過頭，有點不好意思地揮了揮手。"]] },
   { id: "y2_fame_02_first_interview", week: 77, title: "第一次接受專訪", bg: "office", l: [
-    ["S", "那篇報導之後，公司邀 {heroName} 一起參與特別企劃《燈亮之前》，介紹舞台背後的工作人員。播出後，反應比大家預期的還要好。"], ["主管", "{heroName}，有件事情想問妳。"], ["H", "怎麼了？"], ["主管", "有媒體想採訪《燈亮之前》的企劃團隊，他們特別指定，希望能訪問妳。"], ["H", "我嗎？"], ["主管", "對方看過妳之前的活動報導，也對妳提的想法有興趣。這次不談新作品，就談企劃。"],
+    ["S", "《燈亮之前》播出了，每一集都在介紹舞台背後的工作人員。反應比大家預期的還要好。"], ["主管", "{heroName}，有件事情想問妳。"], ["H", "怎麼了？"], ["主管", "有媒體想採訪《燈亮之前》的企劃團隊，他們特別指定，希望能訪問妳。"], ["H", "我嗎？"], ["主管", "對方看過妳之前的活動報導，也對妳提的想法有興趣。這次不談新作品，就談企劃。"],
     ["H", "平常受訪都是為了宣傳，這種訪問我還沒有遇過，可能需要先準備一下。"], ["主管", "不用太緊張，談談妳實際參與的工作就好。"], ["S", "採訪當天。"], ["記者", "很多人看到企劃完成後的成果，卻不太了解幕後需要做多少準備。"], ["H", "其實一個企劃不只是把內容完成，還要考慮很多人的工作安排，以及最後呈現給觀眾的感受。"], ["記者", "那妳認為，一個好的娛樂企劃，最重要的是什麼？"]],
     p: [["我覺得是讓觀眾記住作品。", [["H", "我希望觀眾看完之後，能真的記住作品帶給自己的感受。"], ["記者", "所以比起收視率，妳更在意有沒有人記得？"], ["H", "嗯。數字會過去，記得的人會留下來。"]]],
       ["是讓每個參與的人都能發揮所長。", [["H", "每個人的專業都很重要，最後才能組合成完整的成果。"], ["記者", "妳剛才一口氣說了七位工作人員的名字。"], ["H", "少說一個，我回去會被唸的。"]]],
@@ -2946,16 +2955,20 @@ const fsStore = () => (state.fameStory = state.fameStory || { last: -99 });
 function pickFameStory() {
   const S = fsStore(), seen = state.seenEvents || [], week = state.week - 1;
   if (state.ended || state.week > state.maxWeeks || state.week - S.last < FAME_GAP) return null;
-  const ev = FAME_STORY.find((e) => !seen.includes(e.id));
+  const ev = FAME_STORY.find((e) => !seen.includes(e.id) && !(e.before && seen.includes(e.before)));   // before：後來才補的段落，存檔已經演過後面那段就不倒回來播，改在回憶錄看
   if (!ev || week < ev.week || (inYear2(week) && pickYear2Event(week))) return null;   // 同一週已有第 2 年事業事件時順延
   return ev;
 }
 const fsPartner = () => (window.Celebs && Celebs.C().partner) || ["shenYao", "guTingYu"].find((k) => getRelationshipStage(state, k) === "dating") || null;
-function playFameStory(ev, done) {
+function fameScript(ev) {
   const pal = ["linMoLi", "aBao"].filter(isMet).sort((a, b) => (state.affection[b] || 0) - (state.affection[a] || 0))[0], f = pal ? CHARACTERS_META[pal].name : "同事";
   const LN = (l) => l.map(([s, t, bg]) => ({ speaker: s === "H" ? "{heroName}" : s === "S" ? "系統" : s === "F" ? f : s, text: t.replaceAll("{f}", s === "S" && !pal ? "公司同事" : f), ...(bg ? { sceneBg: bg } : {}) }));
-  playStoryEvent({ id: ev.id, character: null, cg: null, bg: ev.bg, unlockClue: null, lines: LN(ev.l),
-    choices: ev.p.map(([text, r]) => ({ text, effects: {}, affection: {}, resultText: "", after: LN([...r, ...ev.tail]) }))
+  return { lines: LN(ev.l), choices: ev.p.map(([text, r]) => ({ text, after: LN([...r, ...ev.tail]) })) };
+}
+function playFameStory(ev, done) {
+  const X = fameScript(ev);
+  playStoryEvent({ id: ev.id, character: null, cg: null, bg: ev.bg, unlockClue: null, lines: X.lines,
+    choices: X.choices.map((c) => ({ ...c, effects: {}, affection: {}, resultText: "" }))
   }, ev.bg, () => {
     fsStore().last = state.week; const k = ev.msg && fsPartner();
     if (k && ev.msg[k] && Celebs.hasContact(k)) Celebs.pushMsg(k, "them", ev.msg[k]);   // 交往對象只在事後傳訊息關心，主線裡不出現、也不公開
@@ -2964,7 +2977,7 @@ function playFameStory(ev, done) {
 }
 const _playY2Fame = playYear2Event;
 playYear2Event = function (done) { const ev = pickFameStory(); if (ev) { playFameStory(ev, done); return; } return _playY2Fame(done); };
-Object.assign(window, { FAME_STORY, pickFameStory, playFameStory });
+Object.assign(window, { FAME_STORY, fameScript, pickFameStory, playFameStory });
 // ===== 《星光卡士達》主懸疑《未完成的星光》事件資料庫（E01～E16）=====
 // 規則：UI 不顯示好感數字與加減幅度；CG 一律為獨立檔案，放在 assets/cg/star-project/，缺圖時顯示佔位畫面。
 // 時程：每件至少間隔 2 週，一段接一段，中間不設固定週數（E08 以前鎖第 53 週，會空等二十多週，已取消）。
