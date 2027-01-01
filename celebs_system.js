@@ -2076,6 +2076,13 @@ function pushMsg(ch, from, text, extra) {
   list.push({ w: state.week, from, k: kind, t: kind === "voice" ? p.slice(2).join("|") : kind === "photo" ? p.slice(1).join("|") : text, ...(kind === "voice" ? { len: p[1] } : {}), ...(from === "them" ? { unread: true } : {}), ...(extra || {}) });
   if (list.length > 80) list.splice(0, list.length - 80);
 }
+// 隔了別的訊息才回覆：標出是在回哪一句，才不會看起來答非所問。舊存檔沒有記，就從約會後與日常訊息的選項找回來
+const quoteText = (m) => { const t = m.k === "voice" ? "🎙️ 語音訊息" : m.k === "photo" ? "📷 照片" : m.t; return t.length > 20 ? t.slice(0, 20) + "…" : t; };
+function quoteOf(ch, all, n) {
+  const m = all[n]; if (m.from !== "me") return ""; if (m.q) return m.q;
+  const A = AFTER_MSG[ch] || {}, src = [...(A.near || []), ...(A.love || []), ...who(ch).msgs.map((x) => [x[1], x[2]])].filter((x) => x[1] && x[1].some((r) => r[0] === m.t)).map((x) => x[0].split("|").pop());
+  for (let i = n - 1; i >= 0 && src.length; i--) if (all[i].from === "them" && src.includes(all[i].t)) return i < n - 1 ? quoteText(all[i]) : ""; return "";
+}
 const unreadOf = (ch) => (C().msgs[ch] || []).filter((m) => m.unread).length;
 const pendingReply = (ch) => { const m = (C().msgs[ch] || []).slice().reverse().find((x) => x.reply != null || x.invite); return m && !(m.invite && state.week - m.w > 2) ? m : null; };
 function badge() {
@@ -2178,8 +2185,8 @@ function celebReply(ch, i) {
     if (i === 0) { pushMsg(ch, "me", "好啊，一起去！"); pushMsg(ch, "them", d.inviteMsg[1]); (C().inviteOk = C().inviteOk || {})[ch] = state.week; replyGain(ch); refresh(); celebMenu(ch, "date"); return; }
     pushMsg(ch, "me", "這次可能沒辦法……抱歉。"); pushMsg(ch, "them", d.inviteMsg[2]); C().dateWeek[ch] = state.week;
   } else {
-    const r = (m.reply === "award" ? [0, window.AWARD_MSG[ch][m.ai][2]] : m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? afterOf(ch, m) : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i]; delete m.reply;
-    pushMsg(ch, "me", r[0]); pushMsg(ch, "them", r[1]); replyGain(ch);
+    const r = (m.reply === "award" ? [0, window.AWARD_MSG[ch][m.ai][2]] : m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? afterOf(ch, m) : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i], late = C().msgs[ch].slice(-1)[0] !== m; delete m.reply;
+    pushMsg(ch, "me", r[0], late ? { q: quoteText(m) } : null); pushMsg(ch, "them", r[1]); replyGain(ch);
   }
   refresh(); celebPanel("thread", ch);
 }
@@ -2213,7 +2220,7 @@ const inviteOpen = (ch) => { const w = (C().inviteOk || {})[ch]; return w != nul
 const face = (ch) => `<span class="cb-face"><img class="f-${ch}" src="${who(ch).img}" alt=""></span>`;
 function celebPanel(view, ch) {
   if (runnerState.running || activeDialogueQueue || state.ended) return;
-  renewAfterMsg();
+  renewAfterMsg(); if (ch && window.renewAwardMsg) renewAwardMsg(C().msgs[ch]); else if (window.renewAwardMsg) Object.values(C().msgs).forEach(renewAwardMsg);
   const box = byId("celeb-box"), c = C(), d = ch && who(ch); byId("celeb-modal").hidden = false;
   const back = (v) => `<button class="ghost" onclick="celebPanel('${v}','${ch || ""}')">← 返回</button>`;
   if (view === "list") {
@@ -2228,12 +2235,12 @@ function celebPanel(view, ch) {
     (c.msgs[ch] || []).forEach((m) => delete m.unread); badge();
     const pend = pendingReply(ch), opened = c.openDay[ch] === `${state.week}-${state.selectedDay}`; let w = 0;
     const all = c.msgs[ch] || [], body = all.map((m, n) => {
-      const t = esc(fmtText(m.t)), sep = m.w !== w ? `<div class="cb-sep">第 ${w = m.w} 週</div>` : "";
+      const qt = quoteOf(ch, all, n), t = (qt ? `<small class="cb-q">回覆「${esc(fmtText(qt))}」</small>` : "") + esc(fmtText(m.t)), sep = m.w !== w ? `<div class="cb-sep">第 ${w = m.w} 週</div>` : "";
       return sep + `<div class="cb-b ${m.from}"${n >= all.length - fresh ? ` style="animation:cbin .3s ${((n - all.length + fresh) * 0.7).toFixed(1)}s both"` : ""}>${m.k === "voice" ? `<details><summary>▶ 🎙️ 語音訊息 ${m.len}</summary>${t}</details>` : m.k === "photo" ? `<div class="cb-photo">📷 ${t}</div>` : t}</div>`;
     }).join("");
     const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "award" ? window.AWARD_MSG[ch][pend.ai][2] : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? afterOf(ch, pend)[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
     box.innerHTML = `<div class="cb-top">${back("list")}<b>${d.name}</b><button class="ghost" onclick="celebPanel('profile','${ch}')">檔案</button></div><div class="cb-log" id="cb-log">${body}</div>
-      <div class="cb-acts">${inviteOpen(ch) ? `<button class="cb-topic" onclick="celebMenu('${ch}','date')">📅 選約會的日子</button>` : ""}${opts ? opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(fmtText(t))}</button>`).join("")
+      <div class="cb-acts">${inviteOpen(ch) ? `<button class="cb-topic" onclick="celebMenu('${ch}','date')">📅 選約會的日子</button>` : ""}${opts ? (pend !== all[all.length - 1] ? `<div class="cb-re">回覆「${esc(fmtText(quoteText(pend)))}」</div>` : "") + opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(fmtText(t))}</button>`).join("")
         : opened ? `<div class="interact-card-desc">今天已經傳過訊息了。</div>` : chatTopics(ch).map(({ t, i }) => `<button class="cb-topic" onclick="celebTopicMsg('${ch}',${i})">${esc(fmtText(t[1]))}</button>`).join("") + [["hi", "☀️ 道早安"], ["care", "💗 關心一下"], ["share", "📷 分享工作"]].map(([k, l]) => `<button onclick="celebOpen('${ch}','${k}')">${l}</button>`).join("")}</div>${phoneDateBtn(ch)}
       <div class="cb-foot"><button onclick="celebClose()">關閉</button></div>`;
     const log = byId("cb-log"); log.scrollTop = log.scrollHeight;
@@ -2387,7 +2394,7 @@ css.textContent = `.mode-tabs button{white-space:nowrap;font-size:14px;padding-l
 .cb-face{width:48px;height:48px;border-radius:50%;overflow:hidden;flex:none;background:#f0dfc2;position:relative}.cb-face img{position:absolute;width:150px;left:50%;top:-19px;transform:translateX(-50%)}
 .cb-face img.f-luChengQian{width:125px;max-width:none;left:-32px;top:-2px;transform:none}.cb-face img.f-shenYao{width:183px;max-width:none;left:-109px;top:-22px;transform:none}.cb-prof>img.f-shenYao{height:210px;object-fit:cover;object-position:100% 0}.cb-face img.f-guTingYu{width:268px;max-width:none;left:-109px;top:-5px;transform:none}.cb-prof>img.f-guTingYu{height:210px;object-fit:cover;object-position:49% 0}.cb-face img.f-linMoLi{width:218px;max-width:none;left:-87px;top:-21px;transform:none}.cb-prof>img.f-linMoLi{height:210px;object-fit:cover;object-position:52% 0}.cb-face img.f-aBao{width:207px;max-width:none;left:-84px;top:-5px;transform:none}.cb-prof>img.f-aBao{height:210px;object-fit:cover;object-position:56% 0}.cb-b summary{list-style:none}.cb-b summary::-webkit-details-marker{display:none}.cb-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}.cb-top b{text-align:center}
 .cb-log{height:min(36dvh,380px);overflow-y:auto;background:#efe4d2;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}.cb-sep{align-self:center;font-size:11px;color:#7b6552}
-.cb-b{max-width:82%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.55;color:#3c2b1e;background:#fff;align-self:flex-start;border-bottom-left-radius:4px;white-space:pre-line}.cb-b.me{align-self:flex-end;background:#f5d27a;border-radius:14px 14px 4px 14px}.cb-b summary{cursor:pointer;font-weight:700}.cb-photo{border:2px dashed #cdb48c;border-radius:10px;padding:12px;text-align:center}
+.cb-b{max-width:82%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.55;color:#3c2b1e;background:#fff;align-self:flex-start;border-bottom-left-radius:4px;white-space:pre-line}.cb-b.me{align-self:flex-end;background:#f5d27a;border-radius:14px 14px 4px 14px}.cb-q{display:block;font-size:12px;line-height:1.4;color:#7a5a2c;border-left:3px solid #c98a12;padding-left:7px;margin-bottom:4px}.cb-re{width:100%;font-size:13px;color:#7a5a45;text-align:left}.cb-b summary{cursor:pointer;font-weight:700}.cb-photo{border:2px dashed #cdb48c;border-radius:10px;padding:12px;text-align:center}
 #char-selector[hidden]{display:none}.cb-acts{display:flex;flex-wrap:wrap;gap:6px}.cb-acts button{flex:1 1 auto}.cb-date{width:100%;margin:8px 0;background:#fde3e0;color:var(--tx);font-size:14px}.cb-acts .cb-topic{flex:1 1 100%;text-align:left;background:#fff3d1;color:var(--tx);font-size:14px}@keyframes cbin{from{opacity:0;transform:translateY(8px)}}.cb-foot{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .cb-prof{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start}.cb-prof>img{width:96px;height:290px;object-fit:contain}.cb-prof .nb-line{font-size:13px;gap:8px}.cb-prof .nb-line span:first-child{white-space:nowrap}.cb-prof .nb-line span:last-child{text-align:right}.cb-prof small{display:block;margin:2px 0 6px}
 #celeb-toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);background:rgba(60,43,30,.94);color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:86vw}#celeb-toast.on{opacity:1;transform:translate(-50%,0)}`;
