@@ -13,7 +13,7 @@ const ME = "jiangYiChen", N = "亞特", H = "{heroName}", S = "系統", TOGETHER
 const bg = (k, label, src, fx) => { ASSETS.backgrounds[k] = { label, src: `assets/${src}.jpg`, fx: fx || "" }; };
 bg("t_beach", "海島的沙灘", "scene_trip_beach"); bg("t_beach2", "傍晚的沙灘", "scene_trip_beach_dusk"); bg("t_cabin", "海邊的木屋", "scene_trip_cabin"); bg("t_cabin2", "木屋的露台", "scene_trip_beach", "tripnight");
 bg("t_market", "島上的市場", "scene_market"); bg("t_bay", "安靜的海灣", "scene_trip_beach");
-bg("t_sakura", "櫻花老街", "scene_trip_sakura"); bg("t_sakura2", "櫻花老街", "scene_trip_sakura"); bg("t_creek", "櫻花盛開的小溪邊", "scene_trip_creek"); bg("t_ryokan", "溫泉旅館的走廊", "scene_trip_ryokan_sp"); bg("t_tatami", "旅館的房間", "scene_trip_tatami");
+bg("t_sakura", "櫻花老街", "scene_trip_sakura"); bg("t_sakura2", "櫻花老街", "scene_trip_sakura"); bg("t_creek", "櫻花盛開的小溪邊", "scene_trip_stream_sp"); bg("t_ryokan", "溫泉旅館的走廊", "scene_trip_ryokan_sp"); bg("t_tatami", "旅館的房間", "scene_trip_tatami");
 bg("t_slope", "初學者雪道", "scene_trip_slope"); bg("t_snow", "雪地的木屋", "scene_trip_snowyard"); bg("t_lodge", "木屋的客廳", "scene_trip_lodge");
 // 這幾個場景穿的是和服、浴衣、雪衣，和立繪的衣服不同：不放立繪
 const SOLO = ["t_sakura2", "t_creek", "t_ryokan", "t_slope", "t_snow", "t_lodge"], _enter = window.enterScene; window.enterScene = function (b) { const r = _enter.apply(this, arguments); byId("loc-screen").dataset.solo = SOLO.includes(b) ? "1" : ""; return r; };
