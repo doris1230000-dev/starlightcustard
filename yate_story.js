@@ -342,6 +342,7 @@ const picks = (k, v, fx) => STORY[k].p.map(([text, r]) => ({ text, effects: {}, 
 function due() {   // 這一週要演第幾段；沒有就回傳 -1
   const L = log(), n = L.length, j = state.injury, w = state.week;
   if (state.ended || w > state.maxWeeks || n >= START.length || w < START[n] || (n && w - L[n - 1].w < GAP)) return -1;
+  if (window.TripStory && TripStory.away(w - 1)) return -1;   // 剛從國外回來，順延一週
   if (!j || !j.e || w <= j.e || !Celebs.hasContact(ME) || !Celebs.stepDone(ME, 3)) return -1;
   return InjuryEvent.busy(w) && w < START[n] + LATE ? -1 : n;
 }
@@ -370,6 +371,7 @@ const plog = () => (Array.isArray(state.yatePub) ? state.yatePub : []), sc = () 
 function pubDue() {
   const L = plog(), n = L.length, w = state.week, s = log();
   if (state.ended || w > state.maxWeeks || n >= PUB.length || s.length < STEPS.length || !Birthdays.dating(ME) || w < PUB_START[n]) return -1;
+  if (window.TripStory && TripStory.away(w - 1)) return -1;
   if (w - (n ? L[n - 1].w + 3 : s[s.length - 1].w + 4) < 0) return -1;
   return InjuryEvent.busy(w) && w < PUB_START[n] + LATE ? -1 : n;
 }

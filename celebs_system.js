@@ -2192,7 +2192,7 @@ function celebReply(ch, i) {
     if (i === 0) { pushMsg(ch, "me", "好啊，一起去！"); pushMsg(ch, "them", d.inviteMsg[1]); (C().inviteOk = C().inviteOk || {})[ch] = state.week; replyGain(ch); refresh(); celebMenu(ch, "date"); return; }
     pushMsg(ch, "me", "這次可能沒辦法……抱歉。"); pushMsg(ch, "them", d.inviteMsg[2]); C().dateWeek[ch] = state.week;
   } else {
-    const r = (m.reply === "award" ? [0, window.AWARD_MSG[ch][m.ai][2]] : m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? afterOf(ch, m) : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i], late = C().msgs[ch].slice(-1)[0] !== m; delete m.reply;
+    const r = (m.reply === "trip" ? [0, { [i]: TripStory.reply(m, i) }] : m.reply === "award" ? [0, window.AWARD_MSG[ch][m.ai][2]] : m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? afterOf(ch, m) : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i], late = C().msgs[ch].slice(-1)[0] !== m; delete m.reply;
     pushMsg(ch, "me", r[0], late ? { q: quoteText(m) } : null); pushMsg(ch, "them", r[1]); replyGain(ch);
   }
   refresh(); celebPanel("thread", ch);
@@ -2245,16 +2245,16 @@ function celebPanel(view, ch) {
       const qt = quoteOf(ch, all, n), t = (qt ? `<small class="cb-q">回覆「${esc(fmtText(qt))}」</small>` : "") + esc(fmtText(m.t)), sep = m.w !== w ? `<div class="cb-sep">第 ${w = m.w} 週</div>` : "";
       return sep + `<div class="cb-b ${m.from}"${n >= all.length - fresh ? ` style="animation:cbin .3s ${((n - all.length + fresh) * 0.7).toFixed(1)}s both"` : ""}>${m.k === "voice" ? `<details><summary>▶ 🎙️ 語音訊息 ${m.len}</summary>${t}</details>` : m.k === "photo" ? `<div class="cb-photo">📷 ${t}</div>` : t}</div>`;
     }).join("");
-    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "award" ? window.AWARD_MSG[ch][pend.ai][2] : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? afterOf(ch, pend)[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
+    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "trip" ? TripStory.opts(pend) : pend.reply === "award" ? window.AWARD_MSG[ch][pend.ai][2] : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? afterOf(ch, pend)[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
     box.innerHTML = `<div class="cb-top">${back("list")}<b>${d.name}</b><button class="ghost" onclick="celebPanel('profile','${ch}')">檔案</button></div><div class="cb-log" id="cb-log">${body}</div>
-      <div class="cb-acts">${inviteOpen(ch) ? `<button class="cb-topic" onclick="celebMenu('${ch}','date')">📅 選約會的日子</button>` : ""}${opts ? (pend !== all[all.length - 1] ? `<div class="cb-re">回覆「${esc(fmtText(quoteText(pend)))}」</div>` : "") + opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(fmtText(t))}</button>`).join("")
+      <div class="cb-acts">${window.TripStory ? TripStory.phoneBtn(ch) : ""}${inviteOpen(ch) ? `<button class="cb-topic" onclick="celebMenu('${ch}','date')">📅 選約會的日子</button>` : ""}${opts ? (pend !== all[all.length - 1] ? `<div class="cb-re">回覆「${esc(fmtText(quoteText(pend)))}」</div>` : "") + opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(fmtText(t))}</button>`).join("")
         : opened ? `<div class="interact-card-desc">今天已經傳過訊息了。</div>` : chatTopics(ch).map(({ t, i }) => `<button class="cb-topic" onclick="celebTopicMsg('${ch}',${i})">${esc(fmtText(t[1]))}</button>`).join("") + [["hi", "☀️ 道早安"], ["care", "💗 關心一下"], ["share", "📷 分享工作"]].map(([k, l]) => `<button onclick="celebOpen('${ch}','${k}')">${l}</button>`).join("")}</div>${phoneDateBtn(ch)}
       <div class="cb-foot"><button onclick="celebClose()">關閉</button></div>`;
     const log = byId("cb-log"); log.scrollTop = log.scrollHeight;
   } else if (view === "profile") {
     box.innerHTML = `<div class="cb-top">${back(hasContact(ch) ? "thread" : "list")}<b>${d.icon} ${d.name}</b><span></span></div><div class="cb-prof"><img class="f-${ch}" src="${d.img}" alt="${d.name}"><div><b>${d.role}</b><small>關係：${relText(ch)}</small>
       ${Object.entries(d.profile || {}).map(([k, v]) => `<div class="nb-line"><span>${k}</span><span>${v}</span></div>`).join("")}</div></div>
-      <div class="interact-card-desc">「${d.quote}」</div>${c.seen.includes(ch + "_ex") ? `<div class="interact-card-desc">💝 收藏：${d.exclusive.keep}</div>` : ""}<div class="interact-card-desc">${isCeleb(ch) ? `公開行程以外的時間，常常出現在：${[...new Set([...d.weekend, ...d.free].filter(Boolean))].map((p) => ({ movie: "電影院", street: "商店街", park: "公園", spa: "SPA 館", fun: "遊樂園", salon: "美容院" }[p])).join("、")}` : `常常出現在：${d.where}`}</div>
+      <div class="interact-card-desc">「${d.quote}」</div>${c.seen.includes(ch + "_ex") ? `<div class="interact-card-desc">💝 收藏：${d.exclusive.keep}</div>` : ""}${window.TripStory ? TripStory.keeps(ch).map((t) => `<div class="interact-card-desc">🧳 收藏：${t}</div>`).join("") : ""}<div class="interact-card-desc">${isCeleb(ch) ? `公開行程以外的時間，常常出現在：${[...new Set([...d.weekend, ...d.free].filter(Boolean))].map((p) => ({ movie: "電影院", street: "商店街", park: "公園", spa: "SPA 館", fun: "遊樂園", salon: "美容院" }[p])).join("、")}` : `常常出現在：${d.where}`}</div>
       <div class="cb-foot"><button onclick="celebClose()">關閉</button></div>`;
   }
 }
