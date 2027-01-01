@@ -17,7 +17,7 @@ bg("t_sakura", "櫻花老街", "scene_trip_sakura"); bg("t_sakura2", "櫻花老�
 bg("t_maple", "楓葉老街", "scene_trip_maple"); bg("t_stream_au", "楓葉林裡的小溪", "scene_trip_stream_au"); bg("t_ryokan_au", "溫泉旅館的走廊", "scene_trip_ryokan_au"); bg("t_tatami_au", "旅館的房間", "scene_trip_tatami_au");
 bg("t_slope", "初學者雪道", "scene_trip_slope"); bg("t_snow", "雪地的木屋", "scene_trip_snowyard"); bg("t_lodge", "木屋的客廳", "scene_trip_lodge");
 // 這幾個場景穿的是和服、浴衣、雪衣，和立繪的衣服不同：不放立繪
-const SOLO = ["t_sakura2", "t_creek", "t_ryokan", "t_maple", "t_stream_au", "t_ryokan_au", "t_tatami_au", "t_slope", "t_snow", "t_lodge"], _enter = window.enterScene; window.enterScene = function (b) { const r = _enter.apply(this, arguments); byId("loc-screen").dataset.solo = SOLO.includes(b) ? "1" : ""; return r; };
+const SOLO = ["t_bay", "t_sakura2", "t_creek", "t_ryokan", "t_maple", "t_stream_au", "t_ryokan_au", "t_tatami_au", "t_slope", "t_snow", "t_lodge"], _enter = window.enterScene; window.enterScene = function (b) { const r = _enter.apply(this, arguments); byId("loc-screen").dataset.solo = SOLO.includes(b) ? "1" : ""; return r; };
 { const st = document.createElement("style"); st.textContent = `#loc-screen[data-solo="1"] #loc-portrait{display:none}#loc-screen[data-venue=tripnight] #loc-bg{filter:brightness(.4) saturate(.75) hue-rotate(12deg)}`; document.head.appendChild(st); }
 
 const TRIPS = {
@@ -46,7 +46,7 @@ const TRIPS = {
           [S, "亞特蹲在沙灘上，蓋了一座半個人高的沙堡。"],
           [N, "完成！海島限定城堡！", "happy"],
           [H, "它好像歪歪的。"],
-          [N, "它是在看海！", "happy"],
+          [N, "它是在看海！", "laugh"],
           [S, "一個海浪打上來，城堡少了一半。"],
           [N, "它怎麼可以不先講一聲！", "sad"],
           [H, "要重蓋嗎？"],
@@ -98,7 +98,7 @@ const TRIPS = {
           [H, "我們今天好像什麼都沒有做。"],
           [N, "有啊！睡到中午，吃了兩碗冰，還跟一隻螃蟹講話。", "happy"],
           [H, "聽起來好忙。"],
-          [N, "超忙的！", "happy"],
+          [N, "超忙的！", "laugh"],
           [S, "笑完以後，兩個人都安靜下來。{heroName}看著海，亞特看著她。"],
           [S, "她一轉頭，才發現他靠得好近。", "", 1],
           [H, "夕陽在那邊。", "", 1],
@@ -126,7 +126,7 @@ const TRIPS = {
           [N, "十二個。我多設了一個，每天下午五點半。", "serious", 1],
           [H, "那是要做什麼？", "", 1],
           [N, "不做什麼。就是提醒我，停下來想妳一分鐘。", "", 1]],
-          p: [["那我也設一個五點半的", [[N, "真的？那我們就會同時響！", "happy"], [S, "他馬上拿過她的手機，把名字打成「看海」。"]]],
+          p: [["那我也設一個五點半的", [[N, "真的？那我們就會同時響！", "laugh"], [S, "他馬上拿過她的手機，把名字打成「看海」。"]]],
             ["才一分鐘？", [[N, "那……三分鐘？五分鐘經紀人會來找我！", "sheepish"], [H, "好，三分鐘。"], [N, "其實，平常也都在想啦。", "shy"]]],
             ["你明天早上先起得來再說", [[N, "起得來！我設了……啊，我全部關掉了。", "sheepish"], [S, "他趕快放開手，跑進去找手機。"]]]] }] },
       { t: "折起來的小島", day: "坐船回家。口袋裡多了一張折好的地圖。", s: [
@@ -509,8 +509,9 @@ function send(k, back) { Celebs.pushMsg(ME, "them", TRIPS[k][back ? "back" : "as
 
 /* ---------- 每天一段 ---------- */
 const fix = (t) => SY_DEBUG.heroText(t), src = (f) => `assets/${f}.jpg`;
-const rows = (l, s) => l.map(([w, t, f, cg]) => ({ speaker: w, text: fix(t), ...(f ? { face: f } : {}), ...(cg && s && s.cg ? { endCg: src(s.cg), endCgBg: s.bg } : {}) }));
-const picks = (s, fx) => (s.p || []).map(([text, r], i) => ({ text, effects: {}, affection: {}, after: rows(r), onPick: () => { if (fx) fx(i); return ""; } }));
+const FIT = { t_beach: "summer", t_beach2: "summer", t_cabin: "summer", t_cabin2: "summer", t_market: "summer", t_sakura: "spring", t_tatami: "spring" };   // 這些場景的亞特換成旅行的衣服
+const rows = (l, s) => l.map(([w, t, f, cg]) => ({ speaker: w, text: fix(t), ...(f ? { face: f } : {}), ...(s && FIT[s.bg] ? { fit: FIT[s.bg] } : {}), ...(cg && s && s.cg ? { endCg: src(s.cg), endCgBg: s.bg } : {}) }));
+const picks = (s, fx) => (s.p || []).map(([text, r], i) => ({ text, effects: {}, affection: {}, after: rows(r, { bg: s.bg }), onPick: () => { if (fx) fx(i); return ""; } }));
 function playDay(k, n, done) {
   const d = TRIPS[k].days[n], L = d.s; if (window.ReadSkip) ReadSkip.stop(); L.forEach((s) => { if (s.cg) new Image().src = src(s.cg); });
   const go = (i) => {

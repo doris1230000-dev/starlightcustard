@@ -2464,14 +2464,15 @@ const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/she
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
   luChengQian: { happy: "assets/lu_chengqian_gentle.png", laugh: "assets/lu_chengqian_chuckle.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png",
     waiter: "assets/lu_chengqian_waiter.png", waiter_shy: "assets/lu_chengqian_waiter_shy.png" },
-  jiangYiChen: { happy: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png", disguise: "assets/jiang_yichen_disguise.png",
+  jiangYiChen: { happy: "assets/jiang_yichen_happy.png", laugh: "assets/jiang_yichen_happy.png", shy: "assets/jiang_yichen_shy.png", frown: "assets/jiang_yichen_frown.png", serious: "assets/jiang_yichen_serious.png", disguise: "assets/jiang_yichen_disguise.png",
     sad: "assets/jiang_yichen_sad.png", brave: "assets/jiang_yichen_brave.png", sheepish: "assets/jiang_yichen_sheepish.png" },
   aBao: { serious: "assets/abao_serious.png", worry: "assets/abao_worry.png", shock: "assets/abao_shock.png" },
   yeZhiXia: { happy: "assets/ye_zhixia_happy.png", worry: "assets/ye_zhixia_worry.png", serious: "assets/ye_zhixia_serious.png" },
   suWanQing: { happy: "assets/su_wanqing_happy.png" },
   heYuTong: { happy: "assets/he_yutong_happy.png", serious: "assets/he_yutong_serious.png" } };   // 亞特的 frown 是臉紅吃醋，sad 難過、brave 勉強的笑、sheepish 摸脖子害羞（只在台詞直接指定時用）；阿寶原本立繪就是大笑
 // 特定場合的服裝：台詞帶 fit 時，整套表情換成這一套（對不到的表情用 base）
-const OUTFIT = { jiangYiChen: { stage: { base: "assets/jiang_yichen_stage_happy.png", serious: "assets/jiang_yichen_stage_serious.png", frown: "assets/jiang_yichen_stage_serious.png",
+const tripFit = (n, x) => { const u = (e) => `assets/jiang_yichen_${n}_${e}.png`; return { base: u("serious"), happy: u("happy"), laugh: u("happy"), shy: u("shy"), sheepish: u("shy"), sad: u("shy"), ...x }; };   // 亞特出國旅行：夏天（海島）、春天（日本櫻花）
+const OUTFIT = { jiangYiChen: { summer: tripFit("summer", { laugh: "assets/jiang_yichen_summer_laugh.png" }), spring: tripFit("spring"), stage: { base: "assets/jiang_yichen_stage_happy.png", serious: "assets/jiang_yichen_stage_serious.png", frown: "assets/jiang_yichen_stage_serious.png",
   sad: "assets/jiang_yichen_stage_shy.png", shy: "assets/jiang_yichen_stage_shy.png", sheepish: "assets/jiang_yichen_stage_shy.png", brave: "assets/jiang_yichen_stage_shy.png" } } };
 const faceImg = (k, e, line) => { const o = line && line.fit && OUTFIT[k] && OUTFIT[k][line.fit]; return o ? o[e] || o.base : e ? EXPR[k][e] : BASE_IMG[k]; };
 const EXPR_LINES = {
