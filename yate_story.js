@@ -210,7 +210,7 @@ const STORY = {
       ["📱 亞特", "才八點耶。"],
       ["{heroName}", "……今天比較累。"],
       ["📱 亞特", "那我帶布丁過去？五分鐘就走！"],
-      ["{heroName}", "不用啦，你明天要彩排。早點休息。"],
+      ["{heroName}", "不用啦，你明天不是要彩排演唱會嗎？早點休息。"],
       ["系統", "電話那頭停了一下。"],
       ["📱 亞特", "好。……那妳把門鎖好，要吃飯喔。"],
       ["系統", "掛掉電話以後，她把信放進抽屜。裡面還有另外兩封。"]
@@ -235,14 +235,27 @@ const STORY = {
       ["亞特", "走，我們先去找公司。一封都不要丟，訊息也不要刪。", "serious"],
       ["系統", "那天下午，公司把信和訊息全部留了下來，交給律師，也報了警。從那天起，她上下班都有人陪。"],
       ["系統", "事情都處理好，天已經黑了。兩杯飲料還放在桌上，冰塊全部融化了。"],
-      ["亞特", "演唱會那天，妳來好不好？搖滾區，第一排。"],
-      ["{heroName}", "不是第三區？"],
+      ["亞特", "飲料不冰了。我再去買。", "sad"],
+      ["{heroName}", "不用啦，這樣也很好喝。"],
+      ["系統", "亞特在她旁邊坐下來，好一會兒沒有說話。"],
+      ["{heroName}", "你今天好安靜。"],
+      ["亞特", "我在想，要不要把這個拿給妳。本來今天就是要拿來的。"],
+      ["系統", "他從背包裡拿出一個信封。{heroName}看到信封，手輕輕縮了一下。"],
+      ["亞特", "這個有寫名字！妳看！", "sheepish"],
+      ["系統", "信封上的字歪歪的，還寫得很大。「給{heroName}。亞特寄的。是亞特喔。」"],
+      ["{heroName}", "……你寫了兩次。"],
+      ["亞特", "怕妳沒看到。"],
+      ["系統", "裡面是一張門票。亞特的演唱會，搖滾區，第一排。"],
+      ["{heroName}", "第一排？不是第三區嗎？"],
       ["亞特", "第三區太遠了。這次，我想一低頭就看到妳。", "shy"],
-      ["亞特", "還有……我想跟大家說，我有女朋友。可是要妳願意，我才說。", "serious", "H"],
+      ["系統", "他看著桌上空空的地方。那裡剛剛還放著三封信。"],
+      ["亞特", "那些人說了那麼多話。可是我，什麼都還沒說。", "serious"],
+      ["亞特", "我想在台上說，我有女朋友。可是要妳願意，我才說。", "serious", "H"],
       ["{heroName}", "你不怕嗎？", "", "H"],
       ["亞特", "怕。可是一直躲的人是妳，不是我。這樣不公平。", "sad", "H"],
       ["亞特", "大家都知道我們在交往。可是我從來沒有好好說過，妳對我有多重要。", "serious", "U"],
-      ["亞特", "我想說一次。可是要妳願意，我才說。", "serious", "U"]
+      ["亞特", "我想說一次。可是要妳願意，我才說。", "serious", "U"],
+      ["亞特", "妳可以坐在台下聽。也可以，上來站在我旁邊。"]
     ], p: [
       ["那天，我自己走上去。", [
         ["亞特", "真的嗎？", "happy"],
@@ -403,6 +416,15 @@ function pubFeed(v, done) {
     <div class="aw-actions"><button>看新聞頭條 ▶</button></div></div>`;
   m.querySelector("button").onclick = () => { m.remove(); pubPaper(v, done); }; document.body.appendChild(m); if (window.playSfx) window.playSfx("msg");
 }
+// 咖啡廳外被拍到的隔天：《明星日報》頭條（還沒公開時，她的臉打上馬賽克）
+function shotPaper(v, done) {
+  const m = document.createElement("div"), h = state.heroName, u = v === "u"; m.className = "aw-modal"; m.id = "yp-shot"; m.style.cssText = "z-index:131;background:#1b1220";
+  m.innerHTML = `<div class="aw-box">${StarNews.renderNewspaper({ section: "娛樂頭條", headline1: u ? "亞特甜蜜約會直擊！" : "頂流偶像亞特戀情曝光？", headline2: u ? `與女友${h}同遊咖啡廳` : "咖啡廳外・親手替她戴帽子", bannerTitle: u ? "蛋糕約會" : "神秘女子是誰", bannerSub: u ? "外帶三份蛋糕" : "網友認出外套", nominees: [],
+    article: u ? `偶像亞特日前與女友${h}在咖啡廳外約會，被本報直擊。亞特手裡提著打包的蛋糕，發現鏡頭後，馬上拿下自己的帽子替${h}戴上，還站到她的前面擋住鏡頭。店家的名字也跟著曝光，許多網友留言，希望大家給兩人一點空間。`
+      : `偶像亞特日前被拍到與一名女子在咖啡廳外約會。亞特發現鏡頭後，馬上拿下自己的帽子替對方戴上，還站到她的前面擋住鏡頭。照片沒有拍到女子的臉，不過有網友從外套認出，對方疑似藝人${h}。截稿前，雙方公司都沒有回應。`, note: u ? "💬 網友：「連店名都拍出來，太過分了吧。」" : "💬 網友：「那件外套她上個月直播有穿！」" })}<div class="aw-actions"><button>收起報紙 ▶</button></div></div>`;
+  m.querySelector(".sp-col").innerHTML = `<figure style="margin:0"><img src="${u ? src("shot") : "assets/news_at_cafe.jpg"}" alt="" style="display:block;width:100%;height:200px;object-fit:cover;object-position:${u ? "60% 40%" : "62% 50%"};border:1px solid #8d8298"><figcaption style="font-size:11px;line-height:1.5;margin-top:3px;color:#4a4052">▲ ${u ? "亞特替女友戴上帽子。" : "亞特與神秘女子。"}</figcaption></figure><div style="border:1px solid #8d8298;background:#f3ecf5;padding:6px 8px;font-size:12px;line-height:1.6;color:#2b2430"><b>現場直擊</b><br>地點：咖啡廳外<br>手上：打包的蛋糕</div>`;
+  m.querySelector("button").onclick = () => { m.remove(); done(); }; document.body.appendChild(m); if (window.playSfx) window.playSfx("news");
+}
 function pubPaper(v, done) {
   const m = document.createElement("div"), h = state.heroName; m.className = "aw-modal"; m.id = "yp-paper"; m.style.cssText = "z-index:131;background:#1b1220";
   m.innerHTML = `<div class="aw-box">${StarNews.renderNewspaper({ section: "號外", headline1: v === "h" ? "亞特演唱會公開戀情！" : "亞特演唱會深情告白！", headline2: "台上親吻女友・三萬人見證", bannerTitle: v === "h" ? "這次我不藏了" : "最重要的人", bannerSub: "全場尖叫", nominees: [],
@@ -410,12 +432,14 @@ function pubPaper(v, done) {
   m.querySelector(".sp-col").innerHTML = `<figure style="margin:0"><img src="${src("show") || ASSETS.backgrounds.y_concert.src}" alt="" style="display:block;width:100%;height:262px;object-fit:cover;object-position:52% 22%;border:1px solid #8d8298"></figure><div style="border:1px solid #8d8298;background:#f3ecf5;padding:6px 8px;font-size:12px;line-height:1.6;color:#2b2430"><b>現場速報</b><br>話題排行：第 1 名<br>觀眾：三萬人</div>`;
   m.querySelector("button").onclick = () => { m.remove(); done(); }; document.body.appendChild(m); if (window.playSfx) window.playSfx("news");
 }
+const AFTER_PAGE = { shot: shotPaper, show: pubFeed };   // 演完這一段接著出現的整頁畫面
 function playPub(n, done) {
   const v = sc().pub === ME ? "u" : "h", a = Celebs.C().aff, L = PUB[n];
-  const fin = () => { state.yatePub = [...plog(), { w: state.week, v }]; pubPost(n, v); renderTopBar(); saveGame(false); done(); };
+  const fin = () => { state.yatePub = [...plog(), { w: state.week, v, ...(n ? {} : { news: 1 }) }]; pubPost(n, v); renderTopBar(); saveGame(false); done(); };
   const fx = () => { applyEffects({ stress: -6 }, {}); a[ME] = Math.min(100, (a[ME] || 0) + 4); };
-  const go = (i) => { if (i >= L.length) { fin(); return; } const k = L[i]; scene(k, v, k === "mail" ? null : ME, STORY[k].p.length ? picks(k, v, i === L.length - 1 ? fx : null) : null, () => (k === "show" ? pubFeed(v, () => go(i + 1)) : go(i + 1))); };
-  go(0);
+  const go = (i) => { if (i >= L.length) { fin(); return; } const k = L[i]; scene(k, v, k === "mail" ? null : ME, STORY[k].p.length ? picks(k, v, i === L.length - 1 ? fx : null) : null, () => (AFTER_PAGE[k] ? AFTER_PAGE[k](v, () => go(i + 1)) : go(i + 1))); };
+  // 之前的版本沒有出現過頭條：收到信以前先補上
+  const p0 = n === 1 && plog()[0]; if (p0 && !p0.news) { p0.news = 1; shotPaper(p0.v, () => go(0)); } else go(0);
 }
 { const due0 = window.hurtDue; window.hurtDue = () => due0() || pubDue() >= 0;
   const aw = window.afterWeekSequence; window.afterWeekSequence = function (cgs, encs, dates, done) { return aw.call(this, cgs, encs, dates, () => { const n = due0() || log().some((x) => x.w === state.week) ? -1 : pubDue(); if (n < 0) done(); else playPub(n, done); }); };
@@ -428,7 +452,7 @@ page.list = () => {
     return { id: `ys_${k}`, src: src(k) || ASSETS.characters[ME], kind: src(k) ? "pic" : "who", group: g, title: `⭐ ${e.t}`, sub: `第 ${w} 週・${ASSETS.backgrounds[e.bg].label}`, play: (back) => memoirReplay("w:", ME, "", k === "seat" ? [raw(k), raw("ike")] : [raw(k)], back, e.t, `第 ${w} 週`) }; }));
   const at = L.reduce((m, x, j) => (x.group === g ? j + 1 : m), L.length);
   L.splice(at, 0, ...plog().map(({ w, v }, n) => { const ks = PUB[n], k = PUB_CG[ks[0]], e = STORY[k];
-    return { id: `yp_${k}`, src: src(k) || ASSETS.characters[ME], kind: src(k) ? "pic" : "who", group: g, title: `🎫 ${e.t}`, sub: `第 ${w} 週・這次，我不藏了`, play: (back) => memoirReplay("w:", ME, "", ks.flatMap((x) => [{ bg: STORY[x].bg, fx: STORY[x].fx, raw: () => ({ lines: body(x, v), choices: STORY[x].p.length ? picks(x, v) : [] }) }, ...(x === "show" ? [{ page: (next) => pubFeed(v, next) }] : [])]), back, e.t, `第 ${w} 週`) }; }));
+    return { id: `yp_${k}`, src: src(k) || ASSETS.characters[ME], kind: src(k) ? "pic" : "who", group: g, title: `🎫 ${e.t}`, sub: `第 ${w} 週・這次，我不藏了`, play: (back) => memoirReplay("w:", ME, "", ks.flatMap((x) => [{ bg: STORY[x].bg, fx: STORY[x].fx, raw: () => ({ lines: body(x, v), choices: STORY[x].p.length ? picks(x, v) : [] }) }, ...(AFTER_PAGE[x] ? [{ page: (next) => AFTER_PAGE[x](v, next) }] : [])]), back, e.t, `第 ${w} 週`) }; }));
   return L;
 };
 window.YateStory = { STORY, CG, due, play, pubDue, playPub };
