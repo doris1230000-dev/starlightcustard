@@ -333,7 +333,7 @@ const EXCLUSIVE_DATE_SCRIPTS = {
     park: {
       preferred: false,
       cgMinAffection: 28,
-      cg: "images/cg_lml_park_swing.jpg",
+      cg: "images/cg_lml_park_swing_v2.jpg",
       lines: [
         { speaker: "林茉莉", text: "公園的鞦韆好久沒坐了，會不會太幼稚啊？" },
         { speaker: "夏雨澄", text: "沒人看的時候，幼稚一點也沒關係。" },
@@ -878,8 +878,8 @@ const cgAsset = (p) => (p ? "assets/" + String(p).split("/").pop() : null);
 // 已放進 assets/ 的約會 CG 檔名；不在清單內的先用角色立繪暫代（避免讀取不存在的圖）
 // 補圖後把檔名加進來即可，例如 "cg_ab_cinema_review.jpg"
 const DATE_CG_READY = new Set(["cg_sy_shopping_street.jpg", "cg_sy_park_bench.jpg", "cg_sy_spa_room.jpg", "cg_sy_cinema_dark.jpg", "cg_gty_shopping_street.jpg", "cg_gty_park_walk.jpg", "cg_gty_spa_lounge.jpg", "cg_gty_cinema_seat.jpg",
-  "cg_lml_shopping_street.jpg", "cg_lml_park_swing.jpg", "cg_lml_spa_relax.jpg", "cg_lml_cinema_popcorn.jpg"]);
-const DATE_CG_VARIANTS = { "cg_lml_shopping_street.jpg": 3, "cg_lml_park_swing.jpg": 3, "cg_lml_spa_relax.jpg": 3, "cg_lml_cinema_popcorn.jpg": 3 };
+  "cg_lml_shopping_street.jpg", "cg_lml_park_swing_v2.jpg", "cg_lml_spa_relax.jpg", "cg_lml_cinema_popcorn.jpg"]);
+const DATE_CG_VARIANTS = { "cg_lml_shopping_street.jpg": 3, "cg_lml_spa_relax.jpg": 3, "cg_lml_cinema_popcorn.jpg": 3 };
 function dateCgImage(ch, cgPath) {
   if (!cgPath) return null;
   const file = String(cgPath).split("/").pop();
