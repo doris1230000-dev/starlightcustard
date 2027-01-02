@@ -920,6 +920,8 @@
     /* 人物立繪區：位於標題列與底部面板之間，整張立繪 contain，頭臉不會被對話框或標題裁切 */
     #loc-main { position: relative; z-index: 2; flex: 1; min-height: 0; pointer-events: none; }
     #loc-portrait { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 100%; max-height: 560px; width: auto; max-width: 92%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+    /* 亞特的旅行立繪：背景多半很亮，不加黑色陰影 */
+    #loc-portrait:is([src*="yichen_summer"], [src*="yichen_spring"], [src*="yichen_shirt"], [src*="yichen_jacket"]) { filter: none; }
     #loc-portrait[hidden] { display: none; }
     #loc-bottom { position: relative; z-index: 4; display: flex; flex-direction: column; }
     #loc-toggle { align-self: flex-end; margin: 0 10px 6px; background: rgba(255,250,240,.96); font-size: 12px; padding: 4px 10px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
