@@ -1921,7 +1921,7 @@ route("locFarewell", () => locState.npc, (ch) => celebBye(ch));
 route("startStageChat", (ch) => ch, (ch) => celebSmallTalk(ch));
 route("startChat", (ch) => ch, (ch, _c, id) => celebTopic(ch, id));
 route("sendGift", (ch) => ch, (ch, _c, id) => celebGift(ch, id));
-route("dateVenuesFor", (ch) => ch, (ch) => VENUES.filter(([v]) => CELEBS[ch].dates[v] && (!CELEBS[ch].dates[v].love || dateStage(ch) === 2)).map(([v, l]) => ({ id: v === "fun" ? "amusement_park" : v, label: `${l}・${CELEBS[ch].dates[v].t}`, name: l, bg: PLACES[v] ? PLACES[v].bg : "v_" + v })));
+route("dateVenuesFor", (ch) => ch, (ch) => VENUES.filter(([v]) => CELEBS[ch].dates[v] && (!CELEBS[ch].dates[v].love || (dateStage(ch) === 2 && state.week - (C().partnerWeek || state.week) >= LOVE_PLACE_WEEKS))).map(([v, l]) => ({ id: v === "fun" ? "amusement_park" : v, label: `${l}・${CELEBS[ch].dates[v].t}`, name: l, bg: PLACES[v] ? PLACES[v].bg : "v_" + v })));
 route("confirmDatePlan", () => state.selectedChar, (ch) => celebBook(ch));
 const _openModal = window.openInteractModal, _closeModal = window.closeInteractModal, _renderModal = window.renderInteractModal;
 const onlyDate = (on) => { byId("mode-chat").hidden = byId("mode-gift").hidden = on; };   // 從訊息答應邀約時，只選日子
@@ -3159,7 +3159,8 @@ const DATE_CG = { jiangYiChen: {
   love: { street: { g0: [1, 7], g1: [0, 6] }, board: { g0: [2, 7], g1: [0, 6] }, park: { g0: [0, 2], g1: 1, p0: [0, 1] }, spa: { a: 1, g0: 1, g1: 1 }, fun: { g0: 1, g1: 1, p0: 1 }, movie: { g0: 1, g1: 1, p0: 1 }, cafe: { g0: 1, g1: 1, s1: 1 }, aquarium: { g0: [1, 5], g1: 1, s1: [1, 9] }, bowling: { g0: 1, g1: 1, p0: 1 }, trattoria: { g0: 1 } },
   pair: { park: { p1: [1, 7] }, fun: { p1: [1, 6] }, movie: { p1: [0, 7], p2: [6, 12, 2] }, street: { p1: [1, 7] }, board: { p1: [1, 7] }, spa: { p1: 1, p0: [3, 6, 2] }, bowling: { p1: 1, s2: [2, 3] }, trattoria: { p0: 1 }, cafe: { p1: 1, p0: [2, 3], s2: 1 }, aquarium: { p1: 1, p0: [0, 99, 2], s2: [0, 99, 2] } } } };   // pair＝交往後專用；第三個數字＝第幾張，沒有專用圖的地點沿用 love
 const DATE_CG_SRC = { jiangYiChen: (v, kind) => `assets/cg_at_${v}${kind}.jpg` };
-/* ---------- 亞特：交往後才有的約會地點（love: true＝只有交往中才會出現在選單；第一次去先演有圖的那段） ---------- */
+/* ---------- 亞特：交往後才有的約會地點（love: true＝交往滿 LOVE_PLACE_WEEKS 週才會出現在選單；第一次去先演有圖的那段） ---------- */
+const LOVE_PLACE_WEEKS = 12;   // 開始交往滿幾週才出現
 VENUES.push(["zoo", "動物園"], ["arcade", "遊戲中心"], ["nightmkt", "夜市"], ["stars", "天文館"]);
 Object.assign(CELEBS.jiangYiChen.dates, { zoo: { t: "很受動物歡迎", love: true }, arcade: { t: "第三十一次", love: true }, nightmkt: { t: "吃到最後一攤", love: true }, stars: { t: "飯糰座", love: true } });
 Object.assign(STAGE_SCRIPT.jiangYiChen, {
