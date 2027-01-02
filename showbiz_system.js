@@ -1029,11 +1029,11 @@ const FEST_FLIRT = {
   window.ReadSkip = { count: () => read.size, isOn: () => on, stop, flush, clear() { read.clear(); flush(); } };
   const st = document.createElement("style"); st.textContent = `.dlg-footer .ff-btn{order:-1;margin-right:auto}`; document.head.appendChild(st);
 }
-/* ---------- 存檔點：選單的「存檔」「讀檔」共用同一個視窗，共 12 格 ----------
- * 平常的進度仍會自動存檔（STORAGE_KEY）；這 12 格是玩家自己留的存檔點，內容就是整份 state，另外記下 _savedAt
+/* ---------- 存檔點：選單的「存檔」「讀檔」共用同一個視窗，共 20 格 ----------
+ * 平常的進度仍會自動存檔（STORAGE_KEY）；這 20 格是玩家自己留的存檔點，內容就是整份 state，另外記下 _savedAt
  * 1～3 格沿用原本「製作人備忘」的槽位，舊存檔直接看得到 */
 {
-  const MAX = 12, KEY = (n) => `starlight_custard_slot_${n}`;
+  const MAX = 20, KEY = (n) => `starlight_custard_slot_${n}`;
   let mode = "save", ask = null, msg = "";   // ask：{ n, act } 等玩家確認的那一格
   const read = (n) => { try { const s = JSON.parse(localStorage.getItem(KEY(n)) || "null"); return s && s.heroName ? s : null; } catch (e) { return null; } };
   const busy = () => Boolean(activeDialogueQueue) || runnerState.running;
