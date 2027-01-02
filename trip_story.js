@@ -18,7 +18,7 @@ bg("t_maple", "楓葉老街", "scene_trip_maple"); bg("t_stream_au", "楓葉林�
 bg("t_slope", "初學者雪道", "scene_trip_slope"); bg("t_snow", "雪地的木屋", "scene_trip_snowyard"); bg("t_lodge", "木屋的客廳", "scene_trip_lodge");
 // 這幾個場景穿的是和服、浴衣、雪衣，和立繪的衣服不同：不放立繪
 const SOLO = ["t_cabin2", "t_bay", "t_sakura2", "t_creek", "t_ryokan", "t_maple", "t_stream_au", "t_ryokan_au", "t_tatami_au", "t_slope", "t_snow", "t_lodge"], _enter = window.enterScene; window.enterScene = function (b) { const r = _enter.apply(this, arguments); byId("loc-screen").dataset.solo = SOLO.includes(b) ? "1" : ""; return r; };
-{ const st = document.createElement("style"); st.textContent = `#loc-screen[data-solo="1"] #loc-portrait{display:none}#loc-screen[data-venue=tripnight] #loc-bg{filter:brightness(.4) saturate(.75) hue-rotate(12deg)}#loc-screen[data-venue=tripdusk] #loc-bg{filter:sepia(.7) saturate(2.1) hue-rotate(-22deg) brightness(.78)}#loc-screen[data-venue=tripsnow] #loc-bg{filter:sepia(.9) hue-rotate(185deg) saturate(1.9) brightness(.5)}`; document.head.appendChild(st); }
+{ const st = document.createElement("style"); st.textContent = `#loc-screen[data-solo="1"] #loc-portrait{display:none}#loc-screen[data-venue=tripnight] #loc-bg{filter:brightness(.4) saturate(.75) hue-rotate(12deg)}#loc-screen[data-venue=tripdusk] #loc-bg{filter:sepia(.7) saturate(2.1) hue-rotate(-22deg) brightness(.78)}`; document.head.appendChild(st); }
 
 const TRIPS = {
   sea: { name: "海島", icon: "🏝️", t: "不用趕時間", season: [23, 35], keep: "折起來的小島地圖", home: "t_beach", cover: "cg_at_trip_sea_dive",
@@ -527,7 +527,7 @@ const TRIPS = {
 { const N = "韓瑞俊", who = "luChengQian";
 bg("t_it_street", "義大利的山城", "scene_trip_it_street"); bg("t_it_dusk", "山城的石階", "scene_trip_it_street", "tripdusk"); bg("t_it_room", "山城的小旅館", "scene_trip_it_room");
 bg("t_gr_square", "白色的小廣場", "scene_trip_gr_square"); bg("t_gr_port", "港口旁的廣場", "scene_trip_gr_square"); bg("t_gr_roof", "旅館的屋頂", "scene_trip_gr_roof");
-bg("t_fi_cabin", "雪地的小屋", "scene_trip_logcabin"); bg("t_fi_wood", "下雪的森林", "scene_trip_snowyard", "tripsnow"); bg("t_fi_glass", "玻璃屋頂的小屋", "scene_trip_glass");
+bg("t_fi_cabin", "雪地的小屋", "scene_trip_logcabin"); bg("t_fi_wood", "下雪的森林", "scene_trip_fi_wood"); bg("t_fi_glass", "玻璃屋頂的小屋", "scene_trip_glass");
 SOLO.push("t_it_street", "t_it_dusk", "t_it_room", "t_gr_square", "t_gr_port", "t_gr_roof", "t_fi_cabin", "t_fi_wood", "t_fi_glass");
 Object.assign(TRIPS, {
   italy: { who, name: "義大利", icon: "🌻", t: "沒有人認識他", season: [18, 26], keep: "一次都沒有戴的帽子", home: "t_it_street", cover: "cg_rj_trip_it_kiss",
@@ -674,11 +674,11 @@ Object.assign(TRIPS, {
       { t: "", day: "去看馴鹿。馴鹿一直跟著他走，因為他最安靜。", s: [] },
       { t: "提燈", day: "走進森林裡了。雪踩起來，像在咬餅乾。", s: [
         { bg: "t_fi_wood", cg: "cg_rj_trip_fi_coat", l: [
-          [S, "天很早就黑了。兩人提著一盞燈離開小屋，往下雪的森林裡走。"],
+          [S, "天很早就黑了。兩人提著一盞燈，走進下雪的森林。走到樹林深處，韓瑞俊把燈輕輕放在雪地上。"],
           [H, "好安靜喔。"],
           [N, "嗯。"],
-          [H, "只聽得到我們的腳步聲。"],
-          [S, "{heroName}搓了搓手，呼出一口白色的氣。韓瑞俊把提燈放在雪地上，解開了大衣。"],
+          [H, "剛剛一路上，只聽得到我們的腳步聲。"],
+          [S, "{heroName}搓了搓手，呼出一口白色的氣。韓瑞俊看了她一眼，解開了大衣。"],
           [S, "他從身後把她包了進去，低下頭，臉頰貼著她的臉頰。", "", 1],
           [H, "……你這樣不會冷嗎？", "", 1],
           [N, "不會。", "", 1],
