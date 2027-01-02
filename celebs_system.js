@@ -1921,7 +1921,7 @@ route("locFarewell", () => locState.npc, (ch) => celebBye(ch));
 route("startStageChat", (ch) => ch, (ch) => celebSmallTalk(ch));
 route("startChat", (ch) => ch, (ch, _c, id) => celebTopic(ch, id));
 route("sendGift", (ch) => ch, (ch, _c, id) => celebGift(ch, id));
-route("dateVenuesFor", (ch) => ch, (ch) => VENUES.filter(([v]) => CELEBS[ch].dates[v] && (!CELEBS[ch].dates[v].love || (dateStage(ch) === 2 && state.week - (C().partnerWeek || state.week) >= LOVE_PLACE_WEEKS))).map(([v, l]) => ({ id: v === "fun" ? "amusement_park" : v, label: `${l}・${CELEBS[ch].dates[v].t}`, name: l, bg: PLACES[v] ? PLACES[v].bg : "v_" + v })));
+route("dateVenuesFor", (ch) => ch, (ch) => VENUES.filter(([v]) => CELEBS[ch].dates[v] && (!CELEBS[ch].dates[v].love || lovePlaces(ch))).map(([v, l]) => ({ id: v === "fun" ? "amusement_park" : v, label: `${l}・${CELEBS[ch].dates[v].t}`, name: l, bg: PLACES[v] ? PLACES[v].bg : "v_" + v })));
 route("confirmDatePlan", () => state.selectedChar, (ch) => celebBook(ch));
 const _openModal = window.openInteractModal, _closeModal = window.closeInteractModal, _renderModal = window.renderInteractModal;
 const onlyDate = (on) => { byId("mode-chat").hidden = byId("mode-gift").hidden = on; };   // 從訊息答應邀約時，只選日子
@@ -2156,6 +2156,7 @@ function renewAfterMsg() {
 function weeklyMessages() {
   const c = C(), got = [], added = PHONE.filter(canSwap);
   for (const ch of added) { c.contact.push(ch); pushMsg(ch, "them", helloOf(ch)); }   // 沒按道別就離開的，週末補加
+  { const ch = "jiangYiChen"; if (!c.placesMsg && lovePlaces(ch) && !Object.keys(CELEBS[ch].dates).some((v) => CELEBS[ch].dates[v].love && c.dateSeen[ch + "_" + v]) && hasContact(ch) && !pendingReply(ch) && !state.ended && !(window.TripStory && TripStory.away(state.week - 1))) { c.placesMsg = state.week; pushMsg(ch, "them", PLACES_MSG[0], { reply: "places" }); got.push(ch); } }
   for (const ch of PHONE.filter((k) => hasContact(k) && !added.includes(k)).sort(() => Math.random() - 0.5)) {
     if (got.length >= 2) break;   // 每週最多兩位主動傳來，避免洗版
     const d = who(ch);
@@ -2192,7 +2193,7 @@ function celebReply(ch, i) {
     if (i === 0) { pushMsg(ch, "me", "好啊，一起去！"); pushMsg(ch, "them", d.inviteMsg[1]); (C().inviteOk = C().inviteOk || {})[ch] = state.week; replyGain(ch); refresh(); celebMenu(ch, "date"); return; }
     pushMsg(ch, "me", "這次可能沒辦法……抱歉。"); pushMsg(ch, "them", d.inviteMsg[2]); C().dateWeek[ch] = state.week;
   } else {
-    const r = (m.reply === "trip" ? [0, { [i]: TripStory.reply(m, i) }] : m.reply === "award" ? [0, window.AWARD_MSG[ch][m.ai][2]] : m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? afterOf(ch, m) : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i], late = C().msgs[ch].slice(-1)[0] !== m; delete m.reply;
+    const r = (m.reply === "trip" ? [0, { [i]: TripStory.reply(m, i) }] : m.reply === "places" ? PLACES_MSG : m.reply === "award" ? [0, window.AWARD_MSG[ch][m.ai][2]] : m.reply === "like" ? [0, LIKE_MSG[ch][m.li][2]] : m.reply === "after" ? afterOf(ch, m) : [d.msgs[m.reply][1], d.msgs[m.reply][2]])[1][i], late = C().msgs[ch].slice(-1)[0] !== m; delete m.reply;
     pushMsg(ch, "me", r[0], late ? { q: quoteText(m) } : null); pushMsg(ch, "them", r[1]); replyGain(ch);
   }
   refresh(); celebPanel("thread", ch);
@@ -2245,7 +2246,7 @@ function celebPanel(view, ch) {
       const qt = quoteOf(ch, all, n), t = (qt ? `<small class="cb-q">回覆「${esc(fmtText(qt))}」</small>` : "") + esc(fmtText(m.t)), sep = m.w !== w ? `<div class="cb-sep">第 ${w = m.w} 週</div>` : "";
       return sep + `<div class="cb-b ${m.from}"${n >= all.length - fresh ? ` style="animation:cbin .3s ${((n - all.length + fresh) * 0.7).toFixed(1)}s both"` : ""}>${m.k === "voice" ? `<details><summary>▶ 🎙️ 語音訊息 ${m.len}</summary>${t}</details>` : m.k === "photo" ? `<div class="cb-photo">📷 ${t}</div>` : t}</div>`;
     }).join("");
-    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "trip" ? TripStory.opts(pend) : pend.reply === "award" ? window.AWARD_MSG[ch][pend.ai][2] : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? afterOf(ch, pend)[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
+    const opts = pend ? (pend.invite ? ["好啊，一起去！", "這次可能沒辦法……"] : (pend.reply === "trip" ? TripStory.opts(pend) : pend.reply === "places" ? PLACES_MSG[1] : pend.reply === "award" ? window.AWARD_MSG[ch][pend.ai][2] : pend.reply === "like" ? LIKE_MSG[ch][pend.li][2] : pend.reply === "after" ? afterOf(ch, pend)[1] : d.msgs[pend.reply][2]).map((r) => r[0])) : null;
     box.innerHTML = `<div class="cb-top">${back("list")}<b>${d.name}</b><button class="ghost" onclick="celebPanel('profile','${ch}')">檔案</button></div><div class="cb-log" id="cb-log">${body}</div>
       <div class="cb-acts">${window.TripStory ? TripStory.phoneBtn(ch) : ""}${inviteOpen(ch) ? `<button class="cb-topic" onclick="celebMenu('${ch}','date')">📅 選約會的日子</button>` : ""}${opts ? (pend !== all[all.length - 1] ? `<div class="cb-re">回覆「${esc(fmtText(quoteText(pend)))}」</div>` : "") + opts.map((t, i) => `<button onclick="celebReply('${ch}',${i})">${esc(fmtText(t))}</button>`).join("")
         : opened ? `<div class="interact-card-desc">今天已經傳過訊息了。</div>` : chatTopics(ch).map(({ t, i }) => `<button class="cb-topic" onclick="celebTopicMsg('${ch}',${i})">${esc(fmtText(t[1]))}</button>`).join("") + [["hi", "☀️ 道早安"], ["care", "💗 關心一下"], ["share", "📷 分享工作"]].map(([k, l]) => `<button onclick="celebOpen('${ch}','${k}')">${l}</button>`).join("")}</div>${phoneDateBtn(ch)}
@@ -3161,6 +3162,8 @@ const DATE_CG = { jiangYiChen: {
 const DATE_CG_SRC = { jiangYiChen: (v, kind) => `assets/cg_at_${v}${kind}.jpg` };
 /* ---------- 亞特：交往後才有的約會地點（love: true＝交往滿 LOVE_PLACE_WEEKS 週才會出現在選單；第一次去先演有圖的那段） ---------- */
 const LOVE_PLACE_WEEKS = 12;   // 開始交往滿幾週才出現
+const lovePlaces = (ch) => dateStage(ch) === 2 && state.week - (C().partnerWeek || state.week) >= LOVE_PLACE_WEEKS;
+const PLACES_MSG = ["報告！我列了一張清單！動物園、遊戲中心、夜市、天文館，都是我們還沒有一起去過的地方！", [["從第一個開始，一個一個去！", "好！！我現在就去查動物園幾點開門！……我要帶飯糰！"], ["你列了多久呀？", "三天！……好啦，本來有二十個，我先選了四個最想跟妳去的。"], ["夜市可以排第一個嗎？", "可以！！那我從今天開始留肚子！……明天開始好了，我剛剛吃了蛋糕。"]]];   // 新地點出現的那一週，亞特傳來的訊息（一次）
 VENUES.push(["zoo", "動物園"], ["arcade", "遊戲中心"], ["nightmkt", "夜市"], ["stars", "天文館"]);
 Object.assign(CELEBS.jiangYiChen.dates, { zoo: { t: "很受動物歡迎", love: true }, arcade: { t: "第三十一次", love: true }, nightmkt: { t: "吃到最後一攤", love: true }, stars: { t: "飯糰座", love: true } });
 Object.assign(STAGE_SCRIPT.jiangYiChen, {
