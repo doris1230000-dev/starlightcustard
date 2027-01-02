@@ -337,13 +337,13 @@ const EXCLUSIVE_DATE_SCRIPTS = {
       lines: [
         { speaker: "林茉莉", text: "公園的鞦韆好久沒坐了，會不會太幼稚啊？" },
         { speaker: "夏雨澄", text: "沒人看的時候，幼稚一點也沒關係。" },
-        { speaker: "林茉莉", text: "那你幫我推一下，不要太高喔～" }
+        { speaker: "林茉莉", text: "那你陪我一起晃，不要太高喔～" }
       ],
       choices: [
         {
-          label: "輕輕推著鞦韆，陪她聊出道前的夢想",
+          label: "輕輕晃著鞦韆，陪她聊出道前的夢想",
           internalEffects: { stress: -8, affection: { linMoLi: 6 } },
-          reply: "林茉莉回頭笑著說：『有你在真好。』"
+          reply: "林茉莉轉過頭，笑著說：『有你在真好。』"
         },
         {
           label: "坐在旁邊分享零食，聽她吐槽經紀人",
