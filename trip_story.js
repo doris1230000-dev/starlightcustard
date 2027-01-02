@@ -1,6 +1,6 @@
 /* =====================================================================
- * 和亞特出國旅行（交往中才有）：一趟一整週，行程鎖定，每天一段；每趟只去一次
- *   - 邀約：季節內亞特會傳訊息來約；女主也可以在見面或訊息裡主動約。婉拒沒有懲罰，季節內可以再約
+ * 和亞特、韓瑞俊出國旅行（交往中才有；TRIPS 的 who＝跟誰去，沒寫就是亞特）：一趟一整週，行程鎖定，每天一段；每趟只去一次
+ *   - 邀約：季節內他會傳訊息來約；女主也可以在見面或訊息裡主動約。婉拒沒有懲罰，季節內可以再約
  *   - 出發：答應之後最近的空週，避開頒獎典禮、生日、節日之約、約好的約會和住院；正在拍的通告順延一週
  *   - s＝當天的場景，空的就只有行程文字；換了衣服、不放立繪的場景寫在 SOLO
  *   - 台詞 [誰, 文字, 表情, 圖]；第 4 格寫 1 的行會放這一段的圖
@@ -18,7 +18,7 @@ bg("t_maple", "楓葉老街", "scene_trip_maple"); bg("t_stream_au", "楓葉林�
 bg("t_slope", "初學者雪道", "scene_trip_slope"); bg("t_snow", "雪地的木屋", "scene_trip_snowyard"); bg("t_lodge", "木屋的客廳", "scene_trip_lodge");
 // 這幾個場景穿的是和服、浴衣、雪衣，和立繪的衣服不同：不放立繪
 const SOLO = ["t_cabin2", "t_bay", "t_sakura2", "t_creek", "t_ryokan", "t_maple", "t_stream_au", "t_ryokan_au", "t_tatami_au", "t_slope", "t_snow", "t_lodge"], _enter = window.enterScene; window.enterScene = function (b) { const r = _enter.apply(this, arguments); byId("loc-screen").dataset.solo = SOLO.includes(b) ? "1" : ""; return r; };
-{ const st = document.createElement("style"); st.textContent = `#loc-screen[data-solo="1"] #loc-portrait{display:none}#loc-screen[data-venue=tripnight] #loc-bg{filter:brightness(.4) saturate(.75) hue-rotate(12deg)}`; document.head.appendChild(st); }
+{ const st = document.createElement("style"); st.textContent = `#loc-screen[data-solo="1"] #loc-portrait{display:none}#loc-screen[data-venue=tripnight] #loc-bg{filter:brightness(.4) saturate(.75) hue-rotate(12deg)}#loc-screen[data-venue=tripdusk] #loc-bg{filter:sepia(.7) saturate(2.1) hue-rotate(-22deg) brightness(.78)}#loc-screen[data-venue=tripsnow] #loc-bg{filter:sepia(.9) hue-rotate(185deg) saturate(1.9) brightness(.5)}`; document.head.appendChild(st); }
 
 const TRIPS = {
   sea: { name: "海島", icon: "🏝️", t: "不用趕時間", season: [23, 35], keep: "折起來的小島地圖", home: "t_beach", cover: "cg_at_trip_sea_dive",
@@ -523,9 +523,201 @@ const TRIPS = {
     ] }
 };
 
+/* ---------- 韓瑞俊的三趟（who＝跟誰去；沒寫就是亞特） ---------- */
+{ const N = "韓瑞俊", who = "luChengQian";
+bg("t_it_street", "義大利的山城", "scene_trip_it_street"); bg("t_it_dusk", "山城的石階", "scene_trip_it_street", "tripdusk"); bg("t_it_room", "山城的小旅館", "scene_trip_it_room");
+bg("t_gr_square", "白色的小廣場", "scene_trip_gr_square"); bg("t_gr_port", "港口旁的廣場", "scene_trip_gr_square"); bg("t_gr_roof", "旅館的屋頂", "scene_trip_gr_roof");
+bg("t_fi_cabin", "雪地的小屋", "scene_trip_logcabin"); bg("t_fi_wood", "下雪的森林", "scene_trip_snowyard", "tripsnow"); bg("t_fi_glass", "玻璃屋頂的小屋", "scene_trip_glass");
+SOLO.push("t_it_street", "t_it_dusk", "t_it_room", "t_gr_square", "t_gr_port", "t_gr_roof", "t_fi_cabin", "t_fi_wood", "t_fi_glass");
+Object.assign(TRIPS, {
+  italy: { who, name: "義大利", icon: "🌻", t: "沒有人認識他", season: [18, 26], keep: "一次都沒有戴的帽子", home: "t_it_street", cover: "cg_rj_trip_it_kiss",
+    ask: ["我有七天假。想帶妳去一個，沒有人認識我的地方。", [["好啊！要去哪裡？", "義大利。……我已經查好路了。"], ["這次先不要", "沒關係。山不會走。"]]],
+    me: { btn: "約他去義大利", l: [[H, "我們去義大利好不好？聽說那裡的山城很安靜。"], [N, "好。"], [H, "你不用考慮一下嗎？"], [N, "不用。……我去找護照。", "shy"]] },
+    back: ["今天出門，又戴帽子了。", [["不習慣嗎？", "嗯。比較想走路中間。"], ["那回家再脫掉就好啦", "好。……妳會在嗎？"]]],
+    days: [
+      { t: "只有一張風景", day: "到山城了！坡好多，花也好多。", s: [
+        { bg: "t_it_street", cg: "cg_rj_trip_it_street", l: [
+          [S, "山城的石板路沿著坡道往上，兩旁是暖黃色的老房子，窗台上開滿了花。"],
+          [S, "{heroName}走在前面拍花。韓瑞俊提著兩個人的行李，安靜地跟在後面。", "", 1],
+          [H, "你都不拍照嗎？", "", 1],
+          [N, "拍了。", "", 1],
+          [H, "什麼時候？", "", 1],
+          [S, "他把手機遞給她。裡面是她下車的樣子、看花的樣子、走錯路又走回來的樣子。"],
+          [H, "怎麼全部都是我？"],
+          [N, "風景也有。"],
+          [S, "{heroName}一直往後滑，真的找到了。一張。"],
+          [H, "這張還拍到我的袖子耶！"],
+          [N, "……嗯。所以留著。", "shy"]] }] },
+      { t: "", day: "早餐店的奶奶一直拿麵包給他。他一個都不敢拒絕。", s: [] },
+      { t: "走在路中間", day: "他今天忘記戴帽子。我沒有提醒他。", s: [
+        { bg: "t_it_dusk", cg: "cg_rj_trip_it_kiss", l: [
+          [S, "傍晚，兩個人走下長長的石階。韓瑞俊忽然停下腳步，摸了摸頭。"],
+          [N, "帽子忘在旅館了。"],
+          [H, "要回去拿嗎？"],
+          [S, "一位賣花的老爺爺從旁邊經過，對他們點點頭，又走了。沒有人回頭，也沒有人拿起手機。"],
+          [N, "……不用了。"],
+          [S, "他牽起{heroName}的手，第一次走在路的正中間。"],
+          [H, "感覺怎麼樣？"],
+          [N, "路比想像中寬。"],
+          [S, "夕陽把石階染成金色。他忽然把她拉近，就在路中間吻了她。", "", 1],
+          [S, "風把她的裙子吹了起來。過了很久，他才慢慢放開。", "", 1],
+          [H, "這、這裡是外面耶！", "", 1],
+          [N, "嗯。", "", 1],
+          [N, "沒有人認識我。", "", 1]] }] },
+      { t: "", day: "在小店躲太陽，吃了三種口味的冰。", s: [] },
+      { t: "", day: "他一個人在陽台看書。走近才發現，是義大利文的。", s: [] },
+      { t: "", day: "整天都在散步。他走在路中間，越走越習慣。", s: [] },
+      { t: "妳看我的時候", day: "今天走了好多路。晚上的燈，像星星掉在山上。", s: [
+        { bg: "t_it_room", cg: "cg_rj_trip_it_window", l: [
+          [S, "最後一個晚上，兩人回到山城的小旅館。{heroName}站在窗邊，看著遠處一層一層的燈火。"],
+          [S, "韓瑞俊從身後環住她，臉輕輕靠著她的頭髮。", "", 1],
+          [H, "這幾天，真的沒有人認出你耶。", "", 1],
+          [N, "嗯。", "", 1],
+          [H, "你不會覺得怪怪的嗎？", "", 1],
+          [N, "不會。這樣很好。", "", 1],
+          [H, "哪裡好？", "", 1],
+          [N, "妳看我的時候，不用先看旁邊有沒有人。", "", 1],
+          [S, "{heroName}轉過身。他低頭吻了她一下，停了一會兒，又吻了一次。這次，他沒有放開。"]],
+          p: [["你這幾天，一直在偷看我吧？", [[N, "不算偷看。"], [N, "我沒有藏。"], [S, "他說得很平靜，耳朵卻紅透了。"]]],
+            ["（伸手勾住他的脖子）", [[S, "韓瑞俊停了一下，耳朵慢慢紅了。然後，他把她抱得很緊，吻了很久。"], [H, "……我快不能呼吸了啦。"], [N, "抱歉。……再一次，可以嗎？", "shy"]]]] },
+        { bg: "t_it_room", l: [
+          [S, "窗簾輕輕飄了起來。遠處的燈，一盞一盞熄了。"],
+          [S, "👒 那頂帽子，到最後一天都還放在桌上。"]] }] }
+    ] },
+  greece: { who, name: "希臘", icon: "🫒", t: "今天不用當主角", season: [36, 43], keep: "他拍的一張全家福，裡面都是不認識的人", home: "t_gr_square", cover: "cg_rj_trip_gr_hand",
+    ask: ["最近有一個禮拜沒有工作。要不要去看海？", [["要！我來看地圖！", "……好。我多帶一雙鞋。"], ["這次先不要", "那等妳。地圖我先收著。"]]],
+    me: { btn: "約他去希臘", l: [[H, "你每天都在當主角，要不要放假，去當路人？"], [N, "可以當多久？"], [H, "七天！"], [N, "好。我去收行李。", "happy"]] },
+    back: ["我買了無花果。今天吃，還是明天吃？", [["今天！我現在過去！", "好。走有燈的那條路。……那條真的比較近。"], ["明天好了", "好。那明天早一點來。"]]],
+    days: [
+      { t: "真的比較近", day: "今天由我帶路！……明天換他。", s: [
+        { bg: "t_gr_square", cg: "cg_rj_trip_gr_hand", l: [
+          [S, "白色的小鎮沿著山坡排列。{heroName}拿著地圖走在前面，韓瑞俊抱著剛買的午餐。"],
+          [H, "走這條路比較近！"],
+          [N, "妳剛才也這麼說。"],
+          [H, "這次是真的！"],
+          [S, "韓瑞俊看了一眼地圖，沒有說話，只是把午餐抱得更穩。"],
+          [S, "二十分鐘後，兩個人走到一個陌生的小廣場。"],
+          [H, "……我們是不是走錯了？"],
+          [N, "應該是。"],
+          [H, "你怎麼都不阻止我？"],
+          [N, "妳看起來很有信心。"],
+          [S, "{heroName}忍不住笑了。韓瑞俊低下頭，肩膀也輕輕抖了起來。"],
+          [S, "兩人坐在白色的矮牆上吃午餐。{heroName}伸手，替他擦掉嘴角的醬汁。"],
+          [S, "他忽然握住她的手，低頭，在她的手背上吻了一下。眼睛卻一直看著她。", "", 1],
+          [H, "……還、還有醬汁嗎？", "", 1],
+          [N, "沒有了。", "", 1]],
+          p: [["你今天很黏人耶。", [[N, "嗯。", "", 1], [H, "你都不否認喔？", "", 1], [N, "是真的。", "", 1]]],
+            ["那就不要放開。", [[S, "他把她拉到自己身邊，兩個人中間一點空位都沒有。"], [N, "本來就沒打算放。", "shy"]]]] }] },
+      { t: "", day: "他帶路。十分鐘就到了。我什麼都沒有說。", s: [] },
+      { t: "請幫我們拍照", day: "他今天是攝影師。很嚴格的那種。", s: [
+        { bg: "t_gr_port", cg: "cg_rj_trip_gr_photo", l: [
+          [S, "港口旁邊，一家人笑著走過來，把相機遞給了韓瑞俊。"],
+          [H, "他們想請你幫忙拍照！"],
+          [N, "……我來拍？"],
+          [S, "他拿著相機看了一會兒，往左走三步，又蹲了下來。"],
+          [N, "請往右邊一點。爺爺的臉，被影子擋住了。"],
+          [S, "他一共拍了十二張。一家人看完照片，高興得送他一袋無花果，還說要寄一張給他。"],
+          [H, "他們一定覺得，你是很厲害的攝影師！"],
+          [N, "沒有人問我的名字。"],
+          [H, "你會失望嗎？"],
+          [N, "不會。我今天拍得很好。", "happy"],
+          [S, "他拿出自己的相機，蹲下來，把鏡頭對準了她。", "", 1],
+          [H, "換我了嗎？那你要拍好看一點喔！", "", 1],
+          [S, "過了很久，都沒有聽到快門的聲音。", "", 1],
+          [H, "你怎麼一直不按？", "", 1],
+          [N, "……忘了。", "", 1]] }] },
+      { t: "", day: "在海邊坐了一個下午。他睡著了，我幫他擋太陽。", s: [] },
+      { t: "", day: "學會說「謝謝」了。他每家店都說得很認真。", s: [] },
+      { t: "", day: "一整天都沒有看手機。等一下，現在是幾點？", s: [] },
+      { t: "三十七顆星星", day: "屋頂可以躺著看星星。我數到三十七。", s: [
+        { bg: "t_gr_roof", cg: "cg_rj_trip_gr_roof", l: [
+          [S, "最後一個晚上，兩人躺在旅館白色的屋頂上，海風輕輕吹過來。"],
+          [H, "沒有工作、沒有鏡頭，你會不習慣嗎？"],
+          [N, "第一天有一點。"],
+          [H, "現在呢？"],
+          [N, "現在在想別的事。"],
+          [H, "什麼事？"],
+          [S, "韓瑞俊側過身，看了她很久。", "", 1],
+          [N, "……妳數完星星了嗎？", "", 1],
+          [H, "還沒，才三十七……", "", 1],
+          [S, "後面的數字，她沒有說完。他已經低頭吻了下來。", "", 1],
+          [H, "……害我忘記數到哪裡了。", "", 1],
+          [N, "三十七。", "", 1],
+          [S, "他又吻了她一次。這次，兩個人都沒有再數。", "", 1],
+          [S, "📷 回國以後，他收到了那張全家福。背面寫著：「謝謝那位攝影師。」"]] }] }
+    ] },
+  finland: { who, name: "芬蘭", icon: "🌌", t: "不說話也可以", season: [48, 8], keep: "寫滿話題的小紙條", home: "t_fi_cabin", cover: "cg_rj_trip_fi_aurora",
+    ask: ["想去看極光。可能看不到。", [["看不到也沒關係，我要去！", "好。衣服多帶一點。"], ["現在去會冷死啦！", "嗯。那等妳想冷的時候。"]]],
+    me: { btn: "約他去芬蘭", l: [[H, "我想去一個，什麼聲音都沒有的地方！"], [N, "芬蘭。"], [H, "你怎麼回答得那麼快？"], [N, "……想去很久了。", "shy"]] },
+    back: ["紙條在妳那裡嗎？還有十八個話題沒有用到。", [["那你現在說一個！", "第三個，「想妳」。……原本是寫「午餐」。"], ["不還你，我要收起來", "好。那我以後，想到什麼就說什麼。"]]],
+    days: [
+      { t: "天氣", day: "這裡好安靜。他今天一直在說天氣。", s: [
+        { bg: "t_fi_cabin", cg: "cg_rj_trip_fi_blanket", l: [
+          [S, "傍晚，雪把整片樹林都蓋成了白色。{heroName}坐在小屋的沙發上，看著窗外。"],
+          [S, "韓瑞俊端來一杯熱可可，在她旁邊坐下。"],
+          [N, "今天的天氣，很冷。"],
+          [H, "嗯，很冷。"],
+          [S, "過了一會兒。"],
+          [N, "明天，也很冷。"],
+          [H, "……瑞俊，你手上拿的是什麼？"],
+          [S, "是一張小紙條，寫滿了字。第一行是「天氣」，第二行是「馴鹿」。"],
+          [N, "怕妳跟我出來，會覺得無聊。", "shy"],
+          [H, "你準備了幾個話題？"],
+          [N, "二十個。"],
+          [S, "{heroName}把紙條摺好，放進自己的口袋，然後靠在他的肩上。", "", 1],
+          [H, "我們不用一直講話啊。", "", 1],
+          [S, "韓瑞俊拉起毯子，把兩個人一起包住。窗外的雪，安靜地下著。", "", 1],
+          [S, "過了很久，{heroName}快要睡著了。他低頭看著她，一直沒有移開視線。", "", "cg_rj_trip_fi_blanket2"],
+          [H, "……你在想下一個話題嗎？", "", "cg_rj_trip_fi_blanket2"],
+          [N, "沒有。", "", "cg_rj_trip_fi_blanket2"],
+          [S, "他把毯子拉高了一點，在她的額頭上，輕輕吻了一下。", "", "cg_rj_trip_fi_blanket2"]] }] },
+      { t: "", day: "去看馴鹿。馴鹿一直跟著他走，因為他最安靜。", s: [] },
+      { t: "提燈", day: "走進森林裡了。雪踩起來，像在咬餅乾。", s: [
+        { bg: "t_fi_wood", cg: "cg_rj_trip_fi_coat", l: [
+          [S, "天很早就黑了。兩人提著一盞燈離開小屋，往下雪的森林裡走。"],
+          [H, "好安靜喔。"],
+          [N, "嗯。"],
+          [H, "只聽得到我們的腳步聲。"],
+          [S, "{heroName}搓了搓手，呼出一口白色的氣。韓瑞俊把提燈放在雪地上，解開了大衣。"],
+          [S, "他從身後把她包了進去，低下頭，臉頰貼著她的臉頰。", "", 1],
+          [H, "……你這樣不會冷嗎？", "", 1],
+          [N, "不會。", "", 1],
+          [S, "她聽見他的心跳，比剛才的腳步聲還要快。", "", 1],
+          [H, "你的心跳好大聲。", "", 1],
+          [N, "……這裡太安靜了。", "", 1]] }] },
+      { t: "", day: "極光沒有來。他小聲跟我道歉，好像是他的錯。", s: [] },
+      { t: "", day: "一起煮了湯。窗戶全部都是霧，他在上面畫了一隻馴鹿。", s: [] },
+      { t: "", day: "下了一整天的雪。我們看了一整天的雪。", s: [] },
+      { t: "忘了抬頭", day: "極光來了！……可是我們差一點沒看到。", s: [
+        { bg: "t_fi_glass", cg: "cg_rj_trip_fi_aurora", l: [
+          [S, "最後一個晚上，兩人待在玻璃屋頂的小屋裡，等著極光。"],
+          [H, "今天會來嗎？"],
+          [N, "不知道。"],
+          [S, "兩個人都沒有再說話。他撥開她臉旁的頭髮，手停在她的臉頰上。"],
+          [N, "{heroName}。"],
+          [H, "嗯？"],
+          [N, "過來一點。"],
+          [S, "她才剛靠過去，就被他拉進懷裡。他吻了她，很深，也很久。", "", 1],
+          [S, "綠色和紫色的光，慢慢鋪滿了整片天空。沒有人抬頭。", "", 1],
+          [H, "……瑞俊，上面，在發光。", "", 1],
+          [N, "嗯。等一下再看。", "", 1]],
+          p: [["你今天怎麼這麼主動？", [[N, "平常也想。", "", 1], [H, "那平常怎麼不說？", "", 1], [N, "……平常，要趕時間。", "", 1]]],
+            ["（摸摸他的頭髮）", [[S, "他閉上眼睛，一動也不動，讓她摸了好一會兒。", "", 1], [N, "再一下。", "", 1], [H, "什麼再一下？", "", 1], [N, "都再一下。", "", 1]]]] },
+        { bg: "t_fi_glass", l: [
+          [S, "後來，{heroName}從口袋裡拿出那張小紙條，看到了最後一行。"],
+          [H, "第二十個話題……「可以親妳嗎」？"],
+          [N, "……本來想第一天就問。", "shy"],
+          [H, "那你為什麼先說天氣！"],
+          [N, "要照順序。"],
+          [S, "📝 那天晚上的極光，亮了很久。他們看到的，只有最後五分鐘。"]] }] }
+    ] }
+});
+}
+
 /* ---------- 紀錄與出發的日子 ---------- */
 const T = () => (state.trips = state.trips && typeof state.trips === "object" ? state.trips : {}), C = () => Celebs.C(), KEYS = Object.keys(TRIPS);
-const loving = () => !!C() && C().partner === ME && Birthdays.dating(ME) && Celebs.hasContact(ME);
+const who = (k) => TRIPS[k].who || ME, nm = (k) => CHARACTERS_META[who(k)].name, TRAVEL = [...new Set(KEYS.map(who))];
+const lover = () => { const p = C() && C().partner; return TRAVEL.includes(p) && Birthdays.dating(p) && Celebs.hasContact(p) ? p : null; };   // 現在能一起出國的人
 const inSeason = (k, w) => { const y = ((w - 1) % 52) + 1, [a, b] = TRIPS[k].season; return a <= b ? y >= a && y <= b : y >= a || y <= b; };
 const rec = (w) => KEYS.find((k) => T()[k] && T()[k].w === w) || null;
 const festWeek = (w) => Object.values(Festivals.DAY).some((d) => Math.floor(d.doy / 7) === (w - 1) % 52);   // 聖誕節、跨年、情人節那一週留給節日之約
@@ -535,49 +727,49 @@ const freeWeek = (k, w) => inSeason(k, w) && !festWeek(w) && w < state.maxWeeks 
 function depart(k) { for (let w = state.week + 1; w <= state.week + 5; w++) if (freeWeek(k, w)) return w; return 0; }
 // 現在可以約的那一趟：在一起四週以上、這趟還沒去過、手上沒有另一趟
 function open() {
-  if (!state || state.ended || window.MEMOIR_ON || !loving() || state.week - (C().partnerWeek ?? state.week) < TOGETHER || KEYS.some((k) => T()[k] && T()[k].w >= state.week)) return null;
+  if (!state || state.ended || window.MEMOIR_ON || !lover() || state.week - (C().partnerWeek ?? state.week) < TOGETHER || KEYS.some((k) => T()[k] && T()[k].w >= state.week)) return null;
   const gone = (k) => T()[k] && T()[k].w, twin = (k) => TRIPS[k].twin || KEYS.find((x) => TRIPS[x].twin === k);
-  return KEYS.find((k) => !gone(k) && !gone(twin(k)) && inSeason(k, state.week + 1) && depart(k)) || null;
+  return KEYS.find((k) => who(k) === lover() && !gone(k) && !gone(twin(k)) && inSeason(k, state.week + 1) && depart(k)) || null;
 }
 const away = (w) => !!rec(w);   // 那一週在國外
-const when = (k) => `第 ${T()[k].w} 週和亞特一起去${TRIPS[k].name}，一共七天。那一週不排工作。`;
-const msgs = () => C().msgs[ME] || [], waiting = () => msgs().find((m) => m.reply === "trip" && !m.back);
+const when = (k) => `第 ${T()[k].w} 週和${nm(k)}一起去${TRIPS[k].name}，一共七天。那一週不排工作。`;
+const waiting = (ch) => (C().msgs[ch] || []).find((m) => m.reply === "trip" && !m.back);
 function book(k, by) {
-  const w = depart(k); if (!w) return false; const m = waiting(); if (m) delete m.reply;
+  const w = depart(k); if (!w) return false; const m = waiting(who(k)); if (m) delete m.reply;
   T()[k] = { ...(T()[k] || {}), w, by }; if (window.celebToast) celebToast(`${TRIPS[k].icon} 約好了！第 ${w} 週出發去${TRIPS[k].name}`); renderPlanner(); return true;
 }
-const love = (n) => { const a = C().aff; if (n) a[ME] = Math.min(100, (a[ME] || 0) + n); };
+const love = (k, n) => { const a = C().aff, c = who(k); if (n) a[c] = Math.min(100, (a[c] || 0) + n); };
 
 /* ---------- 邀約 ---------- */
 const opts = (m) => (TRIPS[m.trip] || TRIPS.sea)[m.back ? "back" : "ask"][1];
-function reply(m, i) {   // 訊息裡的回覆：回傳 [女主說的, 亞特說的]
+function reply(m, i) {   // 訊息裡的回覆：回傳 [女主說的, 他說的]
   const k = m.trip, r = opts(m)[i]; delete m.reply; if (m.back) return r;
   if (i === 0 && open() === k && book(k, "n")) return r;
-  if (i === 0) return ["好，可是最近好像排不開……", "沒關係！有空的時候再告訴我，我隨時都可以出發！"];
+  if (i === 0) return ["好，可是最近好像排不開……", who(k) === ME ? "沒關係！有空的時候再告訴我，我隨時都可以出發！" : "沒關係。有空再說，我都可以。"];
   T()[k] = { ...(T()[k] || {}), no: state.week }; return r;
 }
-function phoneBtn(ch) { const k = ch === ME ? open() : null; return k && !waiting() ? `<button class="cb-topic" onclick="TripStory.phone()">${TRIPS[k].icon} ${TRIPS[k].me.btn}</button>` : ""; }
+function phoneBtn(ch) { const k = ch === lover() ? open() : null; return k && !waiting(ch) ? `<button class="cb-topic" onclick="TripStory.phone()">${TRIPS[k].icon} ${TRIPS[k].me.btn}</button>` : ""; }
 function phone() {
   const k = open(); if (!k || activeDialogueQueue || runnerState.running) return; const L = TRIPS[k].me.l; if (!book(k, "h")) return;
-  L.forEach(([s, t]) => { if (s !== S) Celebs.pushMsg(ME, s === H ? "me" : "them", t, { unread: false }); }); love(2); renderTopBar(); saveGame(false); celebPanel("thread", ME);
+  L.forEach(([s, t]) => { if (s !== S) Celebs.pushMsg(who(k), s === H ? "me" : "them", t, { unread: false }); }); love(k, 2); renderTopBar(); saveGame(false); celebPanel("thread", who(k));
 }
 function face() {   // 見面時主動約
-  const k = open(); if (!k || activeDialogueQueue || locState.npc !== ME || !book(k, "h")) return;
-  love(2); saveGame(false); showDialogue(rows(TRIPS[k].me.l).concat({ speaker: S, text: `${TRIPS[k].icon} ${when(k)}` }), null, () => { if (locState.open) locRender(); }, { npc: ME, hideFx: true });
+  const k = open(); if (!k || activeDialogueQueue || locState.npc !== who(k) || !book(k, "h")) return;
+  love(k, 2); saveGame(false); showDialogue(rows(TRIPS[k].me.l).concat({ speaker: S, text: `${TRIPS[k].icon} ${when(k)}` }), null, () => { if (locState.open) locRender(); }, { npc: who(k), hideFx: true });
 }
 const _row = window.interactRowHtml; window.interactRowHtml = function () {
-  const r = _row.apply(this, arguments), k = locState.npc === ME ? open() : null, at = `<button onclick="locFarewell()">`;
+  const r = _row.apply(this, arguments), k = locState.npc && locState.npc === lover() ? open() : null, at = `<button onclick="locFarewell()">`;
   return k && r.includes(at) ? r.replace(at, `<button onclick="TripStory.face()">${TRIPS[k].icon} ${TRIPS[k].me.btn}</button>${at}`) : r;
 };
-// 週末：回國後的訊息，或是亞特來約
+// 週末：回國後的訊息，或是他來約
 function messages() {
-  if (!loving()) return; const gone = rec(state.week - 1);
-  if (gone && T()[gone].done && !T()[gone].msg) { T()[gone].msg = 1; send(gone, true); return; }
-  const m = waiting(); if (m) { if (open() !== m.trip) delete m.reply; return; }   // 季節過了還沒回：收起選項
-  const k = open(), x = k && T()[k]; if (!k || Celebs.pendingReply(ME) || (x && x.no && state.week - x.no < 4) || Math.random() >= 0.5) return;
+  const ch = lover(); if (!ch) return; const gone = rec(state.week - 1);
+  if (gone && who(gone) === ch && T()[gone].done && !T()[gone].msg) { T()[gone].msg = 1; send(gone, true); return; }
+  const m = waiting(ch); if (m) { if (open() !== m.trip) delete m.reply; return; }   // 季節過了還沒回：收起選項
+  const k = open(), x = k && T()[k]; if (!k || Celebs.pendingReply(ch) || (x && x.no && state.week - x.no < 4) || Math.random() >= 0.5) return;
   send(k, false);
 }
-function send(k, back) { Celebs.pushMsg(ME, "them", TRIPS[k][back ? "back" : "ask"][0], { reply: "trip", trip: k, ...(back ? { back: 1 } : {}) }); if (window.celebToast) celebToast("💬 亞特 傳來了訊息"); if (window.playSfx) window.playSfx("msg"); }
+function send(k, back) { Celebs.pushMsg(who(k), "them", TRIPS[k][back ? "back" : "ask"][0], { reply: "trip", trip: k, ...(back ? { back: 1 } : {}) }); if (window.celebToast) celebToast(`💬 ${nm(k)} 傳來了訊息`); if (window.playSfx) window.playSfx("msg"); }
 
 /* ---------- 每天一段 ---------- */
 const fix = (t) => SY_DEBUG.heroText(t), src = (f) => `assets/${f}.jpg`;
@@ -587,22 +779,22 @@ const picks = (s, fx) => (s.p || []).map(([text, r], i) => ({ text, effects: {},
 function playDay(k, n, done) {
   const d = TRIPS[k].days[n], L = d.s; if (window.ReadSkip) ReadSkip.stop(); L.forEach((s) => { if (s.cg) new Image().src = src(s.cg); s.l.forEach((x) => { if (typeof x[3] === "string") new Image().src = src(x[3]); }); });
   const go = (i) => {
-    if (i >= L.length) { applyEffects({ stress: -6 }, {}); love(L.some((s) => s.p) ? 0 : 2); if (n === TRIPS[k].days.length - 1) T()[k].done = 1; renderTopBar(); done(); return; }
-    const s = L[i]; enterScene(s.bg, ME, "scene", null); locState.title = `${TRIPS[k].icon} ${d.t}`; locRender();
-    showDialogue(rows(s.l, s), s.p ? picks(s, (c) => love([4, 2, 0][c])) : null, () => { if (locState.open) locLeave(); go(i + 1); }, { npc: ME, hideFx: true });
+    if (i >= L.length) { applyEffects({ stress: -6 }, {}); love(k, L.some((s) => s.p) ? 0 : 2); if (n === TRIPS[k].days.length - 1) T()[k].done = 1; renderTopBar(); done(); return; }
+    const s = L[i]; enterScene(s.bg, who(k), "scene", null); locState.title = `${TRIPS[k].icon} ${d.t}`; locRender();
+    showDialogue(rows(s.l, s), s.p ? picks(s, (c) => love(k, s.p.length < 3 ? 4 : [4, 2, 0][c])) : null, () => { if (locState.open) locLeave(); go(i + 1); }, { npc: who(k), hideFx: true });
   };
   go(0);
 }
 
 /* ---------- 行程：出國那週七天都鎖定 ---------- */
-const task = (k) => ({ id: "trip", category: "rest", name: `和亞特去${TRIPS[k || "sea"].name}`, icon: TRIPS[k || "sea"].icon, thumb: null, bg: TRIPS[k || "sea"].home, mood: "happy", effects: { stress: -8 }, affection: {}, rewardMoney: 0, costMoney: 0, desc: "一整週的假期，不排工作。" });
+const task = (k) => ({ id: "trip", category: "rest", name: `和${nm(k || "sea")}去${TRIPS[k || "sea"].name}`, icon: TRIPS[k || "sea"].icon, thumb: null, bg: TRIPS[k || "sea"].home, mood: "happy", effects: { stress: -8 }, affection: {}, rewardMoney: 0, costMoney: 0, desc: "一整週的假期，不排工作。" });
 const view = () => (typeof viewWeek === "function" ? viewWeek() : state.week);
 function lock() {
   if (!state || !Array.isArray(state.weekPlan) || !state.trips) return; const k = rec(view());
   if (k) { if (!state.weekPlan.includes("trip")) T()[k].plan = [...state.weekPlan]; state.weekPlan = Array(7).fill("trip"); return; }
-  if (state.weekPlan.includes("trip")) { const P = (KEYS.map((x) => T()[x]).filter((x) => x && x.plan).pop() || {}).plan || []; state.weekPlan = state.weekPlan.map((t, i) => (t !== "trip" ? t : /^(train|gig|rest)/.test(String(P[i])) ? P[i] : "rest_home")); }
+  if (state.weekPlan.includes("trip")) { const P = (KEYS.map((x) => T()[x]).filter((x) => x && x.plan).sort((a, b) => a.w - b.w).pop() || {}).plan || []; state.weekPlan = state.weekPlan.map((t, i) => (t !== "trip" ? t : /^(train|gig|rest)/.test(String(P[i])) ? P[i] : "rest_home")); }
 }
-const TIP = (k) => `${TRIPS[k].icon} 這週和亞特去${TRIPS[k].name}，行程已經留給他了`, tip = (k) => { if (window.celebToast) celebToast(TIP(k)); };
+const TIP = (k) => `${TRIPS[k].icon} 這週和${nm(k)}去${TRIPS[k].name}，行程已經留給他了`, tip = (k) => { if (window.celebToast) celebToast(TIP(k)); };
 const wrap = (n, f) => { const o = window[n]; window[n] = function (...a) { return f.call(this, o, a); }; };
 wrap("findTaskById", (o, a) => (a[0] === "trip" ? task(rec(view()) || rec(state.week)) : o(...a)));
 wrap("renderPlanner", (o, a) => { lock(); return o(...a); });
@@ -631,11 +823,12 @@ wrap("afterWeekSequence", (o, a) => { if (!state.ended && state.week <= state.ma
 /* ---------- 回憶錄、月曆、收藏 ---------- */
 const seen = () => KEYS.filter((k) => T()[k] && T()[k].done), pg = StarMemoir.pages.find((x) => x.id === "love"), _list = pg.list;
 pg.list = () => {
-  const L = _list(), g = "💕 亞特"; let i = L.length; while (i > 0 && L[i - 1].group !== g) i--;
-  L.splice(i || L.length, 0, ...seen().map((k) => { const D = TRIPS[k], w = `第 ${T()[k].w} 週`;
-    return { id: `trip_${k}`, src: src(D.cover), kind: "pic", group: g, title: `${D.icon} ${D.name}：${D.t}`, sub: `${w}・出國旅行`, play: (back) => memoirReplay("w:", ME, "", D.days.flatMap((d) => d.s).map((s) => ({ bg: s.bg, raw: () => ({ lines: rows(s.l, s), choices: picks(s) }) })), back, `${D.name}：${D.t}`, w) }; }));
+  const L = _list();
+  TRAVEL.forEach((c) => { const g = `💕 ${CHARACTERS_META[c].name}`; let i = L.length; while (i > 0 && L[i - 1].group !== g) i--;
+  L.splice(i || L.length, 0, ...seen().filter((k) => who(k) === c).map((k) => { const D = TRIPS[k], w = `第 ${T()[k].w} 週`;
+    return { id: `trip_${k}`, src: src(D.cover), kind: "pic", group: g, title: `${D.icon} ${D.name}：${D.t}`, sub: `${w}・出國旅行`, play: (back) => memoirReplay("w:", c, "", D.days.flatMap((d) => d.s).map((s) => ({ bg: s.bg, raw: () => ({ lines: rows(s.l, s), choices: picks(s) }) })), back, `${D.name}：${D.t}`, w) }; })); });
   return L;
 };
-const plans = () => KEYS.filter((k) => T()[k] && T()[k].w).map((k) => ({ a: (T()[k].w - 1) * 7, title: `和亞特去${TRIPS[k].name}`, note: "七天" }));
-window.TripStory = { TRIPS, open, book, depart, away, reply, opts, phoneBtn, phone, face, messages, plans, playDay, keeps: (ch) => (ch === ME ? seen().map((k) => TRIPS[k].keep) : []) };
+const plans = () => KEYS.filter((k) => T()[k] && T()[k].w).map((k) => ({ a: (T()[k].w - 1) * 7, title: `和${nm(k)}去${TRIPS[k].name}`, note: "七天" }));
+window.TripStory = { TRIPS, open, book, depart, away, reply, opts, phoneBtn, phone, face, messages, plans, playDay, keeps: (ch) => seen().filter((k) => who(k) === ch).map((k) => TRIPS[k].keep) };
 })();
