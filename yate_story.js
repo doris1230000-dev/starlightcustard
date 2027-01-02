@@ -342,11 +342,12 @@ const src = (k) => (CG[k] ? `assets/${CG[k]}.jpg` : "");
 const body = (k, v) => { const e = STORY[k]; return SY_DEBUG.cgFrom(src(k) ? { src: src(k), from: H(e.at) } : null, lines(e.l, v, e.fit), e.bg); };
 const picks = (k, v, fx) => STORY[k].p.map(([text, r]) => ({ text, effects: {}, affection: {}, after: lines(r, v, STORY[k].fit), onPick: () => { if (fx) fx(); return ""; } }));
 
-function due() {   // 這一週要演第幾段；沒有就回傳 -1
+const behind = (w, at) => w > at + 12;   // 進度晚很多的存檔：間隔縮短，結局前才演得完
+function due() {   // 這一週要演第幾段（受傷事件只在第 91～94 週；沒演到受傷的舊存檔，第 95 週以後直接開始）；沒有就回傳 -1
   const L = log(), n = L.length, j = state.injury, w = state.week;
-  if (state.ended || w > state.maxWeeks || n >= START.length || w < START[n] || (n && w - L[n - 1].w < GAP)) return -1;
+  if (state.ended || w > state.maxWeeks || n >= START.length || w < START[n] || (n && w - L[n - 1].w < (behind(w, START[n]) ? 3 : GAP))) return -1;
   if (window.TripStory && TripStory.away(w - 1)) return -1;   // 剛從國外回來，順延一週
-  if (!j || !j.e || w <= j.e || !Celebs.hasContact(ME) || !Celebs.stepDone(ME, 3)) return -1;
+  if ((j ? !j.e || w <= j.e : w <= 94) || !Celebs.hasContact(ME) || !Celebs.stepDone(ME, 3)) return -1;
   return InjuryEvent.busy(w) && w < START[n] + LATE ? -1 : n;
 }
 const sceneNight = (on) => document.getElementById("loc-screen").classList.toggle("fx-night", on);
@@ -375,7 +376,7 @@ function pubDue() {
   const L = plog(), n = L.length, w = state.week, s = log();
   if (state.ended || w > state.maxWeeks || n >= PUB.length || s.length < STEPS.length || !Birthdays.dating(ME) || w < PUB_START[n]) return -1;
   if (window.TripStory && TripStory.away(w - 1)) return -1;
-  if (w - (n ? L[n - 1].w + 3 : s[s.length - 1].w + 4) < 0) return -1;
+  const late = behind(w, PUB_START[n]); if (w - (n ? L[n - 1].w + (late ? 2 : 3) : s[s.length - 1].w + (late ? 2 : 4)) < 0) return -1;
   return InjuryEvent.busy(w) && w < PUB_START[n] + LATE ? -1 : n;
 }
 const FANS = {
