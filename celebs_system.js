@@ -1921,7 +1921,7 @@ route("locFarewell", () => locState.npc, (ch) => celebBye(ch));
 route("startStageChat", (ch) => ch, (ch) => celebSmallTalk(ch));
 route("startChat", (ch) => ch, (ch, _c, id) => celebTopic(ch, id));
 route("sendGift", (ch) => ch, (ch, _c, id) => celebGift(ch, id));
-route("dateVenuesFor", (ch) => ch, (ch) => VENUES.filter(([v]) => CELEBS[ch].dates[v]).map(([v, l]) => ({ id: v === "fun" ? "amusement_park" : v, label: `${l}・${CELEBS[ch].dates[v].t}`, name: l, bg: PLACES[v] ? PLACES[v].bg : "v_" + v })));
+route("dateVenuesFor", (ch) => ch, (ch) => VENUES.filter(([v]) => CELEBS[ch].dates[v] && (!CELEBS[ch].dates[v].love || dateStage(ch) === 2)).map(([v, l]) => ({ id: v === "fun" ? "amusement_park" : v, label: `${l}・${CELEBS[ch].dates[v].t}`, name: l, bg: PLACES[v] ? PLACES[v].bg : "v_" + v })));
 route("confirmDatePlan", () => state.selectedChar, (ch) => celebBook(ch));
 const _openModal = window.openInteractModal, _closeModal = window.closeInteractModal, _renderModal = window.renderInteractModal;
 const onlyDate = (on) => { byId("mode-chat").hidden = byId("mode-gift").hidden = on; };   // 從訊息答應邀約時，只選日子
@@ -2351,7 +2351,7 @@ function dateAfter(ch) {   // 要合照、送髮夾這種只有第一次才合�
   return drawOne(key, [fr ? ["fr", d.afterFriend] : ["base", d.after, ch !== "luChengQian"], ...(DATE_AFTER[ch] || []).map(([a, b, l], i) => [i, l, a, b]).filter((x) => st >= x[2] && st <= x[3]).map(([i, l]) => [i, l])])[1];
 }
 function playCelebDate(plan, done) {
-  const ch = plan.characterId, d = CELEBS[ch], c = C(), v0 = plan.venueId === "amusement_park" ? "fun" : plan.venueId, v = d.dates[v0] ? v0 : "park";
+  const ch = plan.characterId, d = CELEBS[ch], c = C(), v0 = plan.venueId === "amusement_park" ? "fun" : plan.venueId, v = d.dates[v0] && (!d.dates[v0].love || dateStage(ch) === 2) ? v0 : "park"; if (v === "park" && v0 !== v) plan.venueBg = PLACES.park.bg;
   const key = ch + "_" + v, sc = cgTrim(celebDateScript(ch, v), ch); c.dateSeen[key] = (c.dateSeen[key] || 0) + 1; c.dateWeek[ch] = state.week; c.dates = (c.dates || 0) + 1;
   const total = (c.dateSeen[ch] = (c.dateSeen[ch] || 0) + 1), lines = sc.lines;
   if (plan.hasWorkConflictNag && state.dateNagFlags && state.dateNagFlags[plan.id]) lines.unshift({ speaker: d.name, text: state.dateNagFlags[plan.id] });
@@ -2903,7 +2903,7 @@ const STAGE_DATES = {
  * ===================================================================== */
 const OUT_PLACES = {
   bowling: ["保齡球館", "scene_bowling", ""], board: ["桌遊店", "scene_board", ""], aquarium: ["水族館", "scene_aquarium", ""], pottery: ["陶藝教室", "scene_pottery", ""],
-  gallery: ["美術館", "scene_gallery", ""], botanic: ["植物園", "scene_botanic", ""], teahouse: ["茶館", "scene_teahouse", ""],
+  gallery: ["美術館", "scene_gallery", ""], botanic: ["植物園", "scene_botanic", ""], teahouse: ["茶館", "scene_teahouse", ""], nightmkt: ["夜市", "scene_nightmarket", ""], stars: ["天文館", "scene_planetarium", ""],
   dept: ["百貨公司", "bg_mall", ""], florist: ["花藝工作室", "scene_florist", ""], baking: ["烘焙教室", "scene_baking", ""],
   arcade: ["遊戲中心", "scene_arcade", ""], market: ["假日市集", "scene_market", ""], zoo: ["動物園", "scene_zoo", ""],
   dinner: ["高樓夜景餐廳", "scene_dinner", ""], garden: ["老洋房庭園餐廳", "scene_garden", ""], trattoria: ["巷弄小餐館", "scene_trattoria", ""], ryotei: ["日式料亭", "scene_ryotei", ""], riverside: ["河岸餐廳", "scene_riverside", ""],   // 約會圖的背景都是高樓夜景：有圖的餐廳劇情一律用 dinner
@@ -3159,6 +3159,34 @@ const DATE_CG = { jiangYiChen: {
   love: { street: { g0: [1, 7], g1: [0, 6] }, board: { g0: [2, 7], g1: [0, 6] }, park: { g0: [0, 2], g1: 1, p0: [0, 1] }, spa: { a: 1, g0: 1, g1: 1 }, fun: { g0: 1, g1: 1, p0: 1 }, movie: { g0: 1, g1: 1, p0: 1 }, cafe: { g0: 1, g1: 1, s1: 1 }, aquarium: { g0: [1, 5], g1: 1, s1: [1, 9] }, bowling: { g0: 1, g1: 1, p0: 1 }, trattoria: { g0: 1 } },
   pair: { park: { p1: [1, 7] }, fun: { p1: [1, 6] }, movie: { p1: [0, 7], p2: [6, 12, 2] }, street: { p1: [1, 7] }, board: { p1: [1, 7] }, spa: { p1: 1, p0: [3, 6, 2] }, bowling: { p1: 1, s2: [2, 3] }, trattoria: { p0: 1 }, cafe: { p1: 1, p0: [2, 3], s2: 1 }, aquarium: { p1: 1, p0: [0, 99, 2], s2: [0, 99, 2] } } } };   // pair＝交往後專用；第三個數字＝第幾張，沒有專用圖的地點沿用 love
 const DATE_CG_SRC = { jiangYiChen: (v, kind) => `assets/cg_at_${v}${kind}.jpg` };
+/* ---------- 亞特：交往後才有的約會地點（love: true＝只有交往中才會出現在選單；第一次去先演有圖的那段） ---------- */
+VENUES.push(["zoo", "動物園"], ["arcade", "遊戲中心"], ["nightmkt", "夜市"], ["stars", "天文館"]);
+Object.assign(CELEBS.jiangYiChen.dates, { zoo: { t: "很受動物歡迎", love: true }, arcade: { t: "第三十一次", love: true }, nightmkt: { t: "吃到最後一攤", love: true }, stars: { t: "飯糰座", love: true } });
+Object.assign(STAGE_SCRIPT.jiangYiChen, {
+  zoo: {
+    p0: [["S", "亞特背對著長頸鹿區的欄杆，張開兩隻手，擺出一個很帥的姿勢。"], ["N", "跟妳說，我很受動物歡迎！我只要站著，牠們就會自己過來！"], ["H", "真的嗎？可是剛剛那隻羊駝，看到你就走掉了耶。"], ["N", "牠是害羞！"], ["S", "一隻長頸鹿慢慢走過來，低下頭，聞了聞他的金色頭髮，然後張嘴咬了一口。"], ["N", "咦？咦！！誰在拉我？"], ["H", "牠真的自己過來了耶！"], ["N", "牠是不是把我當成草了！"], ["H", "是乾草。顏色一模一樣。"], ["S", "{heroName} 笑到站不穩，整個人靠在他的肩膀上。"], ["N", "妳不要只顧著笑！救我！"]],
+    p1: [["S", "水獺仰躺在水面上，兩隻小小的手抱著一顆石頭，抱得好緊。"], ["N", "牠為什麼一直抱著那個？"], ["H", "聽說每隻水獺都有一顆最喜歡的石頭，走到哪裡都會帶著。"], ["S", "亞特趴在欄杆上，安靜地看了好久。然後他伸出手，牽住了 {heroName}。"], ["H", "……我是石頭喔？"], ["N", "嗯。走到哪裡都要帶著。"]] },
+  arcade: {
+    p0: [["S", "夾娃娃機裡有一隻咖啡色的小熊。亞特站在前面，已經半個小時了。"], ["H", "這是第幾次了？"], ["N", "第三十次。前面二十九次，都是在熟悉環境。"], ["S", "他投下硬幣，慢慢對準。兩個人的臉都快貼到玻璃上了。"], ["N", "……不要講話。也不要呼吸。拜託，拜託。"], ["H", "你比上台領獎還緊張耶。"], ["N", "獎盃又不會掉回去！"], ["S", "小熊被夾了起來，往前移了五公分，又掉了回去。"], ["S", "店員在旁邊看了很久，終於走過來，打開機器，把小熊搬到洞口旁邊。"], ["N", "……他在同情我。"]],
+    p1: [["S", "亞特站上跳舞機，捲起袖子，看起來很有把握。"], ["N", "跳舞耶！這個是我的專業！"], ["S", "音樂開始了。他的每一個動作都好帥，可是分數一直沒有動。"], ["H", "亞特，要踩到箭頭才有分數啦。"], ["N", "我有踩啊！我還多送它一個轉身！"], ["S", "音樂結束，螢幕上跳出四個大字。"], ["H", "「再接再厲」。"], ["N", "……我練了這麼多年耶。"]] },
+  nightmkt: {
+    p0: [["S", "從第一攤吃到最後一攤，兩個人整整吃了兩個小時。攤子一間一間收了起來，{heroName} 在路邊坐下，不想動了。"], ["H", "我吃太飽，走不動了啦。"], ["N", "烤肉串、雞蛋糕、糖葫蘆、小籠包……妳今天很努力耶！"], ["H", "後面那三樣都是你點的！"], ["S", "亞特在她面前蹲下來，拍了拍自己的背。"], ["N", "上車！到了會叫妳！"], ["S", "他背著她，慢慢往巷口走。燈籠一盞一盞，從兩個人的頭上經過。"], ["H", "會不會很重？"], ["N", "會啊。有一半是雞蛋糕。"], ["H", "那你放我下來。"], ["N", "不要。另外一半是妳。"]],
+    p1: [["S", "剛出爐的雞蛋糕，一袋有十一顆。亞特一邊走，一邊很公平地分。"], ["N", "妳一顆，我一顆。妳一顆，我一顆。"], ["H", "你剛剛是不是多吃了一顆？"], ["N", "沒有！那顆烤壞了，我是在保護妳！"], ["S", "袋子裡只剩下最後一顆。兩個人看著它，誰都沒有伸手。"], ["N", "妳吃。我不餓。"], ["S", "話才剛說完，他的肚子就咕嚕叫了一聲。"]] },
+  stars: {
+    p0: [["S", "燈光慢慢暗下來，滿滿的星星在頭頂上亮起。{heroName} 靠著椅背，忍不住「哇」了一聲。"], ["N", "我跟妳介紹！那邊那個，是大熊座！"], ["H", "你懂星座喔？"], ["N", "當然！大熊座旁邊那三顆，是飯糰座。"], ["H", "……飯糰座？"], ["N", "再過去一點是草莓蛋糕座。冬天會比較大顆。"], ["H", "你是不是都用編的？"], ["N", "大熊座是真的！……其他的，是我昨天晚上想的。"], ["S", "{heroName} 笑著抬頭找飯糰座。亞特沒有在看星星，從剛剛就一直看著她。"]],
+    p1: [["S", "散場以後，出口旁邊有一台機器，可以印出任何一天的星空。"], ["N", "我要印我們在一起的那天！"], ["S", "他按下日期，一個數字都沒有停下來想。"], ["H", "你記得好清楚喔。"], ["N", "當然啊。那首歌，我唱得比演唱會還緊張。"], ["S", "卡片慢慢印了出來。黑黑的天空上，有好多白色的小點。"], ["N", "原來那天有這麼多星星。我完全沒有看到。"], ["H", "那你在看什麼？"], ["N", "看妳有沒有笑。"]] } });
+Object.assign(SEG_PICK.jiangYiChen, {
+  zoo_p0: [["先拍一張，再救他", [["S", "{heroName} 一直笑，拍了三張才拍清楚。照片裡的長頸鹿，看起來比他還滿意。"], ["N", "……這張傳給我。牠好會看鏡頭。"]]], ["拿樹葉跟長頸鹿交換", [["N", "成功了！……等一下，所以我的頭髮，只值一片葉子？"]]], ["說牠應該只是肚子餓了", [["S", "他摸了摸亂七八糟的頭髮，看著長頸鹿走遠。"], ["N", "喔……我還以為，牠是真的喜歡我。"]]]],
+  zoo_p1: [["把他的手牽得更緊", [["S", "亞特低頭看了看兩個人的手，耳朵慢慢紅了。"], ["N", "……原來石頭也會抱回來喔。"]]], ["問他要帶去哪裡", [["N", "先去買冰！然後去看企鵝！然後回家！"], ["H", "行程好滿喔。"], ["N", "有帶石頭就不累！"]]], ["說石頭聽起來好重", [["N", "不是啦！我是說很重要的那種重！"], ["S", "他解釋了好久，越解釋越小聲。"]]]],
+  arcade_p0: [["把手疊上去，跟他一起按", [["S", "咚。第三十一次，小熊掉進了洞口。"], ["N", "夾到了！！我們夾到了！！"], ["S", "他抱著小熊轉了一圈，又整隻塞進 {heroName} 的懷裡。"], ["N", "給妳！它叫三十一號！"]]], ["幫他加油，讓他自己來", [["S", "咚。小熊掉進了洞口。店員比他還早鼓掌。"], ["N", "謝謝！謝謝大家！我會繼續努力的！"]]], ["說用買的比較快", [["N", "是比較快啦……"], ["S", "他看著那隻小熊，手還放在按鈕上。"], ["N", "可是那樣，就不是我夾給妳的了。"]]]],
+  arcade_p1: [["跳上旁邊那台，陪他再一次", [["S", "兩個人一起踩錯，笑到連箭頭都看不清楚。分數比剛剛還要低。"], ["N", "這個分數要拍下來！是我們的最低紀錄！"]]], ["告訴他，轉身那一下很帥", [["N", "真的嗎？……那就好。機器不懂，妳懂就好。"]]], ["說機器比較客觀", [["S", "他看了看機器，又看了看自己的腳。"], ["N", "……我的腳今天可能有時差。"]]]],
+  nightmkt_p0: [["那你走慢一點", [["N", "好。……其實，我已經在繞路了。"], ["S", "賣糖葫蘆的攤子，兩個人經過了第二次。"]]], ["下次換我背你", [["N", "真的？那我從明天開始，少吃一個雞蛋糕！"], ["H", "只有一個喔？"], ["N", "一個已經很多了！"]]], ["說前面就有計程車", [["S", "他看了一眼巷口的車燈，腳步慢了下來。"], ["N", "喔……好。那，我背到路口就好。"]]]],
+  nightmkt_p1: [["撕成兩半，把大的給他", [["N", "這半比較大耶！……妳是故意的吧？"], ["S", "他把自己那一半，又撕了一塊還給她。最後兩個人都只吃到一小口，卻笑了好久。"]]], ["再去買一袋", [["N", "好！！妳在這裡等我！"], ["S", "他跑得好快。回來的時候，手上抱著三袋。"]]], ["說那我就不客氣了", [["N", "好啊！……好吃嗎？……有多好吃？"], ["S", "他一直看著她，直到她吞下最後一口。"]]]],
+  stars_p0: [["問他，我們是什麼座", [["S", "亞特抬頭找了好久，指了指兩顆靠得很近的星星。"], ["N", "那兩顆。名字我還沒有想好。"], ["H", "為什麼？飯糰座你不是一下就想好了？"], ["N", "因為這個很重要啊。"]]], ["跟他一起編下去", [["H", "那個彎彎的，是賴床座。"], ["N", "那個是我！！"], ["S", "前面的人回過頭。兩個人一起縮進椅子裡，偷偷地笑。"]]], ["噓，先聽導覽", [["N", "喔……好。"], ["S", "他乖乖閉上嘴。過了三十秒，又很小聲地說了一句。"], ["N", "……飯糰座真的有。"]]]],
+  stars_p1: [["我也要印一張一樣的", [["N", "好！那我們就有同一片天空了！"], ["S", "他把兩張卡片疊在一起，對著燈光看。每一顆星星，都剛好重疊。"]]], ["問他飯糰座在哪裡", [["S", "亞特很認真地找了半天，隨便指了三顆。"], ["N", "這裡！……它那天換位置了。"]]], ["說看起來每天都差不多", [["N", "不一樣啦。妳看，這裡有寫日期。"], ["S", "他用拇指擦了擦卡片的角落，小心地收進口袋。"]]]] });
+Object.assign(DATE_CG.jiangYiChen.pair, { zoo: { p0: [4, 10] }, arcade: { p0: [3, 6] }, nightmkt: { p0: [6, 10] }, stars: { p0: [1, 8] } });
+EXPR_LINES.jiangYiChen.shy.push("原來石頭也會抱回來", "走到哪裡都要帶著", "不是我夾給妳的了", "我已經在繞路了", "因為這個很重要啊", "看妳有沒有笑", "另外一半是妳", "機器不懂，妳懂就好", "我還以為，牠是真的喜歡我");
+EXPR_LINES.jiangYiChen.happy.push("我很受動物歡迎", "有帶石頭就不累", "我們夾到了", "它叫三十一號", "這個是我的專業", "是我們的最低紀錄", "上車！到了會叫妳", "少吃一個雞蛋糕", "妳在這裡等我", "我跟妳介紹", "那個是我！！", "同一片天空了");
 function dateCgLines(ch, v, id, lines) {
   const D = DATE_CG[ch]; if (!D) return lines;
   const pr = ((D.pair || {})[v] || {})[id], lv = pr || (D.love[v] || {})[id], r = lv || (D.love[v] && dateStage(ch) && !/^[f]/.test(id) ? null : (D.friend[v] || {})[id]);   // 有曖昧圖的地點，曖昧以後不再用朋友圖
@@ -3251,7 +3279,7 @@ const dateStage = (ch) => {   // 0 初期、1 熟悉後、2 交往後（葉知�
   const r = state.relationships && state.relationships[ch]; return r && r.status === "dating" ? 2 : 0;
 };
 window.celebStage = dateStage;   // 節日邀約用：1＝韓瑞俊／亞特正在曖昧
-const OPEN_AIR = ["park", "street", "fun", "market", "zoo", "botanic"];   // 其他是室內：插曲都發生在離開之後
+const OPEN_AIR = ["park", "street", "fun", "market", "zoo", "botanic", "nightmkt"];   // 其他是室內：插曲都發生在離開之後
 function dateBit(ch, always, v) {   // 隨機小插曲
   if (!always && Math.random() >= 0.55) return [];
   const lead = !v || OPEN_AIR.includes(v) ? [] : [["S", `離開${((VENUES.find((x) => x[0] === v) || OUT_PLACES[v] && [0, OUT_PLACES[v][0]] || [0, "那裡"])[1]).replace(/^(?=[A-Z])/, " ")}以後，兩個人又在附近走了一小段路。`]];
@@ -3270,7 +3298,7 @@ function celebDateScript(ch, v, only, memo) {   // only：指定段落（預覽�
     hasPic = ([id, l]) => dateCgLines(ch, v, id, L(ch, l)).some((x) => x.endCg), drawn = st < 2 && !only && !fresh.length && list.every(([id]) => seenN[id]) ? list.filter(hasPic) : [],   // 交往前：這個地點的段落全部看過以後，也優先挑有圖的
     yz = ch === "yeZhiXia" && !only ? (list.some(hasPic) ? list.filter(hasPic) : list.filter(([id]) => id === "a" && PICK_CG[ch][v])) : [], yzNew = yz.filter(([id]) => !seenN[id]),   // 葉知夏每個地點只有一段有圖：第一次去就先演，之後有圖、沒圖輪流
     pics = yzNew.length ? yzNew : yz.length && !yz.some(([id]) => id === (c.dateLog[key] || {}).last) ? yz : st === 2 ? love2 : drawn.length === 1 && (c.dateLog[key] || {}).last === drawn[0][0] ? [] : drawn;   // 交往後都看過了：只挑有圖的段落，最久沒出現的照片先輪
-  const first = fresh.length ? [st === 2 ? pickOne(fresh) : fresh[0]] : pics.length ? pics : sd && !d.a && !seenN["s" + st] ? list.filter((x) => x[0] === "s" + st) : list;   // 該階段專屬的先演，再來是文件台詞，之後輪替
+  const first = fresh.length ? [st === 2 && !d.love ? pickOne(fresh) : fresh[0]] : pics.length ? pics : sd && !d.a && !seenN["s" + st] ? list.filter((x) => x[0] === "s" + st) : list;   // 該階段專屬的先演，再來是文件台詞，之後輪替
   const [id, lines] = only ? list.find((x) => x[0] === only) : drawOne(key, first), pal = only ? id[0] === "f" : st === 0, S = SEG_PICK[ch] || {}, seg = S[`${v}_${id}`] || S[`${v}@${only ? { f: 0, g: 1, p: 2 }[id[0]] ?? st : st}`], [fit0, ok, bad] = seg || DATE_PICK[ch][v] || DATE_PICK[ch].park, fit = (!seg && pal && (FRIEND_PICK[ch] || {})[v]) || fit0, bit = memo ? [] : dateBit(ch, false, v);
   const pick = (t, g, r) => ({ text: t, effects: {}, affection: {}, after: L(ch, [...r, ...bit]), onPick: () => { if (g) gain(ch, 4 + g, "special"); return ""; } });
   const good = id === "a" && !(pal && ch === "jiangYiChen") ? d.c.map(([t, g, r], i) => {
