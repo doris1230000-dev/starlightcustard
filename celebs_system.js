@@ -2460,7 +2460,7 @@ Object.assign(window, { celebBye, celebPanel, celebMenu, celebClose, celebReply,
 // 競爭對手的立繪：說話時會出現，社群頭像、排行榜、得獎報紙共用
 for (const [k, name, src] of [["suWanQing", "蘇晚晴", "assets/su_wanqing_idle.png"], ["heYuTong", "何語彤", "assets/he_yutong_idle.png"]]) { ASSETS.characters[k] = src; SPEAKER_CHAR[name] = k; }
 const EXPR = { shenYao: { happy: "assets/shen_yao_happy.png", frown: "assets/shen_yao_frown.png", shy: "assets/shen_yao_shy.png", worry: "assets/shen_yao_worry.png" },
-  guTingYu: { happy: "assets/gu_tingyu_happy.png", frown: "assets/gu_tingyu_frown.png", worry: "assets/gu_tingyu_worry.png" },
+  guTingYu: { happy: "assets/gu_tingyu_happy.png", frown: "assets/gu_tingyu_frown.png", shy: "assets/gu_tingyu_shy.png", worry: "assets/gu_tingyu_worry.png" },
   linMoLi: { worry: "assets/lin_moli_worry.png", frown: "assets/lin_moli_angry.png", shock: "assets/lin_moli_shock.png" },   // 原本立繪就是開心
   luChengQian: { happy: "assets/lu_chengqian_gentle.png", laugh: "assets/lu_chengqian_chuckle.png", shy: "assets/lu_chengqian_shy.png", frown: "assets/lu_chengqian_frown.png",
     waiter: "assets/lu_chengqian_waiter.png", waiter_shy: "assets/lu_chengqian_waiter_shy.png" },

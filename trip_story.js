@@ -1,5 +1,5 @@
 /* =====================================================================
- * 和亞特、韓瑞俊出國旅行（交往中才有；TRIPS 的 who＝跟誰去，沒寫就是亞特）：一趟一整週，行程鎖定，每天一段；每趟只去一次
+ * 和男主出國旅行（交往中才有；TRIPS 的 who＝跟誰去，沒寫就是亞特）：一趟一整週，行程鎖定，每天一段；每趟只去一次
  *   - 邀約：季節內他會傳訊息來約；女主也可以在見面或訊息裡主動約。婉拒沒有懲罰，季節內可以再約
  *   - 出發：答應之後最近的空週，避開頒獎典禮、生日、節日之約、約好的約會和住院；正在拍的通告順延一週
  *   - s＝當天的場景，空的就只有行程文字；換了衣服、不放立繪的場景寫在 SOLO
@@ -714,11 +714,266 @@ Object.assign(TRIPS, {
 });
 }
 
+/* ---------- 沈曜：維也納、愛爾蘭、摩洛哥（每趟各有衣服，全程不放立繪） ---------- */
+bg("t_vi_piano", "廣場的舊鋼琴", "scene_trip_piano"); bg("t_vi_hall", "空的音樂廳", "scene_trip_hall"); bg("t_vi_balcony", "旅館的陽台", "scene_trip_balcony");
+bg("t_ir_cliff", "愛爾蘭的海岸", "scene_trip_cliff"); bg("t_ir_pub", "小酒館", "scene_trip_pub"); bg("t_ir_hut", "海邊的石頭小屋", "scene_trip_stonehut");
+bg("t_mo_souk", "香料市集", "scene_trip_souk"); bg("t_mo_dune", "沙丘", "scene_trip_dune"); bg("t_mo_dawn", "天快亮的沙丘", "scene_trip_dune_dawn"); bg("t_sy_studio", "晚上的錄音室", "bg_training", "tripnight");
+SOLO.push("t_vi_piano", "t_vi_hall", "t_vi_balcony", "t_ir_cliff", "t_ir_pub", "t_ir_hut", "t_mo_souk", "t_mo_dune", "t_mo_dawn");
+{
+const who = "shenYao", N = "沈曜";
+Object.assign(TRIPS, {
+  vienna: { who, name: "維也納", icon: "🎹", t: "少一個音的鋼琴", season: [14, 22], keep: "名字叫「教堂鐘聲」的錄音，鐘聲只有最後三秒", home: "t_vi_piano", cover: "cg_sy_trip_vi_near",
+    ask: ["最近有一個禮拜的空檔。 維也納。有些聲音，想去現場聽。", [["好啊，我想跟你去！", "嗯。……房間我訂好了，可以退。現在不用退了。"], ["這次先不要", "好。鐘聲不會跑。"]]],
+    me: { btn: "約他去維也納", l: [[H, "我看到維也納的照片了！你是不是想去很久了？"], [N, "有幾個地方，想聽。"], [H, "那這次換我約你，一起去吧！"], [N, "好。我請好假了。"], [H, "……我不是才剛問你嗎？"], [N, "……動作快而已。", "shy"]] },
+    back: ["「教堂鐘聲」整理好了。", [["我要聽完整版！", "本來就是完整版。一秒都沒剪。"], ["這是工作要用的嗎？", "不是。 ……從一開始就不是。"]]],
+    days: [
+      { t: "少一個音", day: "老城好漂亮！結果我們在一台壞掉的鋼琴前面，待了一個小時。", s: [
+        { bg: "t_vi_piano", cg: "cg_sy_trip_vi_piano", l: [
+          [S, "廣場邊放著一台舊鋼琴，油漆都褪色了。誰都可以坐下來彈。"],
+          [S, "{heroName}隨便按了幾個音。其中一個鍵按下去，什麼聲音都沒有。"],
+          [H, "它是不是壞掉了？"],
+          [N, "這個鍵壞了。其他的還可以。"],
+          [H, "那我剛剛彈的那段，就少一個音了。"],
+          [N, "妳補。"],
+          [H, "怎麼補？"],
+          [N, "用唱的。"],
+          [S, "沈曜在她旁邊坐下，接著她剛才的旋律彈了下去。"],
+          [S, "彈到壞掉的那個鍵，琴沒有聲音。{heroName}趕快唱了出來。"],
+          [H, "這樣可以嗎？"],
+          [N, "可以。妳比這台琴準。"],
+          [H, "……你是拿我跟一台壞掉的琴比嗎？"],
+          [S, "沈曜又彈了一段新的。這一次，才幾個小節，就碰到那個鍵五次。", "", 1],
+          [H, "等一下，這首歌怎麼一直用到那個音！", "", 1],
+          [N, "剛好。", "", 1],
+          [H, "你故意的吧？", "", 1],
+          [N, "……想多聽幾次。", "shy", 1]],
+          p: [["那我再唱一次給你聽", [[S, "那段旋律，兩個人從下午彈到路燈亮起來。", "", 1], [N, "最後一次。", "", 1], [H, "你五次以前就說最後一次了。", "", 1]]],
+            ["換你唱那個音", [[N, "不要。", "", 1], [H, "那我也不唱了。", "", 1], [S, "沈曜彈到那個鍵，停了一下，很小聲地「啦」了一聲。", "", 1], [N, "……妳什麼都沒聽到。", "shy", 1]]]] }] },
+      { t: "", day: "去了公園和咖啡館。他聽隔壁桌攪咖啡，聽了十分鐘。", s: [] },
+      { t: "拍一下手", day: "今天去老音樂廳。導覽走了，我們忘了跟上。", s: [
+        { bg: "t_vi_hall", cg: "cg_sy_trip_vi_hall", l: [
+          [S, "導覽的人走遠了，整個音樂廳只剩下他們兩個。"],
+          [S, "沈曜站在走道中央，抬頭看著高高的天花板。"],
+          [H, "你在看什麼？"],
+          [N, "沒有在看。在聽。"],
+          [H, "可是現在沒有聲音啊。"],
+          [N, "有。妳等一下。"],
+          [S, "他拍了一下手。聲音往上飄，繞了一圈，過了很久才不見。"],
+          [H, "哇！它還沒走耶！"],
+          [N, "好的房間，會把聲音留久一點。"],
+          [H, "那我也要試！"],
+          [S, "{heroName}站到他身旁，卻沒有拍手。她對著空空的座位，喊了一聲「沈曜」。", "", 1],
+          [S, "他的名字在音樂廳裡繞了一圈，又輕輕地落回來。", "", 1],
+          [H, "聽到了嗎？留了好久！", "", 1],
+          [N, "……嗯。", "shy", 1],
+          [N, "再喊一次。剛剛沒錄到。", "", 1],
+          [H, "你剛剛明明就有按錄音！", "", 1],
+          [N, "……保險起見。", "", 1]] }] },
+      { t: "", day: "逛市場。他跟街頭樂手點了點頭，對方也點了點頭，就錄了一個小時。", s: [] },
+      { t: "", day: "今天沒有排行程。一直走小巷，走到腳痠才回去。", s: [] },
+      { t: "", day: "下雨。他的肩膀濕了一半，還跟我說「傘歪了」。", s: [] },
+      { t: "鐘聲在後面", day: "最後一天，我發現了一個很重要的秘密。", s: [
+        { bg: "t_vi_balcony", cg: "cg_sy_trip_vi_near", l: [
+          [S, "天色慢慢變成深藍色。沈曜把手機放在陽台的桌上，轉身去拿外套。螢幕還亮著，停在錄音的清單。"],
+          [S, "{heroName}低頭一看，最新的一段，名字叫「教堂鐘聲」。"],
+          [H, "這段我要聽！"],
+          [N, "等一下——"],
+          [S, "她已經按下去了。"],
+          [S, "手機裡，先傳來她的聲音：「我們等一下吃什麼？我好餓喔。」"],
+          [S, "接著是她的笑聲，還有她把路名唸錯了三次。"],
+          [H, "這不是「教堂鐘聲」嗎？怎麼都是我？"],
+          [N, "……鐘聲在後面。"],
+          [H, "後面是多後面？"],
+          [N, "最後三秒。"],
+          [S, "他伸手要拿，{heroName}把手機藏到背後。他往前一步，兩個人忽然靠得很近。", "", 1],
+          [H, "……你不是最討厭錄音裡有雜音嗎？", "", 1],
+          [N, "討厭。", "", 1],
+          [H, "那為什麼不剪掉？", "", 1],
+          [N, "剪了，就不好聽了。", "", 1],
+          [S, "他低下頭，吻了她。", "", 1],
+          [S, "背後的手機還在播：「沈曜，我真的好餓喔！」", "", 1],
+          [S, "兩個人都停住了。沈曜別過臉，肩膀輕輕地抖。"],
+          [H, "不准笑！"],
+          [N, "……走吧。帶妳去吃飯。", "happy"]] }] }
+    ] },
+  ireland: { who, name: "愛爾蘭", icon: "🌊", t: "忘了關", season: [27, 35], keep: "名字叫「雨，四分鐘」的錄音，中間有一分鐘，誰都沒有說話", home: "t_ir_cliff", cover: "cg_sy_trip_ir_kiss",
+    ask: ["想去錄海浪。愛爾蘭，一個禮拜。 妳也一起。", [["好啊！海邊耶！", "那邊不熱。外套帶厚的。……算了，我多帶一件。"], ["這次先不要", "好。海一直都在。"]]],
+    me: { btn: "約他去愛爾蘭看海", l: [[H, "我想去愛爾蘭看海！"], [N, "風很大。"], [H, "你不是正好想錄海浪嗎？"], [N, "……我沒跟妳說過。"], [H, "你的清單就貼在螢幕旁邊啊，第一行。"], [N, "……那就去。", "shy"]] },
+    back: ["那段雨，我聽過了。中間有一分鐘，都沒有人說話。", [["……那一分鐘要留著", "嗯。那是最好的一段。"], ["你真的是忘了關嗎？", "真的。 ……下次就不一定了。"]]],
+    days: [
+      { t: "風太大了", day: "風大到我的頭髮一直打到他的臉。他沒有生氣。", s: [
+        { bg: "t_ir_cliff", cg: "cg_sy_trip_ir_coat", l: [
+          [S, "海浪打在岩石上，聲音又深又遠。可是風更大。"],
+          [S, "沈曜蹲在草地上，第十次調整手機的方向。"],
+          [H, "還是不行嗎？"],
+          [N, "都是風。", "frown"],
+          [H, "那我來擋！"],
+          [N, "不用。"],
+          [S, "{heroName}已經站到了風吹來的那一邊，拉開自己的外套，替手機擋風。"],
+          [H, "快錄！我可以撐很久！"],
+          [S, "海浪聲終於清楚了。沈曜看著螢幕上跑動的線條，又抬頭看了她一眼。"],
+          [S, "過了十秒，他把錄音關掉了。"],
+          [H, "欸？這樣就好了嗎？"],
+          [N, "有雜音。"],
+          [H, "我又沒有講話！"],
+          [N, "牙齒在抖。", "worry"],
+          [S, "他脫下自己的外套，披到她身上，把領子拉高，一直拉到她的下巴。", "", 1],
+          [H, "那你的海浪怎麼辦？", "", 1],
+          [N, "明天還有。", "", 1],
+          [H, "可是你等了一個下午耶。", "", 1],
+          [N, "海不會感冒。", "", 1]] }] },
+      { t: "", day: "今天沒有風。他錄到海浪了，還有一隻一直罵他的海鷗。", s: [] },
+      { t: "少一個人", day: "晚上去小酒館。他說他只是去聽的。", s: [
+        { bg: "t_ir_pub", cg: "cg_sy_trip_ir_pub", l: [
+          [S, "小酒館的另一頭擠滿了人。有人拉琴，有人打鼓，其他人拍著桌子。"],
+          [S, "沈曜坐在最角落，手指在杯子旁邊，跟著輕輕地敲。"],
+          [H, "你不去一起彈嗎？"],
+          [N, "不要。"],
+          [H, "可是你一直在看那把吉他。"],
+          [N, "看它的弦。太舊了。"],
+          [S, "一位老爺爺聽不懂，卻笑著把那把舊吉他放到了他的腿上。"],
+          [N, "謝謝，我不——"],
+          [S, "整間店的人都看著他，拍桌子的聲音慢了下來，像在等他。"],
+          [N, "……就一首。"],
+          [S, "三分鐘後，他坐在最中間。"],
+          [S, "彈到一半，他抬起頭，一下子就看到了坐在最前面的她。", "", 1],
+          [H, "你不是說不要嗎！", "", 1],
+          [N, "他們少一個人。", "", 1],
+          [H, "那現在呢？", "", 1],
+          [N, "剛好。", "happy", 1]],
+          p: [["下次也彈給我聽", [[N, "妳想聽的時候，說一聲就好。", "", 1], [H, "半夜也可以嗎？", "", 1], [N, "……妳挑的時間，都不太正常。可以。", "", 1]]],
+            ["你剛剛笑了喔！", [[N, "沒有。", "", 1], [H, "有！彈到副歌的時候！", "", 1], [N, "燈光的關係。", "", 1], [S, "老爺爺在旁邊比了一個「我也看到了」的手勢。", "", 1]]]] }] },
+      { t: "", day: "喝了熱湯。回來的路上又下雨，又出太陽，又下雨。", s: [] },
+      { t: "", day: "散步撿石頭。他把石頭一顆一顆敲給我聽，說這顆是 Re。", s: [] },
+      { t: "", day: "在海邊坐了一整天。他說今天不錄，可是手機一直拿在手上。", s: [] },
+      { t: "忘了關", day: "突然下大雨！還好旁邊有一間空的石頭小屋。", s: [
+        { bg: "t_ir_hut", cg: "cg_sy_trip_ir_kiss", l: [
+          [S, "兩個人跑進石頭小屋的時候，頭髮和肩膀都濕了。"],
+          [S, "沈曜先看了看她有沒有淋到，才拿出手機，放在窗台上，錄外面的雨。"],
+          [H, "雨聲也要錄喔？"],
+          [N, "石頭房子裡的雨，聲音不一樣。"],
+          [S, "他轉過頭，鏡片上全是白白的霧氣。"],
+          [H, "噗，你看得到我嗎？"],
+          [N, "看不到。"],
+          [S, "{heroName}伸手，把他的眼鏡拿下來，放在手機旁邊。"],
+          [H, "這樣呢？"],
+          [N, "太遠了。"],
+          [S, "他往前靠近了一點。"],
+          [H, "現在呢？"],
+          [N, "還是太遠。"],
+          [S, "兩個人的鼻尖，已經快要碰在一起。"],
+          [H, "……現在呢？"],
+          [S, "沈曜沒有回答。他把她拉進懷裡，吻了她，很慢，也很久。", "", 1],
+          [S, "窗外的雨，一直沒有停。", "", 1],
+          [S, "不知道過了多久，{heroName}睜開眼睛，看到窗台上的手機還亮著。錄音的時間，一秒一秒往上跑。", "", 1],
+          [H, "……沈曜，你的手機，還在錄。", "", 1],
+          [N, "……忘了關。", "", 1],
+          [H, "那剛剛的全部都錄進去了嗎！", "", 1],
+          [S, "沈曜把手機拿起來看了一眼，按下停止。四分鐘。"],
+          [H, "你會刪掉吧？"],
+          [N, "雨聲錄得很好。", "shy"],
+          [H, "你不要轉移話題！"]] }] }
+    ] },
+  morocco: { who, name: "摩洛哥", icon: "🏜️", t: "會唱歌的沙丘", season: [40, 48], keep: "一小瓶沙，和一段名字叫「沙丘」、其實是她在唱歌的錄音", home: "t_mo_dune", cover: "cg_sy_trip_mo_kiss",
+    ask: ["有的沙丘會發出聲音。想去聽。 摩洛哥。一個禮拜。", [["沙丘會唱歌？我要去！", "不一定等得到。……有妳在，等起來比較快。"], ["這次先不要", "好。沙丘也不急。"]]],
+    me: { btn: "約他去聽沙丘唱歌", l: [[H, "你知道有的沙丘會唱歌嗎？"], [N, "知道。"], [H, "我想去聽！可是聽說要等很久。"], [N, "我很會等。"], [H, "那要等到什麼時候出發？"], [N, "……這個不用等。"]] },
+    back: ["有一段錄音要給妳。名字叫「沙丘」。", [["你不是說沒有錄到嗎？", "沒有錄到沙丘。 是妳唱的那一段。"], ["裡面是不是又都是我？", "嗯。 ……這次不用找，從頭到尾都是。"]]],
+    days: [
+      { t: "閉著眼睛", day: "市集好熱鬧！他居然沒有皺眉頭。", s: [
+        { bg: "t_mo_souk", cg: "cg_sy_trip_mo_souk", l: [
+          [S, "叫賣聲、敲打銅器的聲音、不知道哪裡傳來的鼓聲，全部混在一起。"],
+          [H, "好吵喔！你會不會受不了？"],
+          [N, "不會。"],
+          [S, "他站在市集的正中央，把眼睛閉了起來。"],
+          [H, "你在做什麼？"],
+          [N, "聽。這個，沒有人混得出來。"],
+          [S, "{heroName}看了看他，忽然想惡作劇，躡手躡腳地繞到了他的背後。", "", 1],
+          [S, "她還沒有開口，沈曜就先說話了。眼睛還是閉著的。", "", 1],
+          [N, "後面。", "", 1],
+          [H, "你偷看！", "", 1],
+          [N, "沒有。", "", 1],
+          [H, "那你怎麼知道我在這裡？", "", 1],
+          [N, "妳走路，第三步會比較輕。", "", 1],
+          [H, "這裡這麼吵，你也聽得到？", "", 1],
+          [S, "沈曜睜開眼睛，轉過頭來看她。"],
+          [N, "妳的，聽得到。"]] }] },
+      { t: "", day: "買了三種香料和一個銅鈴。鈴是他挑的，他試了二十個。", s: [] },
+      { t: "等風來", day: "今天到沙漠了。等了一個下午，沙丘都沒有理我們。", s: [
+        { bg: "t_mo_dune", cg: "cg_sy_trip_mo_sing", l: [
+          [S, "兩個人爬到沙丘上，把手機架好，等風來。"],
+          [S, "一個小時過去了。什麼聲音都沒有。"],
+          [H, "它今天是不是沒有心情唱歌？"],
+          [N, "可能。"],
+          [H, "那你平常等聲音，最久等多久？"],
+          [N, "一個晚上。等一隻青蛙。"],
+          [H, "後來有等到嗎？"],
+          [N, "牠在我收東西的時候叫的。"],
+          [S, "{heroName}笑了出來，站起來拍拍裙子上的沙。她等得有點無聊，自己唱了起來。"],
+          [S, "風把她的裙襬和歌聲，一起吹得好遠。沈曜抬頭看著她，按下了錄音。", "", 1],
+          [H, "你不是在等沙丘嗎？", "", 1],
+          [N, "有人先唱了。", "", 1],
+          [H, "我只是隨便唱的，詞都是亂編的！", "", 1],
+          [N, "聽得出來。", "", 1],
+          [H, "那你還錄！", "", 1],
+          [N, "……繼續唱。", "shy", 1]],
+          p: [["那我再唱一首給你聽", [[N, "嗯。", "", 1], [S, "{heroName}把會唱的歌都唱完了。手機的電剩下一格的時候，沈曜才按下停止。", "", 1], [H, "沙丘的份呢？手機快沒電了耶！", "", 1], [N, "沙丘明天再說。", "", 1]]],
+            ["不公平，你也要唱！", [[N, "……一句。", "", 1], [S, "他真的唱了一句。小聲到螢幕上的線條，動都沒有動。", "", 1], [H, "我聽到了！", "", 1], [N, "風聲。", "", 1]]]] }] },
+      { t: "", day: "學泡薄荷茶，倒的時候手要舉很高。他一滴都沒有灑出來。", s: [] },
+      { t: "", day: "沙漠的晚上好冷。他多帶了一件外套，他說是「不小心」。", s: [] },
+      { t: "", day: "今天也沒有聲音。他說沒關係，他說了三次。", s: [] },
+      { t: "不給別人聽", day: "凌晨四點起床！……他已經泡好茶，在外面等我了。", s: [
+        { bg: "t_mo_dawn", cg: "cg_sy_trip_mo_kiss", l: [
+          [S, "天還沒有亮。兩個人包著同一條厚毯子，坐在沙丘上。"],
+          [H, "今天是最後一天了。會有嗎？"],
+          [N, "不知道。"],
+          [H, "沒有的話，你會難過嗎？"],
+          [N, "不會。"],
+          [S, "他停了一下。"],
+          [N, "這個禮拜，已經錄到很多了。"],
+          [S, "太陽露出來的時候，起風了。沙子沿著斜坡，慢慢往下滑。"],
+          [S, "低低的、長長的聲音，從腳底下傳了上來。整座沙丘都在輕輕震動。"],
+          [H, "是它！它唱歌了！"],
+          [S, "{heroName}轉過頭，才發現他沒有在看沙丘。手機還放在他的口袋裡。"],
+          [H, "快點錄啊！你等了一個禮拜耶！"],
+          [N, "嗯。聽到了。"],
+          [S, "他靠過來，吻了她。沙丘的聲音，一直沒有停。", "", 1],
+          [H, "……你沒有錄到耶！", "", 1],
+          [N, "嗯。", "", 1],
+          [H, "不會後悔嗎？", "", 1],
+          [N, "不會。這個，不給別人聽。", "", 1],
+          [S, "天全部亮了，沙丘也安靜下來。他把毯子拉緊了一點，還沒有要走的意思。"]] }] }
+    ] }
+});
+}
+/* 三趟都去過以後，回國兩週以上的週末才會演的小後記 */
+const AFTER = {
+  shenYao: { t: "雜訊", icon: "🎵", bg: "t_sy_studio", l: [
+    [S, "晚上的錄音室只開著一盞燈。沈曜把椅子拉過來，讓{heroName}坐在他旁邊。"],
+    ["沈曜", "做了一首歌。妳聽。"],
+    [S, "先是鋼琴，少了一個音。接著是雨聲，打在石頭屋頂上。然後是很低、很長的哼唱。"],
+    [H, "這個是鋼琴，這個是雨……等一下，沙丘你不是沒有錄到嗎？"],
+    ["沈曜", "憑記憶做的。"],
+    [S, "聲音和聲音的中間，都是她在笑。還有一句很小聲的「我好餓喔」。"],
+    [H, "這句也放進去了喔！"],
+    ["沈曜", "那是副歌。", "happy"],
+    [H, "這首歌要給誰唱？"],
+    ["沈曜", "不發行。只有我們聽。"],
+    [H, "那它叫什麼名字？"],
+    [S, "沈曜看著螢幕，停了很久。"],
+    ["沈曜", "……〈雜訊〉。"],
+    [H, "等一下，你說的雜訊，是我嗎？"],
+    ["沈曜", "嗯。"],
+    ["沈曜", "唯一一個，不想刪的。", "shy"]] }
+};
+
 /* ---------- 紀錄與出發的日子 ---------- */
 const T = () => (state.trips = state.trips && typeof state.trips === "object" ? state.trips : {}), C = () => Celebs.C(), KEYS = Object.keys(TRIPS);
 const who = (k) => TRIPS[k].who || ME, nm = (k) => CHARACTERS_META[who(k)].name, TRAVEL = [...new Set(KEYS.map(who))];
-const lover = () => { const p = C() && C().partner; return TRAVEL.includes(p) && Birthdays.dating(p) && Celebs.hasContact(p) ? p : null; };   // 現在能一起出國的人
+const star = (c) => !!Celebs.CELEBS[c];   // 亞特、韓瑞俊的感情在 celebs；沈曜、顧廷宇在原本的感情系統
+const lover = () => { const p = C() && (C().partner || TRAVEL.find((c) => !star(c) && Birthdays.dating(c))); return TRAVEL.includes(p) && Birthdays.dating(p) && Celebs.hasContact(p) ? p : null; };   // 現在能一起出國的人
 const inSeason = (k, w) => { const y = ((w - 1) % 52) + 1, [a, b] = TRIPS[k].season; return a <= b ? y >= a && y <= b : y >= a || y <= b; };
+// 從哪一週開始交往；主線的舊存檔沒有紀錄，就當作已經很久了
+const since = (c) => (star(c) ? C().partnerWeek ?? state.week : ((state.relationships || {})[c] || {}).partnerSinceWeek ?? -99);
 const rec = (w) => KEYS.find((k) => T()[k] && T()[k].w === w) || null;
 const festWeek = (w) => Object.values(Festivals.DAY).some((d) => Math.floor(d.doy / 7) === (w - 1) % 52);   // 聖誕節、跨年、情人節那一週留給節日之約
 // 第 90 週起先等拍戲受傷的故事結束（腳傷好了、回到片場）再出國
@@ -727,7 +982,7 @@ const freeWeek = (k, w) => inSeason(k, w) && !festWeek(w) && w < state.maxWeeks 
 function depart(k) { for (let w = state.week + 1; w <= state.week + 5; w++) if (freeWeek(k, w)) return w; return 0; }
 // 現在可以約的那一趟：在一起四週以上、這趟還沒去過、手上沒有另一趟
 function open() {
-  if (!state || state.ended || window.MEMOIR_ON || !lover() || state.week - (C().partnerWeek ?? state.week) < TOGETHER || KEYS.some((k) => T()[k] && T()[k].w >= state.week)) return null;
+  if (!state || state.ended || window.MEMOIR_ON || !lover() || state.week - since(lover()) < TOGETHER || KEYS.some((k) => T()[k] && T()[k].w >= state.week)) return null;
   const gone = (k) => T()[k] && T()[k].w, twin = (k) => TRIPS[k].twin || KEYS.find((x) => TRIPS[x].twin === k);
   return KEYS.find((k) => who(k) === lover() && !gone(k) && !gone(twin(k)) && inSeason(k, state.week + 1) && depart(k)) || null;
 }
@@ -738,7 +993,7 @@ function book(k, by) {
   const w = depart(k); if (!w) return false; const m = waiting(who(k)); if (m) delete m.reply;
   T()[k] = { ...(T()[k] || {}), w, by }; if (window.celebToast) celebToast(`${TRIPS[k].icon} 約好了！第 ${w} 週出發去${TRIPS[k].name}`); renderPlanner(); return true;
 }
-const love = (k, n) => { const a = C().aff, c = who(k); if (n) a[c] = Math.min(100, (a[c] || 0) + n); };
+const love = (k, n) => { const c = who(k), a = star(c) ? C().aff : (state.affection = state.affection || {}); if (n) a[c] = Math.min(100, (a[c] || 0) + n); };
 
 /* ---------- 邀約 ---------- */
 const opts = (m) => (TRIPS[m.trip] || TRIPS.sea)[m.back ? "back" : "ask"][1];
@@ -820,15 +1075,29 @@ wrap("renderStage", (o, a) => { if (state && !state.ended && !runnerState.runnin
 wrap("hurtDue", (o) => o() || away(state.week - 1));
 wrap("afterWeekSequence", (o, a) => { if (!state.ended && state.week <= state.maxWeeks) messages(); return o(...a); });
 
+/* ---------- 三趟都去過之後的小後記：排在其他故事後面 ---------- */
+const mine = (c) => KEYS.filter((k) => who(k) === c), epi = () => (state.tripAfter = state.tripAfter && typeof state.tripAfter === "object" ? state.tripAfter : {});
+function epiDue() {
+  const c = lover(); if (!c || !AFTER[c] || state.ended || state.week > state.maxWeeks || epi()[c] || away(state.week - 1) || !mine(c).every((k) => T()[k] && T()[k].done && state.week - T()[k].w >= 3)) return null;
+  return InjuryEvent.busy(state.week) || InjuryEvent.inWard(state.week) ? null : c;
+}
+function playAfter(c, done) {
+  const e = AFTER[c]; if (window.ReadSkip) ReadSkip.stop(); enterScene(e.bg, c, "scene", null); locState.title = `${e.icon} ${e.t}`; locRender();
+  showDialogue(rows(e.l, e), null, () => { if (locState.open) locLeave(); applyEffects({ stress: -6 }, {}); love(mine(c)[0], 4); epi()[c] = state.week; renderTopBar(); saveGame(false); done(); }, { npc: c, hideFx: true });
+}
+const _due = window.hurtDue; window.hurtDue = () => _due() || !!epiDue();
+wrap("afterWeekSequence", (o, [cgs, encs, dates, done]) => { const first = _due(), at = state.week; return o(cgs, encs, dates, () => { const c = first || _due() || state.week !== at ? null : epiDue(); if (c) playAfter(c, done); else done(); }); });
+
 /* ---------- 回憶錄、月曆、收藏 ---------- */
 const seen = () => KEYS.filter((k) => T()[k] && T()[k].done), pg = StarMemoir.pages.find((x) => x.id === "love"), _list = pg.list;
 pg.list = () => {
   const L = _list();
   TRAVEL.forEach((c) => { const g = `💕 ${CHARACTERS_META[c].name}`; let i = L.length; while (i > 0 && L[i - 1].group !== g) i--;
   L.splice(i || L.length, 0, ...seen().filter((k) => who(k) === c).map((k) => { const D = TRIPS[k], w = `第 ${T()[k].w} 週`;
-    return { id: `trip_${k}`, src: src(D.cover), kind: "pic", group: g, title: `${D.icon} ${D.name}：${D.t}`, sub: `${w}・出國旅行`, play: (back) => memoirReplay("w:", c, "", D.days.flatMap((d) => d.s).map((s) => ({ bg: s.bg, raw: () => ({ lines: rows(s.l, s), choices: picks(s) }) })), back, `${D.name}：${D.t}`, w) }; })); });
+    return { id: `trip_${k}`, src: src(D.cover), kind: "pic", group: g, title: `${D.icon} ${D.name}：${D.t}`, sub: `${w}・出國旅行`, play: (back) => memoirReplay("w:", c, "", D.days.flatMap((d) => d.s).map((s) => ({ bg: s.bg, raw: () => ({ lines: rows(s.l, s), choices: picks(s) }) })), back, `${D.name}：${D.t}`, w) }; }),
+    ...(AFTER[c] && epi()[c] ? [{ id: `trip_after_${c}`, src: ASSETS.characters[c], kind: "who", group: g, title: `${AFTER[c].icon} ${AFTER[c].t}`, sub: `第 ${epi()[c]} 週・三趟旅行之後`, play: (back) => memoirReplay("w:", c, "", [{ bg: AFTER[c].bg, raw: () => ({ lines: rows(AFTER[c].l, AFTER[c]), choices: [] }) }], back, AFTER[c].t, `第 ${epi()[c]} 週`) }] : [])); });
   return L;
 };
 const plans = () => KEYS.filter((k) => T()[k] && T()[k].w).map((k) => ({ a: (T()[k].w - 1) * 7, title: `和${nm(k)}去${TRIPS[k].name}`, note: "七天" }));
-window.TripStory = { TRIPS, open, book, depart, away, reply, opts, phoneBtn, phone, face, messages, plans, playDay, keeps: (ch) => seen().filter((k) => who(k) === ch).map((k) => TRIPS[k].keep) };
+window.TripStory = { TRIPS, open, book, depart, away, reply, opts, phoneBtn, phone, face, messages, plans, playDay, AFTER, epiDue, playAfter, keeps: (ch) => seen().filter((k) => who(k) === ch).map((k) => TRIPS[k].keep) };
 })();
