@@ -878,7 +878,7 @@ const cgAsset = (p) => (p ? "assets/" + String(p).split("/").pop() : null);
 // 已放進 assets/ 的約會 CG 檔名；不在清單內的先用角色立繪暫代（避免讀取不存在的圖）
 // 補圖後把檔名加進來即可，例如 "cg_ab_cinema_review.jpg"
 const DATE_CG_READY = new Set(["cg_sy_shopping_street.jpg", "cg_sy_park_bench.jpg", "cg_sy_spa_room.jpg", "cg_sy_cinema_dark.jpg", "cg_gty_shopping_street.jpg", "cg_gty_park_walk.jpg", "cg_gty_spa_lounge.jpg", "cg_gty_cinema_seat.jpg",
-  "cg_lml_shopping_street.jpg", "cg_lml_park_swing_v2.jpg", "cg_lml_spa_relax.jpg", "cg_lml_cinema_popcorn.jpg"]);
+  "cg_lml_shopping_street.jpg", "cg_lml_park_swing_v2.jpg", "cg_lml_park_grass.jpg", "cg_lml_spa_relax.jpg", "cg_lml_cinema_popcorn.jpg"]);
 const DATE_CG_VARIANTS = { "cg_lml_shopping_street.jpg": 3, "cg_lml_spa_relax.jpg": 3, "cg_lml_cinema_popcorn.jpg": 3 };
 function dateCgImage(ch, cgPath) {
   if (!cgPath) return null;
@@ -4961,6 +4961,33 @@ function cgRoom(src) {   // 一般約會這次能不能放圖
 }
 // 好一陣子沒有圖了：下一次約會不受單一角色的冷卻限制
 const cgSurprise = () => { const L = cgLog(); return cgLevel() === CG_GAP.calm && Math.min(cgSince(L.main), cgSince(L.date), cgSince(L.event)) >= CG_GAP.quiet; };
+// 同一個地點有好幾幕（圖和對話不同）：最久沒出現的先輪；沒寫 lines 的用原本地點的對話。補圖時加一筆即可（檔名也要加進 DATE_CG_READY）
+const DATE_SCENES = {
+  linMoLi: { park: [
+    { cg: "images/cg_lml_park_swing_v2.jpg" },
+    { cg: "images/cg_lml_park_grass.jpg",
+      lines: [
+        { speaker: "系統", text: "下午的公園，草地上開滿了小花。林茉莉和 {heroName} 頭靠著頭，一起躺了下來。" },
+        { speaker: "林茉莉", text: "躺在這裡，好像什麼事都不急了耶。" },
+        { speaker: "夏雨澄", text: "你剛剛不是說，躺五分鐘就要起來嗎？" },
+        { speaker: "林茉莉", text: "那是五分鐘前的我說的！" },
+        { speaker: "林茉莉", text: "不管榜單怎麼變，你永遠是我最想分享好消息的人。" },
+        { speaker: "夏雨澄", text: "我也是，有你在我就不會孤單。" }
+      ],
+      choices: [
+        { label: "聽她聊對未來戲路的期待", internalEffects: { affection: { linMoLi: 7 }, stress: -8 }, reply: "林茉莉眼睛亮晶晶的：『等我演到想演的角色，第一個請你吃飯！』" },
+        { label: "幫她把頭髮上的花瓣拿掉", internalEffects: { affection: { linMoLi: 6 }, stress: -7 }, reply: "林茉莉笑個不停：『你自己頭上更多啦！』" }
+      ],
+      closing: "兩個人一直躺到太陽偏西，才拍拍裙子站起來。" }
+  ] }
+};
+const _buildScene = buildAlignedDateSession;
+buildAlignedDateSession = function (s, charId, venueId) {
+  const session = _buildScene(s, charId, venueId), list = session && session.cgPath && (DATE_SCENES[charId] || {})[session.venueId];
+  if (!list) return session;
+  const at = (x) => cgLog().at[dateCgImage(charId, x.cg)] ?? -1, pick = list.reduce((a, b) => (at(b) < at(a) ? b : a)), base = pick.lines ? pick : EXCLUSIVE_DATE_SCRIPTS[charId][session.venueId];
+  return { ...session, cgPath: pick.cg, lines: base.lines, choices: base.choices, closing: base.closing };
+};
 const _pickExclusiveBudget = pickExclusiveCG;
 pickExclusiveCG = function (s, ch, script, config) {
   if (script && script.cg && cgLove(ch)) return script.cg;
