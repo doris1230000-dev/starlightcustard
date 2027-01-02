@@ -166,26 +166,29 @@ const STORY = {
         ["亞特", "是汗！眼睛流的汗！", "shy", "F"]
       ]]
     ] },
-  shot: { t: "帽子給妳", bg: "street", at: "他們本來就認得我。不要讓他們認得妳，就好。", l: [
+  shot: { t: "帽子給妳", bg: "street", at: "他拿下自己的帽子，戴到她頭上，把帽簷壓低。", l: [
       ["系統", "下午，咖啡廳外面。亞特戴著帽子和口罩，手裡提著打包的第三份蛋糕。"],
       ["{heroName}", "你不是已經吃兩份了嗎？"],
       ["亞特", "女朋友推薦的，要支持到底！", "disguise"],
       ["{heroName}", "我只說「還不錯」。"],
+      ["系統", "中午吃完蛋糕，她拍了一張照片傳到社群，也只寫了三個字：「還不錯。」"],
       ["亞特", "「還不錯」就值得三份！", "disguise"],
       ["系統", "對街傳來很輕的一聲，喀擦。"],
       ["{heroName}", "……你有聽到嗎？"],
       ["系統", "亞特沒有回頭。他往前走了半步，剛好站在她和對街的中間。"],
       ["亞特", "有。不要看那邊，看我就好。", "disguise"],
       ["系統", "他拿下自己的帽子，戴到她頭上，把帽簷壓低。"],
-      ["{heroName}", "那你怎麼辦？大家會認出你。"],
-      ["亞特", "他們本來就認得我。不要讓他們認得妳，就好。", "serious"],
+      ["{heroName}", "那你怎麼辦？大家會認出你。", "", "H"],
+      ["亞特", "他們本來就認得我。不要讓他們認得妳，就好。", "serious", "H"],
+      ["{heroName}", "大家早就知道我們在交往了啊。", "", "U"],
+      ["亞特", "我知道。可是妳只是出來吃蛋糕，不用連這個都給大家看。", "serious", "U"],
       ["系統", "一台黑色的車開走了。亞特看著車子轉過路口，才慢慢呼出一口氣。"]
     ], p: [
       ["你的手在抖。", [
         ["亞特", "……被妳發現了。", "sheepish"],
         ["{heroName}", "你也會怕？"],
         ["亞特", "怕啊。可是我站在前面，妳就看不到了。……結果還是看到了。", "sheepish"],
-        ["系統", "隔天，照片上了新聞。沒有拍到她的臉，可是網友認出了她的外套。不到半天，她的名字就被寫在留言裡。", "", "H"],
+        ["系統", "隔天，照片上了新聞。沒有拍到她的臉，可是亞特手上的蛋糕盒，和她中午傳的照片，是同一家店。不到半天，她的名字就被寫在留言裡。", "", "H"],
         ["系統", "隔天，照片上了新聞。大家早就知道他們在交往，可是這一次，照片連她常去的咖啡廳都拍出來了。", "", "U"]
       ]],
       ["蛋糕還在嗎？", [
@@ -193,7 +196,7 @@ const STORY = {
         ["亞特", "……它受傷了。", "brave"],
         ["{heroName}", "味道一樣的。回去一起吃吧。"],
         ["亞特", "好。那，帽子妳先不要還我。", "serious"],
-        ["系統", "隔天，照片上了新聞。沒有拍到她的臉，可是網友認出了她的外套。不到半天，她的名字就被寫在留言裡。", "", "H"],
+        ["系統", "隔天，照片上了新聞。沒有拍到她的臉，可是亞特手上的蛋糕盒，和她中午傳的照片，是同一家店。不到半天，她的名字就被寫在留言裡。", "", "H"],
         ["系統", "隔天，照片上了新聞。大家早就知道他們在交往，可是這一次，照片連她常去的咖啡廳都拍出來了。", "", "U"]
       ]]
     ] },
@@ -249,7 +252,8 @@ const STORY = {
       ["{heroName}", "第一排？不是第三區嗎？"],
       ["亞特", "第三區太遠了。這次，我想一低頭就看到妳。", "shy"],
       ["系統", "他看著桌上空空的地方。那裡剛剛還放著三封信。"],
-      ["亞特", "那些人說了那麼多話。可是我，什麼都還沒說。", "serious"],
+      ["亞特", "那些人說了那麼多話。可是我，什麼都還沒說。", "serious", "H"],
+      ["亞特", "那些人說了那麼多話。我說的，好像太少了。", "serious", "U"],
       ["亞特", "我想在台上說，我有女朋友。可是要妳願意，我才說。", "serious", "H"],
       ["{heroName}", "你不怕嗎？", "", "H"],
       ["亞特", "怕。可是一直躲的人是妳，不是我。這樣不公平。", "sad", "H"],
@@ -393,12 +397,12 @@ function pubDue() {
   return InjuryEvent.busy(w) && w < PUB_START[n] + LATE ? -1 : n;
 }
 const FANS = {
-  shot: { h: ["那件外套她上個月直播有穿！", "只是朋友吃蛋糕吧，大家冷靜", "他把帽子給她戴耶……", "不管是誰，請不要去打擾人家"], u: ["拍情侶約會有什麼好拍的", "他把帽子給她戴，好溫柔", "連店名都拍出來，太過分了吧", "請給他們一點空間"] },
+  shot: { h: ["等一下，她中午傳的蛋糕，是同一家店耶！！", "只是朋友吃蛋糕吧，大家冷靜", "他把帽子給她戴耶……", "不管是誰，請不要去打擾人家"], u: ["拍情侶約會有什麼好拍的", "他把帽子給她戴，好溫柔", "連店名都拍出來，太過分了吧", "請給他們一點空間"] },
   show: ["我在現場！！我哭到隱形眼鏡掉了", "唱到一半忘詞，原來是因為她坐在那裡", "失戀了，可是我有大聲幫他唱完", "寫那些信的人，請你停下來", "他伸手的時候手在抖，我就投降了", "請你們好好在一起！！"]
 };
 const PALS = { jiangYiChen: "第一排永久保留！！！", linMoLi: "我在第五排哭到旁邊的人遞衛生紙給我 😭", aBao: "這次全世界的記者都拍到了，只有我忘了按快門。因為我在哭。", yeZhiXia: "很勇敢。你們兩個都是。", luChengQian: "恭喜。蛋糕記得留一塊給我。", shenYao: "他忘詞兩次。……不過，那首歌很好聽。", guTingYu: "公司會站在妳這邊。好好休息。" };
 function pubPost(n, v) {
-  if (n === 0) { sc().last = state.week; Social.add({ kind: "news", text: v === "h" ? `【獨家】頂流偶像亞特咖啡廳外約會！網友從外套認出，對方疑似${state.heroName}！` : `【直擊】亞特與${state.heroName}甜蜜約會！連外帶三份蛋糕都拍到了！`, cm: Social.comments(FANS.shot[v], {}) }); }
+  if (n === 0) { sc().last = state.week; Social.add({ kind: "own", text: "還不錯。🍰", cm: Social.comments(["求店名！", "妳說還不錯，那一定很好吃", "我也要去吃！"], {}) }); Social.add({ kind: "news", text: v === "h" ? `【獨家】頂流偶像亞特咖啡廳外約會！網友比對蛋糕店家，對方疑似${state.heroName}！` : `【直擊】亞特與${state.heroName}甜蜜約會！連外帶三份蛋糕都拍到了！`, cm: Social.comments(FANS.shot[v], {}) }); }
   if (n !== 2) return;
   const c = sc(); c.pub = ME; c.sight = state.week; if (v === "h") Social.s().bounce = 8;
   Social.grow(v === "h" ? -4 : 3);
@@ -419,9 +423,9 @@ function pubFeed(v, done) {
 // 咖啡廳外被拍到的隔天：《明星日報》頭條（還沒公開時，她的臉打上馬賽克）
 function shotPaper(v, done) {
   const m = document.createElement("div"), h = state.heroName, u = v === "u"; m.className = "aw-modal"; m.id = "yp-shot"; m.style.cssText = "z-index:131;background:#1b1220";
-  m.innerHTML = `<div class="aw-box">${StarNews.renderNewspaper({ section: "娛樂頭條", headline1: u ? "亞特甜蜜約會直擊！" : "頂流偶像亞特戀情曝光？", headline2: u ? `與女友${h}同遊咖啡廳` : "咖啡廳外・親手替她戴帽子", bannerTitle: u ? "蛋糕約會" : "神秘女子是誰", bannerSub: u ? "外帶三份蛋糕" : "網友認出外套", nominees: [],
+  m.innerHTML = `<div class="aw-box">${StarNews.renderNewspaper({ section: "娛樂頭條", headline1: u ? "亞特甜蜜約會直擊！" : "頂流偶像亞特戀情曝光？", headline2: u ? `與女友${h}同遊咖啡廳` : "咖啡廳外・親手替她戴帽子", bannerTitle: u ? "蛋糕約會" : "神秘女子是誰", bannerSub: u ? "外帶三份蛋糕" : "網友比對蛋糕", nominees: [],
     article: u ? `偶像亞特日前與女友${h}在咖啡廳外約會，被本報直擊。亞特手裡提著打包的蛋糕，發現鏡頭後，馬上拿下自己的帽子替${h}戴上，還站到她的前面擋住鏡頭。店家的名字也跟著曝光，許多網友留言，希望大家給兩人一點空間。`
-      : `偶像亞特日前被拍到與一名女子在咖啡廳外約會。亞特發現鏡頭後，馬上拿下自己的帽子替對方戴上，還站到她的前面擋住鏡頭。照片沒有拍到女子的臉，不過有網友從外套認出，對方疑似藝人${h}。截稿前，雙方公司都沒有回應。`, note: u ? "💬 網友：「連店名都拍出來，太過分了吧。」" : "💬 網友：「那件外套她上個月直播有穿！」" })}<div class="aw-actions"><button>收起報紙 ▶</button></div></div>`;
+      : `偶像亞特日前被拍到與一名女子在咖啡廳外約會。亞特發現鏡頭後，馬上拿下自己的帽子替對方戴上，還站到她的前面擋住鏡頭。照片沒有拍到女子的臉，不過網友發現，藝人${h}當天中午才分享過同一家店的蛋糕。截稿前，雙方公司都沒有回應。`, note: u ? "💬 網友：「連店名都拍出來，太過分了吧。」" : "💬 網友：「她中午傳的蛋糕，是同一家店耶！」" })}<div class="aw-actions"><button>收起報紙 ▶</button></div></div>`;
   m.querySelector(".sp-col").innerHTML = `<figure style="margin:0"><img src="${u ? src("shot") : "assets/news_at_cafe.jpg"}" alt="" style="display:block;width:100%;height:200px;object-fit:cover;object-position:${u ? "60% 40%" : "62% 50%"};border:1px solid #8d8298"><figcaption style="font-size:11px;line-height:1.5;margin-top:3px;color:#4a4052">▲ ${u ? "亞特替女友戴上帽子。" : "亞特與神秘女子。"}</figcaption></figure><div style="border:1px solid #8d8298;background:#f3ecf5;padding:6px 8px;font-size:12px;line-height:1.6;color:#2b2430"><b>現場直擊</b><br>地點：咖啡廳外<br>手上：打包的蛋糕</div>`;
   m.querySelector("button").onclick = () => { m.remove(); done(); }; document.body.appendChild(m); if (window.playSfx) window.playSfx("news");
 }
